@@ -1,0 +1,237 @@
+#include "neat/genome.hpp"
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <sstream>
+#include <unordered_map>
+#include <unordered_set>
+
+namespace neat {
+
+// ---------------------------------------------------------------- Innovation
+
+int InnovationTracker::connection(int pre, int post) {
+    auto key = std::make_pair(pre, post);
+    auto it = conn_innov.find(key);
+    if (it != conn_innov.end()) return it->second;
+    int innov = next_innov++;
+    conn_innov[key] = innov;
+    return innov;
+}
+
+int InnovationTracker::splitNode(int innov) {
+    auto it = split_node.find(innov);
+    if (it != split_node.end()) return it->second;
+    int nid = next_node++;
+    split_node[innov] = nid;
+    return nid;
+}
+
+// ---------------------------------------------------------------- Genome
+
+const NeuronGene* Genome::findNeuron(int nid) const {
+    auto it = std::lower_bound(neurons.begin(), neurons.end(), nid,
+        [](const NeuronGene& n, int v) { return n.id < v; });
+    return (it != neurons.end() && it->id == nid) ? &*it : nullptr;
+}
+
+NeuronGene* Genome::findNeuron(int nid) {
+    return const_cast<NeuronGene*>(static_cast<const Genome*>(this)->findNeuron(nid));
+}
+
+const ConnectionGene* Genome::findConnection(int innov) const {
+    auto it = std::lower_bound(connections.begin(), connections.end(), innov,
+        [](const ConnectionGene& c, int v) { return c.innov < v; });
+    return (it != connections.end() && it->innov == innov) ? &*it : nullptr;
+}
+
+bool Genome::hasConnection(int pre, int post) const {
+    for (const auto& c : connections)
+        if (c.pre == pre && c.post == post) return true;
+    return false;
+}
+
+// ¿Agregar pre->post crea un ciclo? Equivale a: ¿post alcanza a pre?
+bool Genome::createsCycle(int pre, int post) const {
+    if (pre == post) return true;
+    std::unordered_map<int, std::vector<int>> adj;
+    for (const auto& c : connections)
+        if (c.enabled) adj[c.pre].push_back(c.post);
+    std::unordered_set<int> visited;
+    std::vector<int> stack = {post};
+    while (!stack.empty()) {
+        int cur = stack.back(); stack.pop_back();
+        if (cur == pre) return true;
+        if (!visited.insert(cur).second) continue;
+        for (int nxt : adj[cur]) stack.push_back(nxt);
+    }
+    return false;
+}
+
+int Genome::numInputs() const {
+    int n = 0; for (const auto& g : neurons) if (g.role == Role::Input) n++; return n;
+}
+int Genome::numOutputs() const {
+    int n = 0; for (const auto& g : neurons) if (g.role == Role::Output) n++; return n;
+}
+int Genome::numHidden() const {
+    int n = 0; for (const auto& g : neurons) if (g.role == Role::Hidden) n++; return n;
+}
+int Genome::numEnabled() const {
+    int n = 0; for (const auto& c : connections) if (c.enabled) n++; return n;
+}
+
+void Genome::sortGenes() {
+    std::sort(neurons.begin(), neurons.end(),
+              [](const NeuronGene& a, const NeuronGene& b) { return a.id < b.id; });
+    std::sort(connections.begin(), connections.end(),
+              [](const ConnectionGene& a, const ConnectionGene& b) { return a.innov < b.innov; });
+}
+
+std::string Genome::summary() const {
+    std::ostringstream os;
+    os << "genome#" << id << " n=" << neurons.size() << " (h=" << numHidden()
+       << ") c=" << connections.size() << " (on=" << numEnabled() << ") fit=" << fitness;
+    return os.str();
+}
+
+// ---------------------------------------------------------------- Minimal
+
+static NeuronGene makeNeuron(int id, Role role, NeuronType type, const Config& /*cfg*/) {
+    return NeuronGene{id, role, type, 0.0, 5.0, 10.0};
+}
+
+Genome makeMinimalGenome(int n_inputs, int n_outputs, InnovationTracker& tracker,
+                         Rng& rng, const Config& cfg) {
+    Genome g;
+    std::uniform_real_distribution<double> wdist(0.0, cfg.w_init_max);
+    std::bernoulli_distribution exc(cfg.p_excitatory);
+
+    // Los ids 0..n_in-1 son entradas y n_in..n_in+n_out-1 salidas, iguales en
+    // toda la población; el tracker reparte ids de ocultas a partir de ahí.
+    for (int i = 0; i < n_inputs; i++)
+        g.neurons.push_back(makeNeuron(i, Role::Input, cfg.default_type, cfg));
+    for (int o = 0; o < n_outputs; o++)
+        g.neurons.push_back(makeNeuron(n_inputs + o, Role::Output, cfg.default_type, cfg));
+    if (tracker.next_node < n_inputs + n_outputs) tracker.next_node = n_inputs + n_outputs;
+
+    for (int i = 0; i < n_inputs; i++)
+        for (int o = 0; o < n_outputs; o++) {
+            int post = n_inputs + o;
+            g.connections.push_back(ConnectionGene{
+                tracker.connection(i, post), i, post, wdist(rng), exc(rng), true });
+        }
+    g.sortGenes();
+    return g;
+}
+
+// ---------------------------------------------------------------- Phenotype
+
+Network buildNetwork(const Genome& g, const Config& cfg) {
+    Network net(cfg.dt, cfg.recurrent);
+    std::unordered_map<int, int> gene2net;
+
+    // Orden: entradas, salidas, ocultas (la Network registra cada rol aparte).
+    for (const auto& n : g.neurons)
+        if (n.role == Role::Input) gene2net[n.id] = net.addInputNeuron(n.type);
+    for (const auto& n : g.neurons)
+        if (n.role == Role::Output) gene2net[n.id] = net.addOutputNeuron(n.type);
+    for (const auto& n : g.neurons)
+        if (n.role == Role::Hidden) gene2net[n.id] = net.addHiddenNeuron(n.type);
+
+    for (const auto& n : g.neurons) {
+        IzhikevichNeuron& nn = net.getNeuronMut(gene2net[n.id]);
+        nn.setIOffset(n.i_offset);
+        nn.setTauExc(n.tau_exc);
+        nn.setTauInh(n.tau_inh);
+        nn.setNoise(0.0);
+    }
+
+    for (const auto& c : g.connections) {
+        if (!c.enabled) continue;
+        int sid = net.addSynapse(gene2net[c.pre], gene2net[c.post], c.excitatory);
+        if (sid >= 0) net.setSynapseWeight(sid, c.magnitude);
+    }
+    return net;
+}
+
+// ---------------------------------------------------------------- Compatibility
+
+double compatibility(const Genome& a, const Genome& b, const Config& cfg) {
+    size_t i = 0, j = 0;
+    int matching = 0, disjoint = 0, excess = 0;
+    double wdiff = 0.0;
+    int max_a = a.connections.empty() ? -1 : a.connections.back().innov;
+    int max_b = b.connections.empty() ? -1 : b.connections.back().innov;
+    while (i < a.connections.size() || j < b.connections.size()) {
+        if (i >= a.connections.size()) { (b.connections[j].innov > max_a ? excess : disjoint)++; j++; continue; }
+        if (j >= b.connections.size()) { (a.connections[i].innov > max_b ? excess : disjoint)++; i++; continue; }
+        const auto& ca = a.connections[i]; const auto& cb = b.connections[j];
+        if (ca.innov == cb.innov) {
+            matching++; wdiff += std::fabs(ca.signedWeight() - cb.signedWeight()); i++; j++;
+        } else if (ca.innov < cb.innov) { disjoint++; i++; }
+        else { disjoint++; j++; }
+    }
+    double N = std::max(a.connections.size(), b.connections.size());
+    if (N < 20) N = 1.0;  // convención NEAT para genomas pequeños
+    double d = cfg.compat_excess * excess / N + cfg.compat_disjoint * disjoint / N;
+    if (matching > 0) d += cfg.compat_weight * (wdiff / matching) / cfg.w_max * 4.0;  // normalizado: diff de 1/4 de w_max cuenta como 1
+
+    // Término SNN: neuronas comunes con tipo de Izhikevich distinto
+    int common = 0, difftype = 0;
+    for (const auto& na : a.neurons) {
+        const NeuronGene* nb = b.findNeuron(na.id);
+        if (!nb) continue;
+        common++;
+        if (nb->type != na.type) difftype++;
+    }
+    if (common > 0) d += cfg.compat_neuron * difftype / common;
+    return d;
+}
+
+// ---------------------------------------------------------------- Crossover
+
+Genome crossover(const Genome& fit, const Genome& other, bool equal_fitness,
+                 Rng& rng, const Config& /*cfg*/) {
+    std::bernoulli_distribution coin(0.5);
+    std::bernoulli_distribution keep_disabled(0.75);
+    Genome child;
+
+    // Conexiones: comunes al azar; disjuntas/excedentes del más apto (o de ambos si empatan)
+    size_t i = 0, j = 0;
+    while (i < fit.connections.size() || j < other.connections.size()) {
+        if (i >= fit.connections.size()) {
+            if (equal_fitness) child.connections.push_back(other.connections[j]);
+            j++; continue;
+        }
+        if (j >= other.connections.size()) { child.connections.push_back(fit.connections[i]); i++; continue; }
+        const auto& cf = fit.connections[i]; const auto& co = other.connections[j];
+        if (cf.innov == co.innov) {
+            ConnectionGene c = coin(rng) ? cf : co;
+            if (!cf.enabled || !co.enabled) c.enabled = !keep_disabled(rng);
+            child.connections.push_back(c); i++; j++;
+        } else if (cf.innov < co.innov) { child.connections.push_back(cf); i++; }
+        else { if (equal_fitness) child.connections.push_back(co); j++; }
+    }
+
+    // Neuronas: todas las del más apto (al azar entre padres si es común) +
+    // las que necesiten las conexiones heredadas del otro.
+    for (const auto& nf : fit.neurons) {
+        const NeuronGene* no = other.findNeuron(nf.id);
+        child.neurons.push_back((no && coin(rng)) ? *no : nf);
+    }
+    for (const auto& c : child.connections) {
+        for (int nid : {c.pre, c.post}) {
+            bool present = false;
+            for (const auto& n : child.neurons) if (n.id == nid) { present = true; break; }
+            if (!present) {
+                const NeuronGene* no = other.findNeuron(nid);
+                if (no) child.neurons.push_back(*no);
+            }
+        }
+    }
+    child.sortGenes();
+    return child;
+}
+
+} // namespace neat

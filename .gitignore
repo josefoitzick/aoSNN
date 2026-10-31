@@ -1,0 +1,36 @@
+# Resultados crudos (gen.csv / ops.csv / lineage.csv por corrida): ~9 GB, no se versionan.
+# El resumen compacto sí: neat-snn/results/best_ever_by_run.csv (analysis/export_results.py).
+neat-snn/runs/
+neat-snn/runs_cluster/
+
+# Compilación
+**/build/
+**/build_*/
+**/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.o
+*.so
+*.a
+*.exe
+*.out
+
+# Dependencias externas que se clonan/descargan (ver CLAUDE.md "Dependencias")
+snn-simulator/external/rl-tools/
+neat-snn/external_src/popgym/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE / SO
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Salidas sueltas del simulador
+snn-simulator/voltajes.csv

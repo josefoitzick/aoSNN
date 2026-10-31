@@ -1,0 +1,96 @@
+#pragma once
+#include <string>
+#include <vector>
+#include "core/neuron.hpp"
+
+namespace neat {
+
+// Toda la configuración de NEAT-SNN en un solo lugar. Los valores por defecto
+// son deliberadamente "no afinados": el punto de la tesis es que no existen
+// tasas canónicas para operadores sobre SNN.
+struct Config {
+    // ---- Población / evolución ----
+    int    pop_size            = 150;
+    int    generations         = 100;
+    unsigned long seed         = 1;
+    double crossover_prob      = 0.75;   // prob. de que el hijo nazca de dos padres
+    double survival_fraction   = 0.3;    // fracción de cada especie que puede reproducirse
+    int    elitism_min_size    = 5;      // especies >= este tamaño conservan su campeón intacto
+    int    stagnation_gens     = 15;     // especies sin mejora durante N gens se eliminan
+    double interspecies_prob   = 0.01;   // prob. de cruce entre especies
+
+    // ---- Especiación ----
+    double compat_excess       = 1.0;    // c1
+    double compat_disjoint     = 1.0;    // c2
+    double compat_weight       = 0.4;    // c3 (sobre peso con signo)
+    double compat_neuron       = 0.5;    // c4: fracción de neuronas comunes con tipo distinto
+    double compat_threshold    = 3.0;
+    int    target_species      = 10;     // 0 = umbral fijo; >0 ajusta el umbral dinámicamente (NEAT original)
+    double compat_adjust_step  = 0.1;
+
+    // ---- Topología ----
+    bool   recurrent           = true;   // la SNN tiene memoria de membrana; permitir ciclos
+    int    max_hidden          = 64;
+
+    // ---- Rango de parámetros de genes ----
+    double w_max               = 20.0;   // magnitud máxima de conductancia por spike
+    double w_init_max          = 10.0;   // magnitud inicial uniforme en [0, w_init_max]
+    double w_sigma             = 2.0;    // desviación de la perturbación gaussiana
+    double perturb_fraction    = 0.9;    // fracción de conexiones tocadas por PerturbWeights
+    double p_excitatory        = 0.7;    // prob. de que una conexión nueva sea excitatoria
+    double add_node_in_weight  = 10.0;   // peso pre->nuevo al dividir una conexión
+    double i_offset_min        = -5.0;
+    double i_offset_max        = 10.0;
+    double i_offset_sigma      = 1.0;
+    double tau_min             = 1.0;
+    double tau_max             = 50.0;
+    double tau_log_sigma       = 0.3;    // tau *= exp(N(0, sigma))
+    bool   new_node_random_type = true;  // false = todas las neuronas nuevas son default_type
+    NeuronType default_type    = NeuronType::REGULAR_SPIKING;
+    // Tipos de Izhikevich permitidos para ChangeNeuronType / nodos nuevos.
+    // Por defecto los 6 clásicos; los 25 son opción (--all-types).
+    std::vector<NeuronType> neuron_types = {
+        NeuronType::REGULAR_SPIKING, NeuronType::FAST_SPIKING,
+        NeuronType::INTRINSICALLY_BURSTING, NeuronType::CHATTERING,
+        NeuronType::LOW_THRESHOLD_SPIKING, NeuronType::RESONATOR };
+
+    // ---- Controlador SNN (fenotipo en el entorno) ----
+    double dt                  = 1.0;    // ms
+    double window_ms           = 50.0;   // ms de simulación por paso del entorno
+    double i_max               = 20.0;   // corriente máxima inyectada (obs normalizada 1.0)
+    int    max_spikes          = 10;     // spikes en la ventana que equivalen a tasa 1.0
+    bool   split_inputs        = true;   // 2 neuronas por observación (parte + y parte -)
+    int    episodes_per_eval   = 1;      // episodios (semillas distintas) promediados por genoma
+    bool   reseed_each_gen     = false;  // false: mismas condiciones iniciales toda la corrida (crédito limpio)
+
+    // ---- Selección de operadores ----
+    std::string selector       = "static"; // static | uniform | pm | ap | ucb | mw | mwctx
+    // Contexto del AOS con estado: cuantiles del rango del padre que separan las cubetas
+    // (p.ej. {0.5, 0.9} -> 3 contextos: padre bajo la mediana, p50-p90, top 10 %). Vacío = sin contexto.
+    std::vector<double> ctx_edges;
+    std::vector<double> static_probs;      // si no está vacío, reemplaza las tasas estáticas del portafolio (--probs)
+    int    max_operator_tries  = 3;      // reintentos si el operador elegido no es aplicable
+    // Parámetros AOS (ver selector.hpp)
+    int    aos_window          = 300;    // ~2 generaciones de hijos (150/gen)
+    double aos_pmin            = 0.05;
+    double aos_beta            = 0.3;
+    double aos_ucb_c           = 1.0;
+    double aos_eta             = 1.0;    // sensibilidad del selector multiplicativo (mw)
+    bool   aos_extreme         = false;  // crédito por valor extremo en vez de media
+    bool   aos_init_static     = true;   // PM/AP arrancan en la distribución estática
+    // Crédito: "raw" = parte positiva de (hijo - padre); "rank" = rango normalizado
+    // de (hijo - padre) entre todos los hijos de la generación (libre de escala).
+    std::string credit         = "raw";
+    bool   credit_nox          = false;  // sólo hijos sin cruce dan crédito (atribución limpia)
+    // Crédito diferido por linaje: una mejora del hijo también acredita, con
+    // descuento gamma^k, al operador que creó a su ancestro k generaciones atrás.
+    int    lineage_depth       = 0;      // 0 = sólo crédito inmediato
+    double lineage_gamma       = 0.5;
+
+    // ---- Salida ----
+    std::string out_dir        = "runs/default";
+    int    threads             = 0;      // 0 = todos
+    bool   verbose             = true;
+};
+
+} // namespace neat

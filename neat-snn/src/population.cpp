@@ -1,0 +1,436 @@
+#include <stdexcept>
+#include "neat/population.hpp"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+#include <iostream>
+#include <numeric>
+#include <omp.h>
+#include <unordered_set>
+
+namespace neat {
+
+namespace {
+
+uint64_t mixSeed(uint64_t a, uint64_t b, uint64_t c) {
+    uint64_t h = a * 0x9E3779B97F4A7C15ull ^ (b + 0x7F4A7C15ull) * 0xBF58476D1CE4E5B9ull ^ (c + 1) * 0x94D049BB133111EBull;
+    h ^= h >> 31; h *= 0xBF58476D1CE4E5B9ull; h ^= h >> 29;
+    return h;
+}
+
+const char* typeName(NeuronType t) {
+    static const char* names[] = {
+        "RS","FS","IB","CH","LTS","RZ","TONIC_SPIKING","PHASIC_SPIKING","TONIC_BURSTING",
+        "PHASIC_BURSTING","MIXED_MODE","SFA","CLASS1","CLASS2","SPIKE_LATENCY","SUBTHR_OSC",
+        "INTEGRATOR","REBOUND_SPIKE","REBOUND_BURST","THRESH_VAR","BISTABILITY","DAP",
+        "ACCOMMODATION","IIS","IIB" };
+    return names[static_cast<int>(t)];
+}
+
+} // namespace
+
+// ---------------------------------------------------------------- ctor
+
+Population::Population(Config c, std::unique_ptr<Environment> e)
+    : cfg(std::move(c)), rng(cfg.seed), ops(makeOperatorPortfolio()), env(std::move(e)) {
+    std::vector<double> probs;
+    for (const auto& o : ops) probs.push_back(o.static_prob);
+    if (!cfg.static_probs.empty()) {
+        if (cfg.static_probs.size() != ops.size())
+            throw std::runtime_error("--probs necesita exactamente " + std::to_string(ops.size()) + " valores");
+        double sum = 0; for (double v : cfg.static_probs) sum += v;
+        for (size_t i = 0; i < ops.size(); i++) probs[i] = cfg.static_probs[i] / sum;
+    }
+    AosParams prm;
+    prm.window = cfg.aos_window; prm.p_min = cfg.aos_pmin; prm.beta = cfg.aos_beta;
+    prm.ucb_c = cfg.aos_ucb_c; prm.extreme = cfg.aos_extreme; prm.init_static = cfg.aos_init_static;
+    selector = makeSelector(cfg.selector, probs, prm, cfg.aos_eta, static_cast<int>(cfg.ctx_edges.size()) + 1);
+    if (cfg.selector == "mwctx" && cfg.ctx_edges.empty())
+        throw std::runtime_error("--selector mwctx necesita --ctx con al menos un cuantil (p.ej. --ctx 0.5,0.9)");
+    if (cfg.threads > 0) omp_set_num_threads(cfg.threads);
+
+    int n_in  = SnnController::inputNeuronsFor(env->obsDim(), cfg);
+    int n_out = env->numOutputs();
+    for (int i = 0; i < cfg.pop_size; i++) {
+        Genome g = makeMinimalGenome(n_in, n_out, tracker, rng, cfg);
+        g.id = next_genome_id++;
+        genomes.push_back(std::move(g));
+    }
+
+    std::filesystem::create_directories(cfg.out_dir);
+    gen_log.open(cfg.out_dir + "/gen.csv");
+    op_log.open(cfg.out_dir + "/ops.csv");
+    lineage_log.open(cfg.out_dir + "/lineage.csv");
+    gen_log << "gen,evals,best_fit,mean_fit,best_ever,n_species,compat_threshold,"
+               "best_neurons,best_conns,mean_neurons,mean_conns,mean_spikes,mean_silent,solved,elapsed_s\n";
+    op_log << "gen,op_id,op_name,prob,applied,improved,mean_delta,max_delta,"
+              "applied_nox,improved_nox,mean_delta_nox,max_delta_nox\n";
+    lineage_log << "gen,id,species,parent_a,parent_b,crossover,op,parent_fitness,fitness,"
+                   "neurons,conns,enabled,total_spikes,silent_fraction,ctx\n";
+    if (selector->numContexts() > 1) {
+        ctx_log.open(cfg.out_dir + "/ctx_probs.csv");
+        ctx_log << "gen,ctx,op_id,op_name,prob\n";
+    }
+
+    std::ofstream meta(cfg.out_dir + "/config.txt");
+    meta << "env=" << env->name() << "\nselector=" << selector->name() << "\npop_size=" << cfg.pop_size
+         << "\ngenerations=" << cfg.generations << "\nseed=" << cfg.seed
+         << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nrecurrent=" << cfg.recurrent
+         << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes
+         << "\nsplit_inputs=" << cfg.split_inputs << "\nneuron_types=" << cfg.neuron_types.size()
+         << "\nthreads=" << omp_get_max_threads() << "\n";
+    meta << "operators=";
+    for (size_t i = 0; i < ops.size(); i++) meta << ops[i].op->name() << ":" << ops[i].static_prob << (i + 1 < ops.size() ? "," : "\n");
+}
+
+// ---------------------------------------------------------------- run
+
+void Population::run() {
+    auto t0 = std::chrono::steady_clock::now();
+    evaluate();
+    speciate();
+    logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    for (generation = 1; generation <= cfg.generations; generation++) {
+        auto tg = std::chrono::steady_clock::now();
+        reproduce();
+        evaluate();
+        assignCredit();
+        selector->endGeneration();
+        speciate();
+        logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - tg).count());
+    }
+    writeBestGenome();
+    if (cfg.verbose)
+        std::cout << "Fin. Mejor: " << best_ever.summary() << "  (evaluaciones: " << evaluations
+                  << ", resuelto en gen " << solved_gen << ")\n";
+}
+
+// ---------------------------------------------------------------- evaluate
+
+void Population::evaluate() {
+    const int n = static_cast<int>(genomes.size());
+    #pragma omp parallel for schedule(dynamic)
+    for (int i = 0; i < n; i++) {
+        Genome& g = genomes[i];
+        Network net = buildNetwork(g, cfg);
+        double sum = 0.0, spikes = 0.0, silent = 0.0;
+        for (int e = 0; e < cfg.episodes_per_eval; e++) {
+            EvalStats st;
+            // Misma semilla para todos los genomas de la generación: comparación justa.
+            sum += env->evaluate(net, cfg, mixSeed(cfg.seed, cfg.reseed_each_gen ? generation : 0, e), &st);
+            spikes += st.total_spikes; silent += st.silent_fraction;
+        }
+        g.fitness = sum / cfg.episodes_per_eval;
+        g.total_spikes = spikes / cfg.episodes_per_eval;
+        g.silent_fraction = silent / cfg.episodes_per_eval;
+    }
+    evaluations += n;
+
+    for (const auto& g : genomes) {
+        if (best_ever.id < 0 || g.fitness > best_ever.fitness) best_ever = g;
+        if (!solved && g.fitness >= env->solvedThreshold()) { solved = true; solved_gen = generation; }
+    }
+}
+
+// ---------------------------------------------------------------- credit
+
+void Population::assignCredit() {
+    // Crédito por genoma: "raw" = hijo - padre; "rank" = rango normalizado en [0,1]
+    // de (hijo - padre) entre los hijos que dan crédito en esta generación.
+    std::vector<double> credit(genomes.size(), 0.0);
+    std::vector<size_t> eligible;
+    for (size_t i = 0; i < genomes.size(); i++) {
+        const Genome& g = genomes[i];
+        if (g.op < 0) continue;
+        if (cfg.credit_nox && g.from_crossover) continue;
+        credit[i] = g.fitness - g.parent_fitness;
+        eligible.push_back(i);
+    }
+    if (cfg.credit == "rank" && eligible.size() > 1) {
+        std::sort(eligible.begin(), eligible.end(), [&](size_t a, size_t b) { return credit[a] < credit[b]; });
+        std::vector<double> r(genomes.size(), 0.0);
+        for (size_t k = 0; k < eligible.size();) {       // rangos con empates promediados
+            size_t j = k;
+            while (j + 1 < eligible.size() && credit[eligible[j + 1]] == credit[eligible[k]]) j++;
+            double avg = (k + j) / 2.0 / (eligible.size() - 1);
+            for (size_t m = k; m <= j; m++) r[eligible[m]] = avg;
+            k = j + 1;
+        }
+        credit = r;
+    }
+
+    for (size_t i = 0; i < genomes.size(); i++) {
+        const Genome& g = genomes[i];
+        if (g.op < 0 || (cfg.credit_nox && g.from_crossover)) continue;
+        double delta = credit[i];
+        selector->reward(g.op, delta, g.ctx);
+
+        // Crédito diferido: la mejora también acredita (descontada) a los
+        // operadores que crearon a los ancestros directos (vía parent_a).
+        if (cfg.lineage_depth > 0 && delta > (cfg.credit == "rank" ? 0.5 : 0.0)) {
+            long anc = g.parent_a;
+            double w = cfg.lineage_gamma;
+            for (int k = 1; k <= cfg.lineage_depth && anc >= 0; k++, w *= cfg.lineage_gamma) {
+                auto it = ancestry.find(anc);
+                if (it == ancestry.end()) break;
+                if (it->second.op >= 0) selector->reward(it->second.op, w * delta, it->second.ctx);
+                anc = it->second.parent_a;
+            }
+        }
+    }
+    // Registrar esta generación y olvidar las que ya no pueden recibir crédito
+    for (const auto& g : genomes) ancestry[g.id] = AncestorRecord{g.op, g.parent_a, generation, g.ctx};
+    if (cfg.lineage_depth > 0) {
+        for (auto it = ancestry.begin(); it != ancestry.end();)
+            it = (generation - it->second.gen > cfg.lineage_depth) ? ancestry.erase(it) : std::next(it);
+    } else {
+        ancestry.clear();
+    }
+}
+
+// ---------------------------------------------------------------- speciate
+
+void Population::speciate() {
+    for (auto& sp : species) sp.members.clear();
+
+    for (size_t i = 0; i < genomes.size(); i++) {
+        bool placed = false;
+        for (auto& sp : species) {
+            if (compatibility(genomes[i], sp.representative, cfg) < cfg.compat_threshold) {
+                sp.members.push_back(i); genomes[i].species = sp.id; placed = true; break;
+            }
+        }
+        if (!placed) {
+            Species sp; sp.id = next_species_id++; sp.representative = genomes[i];
+            sp.last_improved = generation; sp.members.push_back(i);
+            genomes[i].species = sp.id;
+            species.push_back(std::move(sp));
+        }
+    }
+    species.erase(std::remove_if(species.begin(), species.end(),
+                  [](const Species& s) { return s.members.empty(); }), species.end());
+
+    for (auto& sp : species) {
+        std::uniform_int_distribution<size_t> d(0, sp.members.size() - 1);
+        sp.representative = genomes[sp.members[d(rng)]];
+        double best = -1e300;
+        for (size_t m : sp.members) best = std::max(best, genomes[m].fitness);
+        if (best > sp.best_fitness) { sp.best_fitness = best; sp.last_improved = generation; }
+        sp.age++;
+    }
+
+    if (cfg.target_species > 0) {
+        if (static_cast<int>(species.size()) < cfg.target_species) cfg.compat_threshold = std::max(0.1, cfg.compat_threshold - cfg.compat_adjust_step);
+        else if (static_cast<int>(species.size()) > cfg.target_species) cfg.compat_threshold += cfg.compat_adjust_step;
+    }
+}
+
+// ---------------------------------------------------------------- log
+
+void Population::logGeneration(double elapsed_s) {
+    double best = -1e300, mean = 0, mean_n = 0, mean_c = 0, mean_sp = 0, mean_sil = 0;
+    const Genome* bg = nullptr;
+    for (const auto& g : genomes) {
+        if (g.fitness > best) { best = g.fitness; bg = &g; }
+        mean += g.fitness; mean_n += g.neurons.size(); mean_c += g.connections.size();
+        mean_sp += g.total_spikes; mean_sil += g.silent_fraction;
+    }
+    double n = genomes.size();
+    gen_log << generation << "," << evaluations << "," << best << "," << mean / n << "," << best_ever.fitness
+            << "," << species.size() << "," << cfg.compat_threshold << "," << bg->neurons.size() << ","
+            << bg->connections.size() << "," << mean_n / n << "," << mean_c / n << "," << mean_sp / n << ","
+            << mean_sil / n << "," << (solved ? 1 : 0) << "," << elapsed_s << "\n";
+    gen_log.flush();
+
+    // Utilidad por operador (Experimento 0)
+    auto probs = selector->probabilities();
+    struct Agg { int applied = 0, improved = 0; double sum = 0, mx = -1e300; };
+    std::vector<Agg> all(ops.size()), nox(ops.size());
+    for (const auto& g : genomes) {
+        if (g.op < 0) continue;
+        double d = g.fitness - g.parent_fitness;
+        auto upd = [&](Agg& a) { a.applied++; if (d > 0) a.improved++; a.sum += d; a.mx = std::max(a.mx, d); };
+        upd(all[g.op]);
+        if (!g.from_crossover) upd(nox[g.op]);
+    }
+    for (size_t k = 0; k < ops.size(); k++) {
+        auto& a = all[k]; auto& b = nox[k];
+        op_log << generation << "," << k << "," << ops[k].op->name() << "," << probs[k] << ","
+               << a.applied << "," << a.improved << "," << (a.applied ? a.sum / a.applied : 0.0) << ","
+               << (a.applied ? a.mx : 0.0) << "," << b.applied << "," << b.improved << ","
+               << (b.applied ? b.sum / b.applied : 0.0) << "," << (b.applied ? b.mx : 0.0) << "\n";
+    }
+    op_log.flush();
+    if (ctx_log.is_open()) {
+        for (int c = 0; c < selector->numContexts(); c++) {
+            auto pc = selector->probabilities(c);
+            for (size_t k = 0; k < ops.size(); k++)
+                ctx_log << generation << "," << c << "," << k << "," << ops[k].op->name() << "," << pc[k] << "\n";
+        }
+        ctx_log.flush();
+    }
+
+    for (const auto& g : genomes)
+        lineage_log << generation << "," << g.id << "," << g.species << "," << g.parent_a << "," << g.parent_b
+                    << "," << (g.from_crossover ? 1 : 0) << "," << g.op << "," << g.parent_fitness << ","
+                    << g.fitness << "," << g.neurons.size() << "," << g.connections.size() << ","
+                    << g.numEnabled() << "," << g.total_spikes << "," << g.silent_fraction << "," << g.ctx << "\n";
+    lineage_log.flush();
+
+    if (cfg.verbose)
+        std::cout << "gen " << generation << "  best " << best << "  mean " << mean / n
+                  << "  best_ever " << best_ever.fitness << "  species " << species.size()
+                  << "  size " << bg->neurons.size() << "/" << bg->connections.size()
+                  << "  spikes " << mean_sp / n << "  " << elapsed_s << "s" << std::endl;
+}
+
+// ---------------------------------------------------------------- reproduce
+
+int Population::contextOf(double parent_fitness) const {
+    int c = 0;
+    for (double e : fitness_edges) if (parent_fitness > e) c++;
+    return c;
+}
+
+void Population::reproduce() {
+    // Umbrales de fitness para el contexto del padre (cuantiles de la población evaluada)
+    fitness_edges.clear();
+    if (!cfg.ctx_edges.empty()) {
+        std::vector<double> f; f.reserve(genomes.size());
+        for (const auto& g : genomes) f.push_back(g.fitness);
+        std::sort(f.begin(), f.end());
+        for (double q : cfg.ctx_edges) {
+            size_t idx = static_cast<size_t>(std::min(1.0, std::max(0.0, q)) * (f.size() - 1));
+            fitness_edges.push_back(f[idx]);
+        }
+    }
+    // Fitness ajustado (fitness sharing) con desplazamiento para admitir fitness negativo
+    double fmin = 1e300;
+    for (const auto& g : genomes) fmin = std::min(fmin, g.fitness);
+    for (auto& g : genomes) g.adjusted_fitness = (g.fitness - fmin + 1e-6);
+
+    // Especies estancadas (la que contiene al mejor global siempre sobrevive)
+    double gbest = -1e300; int gbest_species = -1;
+    for (const auto& g : genomes) if (g.fitness > gbest) { gbest = g.fitness; gbest_species = g.species; }
+    std::vector<Species*> alive;
+    for (auto& sp : species) {
+        bool stagnant = (generation - sp.last_improved) > cfg.stagnation_gens;
+        if (!stagnant || sp.id == gbest_species) alive.push_back(&sp);
+    }
+    if (alive.empty()) for (auto& sp : species) alive.push_back(&sp);
+
+    double total = 0.0;
+    for (Species* sp : alive) {
+        sp->adj_sum = 0.0;
+        for (size_t m : sp->members) sp->adj_sum += genomes[m].adjusted_fitness / sp->members.size();
+        total += sp->adj_sum;
+    }
+    // Reparto de descendencia (método de los restos mayores)
+    int assigned = 0;
+    std::vector<std::pair<double, Species*>> frac;
+    for (Species* sp : alive) {
+        double share = total > 0 ? sp->adj_sum / total * cfg.pop_size : static_cast<double>(cfg.pop_size) / alive.size();
+        sp->offspring = static_cast<int>(std::floor(share));
+        assigned += sp->offspring;
+        frac.emplace_back(share - sp->offspring, sp);
+    }
+    std::sort(frac.begin(), frac.end(), [](auto& a, auto& b) { return a.first > b.first; });
+    for (size_t k = 0; assigned < cfg.pop_size; k = (k + 1) % frac.size()) { frac[k].second->offspring++; assigned++; }
+
+    std::vector<Genome> next;
+    next.reserve(cfg.pop_size);
+    for (Species* sp : alive) {
+        if (sp->offspring == 0) continue;
+        std::vector<size_t> sorted = sp->members;
+        std::sort(sorted.begin(), sorted.end(), [&](size_t a, size_t b) { return genomes[a].fitness > genomes[b].fitness; });
+        int n_off = sp->offspring;
+
+        if (static_cast<int>(sorted.size()) >= cfg.elitism_min_size) {
+            Genome elite = genomes[sorted[0]];
+            elite.parent_a = elite.id; elite.parent_b = -1; elite.op = -1;
+            elite.from_crossover = false; elite.parent_fitness = elite.fitness;
+            elite.id = next_genome_id++;
+            next.push_back(std::move(elite));
+            n_off--;
+        }
+        size_t n_pool = std::max<size_t>(1, static_cast<size_t>(std::ceil(cfg.survival_fraction * sorted.size())));
+        std::vector<size_t> pool(sorted.begin(), sorted.begin() + n_pool);
+        for (int k = 0; k < n_off; k++) next.push_back(makeChild(*sp, pool));
+    }
+    genomes = std::move(next);
+}
+
+Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool) {
+    std::uniform_int_distribution<size_t> pick(0, pool.size() - 1);
+    std::bernoulli_distribution do_cross(cfg.crossover_prob), inter(cfg.interspecies_prob);
+    const Genome& pa = genomes[pool[pick(rng)]];
+    Genome child;
+
+    const Genome* pb = nullptr;
+    if (do_cross(rng)) {
+        if (inter(rng) && genomes.size() > 1) {
+            std::uniform_int_distribution<size_t> any(0, genomes.size() - 1);
+            pb = &genomes[any(rng)];
+        } else if (pool.size() > 1) {
+            pb = &genomes[pool[pick(rng)]];
+        }
+        if (pb == &pa) pb = nullptr;
+    }
+    if (pb) {
+        bool equal = std::fabs(pa.fitness - pb->fitness) < 1e-12;
+        const Genome& fit = pa.fitness >= pb->fitness ? pa : *pb;
+        const Genome& oth = pa.fitness >= pb->fitness ? *pb : pa;
+        child = crossover(fit, oth, equal, rng, cfg);
+        if (!cfg.recurrent) removeCycles(child);
+        child.parent_a = fit.id; child.parent_b = oth.id;
+        child.from_crossover = true;
+        child.parent_fitness = std::max(pa.fitness, pb->fitness);
+    } else {
+        child = pa;
+        child.parent_a = pa.id; child.parent_b = -1;
+        child.from_crossover = false;
+        child.parent_fitness = pa.fitness;
+    }
+    child.id = next_genome_id++;
+    child.species = sp.id;
+    child.fitness = 0; child.adjusted_fitness = 0; child.op = -1;
+    child.ctx = contextOf(child.parent_fitness);
+    applyOperator(child);
+    (void)sp;
+    return child;
+}
+
+void Population::applyOperator(Genome& child) {
+    MutationContext ctx{child, rng, tracker, cfg};
+    for (int t = 0; t < cfg.max_operator_tries; t++) {
+        int k = selector->select(rng, child.ctx);
+        if (ops[k].op->apply(ctx)) { child.op = k; return; }
+    }
+    child.op = -1;
+}
+
+// Elimina (deshabilitando) conexiones que cierren ciclos; sólo en modo feed-forward.
+void Population::removeCycles(Genome& g) const {
+    Genome acc; acc.neurons = g.neurons;
+    for (auto& c : g.connections) {
+        if (c.enabled && acc.createsCycle(c.pre, c.post)) c.enabled = false;
+        acc.connections.push_back(c);
+    }
+}
+
+// ---------------------------------------------------------------- dump
+
+void Population::writeBestGenome() const {
+    std::ofstream f(cfg.out_dir + "/best_genome.txt");
+    f << best_ever.summary() << "\nneurons (id role type i_offset tau_exc tau_inh):\n";
+    for (const auto& n : best_ever.neurons)
+        f << "  " << n.id << " " << (n.role == Role::Input ? "in" : n.role == Role::Output ? "out" : "hid")
+          << " " << typeName(n.type) << " " << n.i_offset << " " << n.tau_exc << " " << n.tau_inh << "\n";
+    f << "connections (innov pre->post magnitude polarity enabled):\n";
+    for (const auto& c : best_ever.connections)
+        f << "  " << c.innov << " " << c.pre << "->" << c.post << " " << c.magnitude
+          << (c.excitatory ? " exc " : " inh ") << (c.enabled ? "on" : "off") << "\n";
+}
+
+} // namespace neat
