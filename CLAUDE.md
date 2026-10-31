@@ -37,6 +37,9 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31.md` (último 
 
 ## Agenda pendiente (en orden)
 
+Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
+reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
+
 1. Mudanza al cluster (ver `docs/cluster.md`). Completar baselines de `popgym_npcp` (static 39/40, mw_rank_lin 10/40):
    relanzar `neat-snn/scripts_exp4.sh` o su equivalente en el cluster.
 2. Campaña `popgym_npcp` horizonte largo: `popgym_npcp1_l1000`, `popgym_npcp1_l2000`, también σ 0.2 (`npcp2_*`), 40 semillas,
@@ -77,8 +80,9 @@ El repositorio es la única fuente de verdad; la memoria automática y las sesio
 - **Al abrir una sesión**: `git pull --rebase` y arrancar `claude` en la raíz del repo. Leer `docs/notes/pause-*.md` o la nota
   más reciente para saber qué corre en las otras máquinas.
 - **Al cerrar una sesión** (el autor dice "cerremos"): (1) exportar resultados si hubo campaña (`analysis/export_results.py`),
-  (2) actualizar/crear la nota en `docs/notes/` y la sección Estado/Agenda de este archivo, (3) `git add -A && git commit && git push`.
-  Si el push falla por cambios remotos: `git pull --rebase` y volver a pushear.
+  (2) actualizar/crear la nota en `docs/notes/` y la sección Estado/Agenda de este archivo, (3) dejar los cambios preparados con
+  `git add -A` y listar qué contienen. **Los commits y los push los hace el autor**, no Claude, salvo que lo pida explícitamente en ese
+  momento. Si el push falla por cambios remotos: `git pull --rebase` y volver a pushear.
 - Una nota por campaña (`docs/notes/<campaña>.md`) y cada máquina trabaja en campañas distintas: así no hay conflictos de merge.
 - En el cluster, Claude corre en el nodo de login y lanza trabajos con `sbatch`; nunca cómputo pesado en el login. Los resultados
   crudos se quedan en `runs_cluster/` del cluster; al repo sólo va el CSV exportado.
