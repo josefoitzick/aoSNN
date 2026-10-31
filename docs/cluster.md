@@ -1,28 +1,73 @@
-# Mudanza al cluster (borrador: completar con los datos de cada cluster)
+# Clusters
 
-Datos que faltan por cluster: gestor de colas (¿SLURM?), núcleos y RAM por nodo, límite de tiempo por tarea, versión de g++
-(`g++ --version` o `module avail gcc`), cmake ≥ 3.16, si hay internet desde los nodos, cuota de disco en `$HOME` / `$SCRATCH`.
+## mullo (DIINF) — relevado el 2026-10-31
 
-## Paquete
+**No es un cluster con colas: es un único servidor compartido.** No hay SLURM/PBS/HTCondor (`sbatch`, `srun`, `qsub`
+no existen) ni sistema de módulos (`module` no existe). Las corridas se lanzan directamente, dentro de `tmux`.
 
-1. `git clone <repo privado>` en el cluster (o `scp` de un tarball si no hay internet).
-2. `git clone --depth 1 https://github.com/rl-tools/rl-tools snn-simulator/external/rl-tools`; CLI11 si no está (ver `CLAUDE.md`).
-3. `module load gcc cmake` (ajustar nombres) y compilar `neat-snn` en Release. Smoke: `--env dpole_nv --gens 5` y
-   `--env popgym_npcp --episodes 8 --gens 5` (verifica que encuentra `data/popgym/`).
-4. Lanzar cada campaña como array de SLURM: una tarea por (entorno, condición, semilla), `--threads` = CPUs de la tarea.
+| dato | valor |
+|---|---|
+| host | `mullo`, Ubuntu 24.04.4 LTS, kernel 6.8 |
+| CPU | 2 x AMD EPYC 9825 (144 núcleos c/u) = **288 núcleos físicos / 576 hilos**, 2 nodos NUMA |
+| RAM | **754 GB** |
+| gestor de colas | **ninguno** (usar `tmux` + GNU `parallel`, instalado en `/usr/bin/parallel`) |
+| límite de tiempo por tarea | **ninguno** (`ulimit -t unlimited`; sin cuota de CPU/memoria en el cgroup del usuario) |
+| compilador | g++ 13.3.0 y cmake 3.28.3 del sistema (sin `module load`) |
+| dependencias del sistema | CLI11 2.4.1 (`libcli11-dev`, no hace falta instalarlo en `~/.local`), OpenMP (libgomp/libomp) |
+| internet | sí (git clone de GitHub funciona; `ping` bloqueado) |
+| disco | `$HOME` en `/` (3.6 TB, 3.1 TB libres, compartido); sin `$SCRATCH` ni comando `quota` |
+| Python | miniconda en `~/miniconda3` sin pandas; para análisis: `~/neat-venv` (venv con `analysis/requirements.txt`) |
+| repo | `~/aoSNN` (no `~/AOS_RL`) |
 
-## Plantilla SLURM (array)
+**Convivencia**: la máquina es compartida. El 2026-10-31 otro usuario tenía ~288 procesos Python de un hilo
+(load average ≈ 288, es decir, la mitad de los hilos). Lanzar con `nice -n 10` y no pasar de ~160–200 hilos propios
+sin consultar `uptime`/`htop` antes. El script de campaña lo deja configurable (`JOBS` x `THREADS`).
+
+### Puesta en marcha (hecho el 2026-10-31)
+
+```bash
+cd ~/aoSNN
+git clone --depth 1 https://github.com/rl-tools/rl-tools snn-simulator/external/rl-tools
+cd neat-snn && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j32
+python3 -m venv ~/neat-venv && ~/neat-venv/bin/pip install -r analysis/requirements.txt
+```
+
+Smoke test (5 gens, pob. 150, `mw_rank_lin`, 4 hilos): `dpole_nv`, `popgym_npcp --episodes 8`, `popgym_rp4 --episodes 8`
+(encuentra `data/popgym/`), `popgym_npcp1_l1000` y `popgym_npcp1_l2000 --episodes 4`: todos OK.
+
+### Lanzar una campaña
+
+```bash
+cd ~/aoSNN/neat-snn
+DRY=1 bash scripts_npcp_long.sh                       # lista lo pendiente sin correr nada
+tmux new -s npcp_long 'bash scripts_npcp_long.sh 2>&1 | tee logs/npcp_long.log'
+# desacoplar: Ctrl-b d ; volver: tmux attach -t npcp_long
+# avance: ls runs_cluster/npcp_long/*/*/s*/best_genome.txt | wc -l
+```
+Relanzar el mismo comando reanuda (salta corridas con `best_genome.txt`). Ajustes: `JOBS=48 THREADS=4 bash ...`.
+Al terminar: `~/neat-venv/bin/python analysis/export_results.py runs_cluster results_cluster` y versionar el CSV
+(copiarlo a `results/` con otro nombre o fusionarlo; `runs_cluster/` y `results_cluster/` no se versionan).
+
+### Estimación de costo (medida en mullo)
+
+Corrida de medición `popgym_npcp1_l2000 --episodes 4`, pob. 150, `mw_rank_lin`, 4 hilos: **300 gens en 2 min 57 s**
+(≈ 0.6 s/gen con fitness medio ≈ 120 pasos; mejor 239), RSS 4.6 MB, ~3 MB de salida. El costo por generación escala con la
+duración media de los episodios: si la población llega a ~1000 pasos de media, ~5 s/gen. Estimación por corrida de 1500 gens:
+**0.5–2 h** (l2000 más cara que l1000). Campaña completa (320 corridas, `JOBS=40`): 8 tandas, **~8–16 h** de pared;
+disco total < 10 GB; RAM despreciable.
+
+## Plantilla genérica SLURM (para el segundo cluster, si tiene colas)
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=neat_aos
-#SBATCH --array=0-159            # 2 entornos x 2 condiciones x 40 semillas
+#SBATCH --array=0-319            # 4 entornos x 2 condiciones x 40 semillas
 #SBATCH --cpus-per-task=4
-#SBATCH --time=06:00:00
+#SBATCH --time=12:00:00
 #SBATCH --output=logs/%A_%a.out
-ROOT=$HOME/AOS_RL/neat-snn
+ROOT=${ROOT:-$HOME/aoSNN/neat-snn}
 cd $ROOT
-ENVS=(popgym_npcp1_l1000 popgym_npcp1_l2000)
+ENVS=(popgym_npcp1_l1000 popgym_npcp1_l2000 popgym_npcp2_l1000 popgym_npcp2_l2000)
 CONDS=("static|--selector static" "mw_rank_lin|--selector mw --credit rank --lineage 3")
 NSEEDS=40
 i=$SLURM_ARRAY_TASK_ID
@@ -32,17 +77,11 @@ e=$(( i / (NSEEDS * ${#CONDS[@]}) ))
 name=${CONDS[$c]%%|*}
 flags=${CONDS[$c]#*|}
 env=${ENVS[$e]}
-out=runs_cluster/long/$env/$name/s$seed
+out=runs_cluster/npcp_long/$env/$name/s$seed
 [ -f $out/best_genome.txt ] && exit 0
 ./build/neat_snn --env $env --episodes 4 $flags --seed $seed --pop 150 --gens 1500 \
   --threads $SLURM_CPUS_PER_TASK --out $out --quiet
 ```
-
-Al terminar: `python analysis/export_results.py runs_cluster results_cluster` y traer sólo el CSV (`rsync` o `scp`),
-no la carpeta `runs_cluster/` (varios GB).
-
-## Estimación de costo
-
-Localmente una corrida de 600 gens x pob. 150 tarda 3–10 min según entorno e hilos. Con tope 1000–2000 pasos y 1500 gens,
-estimar x10–20 por corrida: reservar 6 h por tarea hasta medir. Una campaña de 160–240 tareas cabe en una tarde si el cluster
-da 40 o más tareas concurrentes.
+Datos a relevar en ese cluster: gestor de colas, núcleos y RAM por nodo, límite de tiempo, módulos de gcc/cmake
+(`module avail gcc cmake`), internet desde los nodos de cómputo, cuota en `$HOME`/`$SCRATCH`. Claude corre en el login
+y sólo lanza con `sbatch`.

@@ -2,6 +2,8 @@
 # El resumen compacto sí: neat-snn/results/best_ever_by_run.csv (analysis/export_results.py).
 neat-snn/runs/
 neat-snn/runs_cluster/
+neat-snn/results_cluster/
+neat-snn/logs/
 
 # Compilación
 **/build/

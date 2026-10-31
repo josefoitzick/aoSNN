@@ -6,7 +6,7 @@ import csv, glob, os, re, sys
 runs = sys.argv[1] if len(sys.argv) > 1 else "runs"
 out = sys.argv[2] if len(sys.argv) > 2 else "results"
 os.makedirs(out, exist_ok=True)
-MARKS = [50, 150, 300, 450, 600]
+MARKS = [50, 150, 300, 450, 600, 1000, 1500]
 rows = []
 for f in glob.glob(os.path.join(runs, "*", "*", "*", "s*", "gen.csv")):
     parts = f.replace("\\", "/").split("/")

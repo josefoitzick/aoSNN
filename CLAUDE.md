@@ -42,6 +42,9 @@ reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 
 1. Mudanza al cluster (ver `docs/cluster.md`). Completar baselines de `popgym_npcp` (static 39/40, mw_rank_lin 10/40):
    relanzar `neat-snn/scripts_exp4.sh` o su equivalente en el cluster.
+   - 2026-10-31, **mullo**: repo en `~/aoSNN`; compilado y smoke OK. mullo no tiene colas (servidor único 288 núcleos,
+     compartido): ver `docs/cluster.md`. Script listo `neat-snn/scripts_npcp_long.sh` (tmux + GNU parallel), **sin lanzar**
+     hasta aprobación del autor.
 2. Campaña `popgym_npcp` horizonte largo: `popgym_npcp1_l1000`, `popgym_npcp1_l2000`, también σ 0.2 (`npcp2_*`), 40 semillas,
    1000–1500 gens, `static` vs `mw_rank_lin`, `--episodes 4`. Es el experimento que puede dar el segundo entorno de efecto grande.
 3. AOS con estado, vuelta 2 (bandido jerárquico; rasgo de estado = fase de búsqueda).
