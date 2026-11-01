@@ -86,6 +86,7 @@ pareadas, 5000 gens (0.1–0.5 s/gen, ~20 min por corrida: campaña barata; la e
 iniciales nuevas. Éxito preregistrado: en `mjidp_p` p < 0.01, A12 ≥ 0.65, brecha creciente con las generaciones y cola sólo en el AOS;
 en `mjidp` empate. Reportar la brecha a varios presupuestos (600, 1500, 3000, 5000 gens) como en rp4. Lanzada el 2026-11-01 16:43 **en mullo** (tmux `mjidp_e`, `OUT=runs_cluster/mjidp`, 160 corridas, 24 simultáneas × 4 hebras):
 xi quedó instalado y validado pero sus nodos `batch` están drenados (Prolog error); el array allá se canceló.
+**Relanzada 19:37 con `--max-hidden 512`** (`runs_cluster/mjidp_h512/`) al descubrir que el tope de 64 ocultas muerde (`docs/notes/hidden-cap.md`).
 
 ## Campaña F (xi, nodos GPU usados como CPU): ¿hasta dónde llega la brecha? (añadido 2026-11-01)
 
@@ -95,7 +96,8 @@ linealmente a 1500 gens; en dpole_nv 2 semillas AOS ya tocan el tope 1000. Dise�
 Costo estimado: dpole_nv 2–4 h por corrida, npcp 6–12 h (el tiempo por generación crece con los pasos sobrevividos); con 96
 núcleos (24 simultáneas) dpole_nv en una tarde, npcp en 1–2 días. Qué responde: asíntota o crecimiento sostenido de la brecha,
 fracción de semillas que "resuelven" (≥ 10 000 pasos) por método, y si el tope 1000 estaba aplastando la cola del AOS como el
-tope 200 aplastó npcp. Reportar la brecha a 600 / 1500 / 3000 / 5000 gens. Comandos en la cabecera de `scripts_slurm_campaign.sh`.
+tope 200 aplastó npcp. Reportar la brecha a 600 / 1500 / 3000 / 5000 gens. Comandos en la cabecera de `scripts_slurm_campaign.sh`. **Relanzada 19:45 en xi con `--max-hidden 512`** tras descubrir el tope
+de 64 ocultas (`docs/notes/hidden-cap.md`); la primera versión (con techo, ~3 h de cómputo) se canceló y borró.
 
 ## Reparto y orden
 

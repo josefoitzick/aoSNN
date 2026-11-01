@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (último estado) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/notes/pause-2026-11-01-night.md` (último estado) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -16,7 +16,7 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (ú
 - `neat-snn/`: nuestra capa NEAT + AOS en C++17 (CMake propio; Box2D 2.3 de pybox2d compilado dentro para `lunar`). 11 operadores, un operador por hijo, selectores
   `static | uniform | pm | ap | ucb | mw | mwctx`. Receta ganadora **`mw_rank_lin` = `--selector mw --credit rank --lineage 3`**.
 
-## Estado (2026-10-31)
+## Estado (2026-11-01)
 
 | entorno | efecto AOS sin estado (`mw_rank_lin` vs `static`, 40 semillas, 600 gens) | veredicto |
 |---|---|---|
@@ -51,8 +51,9 @@ reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 dpole_nv/npcp a 1500 gens las poblaciones AOS llegan al tope hacia la gen 1100–1300 (25/40 y 21/40 campeones en el tope; static 8/40 y
 4/40); en mjidp (Campaña E) ambos brazos están en el tope casi siempre (AOS ~g1300, static ~g2400). No desperdicia hijos (se reintenta
 otro operador) pero congela la topología: los resultados a > 1000 gens son "con techo de 64 ocultas". Nuevo flag `--max-hidden`
-(default 64 para reproducir lo histórico; `config.txt` ahora lo registra). Propuesta: relanzar la Campaña F en xi con
-`--max-hidden 512` y repetir la E con el mismo flag. Resultado provisional de E (19 pares, tope 64): `mjidp_p` empate (A12 0.46–0.57),
+(default 64 para reproducir lo histórico; `config.txt` ahora lo registra). **Hecho 19:37–19:45**: Campaña E relanzada en mullo con `--max-hidden 512` (tmux `mjidp_h512`, `runs_cluster/mjidp_h512/`, fin ~00:30;
+la corrida con techo quedó en `runs_cluster/mjidp/`, 109/160, como registro) y Campaña F relanzada en xi con `--max-hidden 512`
+(`runs_cluster/long10k_dpole` y `long10k_npcp`, 24 simultáneas en los nodos GPU, `config.txt` verificado). Resultado provisional de E (19 pares, tope 64): `mjidp_p` empate (A12 0.46–0.57),
 `mjidp` AOS +22 % (A12 0.62–0.65, p 0.15–0.24): lo contrario de la predicción; esperar los 40 pares.
 
 **2026-11-01 15:45 (mullo)**: `lunar_wind` empate (40 pares a las 16:30, A12 0.47; nota en `campaign-d-lunar.md`). Perfil del entorno que paga
