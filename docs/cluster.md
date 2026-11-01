@@ -69,13 +69,13 @@ git clone https://github.com/josefoitzick/aoSNN ~/aoSNN && cd ~/aoSNN/neat-snn
 bash scripts_cluster_setup.sh                 # MODULES="gcc/13 cmake" bash ... si el cluster usa módulos
 DRY=1 bash scripts_slurm_campaign.sh          # lista las 80 corridas de la Campaña D (lunar)
 # Campaña E (MuJoCo doble péndulo sin velocidades, 2026-11-01; GENS según la sonda de mullo, ver docs/notes/mjidp-port.md):
-OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=3000 bash scripts_slurm_campaign.sh
+OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=5000 MAXCONC=64 bash scripts_slurm_campaign.sh   # xi: 2 nodos x 128 núcleos, partición batch sin límite
 bash scripts_slurm_campaign.sh                # PARTITION=xxx MAXCONC=32 TIME=12:00:00 SBATCH_EXTRA="--account=yyy" si hace falta
 squeue -u $USER ; ls runs_cluster/lunar/*/*/s*/best_genome.txt | wc -l
 # al terminar: ~/neat-venv/bin/python analysis/export_results.py runs_cluster results_cluster  (o python3 con pandas)
 ```
-Relanzar `scripts_slurm_campaign.sh` reanuda (sólo envía lo que no tiene `best_genome.txt`). Con 128 hebras y 4 por corrida,
-`MAXCONC=32`; 80 corridas = 3 tandas. Datos a relevar la primera vez: partición por defecto, límite de tiempo, módulos
+Relanzar `scripts_slurm_campaign.sh` reanuda (sólo envía lo que no tiene `best_genome.txt`). xi tiene 2 nodos de 128 núcleos (partición `batch`, sin límite de tiempo, g++ 11.4, cmake 3.22, sin módulos; CLI11 se instala en
+`~/.local`): con 4 hebras por corrida, `MAXCONC=64`; 160 corridas = 3 tandas. Datos a relevar la primera vez: partición por defecto, límite de tiempo, módulos
 (`module avail gcc cmake`), si los nodos tienen internet (si no, clonar las dependencias en el login: el setup lo hace ahí).
 
 ## Plantilla genérica SLURM (referencia; los scripts de arriba la reemplazan)

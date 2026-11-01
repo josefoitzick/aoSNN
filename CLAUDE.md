@@ -26,8 +26,8 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (ú
 | `popgym_rp4` (RepeatPrevious k = 4) | −0.100 → −0.068 (+0.8 cartas de 47), p = 0.008, A12 0.67 a 600 gens; **a 1500 gens la brecha se cierra: −0.025 → −0.009 (+0.4 cartas), A12 0.55, p = 0.45** (Campaña C) | pequeño y **transitorio** (aceleración temprana, misma asíntota); caso de contraste |
 | `popgym_vocp_l2000` / `_l5000` (VelocityOnlyCartPole; 40 semillas, 600 gens, 2026-11-01) | **el AOS pierde**: 1407 → 1208 (−14 %, A12 0.38, p 0.07) y 1923 → 1582 (−18 %, A12 0.37, p 0.04) | **resultado negativo con signo invertido** (`docs/notes/vocp-and-tuned-control.md`); acota la afirmación |
 | `popgym_npcp1_l1000` control `static_tuned` (tasas fijas = política media del MW; 40 semillas, 1500 gens) | tuned 339 vs static 289 (+50, A12 0.67, p 0.01); mw 359 vs tuned +20 (A12 0.56, p 0.38, n.s.) | en npcp ~70 % de la ganancia es "afinado automático de tasas"; la adaptación temporal suma +20 no significativo (distinto de dpole_nv) |
-| `lunar_wind` (viento de la librería; 40 semillas, 600 gens, resembrado) | **empate** con 28 pares (examen 27 vs 35, A12 0.55, p 0.5; aterrizajes 26 vs 25 %); campeones AOS 25 % más pequeños | LunarLander cerrado: observación completa → empate aunque haya cola pesada |
-| `mjidp_p` (MuJoCo InvertedDoublePendulum-v5 sólo posiciones; `docs/notes/mjidp-port.md`) | puerto validado bit a bit 2026-11-01; sonda static 8 semillas 600 gens: 315–1017 de 9360 (cv 0.39), progreso lineal; `mjidp` completo 352–661 (cv 0.22) | **candidato a tercer entorno** (gemelo de librería de dpole_nv); **Campaña E** en el cluster 2 |
+| `lunar_wind` (viento de la librería; 40 semillas, 600 gens, resembrado) | **empate** (40 pares: examen 25 vs 20, A12 0.47, p 0.70; aterrizajes 24 vs 23 %; entrenamiento 202 vs 198); campeones AOS 25 % más pequeños (p < 0.001) | LunarLander cerrado (`docs/notes/campaign-d-lunar.md`): observación completa → empate aunque haya cola pesada |
+| `mjidp_p` (MuJoCo InvertedDoublePendulum-v5 sólo posiciones; `docs/notes/mjidp-port.md`) | puerto validado bit a bit 2026-11-01; sonda static 20 semillas 3000 gens: media 894 → 1168 → 1404 (g600/1500/3000) de 9360, cv 0.41, curva aún abierta; `mjidp` completo 648 → 812 → 1176 (cv 0.48): la observación completa no lo hace fácil | **candidato a tercer entorno** (gemelo de librería de dpole_nv); **Campaña E** en el cluster 2 |
 | todo lo demás (rl-tools pendulum/acrobot/memory*, cartpole_su, dpole con velocidades, pole2 ≠ 0.05, rp5/6/8, npcp_med, npcp_l1000 n = 10, bsuite, tmaze) | empate o trivial | descartado |
 
 - Control "estático afinado" (Exp. 3b): tasas fijas iguales a la política aprendida NO reproducen la ganancia → la ventaja es
@@ -39,20 +39,20 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (ú
   MW global + ajuste pequeño por contexto. Debe compararse contra `mw_rank_lin`, no contra `static`.
 - Encuadre vigente de la tesis (2026-10-31 noche): **dos entornos con ganancia grande y persistente** (dpole_nv +61 % a 1500 gens,
   npcp σ 0.1 tope 1000 +24 % y creciendo) + **rp4 como análisis de convergencia** (misma asíntota, 2.5× más rápido a −0.1).
-  LunarLander completo = empate (Campaña D), vocp = pierde; candidato vigente a tercer entorno grande: `lunar_wind`
-  (sonda static con cola pesada; comparación de 40 semillas pendiente). AOS con estado como sección de resultado negativo.
+  LunarLander completo y con viento = empate (Campaña D), vocp = pierde; candidato vigente a tercer entorno grande: `mjidp_p`
+  (MuJoCo doble péndulo sin velocidades, Campaña E en el cluster xi). AOS con estado como sección de resultado negativo.
 
 ## Agenda pendiente (en orden)
 
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 
-**2026-11-01 15:45 (mullo)**: `lunar_wind` empate (28 pares; los 80 terminan ~16:30, nota por cerrar). Perfil del entorno que paga
+**2026-11-01 15:45 (mullo)**: `lunar_wind` empate (40 pares a las 16:30, A12 0.47; nota en `campaign-d-lunar.md`). Perfil del entorno que paga
 (`docs/notes/mjidp-port.md`, "Why"): estado oculto difícil + fitness de supervivencia sin tope cercano + progreso estático lento.
 **MuJoCo InvertedDoublePendulum-v5 portado** (`mjidp`, `mjidp_p`; `external/mujoco` no versionado, lo baja `scripts_cluster_setup.sh`),
-validado 12/12 episodios bit a bit. Sonda static larga (20 semillas, 3000 gens, ambos) en tmux `mjidp_long` → `runs_cluster/mjidp_static3k/`.
-**Campaña E para el cluster 2**: `OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=3000`
-(160 corridas, protocolo dpole_nv + `--test-episodes 100`). Predicción preregistrada: `mjidp_p` gana (A12 ≥ 0.65, p < 0.01, brecha
+validado 12/12 episodios bit a bit. Sonda static larga (20 semillas, 3000 gens, ambos) terminada 16:40 → `runs_cluster/mjidp_static3k/`, CSV exportado (996 corridas).
+**Campaña E para el cluster 2**: `OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=5000 MAXCONC=64`
+(160 corridas, xi = 2 nodos × 128 núcleos, protocolo dpole_nv + `--test-episodes 100`). Predicción preregistrada: `mjidp_p` gana (A12 ≥ 0.65, p < 0.01, brecha
 creciente), `mjidp` empata. Comandos en `docs/cluster.md`.
 
 **2026-11-01 12:10 (mullo)**: Campaña D cerrada: **lunar = empate en todo** (40 pares; `docs/notes/campaign-d-lunar.md`). Sondas

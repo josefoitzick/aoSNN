@@ -44,8 +44,12 @@ of simulated time; dt 0.05 and gear 500 make it a fast system). Static, 8 seeds,
 Growth still linear at g600 (be150 467 -> be600 565 for `_p`). Test on 100 unseen initial conditions: 74-184 (memorisation of the
 fixed initial state, same as dpole_nv's protocol). => condition (3) holds (slow sustained progress), the tail is heavier without
 velocities, and full observation does NOT make it easy for the SNN: the controller itself (50 ms rate windows vs a 50 ms
-env step) is the bottleneck. Long static probe (20 seeds, 3000 gens, both envs) launched 15:32 in tmux `mjidp_long`
-(`runs_cluster/mjidp_static3k/`): decides whether the comparison is worth 40 seeds and at what budget.
+env step) is the bottleneck. Long static probe (20 seeds, 3000 gens, both envs, `runs_cluster/mjidp_static3k/`,
+finished 16:40): `mjidp_p` best_ever mean 894 / 1168 / 1404 at g600 / g1500 / g3000 (sd 570, cv 0.41, range 502-2455), `mjidp`
+648 / 812 / 1176 (cv 0.48, range 587-2741). Still rising at g3000 in most seeds (nobody near 9360; best genomes balance ~150
+steps), test on unseen initial states ~150 in both, champions large (73-77 neurons, 285-313 connections), 11 min per run at
+4 threads on a saturated mullo. => all three conditions hold for `mjidp_p`; full observation does not make it easier for the
+SNN, so `mjidp` is a clean control. Campaign E budget set to 5000 gens (curve still open at 3000).
 
 **Why:** the user wants a third large-effect environment from a library, and a replication of dpole_nv in a foreign implementation.
 **How to apply:** `--env mjidp_p --test-episodes 100` (scripts add it via `flags_env`); keep `tests/data/mjidp_traces.txt`

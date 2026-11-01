@@ -92,7 +92,9 @@ Modificadores ortogonales:
 examen de 100 episodios, 40 semillas pareadas, 1000 gens: **empate** en todas las medidas (examen 213 vs 217, aterrizajes 79 vs 81 %,
 entrenamiento 263 vs 264, misma velocidad de convergencia; A12 0.50–0.57). Ambos resuelven la tarea en ~400 gens sin cola pesada.
 Sondas static de la familia -P/-V (`docs/notes/pomdp-family.md`): `lunar_p` demasiado difícil (nadie aprende), `lunar_v` y los
-péndulos sin velocidad con poca dispersión (empates predichos); `lunar_wind` muestra cola pesada y progreso sostenido (candidato).
+péndulos sin velocidad con poca dispersión (empates predichos). **`lunar_wind` a 40 semillas (600 gens, 16:30): también empate**
+(examen 25 vs 20, A12 0.47, p 0.70; aterrizajes 24 vs 23 %); el AOS sólo deja campeones 25 % más pequeños. LunarLander cerrado:
+con observación completa no hay ganancia aunque haya cola pesada. Sucesor: MuJoCo `mjidp_p` (`docs/notes/mjidp-port.md`, Campaña E en xi).
 
 **Noche 2026-10-31 → 2026-11-01 (mullo; `docs/notes/vocp-and-tuned-control.md`)**: `popgym_vocp` (VelocityOnlyCartPole) a 40
 semillas y 600 gens: **el AOS pierde** (tope 2000: 1407 → 1208 pasos, −14 %, A12 0.38, p 0.07; tope 5000: 1923 → 1582, −18 %,

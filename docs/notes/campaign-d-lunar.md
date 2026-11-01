@@ -1,6 +1,6 @@
 ---
 name: campaign-d-lunar
-description: "Campaign D result (mullo, 2026-10-31 20:22 -> 2026-11-01 09:00): LunarLander (8 reseeded episodes/gen + 100-episode test), static vs mw_rank_lin, 40 paired seeds, 1000 gens: TIE on every measure (test mean 213 vs 217, landings 79 vs 81 %, training 263 vs 264, same time-to-threshold). Both solve the task in ~400 gens: no heavy tail, no room. Plus lunar_wind static probe: slow progress, heavy tail (cv 0.52) -> candidate"
+description: "lunar_wind 40-seed comparison = tie too (2026-11-01 16:30); Campaign D result (mullo, 2026-10-31 20:22 -> 2026-11-01 09:00): LunarLander (8 reseeded episodes/gen + 100-episode test), static vs mw_rank_lin, 40 paired seeds, 1000 gens: TIE on every measure (test mean 213 vs 217, landings 79 vs 81 %, training 263 vs 264, same time-to-threshold). Both solve the task in ~400 gens: no heavy tail, no room. Plus lunar_wind static probe: slow progress, heavy tail (cv 0.52) -> candidate"
 metadata:
   type: project
 ---
@@ -31,7 +31,17 @@ no large recurrent estimator to build, no heavy tail.
 paid (dpole_nv, npcp). **Candidate for a 40-seed comparison** (static 21-40 + mw 1-40 = 60 runs, ~50 min each); the library's
 own difficulty knob (`enable_wind=True`), so it stays a library environment. Pre-registered bar as in Campaign D.
 
+**`lunar_wind` comparison (40 paired seeds, 600 gens, `--episodes 8 --reseed --test-episodes 100`; launched 12:51, finished
+16:30 on 2026-11-01, `runs_cluster/lunar_wind/`): TIE.** Test return on 100 unseen episodes static 25.1 vs mw 20.2 (gap -5,
+A12 0.47, Mann-Whitney p 0.70, Wilcoxon p 0.55, mw > static in 19/40); landings 24 % vs 23 % (A12 0.46); training best
+201.5 vs 197.8 (A12 0.49); MA50 of best 94 vs 91; best_ever at g50/150/300: 77/126/158 vs 68/118/153 (A12 0.41-0.46, n.s.).
+The heavy tail is there (test -46 ... +157) but it is seed noise in both arms. The only strong effect is size: AOS champions
+31 vs 42 neurons and 94 vs 145 connections (A12 0.03-0.14, p < 0.001), the opposite of dpole_nv/npcp where the AOS builds
+larger recurrent estimators. Reading: wind raises difficulty but the observation stays complete, so there is no hidden state
+to infer; the AOS only trims destructive mutations and the task does not reward that. Together with `lunar` this closes
+LunarLander: full observation -> tie, with or without a heavy tail. Pre-registered bar (gap >= 40, A12 >= 0.65, p < 0.01) not met.
+
 **Why:** Needed to decide whether LunarLander is the third large-effect environment (it is not, as published) and whether its
 wind variant can be.
-**How to apply:** Report `lunar` as a documented tie that supports the mechanism; run the `lunar_wind` comparison before claiming
-anything about it. Related: [[lunar-protocol]], [[lunar-port]], [[vocp-and-tuned-control]], [[pomdp-family]].
+**How to apply:** Report `lunar` and `lunar_wind` as documented ties that support the mechanism (complete observation -> no gain);
+do not invest more in LunarLander. The successor candidate is MuJoCo `mjidp_p` ([[mjidp-port]]). Related: [[lunar-protocol]], [[lunar-port]], [[vocp-and-tuned-control]], [[pomdp-family]].
