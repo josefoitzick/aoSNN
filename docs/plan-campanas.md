@@ -76,6 +76,16 @@ POPGym (la propia librería avisa que se resuelven sin memoria), Battleship/Mine
   difícil), decirlo antes de interpretar la comparación.
 - **Control** (si lunar gana): `static_tuned` con la política media del MW (`--probs`, condición ya prevista en el script).
 
+## Campaña E (cluster SLURM, 128 hebras): MuJoCo InvertedDoublePendulum sin velocidades (añadido 2026-11-01)
+
+Motivo: `lunar` y `lunar_wind` empatan (observación completa). El perfil donde el AOS paga (estado oculto difícil de inferir +
+supervivencia sin tope cercano + progreso estático lento) lo cumple el gemelo de librería de `dpole_nv`: Gymnasium
+`InvertedDoublePendulum-v5` con la máscara de posiciones de Ni et al. 2022 (`mjidp_p`). Puerto validado bit a bit
+(`docs/notes/mjidp-port.md`). Diseño: `mjidp_p` y `mjidp` (control con observación completa), static vs mw_rank_lin, 40 semillas
+pareadas, 3000 gens (0.1–0.5 s/gen: campaña barata), protocolo dpole_nv (1 episodio fijo por semilla) + examen de 100 condiciones
+iniciales nuevas. Éxito preregistrado: en `mjidp_p` p < 0.01, A12 ≥ 0.65, brecha creciente con las generaciones y cola sólo en el AOS;
+en `mjidp` empate. Reportar la brecha a dos presupuestos (600 y 3000 gens) como en rp4.
+
 ## Reparto y orden
 
 - mullo (sin colas): Campañas A y C, los sondeos (round 5) y **la Campaña D principal (lunar, lanzada 2026-10-31 20:22 en tmux

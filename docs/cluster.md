@@ -29,6 +29,7 @@ sin consultar `uptime`/`htop` antes. El script de campaña lo deja configurable 
 cd ~/aoSNN
 git clone --depth 1 https://github.com/rl-tools/rl-tools snn-simulator/external/rl-tools
 git clone --depth 1 https://github.com/pybox2d/pybox2d neat-snn/external/pybox2d      # Box2D 2.3 para `lunar` (2026-10-31)
+curl -sSL https://github.com/google-deepmind/mujoco/releases/download/3.17.0/mujoco-3.17.0-linux-x86_64.tar.gz | tar xz -C neat-snn/external && mv neat-snn/external/mujoco-3.17.0 neat-snn/external/mujoco   # MuJoCo para `mjidp*` (2026-11-01)
 cd neat-snn && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j32
 python3 -m venv ~/neat-venv && ~/neat-venv/bin/pip install -r analysis/requirements.txt
 ```
@@ -67,6 +68,8 @@ humo), `scripts_slurm_campaign.sh` (enumera corridas pendientes, saltando las te
 git clone https://github.com/josefoitzick/aoSNN ~/aoSNN && cd ~/aoSNN/neat-snn
 bash scripts_cluster_setup.sh                 # MODULES="gcc/13 cmake" bash ... si el cluster usa módulos
 DRY=1 bash scripts_slurm_campaign.sh          # lista las 80 corridas de la Campaña D (lunar)
+# Campaña E (MuJoCo doble péndulo sin velocidades, 2026-11-01; GENS según la sonda de mullo, ver docs/notes/mjidp-port.md):
+OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=3000 bash scripts_slurm_campaign.sh
 bash scripts_slurm_campaign.sh                # PARTITION=xxx MAXCONC=32 TIME=12:00:00 SBATCH_EXTRA="--account=yyy" si hace falta
 squeue -u $USER ; ls runs_cluster/lunar/*/*/s*/best_genome.txt | wc -l
 # al terminar: ~/neat-venv/bin/python analysis/export_results.py runs_cluster results_cluster  (o python3 con pandas)

@@ -60,3 +60,10 @@ thesis figures showing whether the gap keeps opening or saturates.
 **Why:** Plan C asked whether the gap saturates; the answer differs by environment, which is itself a result.
 **How to apply:** Always give the gap at two budgets; use rp4 as the example of a transient effect; dpole_nv/npcp as growing effects.
 Related: [[campaign-a-npcp-long]], [[exp3-findings]], [[round4-survival]].
+
+**Generations to reach a threshold (added from the duplicate note of the VS Code session; median over 40 seeds, censored at 1500):**
+- dpole_nv: to 200 steps static 854 gens (30/40 reach) vs AOS 407 (34/40), A12 0.70, p 0.002; to 300: >1500 (7/40) vs 826 (26/40),
+  A12 0.74, p < 0.001; to 500: >1500 (4/40) vs >1500 (13/40), A12 0.62, p 0.010.
+- rp4: to -0.10 static 744 gens (35/40) vs AOS 300 (36/40), A12 0.71, p 0.001; to -0.05: 1146 (25) vs 870 (29), A12 0.59, p 0.17;
+  to -0.02 and 0.0: no difference (18 vs 19 and 14 vs 14 seeds reach). => rp4 = same asymptote, ~2.5x faster early convergence:
+  the "convergence analysis" environment. Report time-to-threshold curves for every environment.

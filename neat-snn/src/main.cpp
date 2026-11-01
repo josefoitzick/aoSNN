@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
     std::string eval_genome; int eval_episodes = 100; unsigned long eval_seed = 999;
 
     CLI::App app{"NEAT sobre SNN de Izhikevich con selección de operadores"};
-    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_wind")->capture_default_str();
+    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p")->capture_default_str();
     app.add_option("--gens", cfg.generations, "generaciones")->capture_default_str();
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--seed", cfg.seed, "semilla")->capture_default_str();
@@ -70,10 +70,19 @@ int main(int argc, char** argv) {
 
     std::unique_ptr<neat::Environment> env;
     if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
-    else if (env_name == "lunar" || env_name == "lunar_wind") {
-        neat::LunarSpec spec; spec.max_steps = max_steps; spec.wind = env_name == "lunar_wind"; env = neat::makeLunarLander(spec);
+    else if (env_name == "mjidp" || env_name == "mjidp_p") {   // MuJoCo InvertedDoublePendulum-v5 (completo | sólo posiciones)
+        neat::MjIdpSpec spec;
+        spec.pos_only = env_name == "mjidp_p";
+        if (max_steps > 0) spec.max_steps = max_steps;
+        env = neat::makeMjIdp(spec);
     }
-    else if (env_name == "pendulum" || env_name.rfind("memory", 0) == 0 || env_name.rfind("popgym", 0) == 0 || env_name.rfind("bsuite", 0) == 0 || env_name.rfind("tmaze", 0) == 0) env = neat::makeEnvironment(env_name);
+    else if (env_name.rfind("lunar", 0) == 0) {   // lunar | lunar_p | lunar_v, con sufijo opcional _wind
+        neat::LunarSpec spec; spec.max_steps = max_steps;
+        spec.wind = env_name.find("_wind") != std::string::npos;
+        spec.mask = env_name.rfind("lunar_p", 0) == 0 ? 1 : env_name.rfind("lunar_v", 0) == 0 ? 2 : 0;
+        env = neat::makeLunarLander(spec);
+    }
+    else if (env_name.rfind("pendulum", 0) == 0 || env_name.rfind("memory", 0) == 0 || env_name.rfind("popgym", 0) == 0 || env_name.rfind("bsuite", 0) == 0 || env_name.rfind("tmaze", 0) == 0) env = neat::makeEnvironment(env_name);
     else if (env_name.rfind("acrobot", 0) == 0) {
         neat::AcrobotSpec spec;
         spec.velocities = env_name.find("_nv") == std::string::npos;

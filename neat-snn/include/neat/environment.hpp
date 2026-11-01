@@ -73,6 +73,8 @@ std::unique_ptr<Environment> makeAcrobot(const AcrobotSpec& spec);
 
 // Péndulo swing-up de rl-tools (acción continua).
 std::unique_ptr<Environment> makePendulum();
+// POPGym PositionOnlyPendulum (pendulum_p) / NoisyPositionOnlyPendulum (pendulum_np, sigma 0.1): sin velocidad angular.
+std::unique_ptr<Environment> makePendulumPositionOnly(double noise_sigma);
 // Ídem con fitness de supervivencia (pendulum_sb): arranca colgando, fitness = pasos con |θ| < 12°,
 // termina al caer (|θ| > 36°) tras haber llegado arriba; tope max_steps (dt 0.05 s).
 std::unique_ptr<Environment> makePendulumBalance(int max_steps);
@@ -90,8 +92,17 @@ struct LunarSpec {
     int    max_steps = 1000;   // TimeLimit de la librería
     double gravity   = -10.0;
     bool   wind      = false;  // `lunar_wind`: enable_wind=True de la librería (wind_power 15, turbulence_power 1.5)
+    int    mask      = 0;      // 0 = observación completa; 1 = LunarLander-P (x, y, ángulo, patas: sin velocidades);
+                               // 2 = LunarLander-V (ẋ, ẏ, θ̇, patas: sin posiciones). Wrappers de Ni et al. 2022 (pomdp-baselines)
 };
 std::unique_ptr<Environment> makeLunarLander(const LunarSpec& spec);
+
+// Gymnasium InvertedDoublePendulum-v5 (MuJoCo), fitness = retorno de la librería; ver src/env_mjidp.cpp.
+struct MjIdpSpec {
+    int  max_steps = 1000;     // TimeLimit de la librería
+    bool pos_only  = false;    // true = mjidp_p: sólo x, sin/cos de los dos ángulos (sin velocidades ni fuerza de restricción)
+};
+std::unique_ptr<Environment> makeMjIdp(const MjIdpSpec& spec);
 
 std::unique_ptr<Environment> makeEnvironment(const std::string& name);
 

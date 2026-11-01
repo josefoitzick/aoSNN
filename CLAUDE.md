@@ -24,6 +24,10 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (ú
 | `popgym_npcp1_l1000` (NoisyPositionOnlyCartPole σ 0.1, tope 1000; Campaña A, 1500 gens) | 289 → 360 pasos (+24 %), p = 0.001, A12 0.72, 30/40; brecha crece −4 → +70 entre gens 50 y 1500 | **efecto grande**; entorno 2 (`docs/notes/campaign-a-npcp-long.md`). Con tope 200 era +10 pasos: el techo aplastaba la cola |
 | `popgym_npcp2_l1000` (σ 0.2) | 178 → 205 (+15 %), p < 0.001, A12 0.73, 33/40; brecha creciente | confirmación secundaria (misma dirección, tarea más lenta) |
 | `popgym_rp4` (RepeatPrevious k = 4) | −0.100 → −0.068 (+0.8 cartas de 47), p = 0.008, A12 0.67 a 600 gens; **a 1500 gens la brecha se cierra: −0.025 → −0.009 (+0.4 cartas), A12 0.55, p = 0.45** (Campaña C) | pequeño y **transitorio** (aceleración temprana, misma asíntota); caso de contraste |
+| `popgym_vocp_l2000` / `_l5000` (VelocityOnlyCartPole; 40 semillas, 600 gens, 2026-11-01) | **el AOS pierde**: 1407 → 1208 (−14 %, A12 0.38, p 0.07) y 1923 → 1582 (−18 %, A12 0.37, p 0.04) | **resultado negativo con signo invertido** (`docs/notes/vocp-and-tuned-control.md`); acota la afirmación |
+| `popgym_npcp1_l1000` control `static_tuned` (tasas fijas = política media del MW; 40 semillas, 1500 gens) | tuned 339 vs static 289 (+50, A12 0.67, p 0.01); mw 359 vs tuned +20 (A12 0.56, p 0.38, n.s.) | en npcp ~70 % de la ganancia es "afinado automático de tasas"; la adaptación temporal suma +20 no significativo (distinto de dpole_nv) |
+| `lunar_wind` (viento de la librería; 40 semillas, 600 gens, resembrado) | **empate** con 28 pares (examen 27 vs 35, A12 0.55, p 0.5; aterrizajes 26 vs 25 %); campeones AOS 25 % más pequeños | LunarLander cerrado: observación completa → empate aunque haya cola pesada |
+| `mjidp_p` (MuJoCo InvertedDoublePendulum-v5 sólo posiciones; `docs/notes/mjidp-port.md`) | puerto validado bit a bit 2026-11-01; sonda static 8 semillas 600 gens: 315–1017 de 9360 (cv 0.39), progreso lineal; `mjidp` completo 352–661 (cv 0.22) | **candidato a tercer entorno** (gemelo de librería de dpole_nv); **Campaña E** en el cluster 2 |
 | todo lo demás (rl-tools pendulum/acrobot/memory*, cartpole_su, dpole con velocidades, pole2 ≠ 0.05, rp5/6/8, npcp_med, npcp_l1000 n = 10, bsuite, tmaze) | empate o trivial | descartado |
 
 - Control "estático afinado" (Exp. 3b): tasas fijas iguales a la política aprendida NO reproducen la ganancia → la ventaja es
@@ -35,13 +39,42 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (ú
   MW global + ajuste pequeño por contexto. Debe compararse contra `mw_rank_lin`, no contra `static`.
 - Encuadre vigente de la tesis (2026-10-31 noche): **dos entornos con ganancia grande y persistente** (dpole_nv +61 % a 1500 gens,
   npcp σ 0.1 tope 1000 +24 % y creciendo) + **rp4 como análisis de convergencia** (misma asíntota, 2.5× más rápido a −0.1).
-  Candidatos a tercer entorno de ganancia grande: LunarLander (Campaña D, corriendo) y vocp_l2000 (round 5, por comparar). AOS
-  con estado como sección de resultado negativo.
+  LunarLander completo = empate (Campaña D), vocp = pierde; candidato vigente a tercer entorno grande: `lunar_wind`
+  (sonda static con cola pesada; comparación de 40 semillas pendiente). AOS con estado como sección de resultado negativo.
 
 ## Agenda pendiente (en orden)
 
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
+
+**2026-11-01 15:45 (mullo)**: `lunar_wind` empate (28 pares; los 80 terminan ~16:30, nota por cerrar). Perfil del entorno que paga
+(`docs/notes/mjidp-port.md`, "Why"): estado oculto difícil + fitness de supervivencia sin tope cercano + progreso estático lento.
+**MuJoCo InvertedDoublePendulum-v5 portado** (`mjidp`, `mjidp_p`; `external/mujoco` no versionado, lo baja `scripts_cluster_setup.sh`),
+validado 12/12 episodios bit a bit. Sonda static larga (20 semillas, 3000 gens, ambos) en tmux `mjidp_long` → `runs_cluster/mjidp_static3k/`.
+**Campaña E para el cluster 2**: `OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=3000`
+(160 corridas, protocolo dpole_nv + `--test-episodes 100`). Predicción preregistrada: `mjidp_p` gana (A12 ≥ 0.65, p < 0.01, brecha
+creciente), `mjidp` empata. Comandos en `docs/cluster.md`.
+
+**2026-11-01 12:10 (mullo)**: Campaña D cerrada: **lunar = empate en todo** (40 pares; `docs/notes/campaign-d-lunar.md`). Sondas
+POMDP (`docs/notes/pomdp-family.md`): `lunar_p` nadie aprende (−6 de entrenamiento, 1 % aterrizajes); `lunar_v` aprende con poca
+dispersión (cv 0.10); `pendulum_p`/`_np` progreso lento con redes de 9 neuronas y recompensa moldeada → empates predichos; la
+máscara -P sola NO basta: hacen falta estimador grande + fitness de supervivencia con cola pesada + progreso no nulo.
+**`lunar_wind` (static, 20 semillas): cola pesada (cv 0.52, 1…202) y progreso sostenido → candidato a comparación de 40 semillas**
+(60 corridas, ~50 min c/u), pendiente de aprobación del autor.
+
+**2026-11-01 08:40 (mullo)**: lectura del patrón (`docs/notes/pomdp-family.md`, por escribir con los resultados): el AOS gana en los
+entornos "-P" (inferir velocidades exige un estimador recurrente grande: campeones de 50–57 ocultas, el AOS +15–65 % conexiones),
+pierde en "-V" (integrar es fácil, redes de 13 ocultas) y empata con observación completa (lunar, pendulum_sb). Es la familia
+POMDP de Ni et al. 2022 (pomdp-baselines) y de POPGym. **Nuevos entornos**: `lunar_p`, `lunar_v` (máscaras de Ni et al.: índices
+0,1,4,6,7 y 2,3,5,6,7), `pendulum_p`, `pendulum_np` (POPGym PositionOnlyPendulum / Noisy σ 0.1; física rl-tools = Pendulum-v1).
+**Sondas lanzadas 08:40 en tmux `pomdp`**: static, 20 semillas, 600 gens, protocolo resembrado, `runs_cluster/pomdp/`. Regla:
+comparar a 40 semillas sólo donde haya cola pesada y progreso sostenido; predicción preregistrada: lunar_p y pendulum_(n)p ganan,
+lunar_v empata o pierde.
+
+**2026-11-01 07:30 (mullo)**: noche analizada (`docs/notes/vocp-and-tuned-control.md`): vocp el AOS pierde; npcp control afinado
+recupera 50 de 70 pasos; **lunar (Campaña D) empate** (34 pares: test 215 vs 219, aterrizajes 80 vs 81 %, misma velocidad; la SNN
+resuelve la tarea en ~400 gens, sin cola pesada). Sonda lanzada 07:30 en tmux `lunar_wind`: `lunar_wind` static, 20 semillas,
+600 gens, protocolo resembrado (`--episodes 8 --reseed --test-episodes 100`), para ver si con viento hay progreso lento y cola pesada.
 
 **Cierre 2026-10-31 23:15**: corriendo de noche en mullo (tmux) `lunar` (Campaña D, 80 corridas, fin ~07:00), `vocp` (comparación
 vocp_l2000 a 40 semillas, fin ~02:00), `vocp5000` (encadenada: tope 5000 cuando acabe vocp), `npcp_tuned` (control `static_tuned`
@@ -104,6 +137,7 @@ de npcp1_l1000 con la política media del MW, fin ~05:00). Lista de la mañana e
 # Linux (WSL Ubuntu 24.04 probado: g++ 13, cmake 3.28). Dependencias: CLI11 (header-only), rl-tools (header-only), OpenMP.
 git clone --depth 1 https://github.com/rl-tools/rl-tools snn-simulator/external/rl-tools   # no se versiona (7.7 MB)
 git clone --depth 1 https://github.com/pybox2d/pybox2d neat-snn/external/pybox2d            # Box2D 2.3 para `lunar`, no se versiona (4 MB)
+curl -sSL https://github.com/google-deepmind/mujoco/releases/download/3.17.0/mujoco-3.17.0-linux-x86_64.tar.gz | tar xz -C neat-snn/external && mv neat-snn/external/mujoco-3.17.0 neat-snn/external/mujoco   # MuJoCo 3.17 para `mjidp*`, no se versiona (95 MB)
 cd neat-snn && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j16
 ./build/neat_snn --env dpole_nv --pop 150 --gens 600 --seed 1 --selector mw --credit rank --lineage 3 --threads 4 --out runs/x --quiet
 ./build/neat_snn --help

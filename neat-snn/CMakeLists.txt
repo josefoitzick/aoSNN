@@ -33,6 +33,17 @@ add_library(snn_core STATIC
 )
 target_include_directories(snn_core PUBLIC ${SNN_DIR}/include)
 
+# MuJoCo (InvertedDoublePendulum-v5): librería precompilada, no versionada.
+#   curl -sSL https://github.com/google-deepmind/mujoco/releases/download/3.17.0/mujoco-3.17.0-linux-x86_64.tar.gz | tar xz -C external && mv external/mujoco-3.17.0 external/mujoco
+set(MUJOCO_DIR "${CMAKE_SOURCE_DIR}/external/mujoco" CACHE PATH "Raíz de MuJoCo (include/ y lib/)")
+if(NOT EXISTS "${MUJOCO_DIR}/include/mujoco/mujoco.h")
+  message(FATAL_ERROR "Falta ${MUJOCO_DIR}: ver scripts_cluster_setup.sh (tarball mujoco-3.17.0-linux-x86_64)")
+endif()
+add_library(mujoco SHARED IMPORTED)
+file(GLOB MUJOCO_SO "${MUJOCO_DIR}/lib/libmujoco.so.*")
+list(GET MUJOCO_SO 0 MUJOCO_SO)
+set_target_properties(mujoco PROPERTIES IMPORTED_LOCATION "${MUJOCO_SO}" INTERFACE_INCLUDE_DIRECTORIES "${MUJOCO_DIR}/include")
+
 add_library(neat STATIC
     src/genome.cpp
     src/genome_io.cpp
@@ -45,10 +56,14 @@ add_library(neat STATIC
     src/env_popgym.cpp
     src/lunar_sim.cpp
     src/env_lunar.cpp
+    src/mujoco_idp.cpp
+    src/env_mjidp.cpp
     src/population.cpp
 )
 target_include_directories(neat PUBLIC include ${SNN_DIR}/external/rl-tools/include)
-target_link_libraries(neat PUBLIC snn_core box2d OpenMP::OpenMP_CXX)
+target_link_libraries(neat PUBLIC snn_core box2d mujoco OpenMP::OpenMP_CXX)
+target_compile_definitions(neat PRIVATE NEAT_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+set(CMAKE_BUILD_RPATH "${MUJOCO_DIR}/lib")   # el binario encuentra libmujoco.so sin LD_LIBRARY_PATH
 
 add_executable(neat_snn src/main.cpp)
 target_link_libraries(neat_snn PRIVATE neat CLI11::CLI11)
@@ -56,3 +71,7 @@ target_link_libraries(neat_snn PRIVATE neat CLI11::CLI11)
 # Validación de la física de LunarLander contra Gymnasium (trazas en tests/data/, ver tools_lunar_dump_trace.py)
 add_executable(validate_lunar tests/validate_lunar_vs_gym.cpp)
 target_link_libraries(validate_lunar PRIVATE neat)
+
+# Validación de InvertedDoublePendulum-v5 contra Gymnasium/MuJoCo (trazas en tests/data/, ver tools_mjidp_dump_trace.py)
+add_executable(validate_mjidp tests/validate_mjidp_vs_gym.cpp)
+target_link_libraries(validate_mjidp PRIVATE neat)

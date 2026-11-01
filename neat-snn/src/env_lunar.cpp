@@ -17,16 +17,22 @@ namespace {
 class LunarLanderEnv : public Environment {
     LunarSpec spec;
 
-    static std::vector<double> normalize(const std::array<double, 8>& s) {
+    std::vector<double> normalize(const std::array<double, 8>& s) const {
         auto clip = [](double v) { return std::max(-1.0, std::min(1.0, v)); };
-        return { clip(s[0]), clip(s[1] / 1.5), clip(s[2] / 2.0), clip(s[3] / 2.0),
-                 clip(s[4] / (M_PI / 2)), clip(s[5]), s[6], s[7] };
+        std::vector<double> full = { clip(s[0]), clip(s[1] / 1.5), clip(s[2] / 2.0), clip(s[3] / 2.0),
+                                     clip(s[4] / (M_PI / 2)), clip(s[5]), s[6], s[7] };
+        if (spec.mask == 1) return { full[0], full[1], full[4], full[6], full[7] };   // -P: posiciones, ángulo, patas
+        if (spec.mask == 2) return { full[2], full[3], full[5], full[6], full[7] };   // -V: velocidades, patas
+        return full;
     }
 
 public:
     explicit LunarLanderEnv(const LunarSpec& sp) : spec(sp) {}
-    std::string name() const override { return spec.wind ? "lunar_wind" : "lunar"; }
-    int obsDim() const override { return 8; }
+    std::string name() const override {
+        std::string n = spec.mask == 1 ? "lunar_p" : spec.mask == 2 ? "lunar_v" : "lunar";
+        return spec.wind ? n + "_wind" : n;
+    }
+    int obsDim() const override { return spec.mask ? 5 : 8; }
     int numOutputs() const override { return 4; }
     double maxFitness() const override { return 300.0; }        // aterrizaje óptimo ≈ 200–300
     double solvedThreshold() const override { return 200.0; }   // criterio "resuelto" de Gymnasium

@@ -13,6 +13,11 @@ echo "== compilador: $(g++ --version | head -1) ; cmake $(cmake --version | head
 # 1. Dependencias header-only / fuente (no se versionan, ver .gitignore)
 [ -d ../snn-simulator/external/rl-tools/include ] || git clone --depth 1 https://github.com/rl-tools/rl-tools ../snn-simulator/external/rl-tools
 [ -f external/pybox2d/Box2D/Box2D.h ] || git clone --depth 1 https://github.com/pybox2d/pybox2d external/pybox2d
+# MuJoCo 3.17.0 precompilado (InvertedDoublePendulum-v5): sólo include/ y lib/, sin sudo
+if [ ! -f external/mujoco/include/mujoco/mujoco.h ]; then
+  mkdir -p external && curl -sSL https://github.com/google-deepmind/mujoco/releases/download/3.17.0/mujoco-3.17.0-linux-x86_64.tar.gz | tar xz -C external
+  mv external/mujoco-3.17.0 external/mujoco
+fi
 PREFIX_OPT=""
 if ! (echo '#include <CLI/CLI.hpp>' | g++ -std=c++17 -x c++ -fsyntax-only - 2>/dev/null); then
   CLI11_PREFIX=${CLI11_PREFIX:-$HOME/.local}
@@ -33,8 +38,9 @@ cmake --build build -j"${JOBS:-8}" 2>&1 | grep -E "error|Built target neat_snn" 
 # 3. Validación de LunarLander contra Gymnasium (trazas versionadas) y humo
 ./build/validate_lunar tests/data/lunar_traces.txt | tail -1
 ./build/validate_lunar --heuristic 100
+./build/validate_mjidp tests/data/mjidp_traces.txt | tail -1    # debe decir 0 con diferencias (misma libmujoco: bit a bit)
 mkdir -p runs_cluster/smoke
-for env in lunar dpole_nv popgym_npcp2_l1000; do
+for env in lunar dpole_nv popgym_npcp2_l1000 mjidp_p; do
   rm -rf runs_cluster/smoke/$env
   ./build/neat_snn --env $env --episodes 4 --pop 150 --gens 5 --seed 1 --selector mw --credit rank --lineage 3 --threads 4 --out runs_cluster/smoke/$env --quiet \
     && echo "humo $env OK: $(tail -1 runs_cluster/smoke/$env/gen.csv | cut -d, -f1,5)"

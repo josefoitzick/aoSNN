@@ -21,10 +21,15 @@ using RNG = rlt::devices::random::CPU::ENGINE<>;
 using ActionMatrix = rlt::Matrix<rlt::matrix::Specification<T, TI, 1, 1, false>>;
 using ObsMatrix    = rlt::Matrix<rlt::matrix::Specification<T, TI, 1, 3, false>>;
 
+// `pendulum_p`: POPGym PositionOnlyPendulum (obs = cos θ, sin θ; sin θ̇) y `pendulum_np`: NoisyPositionOnlyPendulum
+// (ruido N(0, 0.1) recortado a [-1, 1]). Misma física Pendulum-v1 (rl-tools), 200 pasos, fitness = retorno crudo de Gym
+// (POPGym sólo lo reescala afínmente a [-1, 1]). Familia "-P" de Ni et al. 2022. Convención de uso: --episodes 8 --reseed.
 class PendulumEnv : public Environment {
+    bool position_only; double noise_sigma;
 public:
-    std::string name() const override { return "pendulum"; }
-    int obsDim() const override { return 3; }        // cos θ, sin θ, θ̇/8
+    PendulumEnv(bool pos_only = false, double sigma = 0.0) : position_only(pos_only), noise_sigma(sigma) {}
+    std::string name() const override { return position_only ? (noise_sigma > 0 ? "pendulum_np" : "pendulum_p") : "pendulum"; }
+    int obsDim() const override { return position_only ? 2 : 3; }        // cos θ, sin θ [, θ̇/8]
     int numOutputs() const override { return 2; }    // torque = r0 - r1 ∈ [-1,1]
     double maxFitness() const override { return 0.0; }
     double solvedThreshold() const override { return -200.0; }
@@ -42,12 +47,15 @@ public:
         SnnController ctrl(net, cfg);
         ctrl.reset();
         double total = 0.0;
+        std::mt19937_64 nrng(seed ^ 0xA5A5A5A5ull);
+        std::normal_distribution<double> gauss(0.0, 1.0);
         for (TI step = 0; step < Env::EPISODE_STEP_LIMIT; step++) {
             ObsMatrix obs_mat;
             rlt::rl::environments::pendulum::ObservationFourier<TI> obs_type;
             rlt::observe(device, env, params, state, obs_type, obs_mat, rng);
-            std::vector<double> obs = { rlt::get(obs_mat, 0, 0), rlt::get(obs_mat, 0, 1),
-                                        rlt::get(obs_mat, 0, 2) / 8.0 };
+            std::vector<double> obs = { rlt::get(obs_mat, 0, 0), rlt::get(obs_mat, 0, 1) };
+            if (!position_only) obs.push_back(rlt::get(obs_mat, 0, 2) / 8.0);
+            if (noise_sigma > 0) for (auto& v : obs) v = std::max(-1.0, std::min(1.0, v + noise_sigma * gauss(nrng)));
             auto rates = ctrl.act(obs);
             ActionMatrix action;
             rlt::set(action, 0, 0, rates[0] - rates[1]);
@@ -117,6 +125,7 @@ public:
 } // namespace
 
 std::unique_ptr<Environment> makePendulum() { return std::make_unique<PendulumEnv>(); }
+std::unique_ptr<Environment> makePendulumPositionOnly(double noise_sigma) { return std::make_unique<PendulumEnv>(true, noise_sigma); }
 std::unique_ptr<Environment> makePendulumBalance(int max_steps) { return std::make_unique<PendulumBalanceEnv>(max_steps); }
 
 // Entorno `memory` de rl-tools (include/rl_tools/rl/environments/memory): tarea de conteo con memoria.
@@ -194,6 +203,8 @@ std::unique_ptr<Environment> makeMemory(const std::string& name) {
 
 std::unique_ptr<Environment> makeEnvironment(const std::string& name) {
     if (name == "pendulum")    return makePendulum();
+    if (name == "pendulum_p")  return makePendulumPositionOnly(0.0);
+    if (name == "pendulum_np") return makePendulumPositionOnly(0.1);
     if (name.rfind("memory", 0) == 0) return makeMemory(name);
     if (name.rfind("popgym", 0) == 0) return makePopGym(name);
     if (name.rfind("bsuite", 0) == 0) return makeBsuite(name);

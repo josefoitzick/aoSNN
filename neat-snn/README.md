@@ -14,7 +14,8 @@ cmake --build build -j16
 ./build/neat_snn --help
 ```
 
-Requiere `libcli11-dev` (apt) y `../snn-simulator/external/rl-tools` (clonado).
+Requiere `libcli11-dev` (apt), `../snn-simulator/external/rl-tools` (clonado), `external/pybox2d` (Box2D 2.3 para `lunar`) y
+`external/mujoco` (tarball oficial `mujoco-3.17.0-linux-x86_64` para `mjidp*`; `scripts_cluster_setup.sh` descarga ambos).
 
 ## Diseño
 
@@ -87,15 +88,23 @@ Modificadores ortogonales:
 
 ## Resultados hasta ahora
 
+**Campaña D, LunarLander (mullo, 2026-11-01; `docs/notes/campaign-d-lunar.md`)**: `lunar` con 8 episodios nuevos por generación y
+examen de 100 episodios, 40 semillas pareadas, 1000 gens: **empate** en todas las medidas (examen 213 vs 217, aterrizajes 79 vs 81 %,
+entrenamiento 263 vs 264, misma velocidad de convergencia; A12 0.50–0.57). Ambos resuelven la tarea en ~400 gens sin cola pesada.
+Sondas static de la familia -P/-V (`docs/notes/pomdp-family.md`): `lunar_p` demasiado difícil (nadie aprende), `lunar_v` y los
+péndulos sin velocidad con poca dispersión (empates predichos); `lunar_wind` muestra cola pesada y progreso sostenido (candidato).
+
+**Noche 2026-10-31 → 2026-11-01 (mullo; `docs/notes/vocp-and-tuned-control.md`)**: `popgym_vocp` (VelocityOnlyCartPole) a 40
+semillas y 600 gens: **el AOS pierde** (tope 2000: 1407 → 1208 pasos, −14 %, A12 0.38, p 0.07; tope 5000: 1923 → 1582, −18 %,
+A12 0.37, p 0.04): primer entorno con signo invertido; hipótesis: el crédito por rango premia operadores estructurales y
+engorda redes que aquí no lo necesitan. Control `static_tuned` en `popgym_npcp1_l1000` (1500 gens): tasas fijas iguales a la
+política media del MW dan 339 vs 289 de static (+50, A12 0.67, p 0.01); el MW suma +20 sobre ellas (A12 0.56, p 0.38, n.s.):
+en npcp la mayor parte de la ganancia es afinado automático de tasas, a diferencia de dpole_nv (Exp. 3b).
+
 **Campaña A (mullo, 2026-10-31; `docs/notes/campaign-a-npcp-long.md`)**: `popgym_npcp1_l1000` (σ 0.1, tope 1000), 1500 gens,
 40 semillas pareadas: static 289 ± 54 vs mw_rank_lin 360 ± 96 pasos (**+70, +24 %**), A12 0.72, Mann-Whitney p = 0.0009,
 AOS mejor en 30/40; la brecha crece linealmente (+17 a g150 → +70 a g1500). σ 0.2: 178 → 205 (+15 %), A12 0.73, p = 0.0004.
 Con el tope 200 de la librería el mismo entorno daba sólo +8 pasos: el tope ocultaba el efecto. **Segundo entorno confirmado.**
-
-**Campaña C (mullo, 2026-10-31; `docs/notes/campaign-c-long.md`)**, 1500 gens, 40 semillas pareadas: `dpole_nv` static 272 ± 150
-vs mw_rank_lin 437 ± 240 pasos (**+165, +61 %**), A12 0.72, p = 0.0009; la brecha sigue creciendo (+114 a g600 → +165 a g1500);
-semillas > 500 pasos 4 vs 13. `popgym_rp4`: empate final (−0.025 vs −0.009, A12 0.55, p = 0.45) pero el AOS alcanza −0.1 en 300
-gens frente a 744 (A12 0.71, p = 0.001): **ventaja de velocidad de convergencia con la misma asíntota**.
 
 **Campaña C, corridas largas (mullo, 2026-10-31; `docs/notes/campaign-c-long-runs.md`, figura `results/figs/gap_vs_gens.png`,
 script `analysis/long_curves.py`)**: `dpole_nv` y `popgym_rp4` a **1500 gens**, 40 semillas pareadas. `dpole_nv`: static 272 vs
@@ -262,6 +271,8 @@ episodios fijos (`src/genome_io.cpp`).
 | `acrobot_bal`, `acrobot_bal_nv` | ídem | equilibrio invertido (pasos hasta caer); con dt 0.2 cae en 7 pasos, descartado |
 | `lunar` | x, y/1.5, ẋ/2, ẏ/2, θ/(π/2), θ̇, 2 contactos de patas (8) | Gymnasium `LunarLander-v3` discreto (Box2D): puerto C++ sobre la misma fuente Box2D 2.3 de pybox2d (`external/pybox2d`, no versionada), validado paso a paso contra la librería (`tests/validate_lunar_vs_gym.cpp`, `docs/notes/lunar-port.md`). 4 acciones = argmax de 4 salidas; fitness = retorno de la librería (aterrizar +100, chocar −100, shaping, combustible), tope 1000. Con 4 episodios fijos se satura en 40–80 gens (≈ 270) y los genomas memorizan los terrenos (1–40 % de aterrizajes en episodios nuevos, `--eval-genome`): usar más episodios. **Campaña D** (cluster SLURM) |
 | `lunar_wind` | ídem | `LunarLander-v3` con `enable_wind=True` de la librería (viento lateral 15 + turbulencia 1.5 mientras no toca el suelo): el heurístico de la librería baja de media 232 / 92 % aterrizajes a 100 / 51 %. Validado igual que `lunar` |
+| `mjidp` | x, sin θ1, sin θ2, cos θ1, cos θ2, q̇/10 (3), fuerza de restricción/10 (9) | Gymnasium `InvertedDoublePendulum-v5` (MuJoCo 3.17, `external/mujoco` no versionado, XML de la librería en `data/mujoco/`): termina cuando la punta baja de 1 m, tope 1000, acción continua = r0 − r1 (gear 500); fitness = retorno de la librería (≈ 9.36 por paso en pie, máx ≈ 9360, resuelto 9100). Validado bit a bit contra la librería (`tests/validate_mjidp_vs_gym.cpp`, `docs/notes/mjidp-port.md`) |
+| `mjidp_p` | x, sin/cos de los dos ángulos (5) | ídem sin velocidades ni fuerza de restricción (máscara -P de Ni et al. 2022): **gemelo de librería de `dpole_nv`**. Protocolo de dpole_nv (1 episodio fijo por semilla) + `--test-episodes 100` |
 | `cartpole_su`, `cartpole_su_nv` | cos/sin θ (+ velocidades) | swing-up del carro-péndulo, fitness con forma en [0,100]; fallo sólo por \|x\| > 2.4 |
 | `dpole_nv_n<d>`, `dpole_nv_g<F>`, `dpole_nv_a<d>` | x, θ1, θ2 | **ronda 4b**: dpole_nv + segunda habilidad: ruido N(0, d/10) en la observación normalizada (`_n1`, `_n2`), ráfagas de ±F N al carro (P 0.02/paso, 0.2 s; `_g5`), ruido N(0, d/10·10 N) en la acción (`_a1`). Combinables (`dpole_nv_n1_g5`). `dpole_nv` sin sufijo queda bit a bit igual |
 | `pendulum_sb` | cos θ, sin θ, θ̇ | **ronda 4**: mismo péndulo de rl-tools con fitness de **supervivencia**: arranca colgando, fitness = pasos con \|θ\| < 12°, termina al caer (> 36°) tras subir; tope `--max-steps` (1000). Dos habilidades en serie (subir, sostener) |

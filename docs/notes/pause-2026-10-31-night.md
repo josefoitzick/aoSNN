@@ -7,7 +7,7 @@ metadata:
 
 **Concluded today (all documented):** Campaign A -> `popgym_npcp1_l1000` is environment 2 (+70 steps, +24 %, A12 0.72,
 p 0.0009, gap growing; `campaign-a-npcp-long.md`). Campaign C -> dpole_nv +165 steps (+61 %) at 1500 gens, still diverging;
-rp4 = same asymptote, 2.5x faster to -0.1 -> the "convergence analysis" environment (`campaign-c-long.md`). LunarLander ported
+rp4 = same asymptote, 2.5x faster to -0.1 -> the "convergence analysis" environment (`campaign-c-long-runs.md`). LunarLander ported
 and validated step-by-step vs Gymnasium, protocol fixed to 8 reseeded episodes + 100-episode test (`lunar-port.md`,
 `lunar-protocol.md`). Mechanism re-read: AOS cuts destructive `perturb_w` and re-raises it in bursts (`round4-survival.md`).
 Round 5: vocp_l2000 heavy-tailed candidate, bandit discarded.
@@ -27,4 +27,4 @@ analysis; (5) npcp static_tuned vs static vs mw; (6) update README/CLAUDE.md/not
 (`scripts_cluster_setup.sh`, `scripts_slurm_campaign.sh`) remain for the lunar 16-fixed-episode second protocol.
 
 **Why:** User closed the session at ~23:15 with jobs running; this is the hand-off.
-**How to apply:** Start the next session with this note. Related: [[campaign-a-npcp-long]], [[campaign-c-long]], [[lunar-protocol]].
+**How to apply:** Start the next session with this note. Related: [[campaign-a-npcp-long]], [[campaign-c-long-runs]], [[lunar-protocol]].

@@ -8,6 +8,8 @@
 #   cd ~/aoSNN/neat-snn && bash scripts_slurm_campaign.sh                      # defaults = Campaña D
 #   DRY=1 bash scripts_slurm_campaign.sh                                       # sólo lista lo pendiente
 #   LUNAR_FLAGS="--episodes 16 --test-episodes 100" OUT=runs_cluster/lunar_e16 bash scripts_slurm_campaign.sh   # protocolo B
+# Campaña E (MuJoCo InvertedDoublePendulum sin velocidades, 2026-11-01; docs/notes/mjidp-port.md): 160 corridas, ~0.1-0.5 s/gen
+#   OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=3000 bash scripts_slurm_campaign.sh
 # Variables: OUT (runs_cluster/lunar), ENVS (lunar), CONDS (static mw_rank_lin), NSEEDS (40), GENS (1000),
 #   CPUS (4 hebras por corrida), TIME (12:00:00; lunar con 8 episodios tarda ~7 s/gen a 8 hilos en mullo saturado -> 1000 gens ≈ 2-4 h), PARTITION (vacío = la del cluster por defecto), MAXCONC (32 =
 #   corridas simultáneas del array; 128 hebras / 4), EXTRA (flags adicionales), SBATCH_EXTRA (p.ej. "--account=x").
@@ -41,6 +43,7 @@ flags_env() {   # flags fijos por entorno (idénticos a los scripts de mullo)
     popgym_rp*|popgym_bandit*)   echo "--episodes 8" ;;
     popgym_npcp*|popgym_vocp*)   echo "--episodes 4" ;;
     lunar*)                      echo "$LUNAR_FLAGS" ;;
+    mjidp*)                      echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
     *) echo "" ;;
   esac
 }
