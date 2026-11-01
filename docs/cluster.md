@@ -28,6 +28,7 @@ sin consultar `uptime`/`htop` antes. El script de campaña lo deja configurable 
 ```bash
 cd ~/aoSNN
 git clone --depth 1 https://github.com/rl-tools/rl-tools snn-simulator/external/rl-tools
+git clone --depth 1 https://github.com/pybox2d/pybox2d neat-snn/external/pybox2d      # Box2D 2.3 para `lunar` (2026-10-31)
 cd neat-snn && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j32
 python3 -m venv ~/neat-venv && ~/neat-venv/bin/pip install -r analysis/requirements.txt
 ```
@@ -35,7 +36,7 @@ python3 -m venv ~/neat-venv && ~/neat-venv/bin/pip install -r analysis/requireme
 Smoke test (5 gens, pob. 150, `mw_rank_lin`, 4 hilos): `dpole_nv`, `popgym_npcp --episodes 8`, `popgym_rp4 --episodes 8`
 (encuentra `data/popgym/`), `popgym_npcp1_l1000` y `popgym_npcp1_l2000 --episodes 4`: todos OK.
 
-### Lanzar una campaña
+### Lanzar una campaña (Campaña A de `docs/plan-campanas.md`)
 
 ```bash
 cd ~/aoSNN/neat-snn
@@ -53,21 +54,39 @@ Al terminar: `~/neat-venv/bin/python analysis/export_results.py runs_cluster res
 Corrida de medición `popgym_npcp1_l2000 --episodes 4`, pob. 150, `mw_rank_lin`, 4 hilos: **300 gens en 2 min 57 s**
 (≈ 0.6 s/gen con fitness medio ≈ 120 pasos; mejor 239), RSS 4.6 MB, ~3 MB de salida. El costo por generación escala con la
 duración media de los episodios: si la población llega a ~1000 pasos de media, ~5 s/gen. Estimación por corrida de 1500 gens:
-**0.5–2 h** (l2000 más cara que l1000). Campaña completa (320 corridas, `JOBS=40`): 8 tandas, **~8–16 h** de pared;
+**0.5–2 h** (l2000 más cara que l1000). Campaña A completa (240 corridas, `JOBS=40`): 6 tandas, **~6–12 h** de pared;
 disco total < 10 GB; RAM despreciable.
 
-## Plantilla genérica SLURM (para el segundo cluster, si tiene colas)
+## Cluster 2 (SLURM, 128 hebras) — sólo ejecución, el desarrollo se hace en mullo/PC
+
+Scripts listos en `neat-snn/` (2026-10-31): `scripts_cluster_setup.sh` (dependencias + compilación + validación de lunar +
+humo), `scripts_slurm_campaign.sh` (enumera corridas pendientes, saltando las terminadas, y envía UN job array) y
+`scripts_slurm_job.sh` (elemento del array). Salida `runs_cluster/<campaña>/<env>/<cond>/s<seed>/`, igual que en mullo.
+
+```bash
+git clone https://github.com/josefoitzick/aoSNN ~/aoSNN && cd ~/aoSNN/neat-snn
+bash scripts_cluster_setup.sh                 # MODULES="gcc/13 cmake" bash ... si el cluster usa módulos
+DRY=1 bash scripts_slurm_campaign.sh          # lista las 80 corridas de la Campaña D (lunar)
+bash scripts_slurm_campaign.sh                # PARTITION=xxx MAXCONC=32 TIME=12:00:00 SBATCH_EXTRA="--account=yyy" si hace falta
+squeue -u $USER ; ls runs_cluster/lunar/*/*/s*/best_genome.txt | wc -l
+# al terminar: ~/neat-venv/bin/python analysis/export_results.py runs_cluster results_cluster  (o python3 con pandas)
+```
+Relanzar `scripts_slurm_campaign.sh` reanuda (sólo envía lo que no tiene `best_genome.txt`). Con 128 hebras y 4 por corrida,
+`MAXCONC=32`; 80 corridas = 3 tandas. Datos a relevar la primera vez: partición por defecto, límite de tiempo, módulos
+(`module avail gcc cmake`), si los nodos tienen internet (si no, clonar las dependencias en el login: el setup lo hace ahí).
+
+## Plantilla genérica SLURM (referencia; los scripts de arriba la reemplazan)
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=neat_aos
-#SBATCH --array=0-319            # 4 entornos x 2 condiciones x 40 semillas
+#SBATCH --array=0-239            # 3 entornos x 2 condiciones x 40 semillas
 #SBATCH --cpus-per-task=4
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%A_%a.out
 ROOT=${ROOT:-$HOME/aoSNN/neat-snn}
 cd $ROOT
-ENVS=(popgym_npcp1_l1000 popgym_npcp1_l2000 popgym_npcp2_l1000 popgym_npcp2_l2000)
+ENVS=(popgym_npcp1_l1000 popgym_npcp1_l2000 popgym_npcp2_l1000)
 CONDS=("static|--selector static" "mw_rank_lin|--selector mw --credit rank --lineage 3")
 NSEEDS=40
 i=$SLURM_ARRAY_TASK_ID

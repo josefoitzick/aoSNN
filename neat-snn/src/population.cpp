@@ -19,6 +19,9 @@ uint64_t mixSeed(uint64_t a, uint64_t b, uint64_t c) {
     return h;
 }
 
+} // namespace
+
+// Nombres cortos de los tipos de Izhikevich (best_genome.txt); el inverso está en genome_io.cpp.
 const char* typeName(NeuronType t) {
     static const char* names[] = {
         "RS","FS","IB","CH","LTS","RZ","TONIC_SPIKING","PHASIC_SPIKING","TONIC_BURSTING",
@@ -27,8 +30,6 @@ const char* typeName(NeuronType t) {
         "ACCOMMODATION","IIS","IIB" };
     return names[static_cast<int>(t)];
 }
-
-} // namespace
 
 // ---------------------------------------------------------------- ctor
 
@@ -101,6 +102,7 @@ void Population::run() {
         logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - tg).count());
     }
     writeBestGenome();
+    if (cfg.test_episodes > 0) testGeneralization();
     if (cfg.verbose)
         std::cout << "Fin. Mejor: " << best_ever.summary() << "  (evaluaciones: " << evaluations
                   << ", resuelto en gen " << solved_gen << ")\n";
@@ -431,6 +433,29 @@ void Population::writeBestGenome() const {
     for (const auto& c : best_ever.connections)
         f << "  " << c.innov << " " << c.pre << "->" << c.post << " " << c.magnitude
           << (c.excitatory ? " exc " : " inh ") << (c.enabled ? "on" : "off") << "\n";
+}
+
+// Generalización: el mejor genoma de la corrida sobre cfg.test_episodes episodios con semillas nunca usadas en el
+// entrenamiento (mixSeed con un marcador fijo). Útil cuando las condiciones del episodio son aleatorias (lunar, npcp):
+// el fitness de entrenamiento con pocos episodios fijos puede ser memorización.
+void Population::testGeneralization() {
+    const int n = cfg.test_episodes;
+    std::vector<double> r(n);
+    #pragma omp parallel for schedule(dynamic)
+    for (int e = 0; e < n; e++) {
+        Network net = buildNetwork(best_ever, cfg);
+        r[e] = env->evaluate(net, cfg, mixSeed(cfg.seed, 777777u, 1000u + e), nullptr);
+    }
+    std::vector<double> sorted(r); std::sort(sorted.begin(), sorted.end());
+    double mean = 0; for (double v : r) mean += v; mean /= n;
+    int above = 0; for (double v : r) if (v >= env->solvedThreshold()) above++;
+    std::ofstream f(cfg.out_dir + "/generalization.txt");
+    f << "train_fitness=" << best_ever.fitness << "\ntest_episodes=" << n << "\ntest_mean=" << mean
+      << "\ntest_median=" << sorted[n / 2] << "\ntest_min=" << sorted.front() << "\ntest_max=" << sorted.back()
+      << "\ntest_solved_fraction=" << static_cast<double>(above) / n << "\n";
+    if (cfg.verbose)
+        std::cout << "Generalización del mejor (" << n << " episodios nuevos): media " << mean << " mediana " << sorted[n / 2]
+                  << " min " << sorted.front() << " max " << sorted.back() << " (entrenamiento " << best_ever.fitness << ")\n";
 }
 
 } // namespace neat

@@ -54,6 +54,12 @@ struct CartPoleSpec {
     int    max_steps   = 1000;
     bool   swingup     = false;
     double pole2_half  = 0.05;   // media longitud del 2º poste (0.05 clásico; 0.1 = variante difícil de Wieland)  // péndulo simple que arranca colgando; fitness = 100 * media_t r(cos θ), r = 0.2(1+c) si c<0, 0.2+0.8c si c>=0
+    bool   balance     = false;  // con swingup: fitness de SUPERVIVENCIA = pasos con |θ| < 12°; tras alcanzar la vertical, el
+                                 // episodio termina si |θ| > 36° (cartpole_sb, cartpole_sb_nv). Ronda 4 (docs/notes/round4-survival.md)
+    // Ronda 4b: segunda habilidad sobre el equilibrio (sufijos del nombre, p.ej. dpole_nv_n1, dpole_nv_g5, dpole_nv_a1)
+    double obs_noise   = 0.0;    // _n<d>: ruido N(0, d/10) sumado a cada observación normalizada (como popgym_npcp)
+    double gust_force  = 0.0;    // _g<F>: ráfagas de ±F N al carro, prob. 0.02 por paso, duración 10 pasos (0.2 s)
+    double act_noise   = 0.0;    // _a<d>: ruido N(0, d/10 · FORCE_MAG) sumado a la fuerza
 };
 std::unique_ptr<Environment> makeCartPole(const CartPoleSpec& spec);
 
@@ -67,6 +73,9 @@ std::unique_ptr<Environment> makeAcrobot(const AcrobotSpec& spec);
 
 // Péndulo swing-up de rl-tools (acción continua).
 std::unique_ptr<Environment> makePendulum();
+// Ídem con fitness de supervivencia (pendulum_sb): arranca colgando, fitness = pasos con |θ| < 12°,
+// termina al caer (|θ| > 36°) tras haber llegado arriba; tope max_steps (dt 0.05 s).
+std::unique_ptr<Environment> makePendulumBalance(int max_steps);
 
 // Tarea de memoria/conteo de rl-tools: memory (horizonte 10, 20 pasos), memory_long (10, 60).
 std::unique_ptr<Environment> makeMemory(const std::string& name);
@@ -75,6 +84,14 @@ std::unique_ptr<Environment> makeMemory(const std::string& name);
 std::unique_ptr<Environment> makePopGym(const std::string& name);
 std::unique_ptr<Environment> makeBsuite(const std::string& name);
 std::unique_ptr<Environment> makeTMaze(const std::string& name);    // tmaze<N>   // bsuite_mem<L>[b<B>]
+
+// Gymnasium LunarLander-v3 discreto (Box2D), fitness = retorno de la librería; ver src/env_lunar.cpp.
+struct LunarSpec {
+    int    max_steps = 1000;   // TimeLimit de la librería
+    double gravity   = -10.0;
+    bool   wind      = false;  // `lunar_wind`: enable_wind=True de la librería (wind_power 15, turbulence_power 1.5)
+};
+std::unique_ptr<Environment> makeLunarLander(const LunarSpec& spec);
 
 std::unique_ptr<Environment> makeEnvironment(const std::string& name);
 

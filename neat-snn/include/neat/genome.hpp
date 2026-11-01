@@ -85,6 +85,11 @@ Genome makeMinimalGenome(int n_inputs, int n_outputs, InnovationTracker& tracker
 // Fenotipo: red fresca construida desde el genoma.
 Network buildNetwork(const Genome& g, const Config& cfg);
 
+// Lee un best_genome.txt escrito por Population::writeBestGenome (src/genome_io.cpp).
+Genome readGenomeText(const std::string& path);
+const char* typeName(NeuronType t);              // population.cpp
+NeuronType  typeFromName(const std::string& n);  // genome_io.cpp
+
 // Distancia de compatibilidad (especiación).
 double compatibility(const Genome& a, const Genome& b, const Config& cfg);
 

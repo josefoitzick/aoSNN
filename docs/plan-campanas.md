@@ -15,6 +15,9 @@ CPUs de la tarea. Al terminar cada una: `python analysis/export_results.py runs_
 - **Éxito**: brecha de decenas de pasos sobre cientos (orden del 20 % o más), p < 0.01, A12 ≥ 0.65, y brecha creciente con las
   generaciones. Si queda en ~+20 pasos a 1500 gens, se acepta como efecto pequeño y se cierra.
 - **Si gana**: terna = dpole_nv (grande) + npcp largo (grande) + rp4 (contraste pequeño).
+- **RESULTADO (2026-10-31, 40 semillas, 1500 gens; `docs/notes/campaign-a-npcp-long.md`)**: σ 0.1 tope 1000: 289 → 360 pasos
+  (+70, +24 %), A12 0.72, p = 0.0009, 30/40, brecha +17 → +70 creciendo linealmente; σ 0.2: +27 (+15 %), A12 0.73, p = 0.0004.
+  **Criterio cumplido: npcp es el entorno 2.** Tope 2000 idéntico a 1000 (nadie pasa de 1000 pasos).
 
 ## Campaña B: AOS con estado, segunda vuelta (código nuevo, se escribe en el PC y se sube al repo)
 
@@ -33,10 +36,51 @@ individuo cuando la ganancia demostrada (Exp. 3b) es temporal.
 
 - `dpole_nv` y `popgym_rp4`, `static` vs `mw_rank_lin`, 1500 gens, 40 semillas. Objetivo: figuras de la tesis que muestren si la
   brecha sigue abriéndose o se satura. 160 tareas.
+- **RESULTADO (2026-10-31; `docs/notes/campaign-c-long.md`)**: dpole_nv 272 → 437 pasos (+61 %), A12 0.72, p = 0.0009, brecha
+  creciente hasta 1500 gens. rp4: empate final (A12 0.55) pero 2.5× más rápido en llegar a −0.1 (300 vs 744 gens, p = 0.001):
+  rp4 pasa a ser el entorno de **análisis de convergencia**, no de ganancia final.
+
+## Búsqueda de entornos (rondas 4–5, añadido 2026-10-31 en mullo)
+
+Criterio del autor: los entornos de la terna salen de **librerías** (POPGym, rl-tools, bsuite) o del benchmark canónico de NEAT;
+variantes propias de un entorno que ya funciona sólo valen como ablación del mecanismo, nunca como entorno nuevo.
+Hipótesis guía (`docs/notes/round4-survival.md`): el AOS sin estado paga con fitness de supervivencia sin techo (cola pesada) **y**
+relevo de ranking; cola pesada sola no basta (`pendulum_sb`: predicho empate, confirmado con 40 semillas).
+Protocolo barato en mullo: sólo `static` 20 semillas × 600 gens → varianza entre semillas + `analysis/rankdiag.py` → comparación
+a 40 semillas sólo si hay cola pesada y relevo (o como prueba explícita de la predicción). Candidatos en curso: POPGym
+`VelocityOnlyCartPole` tope largo (`popgym_vocp_l2000`) y `MultiarmedBandit` (`popgym_bandit`). Descartados con motivo: laberintos
+POPGym (la propia librería avisa que se resuelven sin memoria), Battleship/MineSweeper (acciones 64-way), rl-tools (agotado), bsuite/T-maze (triviales).
+
+## Campaña D (cluster SLURM, 128 hebras): LunarLander, el candidato a tercer entorno de efecto grande
+
+- **Por qué** (2026-10-31, tras releer el mecanismo en `docs/notes/round4-survival.md`): el AOS gana donde recorta el operador
+  destructivo `perturb_w` (0.5 → 0.12–0.24 de media) y lo vuelve a subir a ráfagas; eso exige progreso lento con cola pesada
+  entre semillas. Lista revisada de candidatos de librería: **LunarLander** (Gymnasium Box2D; el episodio termina al chocar,
+  recompensa con saltos discretos aterrizar +100 / chocar −100 → dos habilidades en serie; cola pesada conocida con NEAT) es
+  el único con posibilidad real de efecto grande; **BipedalWalker** segundo, sólo si Box2D ya está y lunar muestra cola pesada;
+  acrobot con recompensa dispersa = sondeo barato de expectativa baja (techo físico ~65 pasos); MountainCar descartado
+  (política reactiva trivial con velocidad observada); bsuite cartpole_swingup descartado (misma fuerza ±10 N que nunca
+  levantó el polo en `cartpole_su`); HigherLower = pequeño como rp4; rp5/rp6 sólo como robustez de rp4.
+- **Entorno**: `lunar` (`src/env_lunar.cpp`, física `src/lunar_sim.cpp` sobre la misma fuente Box2D 2.3 de pybox2d), validado
+  paso a paso contra Gymnasium (`docs/notes/lunar-port.md`: 12/12 episodios idénticos hasta redondeo float32). Fitness =
+  retorno de la librería, `--episodes 4`, tope 1000 pasos.
+- **Protocolo de fitness (decidido tras las sondas, `docs/notes/lunar-protocol.md`)**: con 4 episodios fijos la tarea se satura
+  en 40 gens y las redes memorizan los terrenos (1–40 % de aterrizajes en episodios nuevos). Principal: `--episodes 8 --reseed
+  --test-episodes 100` (8 episodios nuevos por generación + examen final de 100 episodios no vistos). Secundaria, crédito
+  limpio: `--episodes 16 --test-episodes 100` (`OUT=runs_cluster/lunar_e16`). `lunar_wind` queda de reserva (static se estanca < 100).
+- **Condiciones**: `static` vs `mw_rank_lin`, 40 semillas pareadas, 1000 gens, 4 CPUs por corrida = 80 tareas en un job array
+  (`scripts_slurm_campaign.sh`, static primero para poder correr `analysis/rankdiag.py` y mirar la varianza entre semillas antes
+  de que termine el array). Costo medido en mullo: 0.6–0.8 s/gen con episodios cortos; crece con la duración de los episodios.
+- **Éxito preregistrado**: n = 40, p < 0.01, A12 ≥ 0.65, brecha media ≥ 40 puntos de retorno **tanto en la fitness de
+  entrenamiento como en el examen de generalización** (`generalization.txt`), y fracción de semillas que aterrizan (≥ 200). Si `static` ya aterriza en casi todas las semillas a 300 gens (fácil) o en ninguna a 1000 (muy
+  difícil), decirlo antes de interpretar la comparación.
+- **Control** (si lunar gana): `static_tuned` con la política media del MW (`--probs`, condición ya prevista en el script).
 
 ## Reparto y orden
 
-- Cluster 1: Campaña A (primero) y luego C. Cluster 2: Campaña B cuando el código esté en el repo; mientras tanto C.
+- mullo (sin colas): Campañas A y C, los sondeos (round 5) y **la Campaña D principal (lunar, lanzada 2026-10-31 20:22 en tmux
+  `lunar`)**. Cluster 2 (SLURM, 128 hebras, sólo ejecución): segunda tanda de lunar (16 episodios fijos), control `static_tuned`
+  de npcp σ 0.2 y Campaña B cuando exista.
 - PC: implementación de B (`selector.cpp`), análisis de resultados (`analysis/exp4_analysis.py` como plantilla) y redacción.
 - Ninguna campaña se lanza sin aprobación del autor; siempre un smoke test de 5 gens del binario del cluster antes del array.
 

@@ -1,12 +1,12 @@
 #!/bin/bash
-# Campaña popgym_npcp horizonte largo (agenda paso 2 de CLAUDE.md), para el servidor "mullo".
+# Campaña A (docs/plan-campanas.md): popgym_npcp horizonte largo, para el servidor "mullo".
 # mullo NO tiene gestor de colas (ni SLURM ni módulos): es una sola máquina compartida
 # (2x EPYC 9825, 288 núcleos / 576 hilos, 754 GB). Este script reparte las corridas con GNU parallel
 # y nice, y debe lanzarse dentro de tmux para sobrevivir al cierre de la sesión:
 #
 #   tmux new -s npcp_long 'bash ~/aoSNN/neat-snn/scripts_npcp_long.sh 2>&1 | tee ~/aoSNN/neat-snn/logs/npcp_long.log'
 #
-# Diseño: 4 entornos (sigma 0.1/0.2 x tope 1000/2000) x 2 condiciones x 40 semillas = 320 corridas,
+# Diseño: 3 entornos (npcp1_l1000, npcp1_l2000, npcp2_l1000) x 2 condiciones x 40 semillas = 240 corridas,
 # pob. 150, 1500 gens, --episodes 4. Semillas pareadas entre condiciones.
 # Reanudable: salta corridas con best_genome.txt. Variables ajustables por entorno:
 #   JOBS     corridas simultáneas (def. 40)
@@ -21,7 +21,7 @@ JOBS=${JOBS:-40}
 THREADS=${THREADS:-4}
 GENS=${GENS:-1500}
 NSEEDS=${NSEEDS:-40}
-ENVS=${ENVS:-"popgym_npcp1_l1000 popgym_npcp1_l2000 popgym_npcp2_l1000 popgym_npcp2_l2000"}
+ENVS=${ENVS:-"popgym_npcp1_l1000 popgym_npcp1_l2000 popgym_npcp2_l1000"}
 CONDS=${CONDS:-"static mw_rank_lin"}
 mkdir -p logs "$OUT"
 [ -x "$BIN" ] || { echo "falta $BIN: compilar primero"; exit 1; }

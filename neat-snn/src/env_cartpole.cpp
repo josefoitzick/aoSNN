@@ -90,8 +90,13 @@ public:
     explicit CartPoleEnv(const CartPoleSpec& sp) : spec(sp) {}
 
     std::string name() const override {
+        if (spec.swingup && spec.balance) return std::string("cartpole_sb") + (spec.velocities ? "" : "_nv");
         if (spec.swingup) return std::string("cartpole_su") + (spec.velocities ? "" : "_nv");
-        return std::string(spec.double_pole ? "dpole" : "cartpole") + (spec.velocities ? "" : "_nv");
+        std::string n = std::string(spec.double_pole ? "dpole" : "cartpole") + (spec.velocities ? "" : "_nv");
+        if (spec.obs_noise > 0)  n += "_n" + std::to_string(static_cast<int>(std::lround(spec.obs_noise * 10)));
+        if (spec.gust_force > 0) n += "_g" + std::to_string(static_cast<int>(std::lround(spec.gust_force)));
+        if (spec.act_noise > 0)  n += "_a" + std::to_string(static_cast<int>(std::lround(spec.act_noise * 10)));
+        return n;
     }
     int obsDim() const override {
         int n = spec.double_pole ? 3 : 2;
@@ -99,8 +104,8 @@ public:
         return spec.velocities ? 2 * n : n;
     }
     int numOutputs() const override { return 2; }   // push-pull: fuerza = (r0 - r1) * FORCE_MAG
-    double maxFitness() const override { return spec.swingup ? 100.0 : spec.max_steps; }
-    double solvedThreshold() const override { return spec.swingup ? 90.0 : spec.max_steps; }
+    double maxFitness() const override { return (spec.swingup && !spec.balance) ? 100.0 : spec.max_steps; }
+    double solvedThreshold() const override { return (spec.swingup && !spec.balance) ? 90.0 : spec.max_steps; }
 
     double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
         std::mt19937_64 rng(seed);
@@ -110,18 +115,37 @@ public:
 
         SnnController ctrl(net, cfg);
         ctrl.reset();
-        int steps = 0;
+        int steps = 0, balanced = 0;
+        bool reached = false;
         double upright = 0.0;
+        const double UP = std::cos(12.0 * M_PI / 180.0), FALL = std::cos(36.0 * M_PI / 180.0);
+        std::normal_distribution<double> gauss(0.0, 1.0);
+        std::uniform_real_distribution<double> u01(0.0, 1.0);
+        int gust_left = 0; double gust = 0.0;
         for (; steps < spec.max_steps; steps++) {
-            auto rates = ctrl.act(observe(s));
+            auto obs = observe(s);
+            if (spec.obs_noise > 0)
+                for (auto& v : obs) v = std::max(-1.0, std::min(1.0, v + spec.obs_noise * gauss(rng)));
+            auto rates = ctrl.act(obs);
             double force = (rates[0] - rates[1]) * FORCE_MAG;
+            if (spec.act_noise > 0) force += spec.act_noise * FORCE_MAG * gauss(rng);
+            if (spec.gust_force > 0) {
+                if (gust_left == 0 && u01(rng) < 0.02) { gust_left = 10; gust = (u01(rng) < 0.5 ? -1.0 : 1.0) * spec.gust_force; }
+                if (gust_left > 0) { force += gust; gust_left--; }
+            }
             rk4(s, force);
             rk4(s, force);
             if (failed(s)) break;
-            { double c = std::cos(s.t1); upright += c > 0 ? 0.2 + 0.8 * c : 0.2 * (1.0 + c); }  // colgando 0, horizontal 0.2, vertical 1
+            double c = std::cos(s.t1);
+            upright += c > 0 ? 0.2 + 0.8 * c : 0.2 * (1.0 + c);   // colgando 0, horizontal 0.2, vertical 1
+            if (spec.balance) {   // supervivencia (ronda 4): cuenta pasos dentro de 12°; cae (> 36°) tras subir = fin
+                if (c > UP) { balanced++; reached = true; }
+                else if (reached && c < FALL) break;
+            }
         }
         ctrl.finalizeStats();
         if (stats) *stats = ctrl.getStats();
+        if (spec.swingup && spec.balance) return static_cast<double>(balanced);
         if (spec.swingup) return 100.0 * upright / spec.max_steps;
         return static_cast<double>(steps);
     }

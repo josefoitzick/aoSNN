@@ -62,6 +62,7 @@ struct Config {
     bool   split_inputs        = true;   // 2 neuronas por observación (parte + y parte -)
     int    episodes_per_eval   = 1;      // episodios (semillas distintas) promediados por genoma
     bool   reseed_each_gen     = false;  // false: mismas condiciones iniciales toda la corrida (crédito limpio)
+    int    test_episodes       = 0;      // >0: al final, evaluar el mejor genoma en N episodios nuevos (generalization.txt)
 
     // ---- Selección de operadores ----
     std::string selector       = "static"; // static | uniform | pm | ap | ucb | mw | mwctx

@@ -1,5 +1,9 @@
 #include <CLI/CLI.hpp>
+#include <algorithm>
+#include <cstdio>
 #include <iostream>
+#include <numeric>
+#include <vector>
 #include "neat/config.hpp"
 #include "neat/environment.hpp"
 #include "neat/population.hpp"
@@ -10,9 +14,10 @@ int main(int argc, char** argv) {
     bool all_types = false, feedforward = false, quiet = false, no_split = false, reseed = false, no_init_static = false;
     int max_steps = 1000;
     double pole2_half = 0.05;
+    std::string eval_genome; int eval_episodes = 100; unsigned long eval_seed = 999;
 
     CLI::App app{"NEAT sobre SNN de Izhikevich con selección de operadores"};
-    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N>")->capture_default_str();
+    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_wind")->capture_default_str();
     app.add_option("--gens", cfg.generations, "generaciones")->capture_default_str();
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--seed", cfg.seed, "semilla")->capture_default_str();
@@ -31,6 +36,7 @@ int main(int argc, char** argv) {
     app.add_option("--out", cfg.out_dir, "directorio de salida")->capture_default_str();
     app.add_option("--threads", cfg.threads, "hilos OpenMP (0 = todos)")->capture_default_str();
     app.add_option("--episodes", cfg.episodes_per_eval, "episodios por evaluación")->capture_default_str();
+    app.add_option("--test-episodes", cfg.test_episodes, "al final, evaluar el mejor genoma en N episodios nuevos (generalization.txt)")->capture_default_str();
     app.add_option("--max-steps", max_steps, "pasos máximos (familia cartpole)")->capture_default_str();
     app.add_option("--pole2", pole2_half, "media longitud del 2º poste (dpole; 0.05 clásico, 0.1 difícil)")->capture_default_str();
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();
@@ -46,6 +52,9 @@ int main(int argc, char** argv) {
     app.add_flag("--extreme", cfg.aos_extreme, "crédito por valor extremo (máximo de la ventana)");
     app.add_flag("--credit-nox", cfg.credit_nox, "sólo hijos sin cruce dan crédito");
     app.add_flag("--no-init-static", no_init_static, "AOS arranca uniforme en vez de en la distribución estática");
+    app.add_option("--eval-genome", eval_genome, "no evoluciona: reevalúa un best_genome.txt en episodios nuevos y sale");
+    app.add_option("--eval-episodes", eval_episodes, "episodios para --eval-genome")->capture_default_str();
+    app.add_option("--eval-seed", eval_seed, "semilla base de los episodios de --eval-genome")->capture_default_str();
     CLI11_PARSE(app, argc, argv);
 
     cfg.recurrent = !feedforward;
@@ -60,7 +69,11 @@ int main(int argc, char** argv) {
     }
 
     std::unique_ptr<neat::Environment> env;
-    if (env_name == "pendulum" || env_name.rfind("memory", 0) == 0 || env_name.rfind("popgym", 0) == 0 || env_name.rfind("bsuite", 0) == 0 || env_name.rfind("tmaze", 0) == 0) env = neat::makeEnvironment(env_name);
+    if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
+    else if (env_name == "lunar" || env_name == "lunar_wind") {
+        neat::LunarSpec spec; spec.max_steps = max_steps; spec.wind = env_name == "lunar_wind"; env = neat::makeLunarLander(spec);
+    }
+    else if (env_name == "pendulum" || env_name.rfind("memory", 0) == 0 || env_name.rfind("popgym", 0) == 0 || env_name.rfind("bsuite", 0) == 0 || env_name.rfind("tmaze", 0) == 0) env = neat::makeEnvironment(env_name);
     else if (env_name.rfind("acrobot", 0) == 0) {
         neat::AcrobotSpec spec;
         spec.velocities = env_name.find("_nv") == std::string::npos;
@@ -71,16 +84,41 @@ int main(int argc, char** argv) {
     else {
         neat::CartPoleSpec spec;
         spec.double_pole = env_name.rfind("dpole", 0) == 0;
-        spec.swingup     = env_name.find("_su") != std::string::npos;
+        spec.swingup     = env_name.find("_su") != std::string::npos || env_name.find("_sb") != std::string::npos;
+        spec.balance     = env_name.find("_sb") != std::string::npos;
         spec.velocities  = env_name.find("_nv") == std::string::npos;
         spec.max_steps   = max_steps;
         spec.pole2_half  = pole2_half;
+        {   // sufijos ronda 4b: _n<d> ruido obs d/10, _g<F> ráfagas ±F N, _a<d> ruido acción d/10 (p.ej. dpole_nv_n1_g5)
+            int d;
+            for (size_t p = env_name.find('_'); p != std::string::npos; p = env_name.find('_', p + 1)) {
+                if (std::sscanf(env_name.c_str() + p, "_n%d", &d) == 1 && env_name.compare(p, 3, "_nv") != 0) spec.obs_noise = d / 10.0;
+                else if (std::sscanf(env_name.c_str() + p, "_g%d", &d) == 1) spec.gust_force = d;
+                else if (std::sscanf(env_name.c_str() + p, "_a%d", &d) == 1) spec.act_noise = d / 10.0;
+            }
+        }
         env = neat::makeCartPole(spec);
     }
 
     if (!quiet)
         std::cout << "env=" << env->name() << " selector=" << cfg.selector << " pop=" << cfg.pop_size
                   << " gens=" << cfg.generations << " seed=" << cfg.seed << " out=" << cfg.out_dir << "\n";
+
+    if (!eval_genome.empty()) {   // generalización: fitness del genoma guardado en episodios no vistos (semillas eval_seed+k)
+        neat::Genome g = neat::readGenomeText(eval_genome);
+        std::vector<double> r(eval_episodes);
+        for (int k = 0; k < eval_episodes; k++) {
+            Network net = neat::buildNetwork(g, cfg);   // Network es del simulador (namespace global)
+            r[k] = env->evaluate(net, cfg, 0x5EED0000ull + eval_seed * 1000003ull + k, nullptr);
+        }
+        std::sort(r.begin(), r.end());
+        double mean = std::accumulate(r.begin(), r.end(), 0.0) / eval_episodes;
+        int above = static_cast<int>(std::count_if(r.begin(), r.end(), [&](double v) { return v >= env->solvedThreshold(); }));
+        std::printf("eval %s en %s: %d episodios nuevos; media %.2f mediana %.2f min %.2f max %.2f; >= %.0f (umbral resuelto): %d/%d\n",
+                    eval_genome.c_str(), env->name().c_str(), eval_episodes, mean, r[eval_episodes / 2], r.front(), r.back(),
+                    env->solvedThreshold(), above, eval_episodes);
+        return 0;
+    }
 
     neat::Population pop(cfg, std::move(env));
     pop.run();

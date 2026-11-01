@@ -63,6 +63,7 @@ private:
     void applyOperator(Genome& child);
     void removeCycles(Genome& g) const;
     void writeBestGenome() const;
+    void testGeneralization();   // --test-episodes: mejor genoma sobre episodios no vistos
 };
 
 } // namespace neat

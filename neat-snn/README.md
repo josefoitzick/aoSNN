@@ -87,6 +87,25 @@ Modificadores ortogonales:
 
 ## Resultados hasta ahora
 
+**Campaña A (mullo, 2026-10-31; `docs/notes/campaign-a-npcp-long.md`)**: `popgym_npcp1_l1000` (σ 0.1, tope 1000), 1500 gens,
+40 semillas pareadas: static 289 ± 54 vs mw_rank_lin 360 ± 96 pasos (**+70, +24 %**), A12 0.72, Mann-Whitney p = 0.0009,
+AOS mejor en 30/40; la brecha crece linealmente (+17 a g150 → +70 a g1500). σ 0.2: 178 → 205 (+15 %), A12 0.73, p = 0.0004.
+Con el tope 200 de la librería el mismo entorno daba sólo +8 pasos: el tope ocultaba el efecto. **Segundo entorno confirmado.**
+
+**Campaña C (mullo, 2026-10-31; `docs/notes/campaign-c-long.md`)**, 1500 gens, 40 semillas pareadas: `dpole_nv` static 272 ± 150
+vs mw_rank_lin 437 ± 240 pasos (**+165, +61 %**), A12 0.72, p = 0.0009; la brecha sigue creciendo (+114 a g600 → +165 a g1500);
+semillas > 500 pasos 4 vs 13. `popgym_rp4`: empate final (−0.025 vs −0.009, A12 0.55, p = 0.45) pero el AOS alcanza −0.1 en 300
+gens frente a 744 (A12 0.71, p = 0.001): **ventaja de velocidad de convergencia con la misma asíntota**.
+
+**Campaña C, corridas largas (mullo, 2026-10-31; `docs/notes/campaign-c-long-runs.md`, figura `results/figs/gap_vs_gens.png`,
+script `analysis/long_curves.py`)**: `dpole_nv` y `popgym_rp4` a **1500 gens**, 40 semillas pareadas. `dpole_nv`: static 272 vs
+mw_rank_lin 437 pasos (**+165, +61 %**), p = 0.0009, A12 0.72, 29/40; la brecha sigue abriéndose (+4 / +42 / +114 / +135 / +165 en
+gens 50/300/600/1000/1500), 2 semillas AOS alcanzan el tope de 1000 pasos y ninguna estática (máx 768); a 600 gens reproduce
+exactamente el Exp. 3 del PC (197 / 311). `popgym_rp4`: la brecha **se cierra** con el presupuesto: +0.047 (≈ 1.1 cartas, A12 0.78)
+a g50, +0.032 (0.8 cartas, A12 0.67, p 0.008) a g600, **+0.016 (0.4 cartas, A12 0.55, p 0.45) a g1500**. En rp4 el AOS acelera la
+búsqueda pero la asíntota es la misma: efecto **transitorio**, a reportar con su curso temporal. Espectro de la terna: dos efectos
+crecientes (dpole_nv, npcp largo) y uno transitorio (rp4).
+
 - **Experimento 0** (`runs/exp0b`): la utilidad de los operadores es no estacionaria (perturbar pesos domina
   las primeras 40 generaciones del doble péndulo y luego se desploma), `perturb_w` es de alta varianza, y el
   crédito diferido reordena a los operadores. Justifica el AOS.
@@ -141,6 +160,12 @@ Modificadores ortogonales:
 - **Tamaño del efecto en unidades del entorno** (criterio del autor: un entorno "cuenta" sólo si la ganancia es grande en unidades
   de la tarea, no sólo significativa): `dpole_nv` +114 pasos de media (+58 %), mediana 179 → 254; `popgym_rp4` +0.8 cartas de 47
   (≈ 45 % → 47 % de aciertos), pequeño. **Con ese criterio, sólo `dpole_nv` cuenta como efecto grande.**
+- **Sondeo ronda 4** (2026-10-31, mullo, `scripts_round4_static.sh`, `docs/notes/round4-survival.md`): hipótesis enunciada antes de correr:
+  el AOS sin estado paga con fitness de **supervivencia** sin techo (cola pesada) **y** relevo de ranking. `pendulum_sb` (péndulo de rl-tools,
+  fitness = pasos en equilibrio tras subir): fase 1 (`static`, 20 semillas) mostró cola pesadísima (8/20 semillas a 550–800, el resto en
+  50–80) pero **sin relevo** (`perturb_w` primero en todas las ventanas) → predicción escrita: empate. Fase 2 (40 semillas pareadas):
+  static 367 vs mw_rank_lin 396 pasos, +8 %, **A12 0.52, p = 0.78: empate, predicción cumplida**. Cola pesada es necesaria pero no
+  suficiente. `cartpole_sb` descartado (la SNN no sube el poste con ±10 N).
 - **Sondeo ronda 3** (2026-10-30, n = 10, 600 gens, `scripts_screen9..12.sh`): POPGym `popgym_npcp` (NoisyPositionOnlyCartPole σ 0.1,
   tope 200) 160.6 → 170.2 pasos (+9.6, A12 0.72, 7/10); `popgym_npcp_med` (σ 0.2) 110 → 116 (0.63); `popgym_rp5` +0.7 cartas (0.65, 8/9);
   `popgym_rp6` +0.8 cartas (0.68, 8/10); `popgym_npcp1_l1000` (tope 1000, 4 episodios) 225 → 246 (+21, A12 0.57, p = 0.62, empate; la
@@ -171,7 +196,7 @@ Modificadores ortogonales:
   Análisis: `analysis/exp4_analysis.py`.
 - **Terna de la tesis (encuadre vigente)**: tres entornos que cubren el espectro del efecto y que el diagnóstico de relevo de ranking
   explica: `dpole_nv` (efecto grande; benchmark canónico de Wieland/Stanley, reimplementado), POPGym `NoisyPositionOnlyCartPole`
-  (efecto pequeño con tope 200; **pendiente** confirmar con horizonte largo, 1000–1500 gens, 40 semillas, si el techo escondía la cola) y
+  con horizonte largo (`popgym_npcp1_l1000`: **efecto grande confirmado** en la Campaña A, abajo; con tope 200 el techo escondía la cola) y
   POPGym `RepeatPrevious` k = 4 (efecto pequeño y constante; caso de contraste: el operador útil no cambia con el tiempo). Dos
   mecanismos de ganancia: relevo de operadores a mitad de la búsqueda (dpole_nv) y prior estático mal calibrado más deriva de utilidad
   (popgym_rp4). El AOS con estado por rango del padre queda como resultado negativo documentado; la segunda vuelta propuesta usa como
@@ -203,6 +228,13 @@ condiciones `static`, `static_x25`, `mw_rank_lin`, `mw_rank_lin_x25`, `mw_rank_l
 con presupuesto igualado (misma población y generaciones). `analysis/exp1_analysis.py runs/exp1` reporta media,
 desviación, mediana, Mann-Whitney U y A12 de Vargha-Delaney contra `static`, más curvas de convergencia y boxplots.
 
+## Reevaluar un genoma guardado
+
+`./build/neat_snn --env lunar --eval-genome runs/.../best_genome.txt --eval-episodes 100` lee el `best_genome.txt` de una
+corrida y lo evalúa en episodios NO vistos en la evolución (semillas `--eval-seed`+k): media, mediana, mín/máx y fracción
+por encima del umbral "resuelto" del entorno. Sirve para medir generalización frente a la fitness de entrenamiento con
+episodios fijos (`src/genome_io.cpp`).
+
 ## Salidas por corrida (`--out`)
 
 - `gen.csv`: por generación: mejor, media, mejor histórico, nº especies, umbral, tamaños, spikes, resuelto, tiempo.
@@ -211,6 +243,10 @@ desviación, mediana, Mann-Whitney U y A12 de Vargha-Delaney contra `static`, m�
   contexto (`ctx`, cubeta de rango del padre; 0 si no hay `--ctx`). Es la materia prima del crédito por linaje y del AOS contextual.
 - `ctx_probs.csv` (sólo con `mwctx`): por generación y contexto, probabilidad de cada operador.
 - `best_genome.txt`, `config.txt`.
+- `generalization.txt` (sólo con `--test-episodes N`): el mejor genoma de la corrida evaluado en N episodios con semillas nunca
+  usadas en el entrenamiento (media, mediana, mín, máx, fracción ≥ umbral de resuelto). Obligatorio en entornos con condiciones
+  aleatorias por episodio (`lunar`, `popgym_npcp*`): con pocos episodios fijos el fitness de entrenamiento puede ser memorización
+  (lunar, 4 episodios fijos, semilla 2: 266 en entrenamiento y −42 en 100 episodios nuevos).
 
 ## Entornos
 
@@ -219,17 +255,24 @@ desviación, mediana, Mann-Whitney U y A12 de Vargha-Delaney contra `static`, m�
 | `cartpole` | x, ẋ, θ, θ̇ | sólo para depurar: se resuelve en pocas generaciones |
 | `cartpole_nv` | x, θ | no markoviano |
 | `dpole` | 6 | doble péndulo con velocidades |
-| `dpole_nv` | x, θ1, θ2 | **benchmark principal**: no markoviano, NEAT llega con alta varianza |
+| `dpole_nv` | x, θ1, θ2 | **benchmark principal**: no markoviano, NEAT llega con alta varianza. Física validada paso a paso contra NEAT 1.2.1 (idéntica hasta redondeo; `tests/validate_dpole_vs_stanley.cpp`, `docs/notes/dpole-validation.md`); difiere del protocolo original en estado inicial aleatorizado y fitness = pasos (no Gruau) |
 | `pendulum` | cos θ, sin θ, θ̇ | swing-up continuo (rl-tools), óptimo ≈ −150..−200 |
 | `acrobot` | cos/sin θ1, cos/sin θ2, θ̇1, θ̇2 | swing-up (Sutton & Barto, RK4, dt 0.2, 500 pasos); fitness = altura media de la punta en [0,100] |
 | `acrobot_nv` | cos/sin θ1, cos/sin θ2 | ídem sin velocidades (no markoviano) |
 | `acrobot_bal`, `acrobot_bal_nv` | ídem | equilibrio invertido (pasos hasta caer); con dt 0.2 cae en 7 pasos, descartado |
+| `lunar` | x, y/1.5, ẋ/2, ẏ/2, θ/(π/2), θ̇, 2 contactos de patas (8) | Gymnasium `LunarLander-v3` discreto (Box2D): puerto C++ sobre la misma fuente Box2D 2.3 de pybox2d (`external/pybox2d`, no versionada), validado paso a paso contra la librería (`tests/validate_lunar_vs_gym.cpp`, `docs/notes/lunar-port.md`). 4 acciones = argmax de 4 salidas; fitness = retorno de la librería (aterrizar +100, chocar −100, shaping, combustible), tope 1000. Con 4 episodios fijos se satura en 40–80 gens (≈ 270) y los genomas memorizan los terrenos (1–40 % de aterrizajes en episodios nuevos, `--eval-genome`): usar más episodios. **Campaña D** (cluster SLURM) |
+| `lunar_wind` | ídem | `LunarLander-v3` con `enable_wind=True` de la librería (viento lateral 15 + turbulencia 1.5 mientras no toca el suelo): el heurístico de la librería baja de media 232 / 92 % aterrizajes a 100 / 51 %. Validado igual que `lunar` |
 | `cartpole_su`, `cartpole_su_nv` | cos/sin θ (+ velocidades) | swing-up del carro-péndulo, fitness con forma en [0,100]; fallo sólo por \|x\| > 2.4 |
+| `dpole_nv_n<d>`, `dpole_nv_g<F>`, `dpole_nv_a<d>` | x, θ1, θ2 | **ronda 4b**: dpole_nv + segunda habilidad: ruido N(0, d/10) en la observación normalizada (`_n1`, `_n2`), ráfagas de ±F N al carro (P 0.02/paso, 0.2 s; `_g5`), ruido N(0, d/10·10 N) en la acción (`_a1`). Combinables (`dpole_nv_n1_g5`). `dpole_nv` sin sufijo queda bit a bit igual |
+| `pendulum_sb` | cos θ, sin θ, θ̇ | **ronda 4**: mismo péndulo de rl-tools con fitness de **supervivencia**: arranca colgando, fitness = pasos con \|θ\| < 12°, termina al caer (> 36°) tras subir; tope `--max-steps` (1000). Dos habilidades en serie (subir, sostener) |
+| `cartpole_sb`, `cartpole_sb_nv` | como `cartpole_su` | ídem sobre el carro-péndulo de Wieland; **descartado**: con ±10 N la SNN no llega a subir el poste (ni con `cartpole_su` guiado, meseta ~60/100) → fitness 0 |
 | `memory` | 1 (rl-tools) | `rl_tools::rl::environments::Memory`, horizonte 10, 20 pasos, modo COUNT_INPUT; usado directo de la librería |
 | `memory_long` | 1 | ídem, 60 pasos |
 | `memory_sparse` | 1 | ídem, 40 pasos, probabilidad de entrada 0.2 (`MemParams<10,40,2>`); empate |
 | `popgym_rp4`, `popgym_rp5`, `popgym_rp6`, `popgym_rp8` | one-hot de 4 palos | POPGym `RepeatPrevious` k = 4/5/6/8: 64 episodios de 51 cartas volcados de la librería (`tools_popgym_dump*.sh` → `data/popgym/`); recompensa ±1/(52−k) por acierto; k = 4 es el **segundo benchmark** |
 | `popgym_pcp`, `popgym_npcp`, `popgym_npcp_med`, `popgym_npcp_hard` | x/4.8, θ/0.4189 (+ ruido N(0,σ) recortado) | POPGym `(Noisy)PositionOnlyCartPole`, σ = 0 / 0.1 / 0.2 / 0.3, física Euler de Gymnasium (dt 0.02, fuerza ±10), tope 200 pasos; fitness = pasos sobrevividos; **tercer benchmark (σ 0.1)** |
+| `popgym_vocp`, `popgym_vocp_l<L>` | ẋ/2, θ̇/3 | POPGym `VelocityOnlyCartPole`: misma física, sólo velocidades (hay que integrar); tope 200 de la librería es trivial (resuelto en 30 gens), `_l<L>` tope largo. **Ronda 5** |
+| `popgym_bandit` | bit de pago + one-hot de la acción previa (11) | POPGym `MultiarmedBanditEasy` (10 brazos, 200 pasos): probabilidades por episodio volcadas de la librería (`tools_popgym_dump_bandit.py` → `data/popgym/bandit10.txt`), pagos sorteados en C++; retorno en [−1, 1], óptimo ≈ 0.81; explorar y luego explotar. **Ronda 5** |
 | `popgym_npcp<s10>_l<L>` | ídem | σ = s10/10, tope L (`max_episode_length` de la librería), p.ej. `popgym_npcp1_l1000` |
 | `bsuite_mem<L>[b<B>]` | contexto + bit(s) + reloj | bsuite `MemoryChain` (memory_len L, memory_size B); **trivial** para esta SNN, descartado |
 | `tmaze<N>` | 3 (señal, pasillo, bifurcación) | T-maze de Bakker 2002 con pasillo N; **trivial**, descartado |

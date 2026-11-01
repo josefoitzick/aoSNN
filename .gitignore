@@ -20,6 +20,7 @@ cmake_install.cmake
 
 # Dependencias externas que se clonan/descargan (ver CLAUDE.md "Dependencias")
 snn-simulator/external/rl-tools/
+neat-snn/external/pybox2d/
 neat-snn/external_src/popgym/
 
 # Python

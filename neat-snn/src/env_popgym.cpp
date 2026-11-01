@@ -66,12 +66,14 @@ public:
 // ([-4.8,4.8] y [-0.4189,0.4189]), como popgym.envs.noisy_position_only_cartpole. Recompensa de
 // popgym = 1/max_len por paso -> fitness = pasos sobrevividos (misma ordenación). Acción discreta:
 // derecha si r0 > r1.
+// Variante vel_only = popgym.envs.velocity_only_cartpole.VelocityOnlyCartPole: observación [ẋ, θ̇] (sin
+// posición ni ángulo; hay que integrarlas), misma física y recompensa; normalización ẋ/2, θ̇/3 recortada a [-1,1].
 class PopGymCartPoleEnv : public Environment {
-    std::string nm; double sigma; int max_len;
+    std::string nm; double sigma; int max_len; bool vel_only;
     static constexpr double GRAV = 9.8, MCART = 1.0, MPOLE = 0.1, LEN = 0.5, FORCE = 10.0, TAU = 0.02;
     static constexpr double X_TH = 2.4, TH_TH = 12.0 * 2.0 * M_PI / 360.0;
 public:
-    PopGymCartPoleEnv(std::string n, double s, int ml) : nm(std::move(n)), sigma(s), max_len(ml) {}
+    PopGymCartPoleEnv(std::string n, double s, int ml, bool vo = false) : nm(std::move(n)), sigma(s), max_len(ml), vel_only(vo) {}
     std::string name() const override { return nm; }
     int obsDim() const override { return 2; }
     int numOutputs() const override { return 2; }
@@ -86,6 +88,7 @@ public:
         SnnController ctrl(net, cfg);
         ctrl.reset();
         auto observe = [&]() {
+            if (vel_only) return std::vector<double>{ std::clamp(xd / 2.0, -1.0, 1.0), std::clamp(thd / 3.0, -1.0, 1.0) };
             double ox = x, oth = th;
             if (sigma > 0) { ox += sigma * gauss(rng); oth += sigma * gauss(rng); }
             ox  = std::clamp(ox,  -2 * X_TH,  2 * X_TH);
@@ -107,6 +110,53 @@ public:
         ctrl.finalizeStats();
         if (stats) *stats = ctrl.getStats();
         return static_cast<double>(steps);
+    }
+};
+
+// ---------------------------------------------------------------------------------------------
+// POPGym MultiarmedBandit (popgym.envs.multiarmed_bandit, Easy: 10 brazos, 200 pasos). En cada episodio las
+// probabilidades de pago p_i ~ U(0,1) se toman del banco volcado de la librería (tools_popgym_dump_bandit.py ->
+// data/popgym/bandit10.txt, 64 episodios); el pago de cada tirada se sortea aquí con la semilla del episodio.
+// Observación (como la librería con PreviousAction): bit de pago de la última tirada + one-hot de la acción previa.
+// Recompensa ±1/max_len por pago/no pago; retorno en [-1, 1]; óptimo esperado 2·max_i p_i − 1. Acción = argmax.
+// Dos habilidades en serie: explorar brazos (memoria de pagos) y luego explotar el mejor.
+class BanditEnv : public Environment {
+    std::string nm; int K = 0, n_eps = 0, len = 0;
+    std::vector<std::vector<double>> banks;
+public:
+    BanditEnv(const std::string& name, const std::string& path, int episode_len) : nm(name), len(episode_len) {
+        std::ifstream in(path);
+        if (!in) throw std::runtime_error("no se puede abrir el banco POPGym: " + path);
+        in >> K >> n_eps;
+        banks.assign(n_eps, std::vector<double>(K));
+        for (auto& b : banks) for (auto& p : b) in >> p;
+        if (!in) throw std::runtime_error("banco POPGym truncado: " + path);
+    }
+    std::string name() const override { return nm; }
+    int obsDim() const override { return 1 + K; }
+    int numOutputs() const override { return K; }
+    double maxFitness() const override { return 1.0; }
+    double solvedThreshold() const override { return 0.9; }
+
+    double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
+        const auto& p = banks[seed % n_eps];
+        std::mt19937_64 rng(seed ^ 0x9E3779B97F4A7C15ULL);
+        std::uniform_real_distribution<double> u01(0.0, 1.0);
+        SnnController ctrl(net, cfg);
+        ctrl.reset();
+        std::vector<double> obs(1 + K, 0.0);
+        double total = 0.0;
+        for (int t = 0; t < len; t++) {
+            auto rates = ctrl.act(obs);
+            int a = 0; for (int i = 1; i < K; i++) if (rates[i] > rates[a]) a = i;
+            int pay = u01(rng) < p[a] ? 1 : 0;
+            total += (pay ? 1.0 : -1.0) / len;
+            std::fill(obs.begin(), obs.end(), 0.0);
+            obs[0] = pay; obs[1 + a] = 1.0;
+        }
+        ctrl.finalizeStats();
+        if (stats) *stats = ctrl.getStats();
+        return total;
     }
 };
 
@@ -208,6 +258,13 @@ std::unique_ptr<Environment> makePopGym(const std::string& name) {
     if (name == "popgym_rp5") return std::make_unique<RepeatPreviousEnv>(name, "data/popgym/repeat_previous_k5.txt");
     if (name == "popgym_rp6") return std::make_unique<RepeatPreviousEnv>(name, "data/popgym/repeat_previous_k6.txt");
     if (name == "popgym_rp8") return std::make_unique<RepeatPreviousEnv>(name, "data/popgym/repeat_previous_k8.txt");
+    if (name == "popgym_bandit")    return std::make_unique<BanditEnv>(name, "data/popgym/bandit10.txt", 200);   // MultiarmedBanditEasy
+    if (name == "popgym_vocp")      return std::make_unique<PopGymCartPoleEnv>(name, 0.0, 200, true);   // VelocityOnlyCartPoleEasy
+    {   // popgym_vocp_l<max_len>: VelocityOnlyCartPole(max_episode_length) con episodio largo
+        int L;
+        if (std::sscanf(name.c_str(), "popgym_vocp_l%d", &L) == 1 && L > 0)
+            return std::make_unique<PopGymCartPoleEnv>(name, 0.0, L, true);
+    }
     if (name == "popgym_pcp")       return std::make_unique<PopGymCartPoleEnv>(name, 0.0, 200);   // PositionOnlyCartPoleEasy
     if (name == "popgym_npcp")      return std::make_unique<PopGymCartPoleEnv>(name, 0.1, 200);   // NoisyPositionOnlyCartPoleEasy
     if (name == "popgym_npcp_med")  return std::make_unique<PopGymCartPoleEnv>(name, 0.2, 200);   // ...Medium

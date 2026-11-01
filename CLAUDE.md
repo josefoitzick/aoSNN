@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31.md` (último estado) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (último estado) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -13,16 +13,17 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31.md` (último 
   tarea (pasos, cartas), no sólo p < 0.05. Preferir entornos de librería (POPGym, rl-tools, bsuite) a entornos propios.
 - `snn-simulator/`: simulador SNN del colega (C++17), usado sólo como fenotipo. Cambios nuestros: peso por sinapsis en
   `Synapse`, `getNeuronMut()`, test de regresión. Un test preexistente del colega falla (ISI de FS, calibración).
-- `neat-snn/`: nuestra capa NEAT + AOS en C++17 (CMake propio). 11 operadores, un operador por hijo, selectores
+- `neat-snn/`: nuestra capa NEAT + AOS en C++17 (CMake propio; Box2D 2.3 de pybox2d compilado dentro para `lunar`). 11 operadores, un operador por hijo, selectores
   `static | uniform | pm | ap | ucb | mw | mwctx`. Receta ganadora **`mw_rank_lin` = `--selector mw --credit rank --lineage 3`**.
 
 ## Estado (2026-10-31)
 
 | entorno | efecto AOS sin estado (`mw_rank_lin` vs `static`, 40 semillas, 600 gens) | veredicto |
 |---|---|---|
-| `dpole_nv` (doble péndulo sin velocidades) | 197 → 311 pasos (+58 %), p = 0.002, A12 0.70; la brecha acelera con las gens | **efecto grande**; entorno 1 |
-| `popgym_npcp` (NoisyPositionOnlyCartPole σ 0.1, tope 200) | 162 → 170 pasos, A12 0.64–0.72 (n = 10–23) | pequeño; **pendiente** horizonte largo (tope 1000–2000, 1000–1500 gens) |
-| `popgym_rp4` (RepeatPrevious k = 4) | −0.100 → −0.068 (+0.8 cartas de 47), p = 0.008, A12 0.67 | pequeño pero sólido; caso de contraste |
+| `dpole_nv` (doble péndulo sin velocidades) | 197 → 311 pasos (+58 %), p = 0.002, A12 0.70; **a 1500 gens (Campaña C) 272 → 437 (+61 %), p = 0.0009, A12 0.72, 2 semillas AOS tocan el tope 1000**; la brecha sigue creciendo | **efecto grande**; entorno 1 (`docs/notes/campaign-c-long-runs.md`) |
+| `popgym_npcp1_l1000` (NoisyPositionOnlyCartPole σ 0.1, tope 1000; Campaña A, 1500 gens) | 289 → 360 pasos (+24 %), p = 0.001, A12 0.72, 30/40; brecha crece −4 → +70 entre gens 50 y 1500 | **efecto grande**; entorno 2 (`docs/notes/campaign-a-npcp-long.md`). Con tope 200 era +10 pasos: el techo aplastaba la cola |
+| `popgym_npcp2_l1000` (σ 0.2) | 178 → 205 (+15 %), p < 0.001, A12 0.73, 33/40; brecha creciente | confirmación secundaria (misma dirección, tarea más lenta) |
+| `popgym_rp4` (RepeatPrevious k = 4) | −0.100 → −0.068 (+0.8 cartas de 47), p = 0.008, A12 0.67 a 600 gens; **a 1500 gens la brecha se cierra: −0.025 → −0.009 (+0.4 cartas), A12 0.55, p = 0.45** (Campaña C) | pequeño y **transitorio** (aceleración temprana, misma asíntota); caso de contraste |
 | todo lo demás (rl-tools pendulum/acrobot/memory*, cartpole_su, dpole con velocidades, pole2 ≠ 0.05, rp5/6/8, npcp_med, npcp_l1000 n = 10, bsuite, tmaze) | empate o trivial | descartado |
 
 - Control "estático afinado" (Exp. 3b): tasas fijas iguales a la política aprendida NO reproducen la ganancia → la ventaja es
@@ -32,29 +33,77 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31.md` (último 
   Hipótesis: fragmentar la evidencia en contextos pierde la adaptación temporal; el crédito por rango es poblacional y sesga el
   contexto élite; la selección ya explota la señal por individuo. Segunda vuelta propuesta: estado = fase de la búsqueda,
   MW global + ajuste pequeño por contexto. Debe compararse contra `mw_rank_lin`, no contra `static`.
-- Encuadre vigente de la tesis: 3 entornos que cubren el espectro grande / por confirmar / pequeño, explicados por el
-  diagnóstico; AOS con estado como sección de resultado negativo.
+- Encuadre vigente de la tesis (2026-10-31 noche): **dos entornos con ganancia grande y persistente** (dpole_nv +61 % a 1500 gens,
+  npcp σ 0.1 tope 1000 +24 % y creciendo) + **rp4 como análisis de convergencia** (misma asíntota, 2.5× más rápido a −0.1).
+  Candidatos a tercer entorno de ganancia grande: LunarLander (Campaña D, corriendo) y vocp_l2000 (round 5, por comparar). AOS
+  con estado como sección de resultado negativo.
 
 ## Agenda pendiente (en orden)
 
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 
+**Cierre 2026-10-31 23:15**: corriendo de noche en mullo (tmux) `lunar` (Campaña D, 80 corridas, fin ~07:00), `vocp` (comparación
+vocp_l2000 a 40 semillas, fin ~02:00), `vocp5000` (encadenada: tope 5000 cuando acabe vocp), `npcp_tuned` (control `static_tuned`
+de npcp1_l1000 con la política media del MW, fin ~05:00). Lista de la mañana en `docs/notes/pause-2026-10-31-night.md`.
+
+**Estado en mullo al 2026-10-31 18:20** (detalle en `docs/notes/round4-survival.md` y `docs/cluster.md`; todo sin commit, en staging):
+- Corriendo en tmux: `npcp_long` = Campaña A (240 corridas, 236 listas a las 20:20); `long` = Campaña C (160 corridas, 97 listas);
+  `round5` = sondeo `static` de `popgym_vocp_l2000` y `popgym_bandit` (20 semillas, 16 listas); **`lunar` = Campaña D lanzada
+  en mullo a las 20:22** (decisión del autor: hay hueco; 80 corridas, JOBS=32×4 hebras, `--episodes 8 --reseed --test-episodes 100`,
+  1000 gens; `generalization.txt` por corrida). Los scripts SLURM quedan para el cluster 2 (segunda tanda e16, static_tuned). Avance: contar `best_genome.txt`
+  en `neat-snn/runs_cluster/<campaña>/`. Subir concurrencia de round5 editando `neat-snn/logs/jobs_round5` (GNU parallel lo relee).
+- Hecho hoy: dpole_nv validado contra NEAT 1.2.1 (física idéntica); `pendulum_sb` (rl-tools, fitness supervivencia) empate predicho
+  y confirmado a 40 semillas; `cartpole_sb` descartado; ronda 4b (variantes de dpole_nv) matada por desviarse del foco.
+- **Foco acordado con el autor**: definir los entornos de la terna con entornos de LIBRERÍA; variantes propias sólo como ablación.
+- Al terminar A y C: `~/neat-venv/bin/python analysis/export_results.py runs_cluster results_cluster` y copiar a
+  `results/best_ever_by_run_mullo.csv`; análisis pareado (40 semillas: Mann-Whitney, A12, brecha en pasos, brecha por gens).
+- **Campaña A TERMINADA (20:37, 240/240, 40 pares; `docs/notes/campaign-a-npcp-long.md`)**: `popgym_npcp1_l1000` static 289 vs mw 360 pasos
+  (+70, +24 %), Mann-Whitney p = 0.0009, A12 0.72, 30/40, brecha −4/+17/+29/+40/+56/+70 en gens 50/150/300/600/1000/1500, cola sólo
+  en AOS (4 semillas > 500, máx 578 vs 404) → **cumple todos los criterios preregistrados: segundo entorno de efecto grande**.
+  `npcp2_l1000` (σ 0.2) 178 vs 205 (+15 %), p = 0.0004, A12 0.73, 33/40, también creciente: confirmación secundaria. `npcp1_l2000`
+  = l1000 (nadie pasa de 1000 pasos de media): reportar uno solo. CSV ya exportado (510 corridas). Terna: dpole_nv + npcp1_l1000 + rp4.
+- **Campaña C TERMINADA (22:19, 160/160, 40 pares, 1500 gens; `docs/notes/campaign-c-long-runs.md`)**: `dpole_nv` static 272 vs mw 437
+  (+165, +61 %), p = 0.0009, A12 0.72, 29/40; brecha +4/+42/+114/+135/+165 en gens 50/300/600/1000/1500 (sigue abriéndose, ya lineal);
+  2 semillas AOS tocan el tope 1000, ninguna estática (máx 768); a g600 reproduce EXACTAMENTE el Exp. 3 del PC (197/311).
+  `popgym_rp4`: la brecha **se cierra**: +0.047 (A12 0.78, g50) → +0.032 (0.67, g600) → +0.016 (A12 0.55, p 0.45, g1500): el efecto
+  en rp4 es de **velocidad**, no de asíntota; reportar siempre la brecha a dos presupuestos. Figura `neat-snn/results/figs/gap_vs_gens.png`
+  (`analysis/long_curves.py`, curvas por gen de dpole_nv / npcp1_l1000 / rp4). CSV exportado (552 corridas).
+- **Mecanismo releído (19:10, `docs/notes/round4-survival.md`)**: `perturb_w` (90 % de los pesos, σ 2) deja al hijo en ~50 % del
+  fitness del padre pero da los saltos más grandes; el MW lo recorta de 0.5 a 0.12–0.24 de media y lo sube a ráfagas (el líder
+  cambia ~330 veces en 1500 gens). El diagnóstico "relevo de ranking" (P(mejorar|op), ventanas de 150 gens) mira la señal y
+  la escala equivocadas: hay que rediseñarlo con crédito por rango. En pendulum_sb (empate) el MW no se aleja de la estática.
+- **LunarLander portado y validado (19:20–19:50)**: entornos `lunar` y `lunar_wind` (opción `enable_wind` de la librería), Box2D 2.3
+  de pybox2d, 19/20 episodios idénticos a Gymnasium (`docs/notes/lunar-port.md`). Nuevo `--eval-genome` (generalización a
+  episodios no vistos). **Hallazgo**: con 4 episodios fijos la tarea se satura en 40–80 gens y los genomas memorizan los terrenos
+  → Campaña D con 8 episodios nuevos por generación (sondas: 16 fijos o 8 resembrados generalizan a ~60 % de aterrizajes;
+  viento demasiado difícil, reserva). Detalle: `docs/notes/lunar-protocol.md`. Scripts SLURM listos: `scripts_cluster_setup.sh`,
+  `scripts_slurm_campaign.sh`.
+
 1. Mudanza al cluster (ver `docs/cluster.md`). Completar baselines de `popgym_npcp` (static 39/40, mw_rank_lin 10/40):
    relanzar `neat-snn/scripts_exp4.sh` o su equivalente en el cluster.
    - 2026-10-31, **mullo**: repo en `~/aoSNN`; compilado y smoke OK. mullo no tiene colas (servidor único 288 núcleos,
      compartido): ver `docs/cluster.md`. Script listo `neat-snn/scripts_npcp_long.sh` (tmux + GNU parallel), **sin lanzar**
      hasta aprobación del autor.
-2. Campaña `popgym_npcp` horizonte largo: `popgym_npcp1_l1000`, `popgym_npcp1_l2000`, también σ 0.2 (`npcp2_*`), 40 semillas,
-   1000–1500 gens, `static` vs `mw_rank_lin`, `--episodes 4`. Es el experimento que puede dar el segundo entorno de efecto grande.
-3. AOS con estado, vuelta 2 (bandido jerárquico; rasgo de estado = fase de búsqueda).
-4. Pendiente antiguo: validar `dpole_nv` paso a paso contra el código original de Stanley; corrida larga (1500 gens) de rp4.
+2. ~~Campaña `popgym_npcp` horizonte largo~~ **hecha 2026-10-31 en mullo** (`docs/notes/campaign-a-npcp-long.md`): `popgym_npcp1_l1000` +24 %,
+   A12 0.72, p = 0.001, brecha creciente → segundo entorno de efecto grande. Pendiente: control `static_tuned` (ítem 3) y figuras.
+3. **Campaña D en el cluster 2 (SLURM, 128 hebras)**: `lunar --episodes 8 --reseed --test-episodes 100`, static vs mw_rank_lin,
+   40 semillas, 1000 gens (protocolo en `docs/notes/lunar-protocol.md`; plan en `docs/plan-campanas.md`; comandos en `docs/cluster.md`).
+   El autor clona el repo allí y lanza `scripts_cluster_setup.sh` + `scripts_slurm_campaign.sh`. Segunda tanda: 16 episodios fijos.
+   Después, en ese cluster: control `static_tuned` de npcp σ 0.2 (`--probs` con la política media del MW).
+4. Rediseñar el diagnóstico con crédito por rango (sólo análisis sobre corridas static existentes) y validarlo en los 4 entornos
+   (dpole_nv y npcp ganan; pendulum_sb y memory empatan).
+5. AOS con estado, vuelta 2 (bandido jerárquico; rasgo de estado = fase de búsqueda).
+6. ~~Validar `dpole_nv` contra el código original de Stanley~~ **hecho 2026-10-31**: física idéntica hasta redondeo
+   (`neat-snn/tests/validate_dpole_vs_stanley.cpp`, `docs/notes/dpole-validation.md`); desviaciones de protocolo documentadas
+   (estado inicial aleatorizado, fitness = pasos en vez de Gruau). Corrida larga de rp4 hecha (Campaña C, `docs/notes/campaign-c-long-runs.md`).
 
 ## Cómo compilar y correr
 
 ```bash
 # Linux (WSL Ubuntu 24.04 probado: g++ 13, cmake 3.28). Dependencias: CLI11 (header-only), rl-tools (header-only), OpenMP.
 git clone --depth 1 https://github.com/rl-tools/rl-tools snn-simulator/external/rl-tools   # no se versiona (7.7 MB)
+git clone --depth 1 https://github.com/pybox2d/pybox2d neat-snn/external/pybox2d            # Box2D 2.3 para `lunar`, no se versiona (4 MB)
 cd neat-snn && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j16
 ./build/neat_snn --env dpole_nv --pop 150 --gens 600 --seed 1 --selector mw --credit rank --lineage 3 --threads 4 --out runs/x --quiet
 ./build/neat_snn --help
