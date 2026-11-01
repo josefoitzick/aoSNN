@@ -77,7 +77,7 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     std::ofstream meta(cfg.out_dir + "/config.txt");
     meta << "env=" << env->name() << "\nselector=" << selector->name() << "\npop_size=" << cfg.pop_size
          << "\ngenerations=" << cfg.generations << "\nseed=" << cfg.seed
-         << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nrecurrent=" << cfg.recurrent
+         << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nrecurrent=" << cfg.recurrent
          << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes
          << "\nsplit_inputs=" << cfg.split_inputs << "\nneuron_types=" << cfg.neuron_types.size()
          << "\nthreads=" << omp_get_max_threads() << "\n";

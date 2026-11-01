@@ -20,6 +20,7 @@ int main(int argc, char** argv) {
     app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p")->capture_default_str();
     app.add_option("--gens", cfg.generations, "generaciones")->capture_default_str();
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
+    app.add_option("--max-hidden", cfg.max_hidden, "tope de neuronas ocultas por genoma (add_node deja de aplicarse al llegar; 64 muerde hacia la gen 1100-1300 en dpole_nv/npcp con AOS y en mjidp)")->capture_default_str();
     app.add_option("--seed", cfg.seed, "semilla")->capture_default_str();
     app.add_option("--selector", cfg.selector, "static | uniform | mw | pm | ap | ucb | mwctx")->capture_default_str();
     app.add_option("--ctx", cfg.ctx_edges, "cuantiles del rango del padre que separan los contextos del AOS con estado (p.ej. 0.5,0.9)")->delimiter(',');

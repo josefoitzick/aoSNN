@@ -55,3 +55,15 @@ SNN, so `mjidp` is a clean control. Campaign E budget set to 5000 gens (curve st
 **How to apply:** `--env mjidp_p --test-episodes 100` (scripts add it via `flags_env`); keep `tests/data/mjidp_traces.txt`
 passing after touching `mujoco_idp.cpp`; compare against `mjidp` as the full-observation control. Related: [[lunar-port]],
 [[pomdp-family]], [[dpole-validation]], [[round4-survival]].
+
+**Campaign E, first run WITH the 64-hidden cap (mullo, 16:43-19:35 on 2026-11-01, stopped at 109/160 when the cap was
+discovered, `runs_cluster/mjidp/`; see [[hidden-cap]]):** interim paired result, 26 pairs `mjidp_p` / 25 pairs `mjidp`, 5000 gens.
+- `mjidp_p`: TIE at every budget (be600/1500/3000/5000: static 861/1186/1450/1617 vs mw 811/1141/1368/1582; A12 0.45-0.49,
+  p > 0.5); test on unseen states 162 vs 147 (A12 0.37, p 0.11); AOS champions +22 % connections (p < 0.001).
+- `mjidp` (full observation): AOS AHEAD at every budget: 647/815/1174/1303 vs 815/1092/1431/1602 (+26/+34/+22/+23 %),
+  A12 0.67/0.71/0.66/0.65, Mann-Whitney p 0.046/0.013/0.048/0.078, Wilcoxon p 0.011/0.002/0.09/0.11, mw > static 17-19/25.
+  Already visible at g600, i.e. before either arm reaches the cap.
+- Opposite of the pre-registered prediction (P wins, full obs ties). Both arms memorise the single fixed initial state
+  (test ~150-165 << train). Hypothesis to test on the cap-512 rerun (`runs_cluster/mjidp_h512/`, launched 19:37): with 9
+  inputs the AOS gains from structural credit (more inputs to wire), while with 5 inputs the velocity-estimation burden makes
+  all operators look alike. Treat as provisional until the 40-pair cap-512 run finishes.

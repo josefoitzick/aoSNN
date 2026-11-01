@@ -74,7 +74,9 @@ bash scripts_slurm_campaign.sh                # PARTITION=xxx MAXCONC=32 TIME=12
 squeue -u $USER ; ls runs_cluster/lunar/*/*/s*/best_genome.txt | wc -l
 # al terminar: ~/neat-venv/bin/python analysis/export_results.py runs_cluster results_cluster  (o python3 con pandas)
 ```
-Relanzar `scripts_slurm_campaign.sh` reanuda (sólo envía lo que no tiene `best_genome.txt`). xi tiene 2 nodos de 128 núcleos (partición `batch`, sin límite de tiempo, g++ 11.4, cmake 3.22, sin módulos; CLI11 se instala en
+Relanzar `scripts_slurm_campaign.sh` reanuda (sólo envía lo que no tiene `best_genome.txt`). **Estado xi 2026-11-01**: instalado, compilado y validado (MuJoCo bit a bit, humo OK); los dos nodos `batch` (xicpu02/03) drenados
+por "Prolog error" desde 2026-10-30/31 → avisar al administrador; los nodos GPU (xigpu01/02, 48 núcleos c/u) estaban libres pero el
+autor prefiere no usarlos. Diagnóstico: `sinfo -N -o "%N %P %T %C %E" ; sinfo -R`. xi tiene 2 nodos de 128 núcleos (partición `batch`, sin límite de tiempo, g++ 11.4, cmake 3.22, sin módulos; CLI11 se instala en
 `~/.local`): con 4 hebras por corrida, `MAXCONC=64`; 160 corridas = 3 tandas. Datos a relevar la primera vez: partición por defecto, límite de tiempo, módulos
 (`module avail gcc cmake`), si los nodos tienen internet (si no, clonar las dependencias en el login: el setup lo hace ahí).
 

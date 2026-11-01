@@ -84,7 +84,18 @@ supervivencia sin tope cercano + progreso estático lento) lo cumple el gemelo d
 (`docs/notes/mjidp-port.md`). Diseño: `mjidp_p` y `mjidp` (control con observación completa), static vs mw_rank_lin, 40 semillas
 pareadas, 5000 gens (0.1–0.5 s/gen, ~20 min por corrida: campaña barata; la estática sigue subiendo a 3000), protocolo dpole_nv (1 episodio fijo por semilla) + examen de 100 condiciones
 iniciales nuevas. Éxito preregistrado: en `mjidp_p` p < 0.01, A12 ≥ 0.65, brecha creciente con las generaciones y cola sólo en el AOS;
-en `mjidp` empate. Reportar la brecha a varios presupuestos (600, 1500, 3000, 5000 gens) como en rp4. Lanzada en xi el 2026-11-01 (`OUT=runs_cluster/mjidp`, 160 corridas, MAXCONC=64).
+en `mjidp` empate. Reportar la brecha a varios presupuestos (600, 1500, 3000, 5000 gens) como en rp4. Lanzada el 2026-11-01 16:43 **en mullo** (tmux `mjidp_e`, `OUT=runs_cluster/mjidp`, 160 corridas, 24 simultáneas × 4 hebras):
+xi quedó instalado y validado pero sus nodos `batch` están drenados (Prolog error); el array allá se canceló.
+
+## Campaña F (xi, nodos GPU usados como CPU): ¿hasta dónde llega la brecha? (añadido 2026-11-01)
+
+Pregunta del autor: en dpole_nv (272 → 437 pasos) y npcp1_l1000 (289 → 360) nadie resuelve la tarea y la brecha sigue creciendo
+linealmente a 1500 gens; en dpole_nv 2 semillas AOS ya tocan el tope 1000. Diseño: mismos entornos, **5000 gens y tope 10 000**
+(`dpole_nv --max-steps 10000`; `popgym_npcp1_l10000`), static vs mw_rank_lin, 40 semillas pareadas, 4 hebras por corrida.
+Costo estimado: dpole_nv 2–4 h por corrida, npcp 6–12 h (el tiempo por generación crece con los pasos sobrevividos); con 96
+núcleos (24 simultáneas) dpole_nv en una tarde, npcp en 1–2 días. Qué responde: asíntota o crecimiento sostenido de la brecha,
+fracción de semillas que "resuelven" (≥ 10 000 pasos) por método, y si el tope 1000 estaba aplastando la cola del AOS como el
+tope 200 aplastó npcp. Reportar la brecha a 600 / 1500 / 3000 / 5000 gens. Comandos en la cabecera de `scripts_slurm_campaign.sh`.
 
 ## Reparto y orden
 

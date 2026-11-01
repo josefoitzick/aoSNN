@@ -47,11 +47,20 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-10-31-night.md` (ú
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 
+**2026-11-01 19:00 (mullo) — HALLAZGO (`docs/notes/hidden-cap.md`)**: el tope `max_hidden = 64` muerde en las corridas largas: en
+dpole_nv/npcp a 1500 gens las poblaciones AOS llegan al tope hacia la gen 1100–1300 (25/40 y 21/40 campeones en el tope; static 8/40 y
+4/40); en mjidp (Campaña E) ambos brazos están en el tope casi siempre (AOS ~g1300, static ~g2400). No desperdicia hijos (se reintenta
+otro operador) pero congela la topología: los resultados a > 1000 gens son "con techo de 64 ocultas". Nuevo flag `--max-hidden`
+(default 64 para reproducir lo histórico; `config.txt` ahora lo registra). Propuesta: relanzar la Campaña F en xi con
+`--max-hidden 512` y repetir la E con el mismo flag. Resultado provisional de E (19 pares, tope 64): `mjidp_p` empate (A12 0.46–0.57),
+`mjidp` AOS +22 % (A12 0.62–0.65, p 0.15–0.24): lo contrario de la predicción; esperar los 40 pares.
+
 **2026-11-01 15:45 (mullo)**: `lunar_wind` empate (40 pares a las 16:30, A12 0.47; nota en `campaign-d-lunar.md`). Perfil del entorno que paga
 (`docs/notes/mjidp-port.md`, "Why"): estado oculto difícil + fitness de supervivencia sin tope cercano + progreso estático lento.
 **MuJoCo InvertedDoublePendulum-v5 portado** (`mjidp`, `mjidp_p`; `external/mujoco` no versionado, lo baja `scripts_cluster_setup.sh`),
 validado 12/12 episodios bit a bit. Sonda static larga (20 semillas, 3000 gens, ambos) terminada 16:40 → `runs_cluster/mjidp_static3k/`, CSV exportado (996 corridas).
-**Campaña E para el cluster 2**: `OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=5000 MAXCONC=64`
+**Campaña E lanzada en mullo 16:43 (tmux `mjidp_e`, 24×4 hebras, fin ~19:15; en xi los dos nodos `batch` están drenados por
+"Prolog error" desde el 30/31-10 y el autor prefiere no usar la partición GPU)**: `OUT=runs_cluster/mjidp`, mismo diseño que para xi: `OUT=runs_cluster/mjidp ENVS="mjidp_p mjidp" CONDS="static mw_rank_lin" NSEEDS=40 GENS=5000 MAXCONC=64`
 (160 corridas, xi = 2 nodos × 128 núcleos, protocolo dpole_nv + `--test-episodes 100`). Predicción preregistrada: `mjidp_p` gana (A12 ≥ 0.65, p < 0.01, brecha
 creciente), `mjidp` empata. Comandos en `docs/cluster.md`.
 
