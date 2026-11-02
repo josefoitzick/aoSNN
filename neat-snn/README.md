@@ -88,6 +88,13 @@ Modificadores ortogonales:
 
 ## Resultados hasta ahora
 
+**Campaña E, MuJoCo InvertedDoublePendulum-v5 (mullo, 2026-11-01/02; `docs/notes/campaign-e-mjidp.md`)**: `mjidp_p` (sólo posiciones) y
+`mjidp` (observación completa), 40 semillas pareadas, 5000 gens, `--max-hidden 512`. `mjidp_p`: **empate tirando a negativo** (1587 vs 1446,
+A12 0.42, p 0.20; en examen A12 0.38). `mjidp`: **ventaja transitoria** del AOS (+38 % a g1500, A12 0.66, p 0.01; +17 % a g5000, A12 0.58,
+p 0.23). En los dos el AOS construye redes 50–64 % más grandes sin retorno en fitness. Nadie pasa de ~170 pasos en pie de 1000.
+**MuJoCo descartado como tercer entorno**; segundo caso de contraste junto a rp4. Hallazgo colateral (`docs/notes/hidden-cap.md`): el
+tope `max_hidden = 64` muerde en todas las corridas largas (nuevo flag `--max-hidden`; las campañas a > 1000 gens deben declararlo).
+
 **Campaña D, LunarLander (mullo, 2026-11-01; `docs/notes/campaign-d-lunar.md`)**: `lunar` con 8 episodios nuevos por generación y
 examen de 100 episodios, 40 semillas pareadas, 1000 gens: **empate** en todas las medidas (examen 213 vs 217, aterrizajes 79 vs 81 %,
 entrenamiento 263 vs 264, misma velocidad de convergencia; A12 0.50–0.57). Ambos resuelven la tarea en ~400 gens sin cola pesada.
