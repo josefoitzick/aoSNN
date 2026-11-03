@@ -60,6 +60,9 @@ struct Config {
     double i_max               = 20.0;   // corriente máxima inyectada (obs normalizada 1.0)
     int    max_spikes          = 10;     // spikes en la ventana que equivalen a tasa 1.0
     bool   split_inputs        = true;   // 2 neuronas por observación (parte + y parte -)
+    std::string decode         = "count"; // decodificación de salida: count (spikes/max_spikes), trace (conteo con traza
+                                          // exponencial tau = window_ms, persiste entre decisiones), membrane (potencial medio
+                                          // de la salida en la ventana, (v+65)/95), latency (1 - t_primer_spike/window)
     int    episodes_per_eval   = 1;      // episodios (semillas distintas) promediados por genoma
     bool   reseed_each_gen     = false;  // false: mismas condiciones iniciales toda la corrida (crédito limpio)
     int    test_episodes       = 0;      // >0: al final, evaluar el mejor genoma en N episodios nuevos (generalization.txt)
@@ -83,6 +86,8 @@ struct Config {
     // de (hijo - padre) entre todos los hijos de la generación (libre de escala).
     std::string credit         = "raw";
     bool   credit_nox          = false;  // sólo hijos sin cruce dan crédito (atribución limpia)
+    double size_penalty        = 0.0;    // crédito consciente del tamaño: a un hijo que NO mejora el rango (crédito < 0.5) se le
+                                         // resta size_penalty * crecimiento relativo (ocultas y conexiones) respecto del padre; 0 = off
     // Crédito diferido por linaje: una mejora del hijo también acredita, con
     // descuento gamma^k, al operador que creó a su ancestro k generaciones atrás.
     int    lineage_depth       = 0;      // 0 = sólo crédito inmediato

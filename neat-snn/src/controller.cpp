@@ -12,6 +12,7 @@ SnnController::SnnController(Network& n, const Config& c) : net(n), cfg(c) {
 void SnnController::reset() {
     net.fastReset();
     std::fill(spike_counts.begin(), spike_counts.end(), 0);
+    traces.assign(net.getOutputNeuronIds().size(), 0.0);
     stats = EvalStats{};
 }
 
@@ -33,22 +34,38 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
     // Simular la ventana, contando spikes de salida
     const auto& out_ids = net.getOutputNeuronIds();
     std::vector<int> out_counts(out_ids.size(), 0);
+    std::vector<int> first_spike(out_ids.size(), -1);
+    std::vector<double> v_sum(out_ids.size(), 0.0);
     int n_steps = static_cast<int>(std::lround(cfg.window_ms / cfg.dt));
+    const bool use_trace = cfg.decode == "trace", use_membrane = cfg.decode == "membrane", use_latency = cfg.decode == "latency";
+    const double decay = use_trace ? std::exp(-cfg.dt / cfg.window_ms) : 1.0;   // tau = ventana
+    if (traces.size() != out_ids.size()) traces.assign(out_ids.size(), 0.0);
     for (int s = 0; s < n_steps; s++) {
         net.setInputCurrents(currents);
         net.step();
         auto spikes = net.getSpikes();
         for (size_t i = 0; i < spikes.size(); i++)
             if (spikes[i]) { spike_counts[i]++; stats.total_spikes += 1.0; }
-        for (size_t o = 0; o < out_ids.size(); o++)
-            if (spikes[out_ids[o]]) out_counts[o]++;
+        for (size_t o = 0; o < out_ids.size(); o++) {
+            bool sp = spikes[out_ids[o]];
+            if (sp) { out_counts[o]++; if (first_spike[o] < 0) first_spike[o] = s; }
+            if (use_trace) traces[o] = traces[o] * decay + (sp ? 1.0 : 0.0);
+        }
+        if (use_membrane) {
+            auto v = net.getVoltages();
+            for (size_t o = 0; o < out_ids.size(); o++) v_sum[o] += v[out_ids[o]];
+        }
     }
     stats.steps++;
 
     std::vector<double> rates(out_ids.size());
+    auto clip01 = [](double x) { return std::max(0.0, std::min(1.0, x)); };
     for (size_t o = 0; o < out_ids.size(); o++) {
         stats.output_spikes += out_counts[o];
-        rates[o] = std::min(1.0, static_cast<double>(out_counts[o]) / cfg.max_spikes);
+        if (use_trace)         rates[o] = clip01(traces[o] / cfg.max_spikes);            // en régimen a 200 Hz y tau 50 ms ≈ 10
+        else if (use_membrane) rates[o] = clip01((v_sum[o] / n_steps + 65.0) / 95.0);   // Izhikevich: reposo ~-65, pico 30
+        else if (use_latency)  rates[o] = first_spike[o] < 0 ? 0.0 : 1.0 - static_cast<double>(first_spike[o]) / n_steps;
+        else                   rates[o] = std::min(1.0, static_cast<double>(out_counts[o]) / cfg.max_spikes);
     }
     return rates;
 }

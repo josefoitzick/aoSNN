@@ -38,3 +38,11 @@ LunarLander (Campaign D) running as a possible upgrade of the third slot.
 **Why:** Hypothesis of Campaign A ("the 200-step cap crushes the tail where the AOS gain lives") confirmed.
 **How to apply:** Use `popgym_npcp1_l1000 --episodes 4` as the canonical second environment; cap 2000 is redundant. Related:
 [[screening-round3]], [[round4-survival]], [[exp3-findings]], [[lunar-protocol]].
+
+**GENERALISATION CHECK (2026-11-02 21:55, `--eval-genome` on 100 unseen episodes, `--eval-seed 999`, same `--episodes 4`):** Campaign A
+champions (npcp1_l1000, 1500 gens, 4 FIXED episodes per run) score static 289 / AOS 359 on their training episodes but **59 / 58 steps
+on unseen episodes (A12 0.46, p 0.51)**: the +24 % does NOT transfer; both arms memorise the 4 training episodes (noise sequences
+and initial states are seeded, so the same 4 episodes repeat every generation). Same picture as dpole_nv (Campaign C) and as
+mjidp_p under the fixed-state protocol. Only Campaign G (mjidp_p, reseeded 4 episodes/gen) has a gain that survives on unseen
+states (+14 %, A12 0.73). Static reseeded probe launched 21:55 (`runs_cluster/npcp_reseed/`, 20 seeds, 600 gens,
+`--reseed --test-episodes 100`) to see whether the search still shows a tail under an honest, non-memorisable fitness.

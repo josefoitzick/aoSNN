@@ -26,6 +26,7 @@ ENVS=${ENVS:-"lunar"}
 CONDS=${CONDS:-"static mw_rank_lin"}
 NSEEDS=${NSEEDS:-40}
 GENS=${GENS:-1000}
+POP=${POP:-150}                     # tamaño de población (palanca: Stanley usaba 1000 en dpole_nv)
 CPUS=${CPUS:-4}
 TIME=${TIME:-12:00:00}
 PARTITION=${PARTITION:-}
@@ -47,7 +48,7 @@ flags_env() {   # flags fijos por entorno (idénticos a los scripts de mullo)
     popgym_rp*|popgym_bandit*)   echo "--episodes 8" ;;
     popgym_npcp*|popgym_vocp*)   echo "--episodes 4" ;;
     lunar*)                      echo "$LUNAR_FLAGS" ;;
-    mjidp*)                      echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
+    mjidp*|mjhopper*|mjip*|mjswimmer*|mjhalfcheetah*) echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
     *) echo "" ;;
   esac
 }
@@ -66,7 +67,7 @@ for cond in $CONDS; do            # static primero: el diagnóstico (rankdiag) p
     for seed in $(seq 1 "$NSEEDS"); do
       d=$OUT/$env/$cond/s$seed
       [ -f "$d/best_genome.txt" ] && continue
-      echo "$FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop 150 --gens $GENS --threads $CPUS --out $d --quiet"
+      echo "$FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop $POP --gens $GENS --threads $CPUS --out $d --quiet"
     done
   done
 done > "$TASKS"

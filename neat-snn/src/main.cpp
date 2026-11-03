@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
     std::string eval_genome; int eval_episodes = 100; unsigned long eval_seed = 999;
 
     CLI::App app{"NEAT sobre SNN de Izhikevich con selección de operadores"};
-    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p")->capture_default_str();
+    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>][_gruau] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p [_fs<k>] | mjhopper | mjhopper_p [_h0] [_fs<k>] | mjip | mjip_p | mjswimmer | mjswimmer_p | mjhalfcheetah | mjhalfcheetah_p [_fs<k>]")->capture_default_str();
     app.add_option("--gens", cfg.generations, "generaciones")->capture_default_str();
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--max-hidden", cfg.max_hidden, "tope de neuronas ocultas por genoma (add_node deja de aplicarse al llegar; 64 muerde hacia la gen 1100-1300 en dpole_nv/npcp con AOS y en mjidp)")->capture_default_str();
@@ -42,6 +42,7 @@ int main(int argc, char** argv) {
     app.add_option("--pole2", pole2_half, "media longitud del 2º poste (dpole; 0.05 clásico, 0.1 difícil)")->capture_default_str();
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();
     app.add_option("--max-spikes", cfg.max_spikes, "spikes por ventana = tasa 1.0")->capture_default_str();
+    app.add_option("--decode", cfg.decode, "decodificación de salida: count | trace | membrane | latency")->check(CLI::IsMember({"count", "trace", "membrane", "latency"}))->capture_default_str();
     app.add_option("--compat", cfg.compat_threshold, "umbral de compatibilidad")->capture_default_str();
     app.add_option("--target-species", cfg.target_species, "ajuste dinámico del umbral (0 = fijo)")->capture_default_str();
     app.add_option("--stagnation", cfg.stagnation_gens, "generaciones de estancamiento")->capture_default_str();
@@ -52,6 +53,7 @@ int main(int argc, char** argv) {
     app.add_flag("--reseed", reseed, "condiciones iniciales nuevas cada generación");
     app.add_flag("--extreme", cfg.aos_extreme, "crédito por valor extremo (máximo de la ventana)");
     app.add_flag("--credit-nox", cfg.credit_nox, "sólo hijos sin cruce dan crédito");
+    app.add_option("--size-penalty", cfg.size_penalty, "crédito consciente del tamaño: resta lambda * crecimiento relativo a los hijos que no mejoran el rango (0 = off)")->capture_default_str();
     app.add_flag("--no-init-static", no_init_static, "AOS arranca uniforme en vez de en la distribución estática");
     app.add_option("--eval-genome", eval_genome, "no evoluciona: reevalúa un best_genome.txt en episodios nuevos y sale");
     app.add_option("--eval-episodes", eval_episodes, "episodios para --eval-genome")->capture_default_str();
@@ -71,10 +73,29 @@ int main(int argc, char** argv) {
 
     std::unique_ptr<neat::Environment> env;
     if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
-    else if (env_name == "mjidp" || env_name == "mjidp_p") {   // MuJoCo InvertedDoublePendulum-v5 (completo | sólo posiciones)
+    else if (env_name.rfind("mjip", 0) == 0 || env_name.rfind("mjswimmer", 0) == 0 || env_name.rfind("mjhalfcheetah", 0) == 0) {   // InvertedPendulum | Swimmer | HalfCheetah (v5), [_p], [_fs<k>]
+        neat::MjGymSpec spec; bool ipenv = env_name.rfind("mjip", 0) == 0, hcenv = env_name.rfind("mjhalfcheetah", 0) == 0;
+        spec.pos_only = env_name.find("_p") != std::string::npos;
+        auto fs = env_name.find("_fs"); int lib_fs = ipenv ? 2 : hcenv ? 5 : 4;
+        spec.frame_skip = fs != std::string::npos ? std::stoi(env_name.substr(fs + 3)) : lib_fs;
+        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : 1000 * lib_fs / spec.frame_skip;
+        env = ipenv ? neat::makeMjIp(spec) : hcenv ? neat::makeMjHalfCheetah(spec) : neat::makeMjSwimmer(spec);
+    }
+    else if (env_name.rfind("mjhopper", 0) == 0) {   // mjhopper | mjhopper_p (Hopper-v5), sufijo opcional _fs<k>
+        neat::MjHopperSpec spec;
+        spec.pos_only = env_name.rfind("mjhopper_p", 0) == 0;
+        if (env_name.find("_h0") != std::string::npos) spec.healthy_reward = 0.0;
+        auto fs = env_name.find("_fs");
+        if (fs != std::string::npos) spec.frame_skip = std::stoi(env_name.substr(fs + 3));
+        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : 1000 * 4 / spec.frame_skip;
+        env = neat::makeMjHopper(spec);
+    }
+    else if (env_name.rfind("mjidp", 0) == 0) {   // mjidp | mjidp_p (MuJoCo InvertedDoublePendulum-v5), sufijo opcional _fs<k> (ablación frame_skip)
         neat::MjIdpSpec spec;
-        spec.pos_only = env_name == "mjidp_p";
-        if (max_steps > 0) spec.max_steps = max_steps;
+        spec.pos_only = env_name.rfind("mjidp_p", 0) == 0;
+        auto fs = env_name.find("_fs");
+        if (fs != std::string::npos) spec.frame_skip = std::stoi(env_name.substr(fs + 3));
+        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : 1000 * 5 / spec.frame_skip;   // mismo horizonte (50 s)
         env = neat::makeMjIdp(spec);
     }
     else if (env_name.rfind("lunar", 0) == 0) {   // lunar | lunar_p | lunar_v, con sufijo opcional _wind
@@ -105,6 +126,7 @@ int main(int argc, char** argv) {
                 if (std::sscanf(env_name.c_str() + p, "_n%d", &d) == 1 && env_name.compare(p, 3, "_nv") != 0) spec.obs_noise = d / 10.0;
                 else if (std::sscanf(env_name.c_str() + p, "_g%d", &d) == 1) spec.gust_force = d;
                 else if (std::sscanf(env_name.c_str() + p, "_a%d", &d) == 1) spec.act_noise = d / 10.0;
+                else if (env_name.compare(p, 6, "_gruau") == 0) spec.gruau = true;   // fitness de Gruau/Stanley (sólo dpole)
             }
         }
         env = neat::makeCartPole(spec);

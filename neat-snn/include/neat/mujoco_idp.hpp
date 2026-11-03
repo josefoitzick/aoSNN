@@ -19,10 +19,11 @@ struct MjIdpObs {
 class MjIdpSim {
     mjData_* d = nullptr;      // thread_local del hilo que construyó el objeto
 public:
-    static constexpr int FRAME_SKIP = 5;
+    static constexpr int FRAME_SKIP = 5;   // valor de la librería (dt 0.05 s por decisión)
+    int frame_skip = FRAME_SKIP;           // ablación: pasos de física (10 ms) por decisión
     static constexpr double HEALTHY_REWARD = 10.0, RESET_NOISE = 0.1;
     static const mjModel_* model();                 // carga perezosa (busca el XML en data/mujoco/ relativo al cwd o al repo)
-    MjIdpSim();
+    explicit MjIdpSim(int frame_skip_ = FRAME_SKIP);
     MjIdpObs reset(const std::array<double, 3>& qpos, const std::array<double, 3>& qvel);
     MjIdpObs step(double ctrl);                      // ctrl en [-1, 1] (ctrlrange del motor, gear 500)
     void state(std::array<double, 3>& qpos, std::array<double, 3>& qvel) const;

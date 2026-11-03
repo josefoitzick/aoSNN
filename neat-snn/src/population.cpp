@@ -77,8 +77,8 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     std::ofstream meta(cfg.out_dir + "/config.txt");
     meta << "env=" << env->name() << "\nselector=" << selector->name() << "\npop_size=" << cfg.pop_size
          << "\ngenerations=" << cfg.generations << "\nseed=" << cfg.seed
-         << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nrecurrent=" << cfg.recurrent
-         << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes
+         << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nreseed=" << cfg.reseed_each_gen << "\ntest_episodes=" << cfg.test_episodes << "\nrecurrent=" << cfg.recurrent
+         << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes << "\ndecode=" << cfg.decode << "\nsize_penalty=" << cfg.size_penalty
          << "\nsplit_inputs=" << cfg.split_inputs << "\nneuron_types=" << cfg.neuron_types.size()
          << "\nthreads=" << omp_get_max_threads() << "\n";
     meta << "operators=";
@@ -160,6 +160,17 @@ void Population::assignCredit() {
             k = j + 1;
         }
         credit = r;
+    }
+    // Crédito consciente del tamaño (--size-penalty): crecer sin subir en el ranking se penaliza.
+    if (cfg.size_penalty > 0.0) {
+        const double neutral = cfg.credit == "rank" ? 0.5 : 0.0;
+        for (size_t i : eligible) {
+            const Genome& g = genomes[i];
+            if (credit[i] >= neutral) continue;
+            double growth = std::max(0.0, (g.numHidden() - g.parent_hidden) / std::max(1.0, (double)g.parent_hidden))
+                          + std::max(0.0, ((double)g.connections.size() - g.parent_conns) / std::max(1.0, (double)g.parent_conns));
+            credit[i] -= cfg.size_penalty * growth;
+        }
     }
 
     for (size_t i = 0; i < genomes.size(); i++) {
@@ -388,11 +399,13 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
         child.parent_a = fit.id; child.parent_b = oth.id;
         child.from_crossover = true;
         child.parent_fitness = std::max(pa.fitness, pb->fitness);
+        { const Genome& best = pa.fitness >= pb->fitness ? pa : *pb; child.parent_hidden = best.numHidden(); child.parent_conns = static_cast<int>(best.connections.size()); }
     } else {
         child = pa;
         child.parent_a = pa.id; child.parent_b = -1;
         child.from_crossover = false;
         child.parent_fitness = pa.fitness;
+        child.parent_hidden = pa.numHidden(); child.parent_conns = static_cast<int>(pa.connections.size());
     }
     child.id = next_genome_id++;
     child.species = sp.id;

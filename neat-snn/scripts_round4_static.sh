@@ -17,6 +17,7 @@ OUT=${OUT:-runs_cluster/round4}
 JOBS=${JOBS:-10}
 THREADS=${THREADS:-4}
 GENS=${GENS:-600}
+POP=${POP:-150}                     # tamaño de población (palanca: Stanley usaba 1000 en dpole_nv)
 NSEEDS=${NSEEDS:-20}
 ENVS=${ENVS:-"pendulum_sb"}
 CONDS=${CONDS:-"static"}
@@ -30,7 +31,7 @@ flags_env() {   # flags fijos por entorno (como en las campañas del PC)
     popgym_rp*|popgym_bandit*)   echo "--episodes 8" ;;
     popgym_npcp*|popgym_vocp*)   echo "--episodes 4" ;;
     lunar*|pendulum_p*|pendulum_np*) echo "${LUNAR_FLAGS:---episodes 8 --reseed --test-episodes 100}" ;;   # protocolo POMDP resembrado (docs/notes/lunar-protocol.md)
-    mjidp*)                      echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
+    mjidp*|mjhopper*|mjip*|mjswimmer*|mjhalfcheetah*) echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
     *) echo "" ;;
   esac
 }
@@ -49,7 +50,7 @@ for seed in $(seq 1 "$NSEEDS"); do
     for cond in $CONDS; do
       d=$OUT/$env/$cond/s$seed
       [ -f "$d/best_genome.txt" ] && continue
-      echo "nice -n 10 $FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop 150 --gens $GENS --threads $THREADS --out $d --quiet > logs/$(basename "$OUT")_${env}_${cond}_s$seed.log 2>&1"
+      echo "nice -n 10 $FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop $POP --gens $GENS --threads $THREADS --out $d --quiet > logs/$(basename "$OUT")_${env}_${cond}_s$seed.log 2>&1"
     done
   done
 done > "$TASKS"

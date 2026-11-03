@@ -61,6 +61,8 @@ struct Genome {
     int    ctx            = 0;       // contexto (cubeta de rango del padre) con que se eligió el operador
     bool   from_crossover = false;
     double parent_fitness = 0.0;     // fitness del padre más apto
+    int    parent_hidden  = 0;       // tamaño del padre más apto (para --size-penalty)
+    int    parent_conns   = 0;
     // Estadísticas de la última evaluación (features para AOS contextual)
     double total_spikes   = 0.0;
     double silent_fraction = 0.0;

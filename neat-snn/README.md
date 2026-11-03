@@ -88,6 +88,13 @@ Modificadores ortogonales:
 
 ## Resultados hasta ahora
 
+**Campaña G, MuJoCo `mjidp_p` a ventana 100 ms (mullo, 2026-11-02; `docs/notes/campaign-g-mjidp-w100.md`)**: InvertedDoublePendulum-v5
+sólo posiciones, 4 estados iniciales nuevos por generación, `--window 100 --max-spikes 20 --max-hidden 512`, 40 semillas pareadas, 1500
+gens: static 522 vs AOS 646 (**+24 %, A12 0.77, p < 0.0001**, 31/40), brecha creciente desde g150, generalización a estados nuevos +14 %
+(A12 0.73, p 0.0004). **Tercer entorno de efecto grande, de librería y sin tocar la física.** Mecanismo distinto a dpole_nv/npcp: el AOS
+gana podando (campeones de 16 neuronas y 16 conexiones frente a 48 y 117). La ventana se eligió sobre la línea base estática
+(`docs/notes/phenotype-window.md`: a 50 ms el mismo entorno empata; 100 ms baja la media estática pero destapa la cola entre semillas).
+
 **Campaña E, MuJoCo InvertedDoublePendulum-v5 (mullo, 2026-11-01/02; `docs/notes/campaign-e-mjidp.md`)**: `mjidp_p` (sólo posiciones) y
 `mjidp` (observación completa), 40 semillas pareadas, 5000 gens, `--max-hidden 512`. `mjidp_p`: **empate tirando a negativo** (1587 vs 1446,
 A12 0.42, p 0.20; en examen A12 0.38). `mjidp`: **ventaja transitoria** del AOS (+38 % a g1500, A12 0.66, p 0.01; +17 % a g5000, A12 0.58,

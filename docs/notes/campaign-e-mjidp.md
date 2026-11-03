@@ -33,3 +33,15 @@ create or hide the effect here; removing it made nets 2x bigger (134-220 neurons
 **Why:** closes the MuJoCo candidate; the thesis stays with two large-effect environments + rp4 as convergence analysis unless
 Campaign F or a new candidate changes it. **How to apply:** report as a second contrast case (fast, fully observable or not,
 single-state fitness: transient or no gain). Related: [[mjidp-port]], [[hidden-cap]], [[campaign-d-lunar]], [[campaign-c-long-runs]].
+
+**Reseeded static probe (2026-11-02 09:42-10:50, `runs_cluster/mjidp_reseed/`, 20 seeds, 1500 gens, `--episodes 4 --reseed
+--test-episodes 100 --max-hidden 512`):** `mjidp_p` best_ever 446 / 597 / 676 at g150/600/1500, final range 537-831, **cv 0.12**,
+test on unseen states 285 (vs ~150 with the fixed-state protocol: no memorisation now); `mjidp` 514 / 714 / 823, range 597-1095,
+cv 0.18, test 386. Slow honest progress but **no heavy tail**: every seed climbs the same short ladder and stops at ~70-90 balanced
+steps. Pre-registered rule (compare at 40 seeds only with heavy tail + sustained progress) -> NOT met -> no 40-pair comparison.
+Reading (agreed with the user): the wall is the phenotype's reaction time, not the search. The system falls in 5-11 steps under
+random actions (0.25-0.5 s) and the SNN decides once per 50 ms window; even with full observation static stops at ~90 steps while
+the LQR with the same inputs holds 1000. When seed variance comes from a phenotype wall (or from memorisation) there is nothing for
+the AOS to amplify; when it comes from the search (long ladder of partial, non-memorisable improvements: dpole_nv, npcp) it pays.
+Proposed ablation (own variant, support experiment only): same env with `frame_skip` 1 (10 ms per decision) to see whether slowing
+the system relative to the control window restores the tail and the gain.

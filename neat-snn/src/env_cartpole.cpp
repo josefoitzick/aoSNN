@@ -95,6 +95,7 @@ public:
         std::string n = std::string(spec.double_pole ? "dpole" : "cartpole") + (spec.velocities ? "" : "_nv");
         if (spec.obs_noise > 0)  n += "_n" + std::to_string(static_cast<int>(std::lround(spec.obs_noise * 10)));
         if (spec.gust_force > 0) n += "_g" + std::to_string(static_cast<int>(std::lround(spec.gust_force)));
+        if (spec.gruau) n += "_gruau";
         if (spec.act_noise > 0)  n += "_a" + std::to_string(static_cast<int>(std::lround(spec.act_noise * 10)));
         return n;
     }
@@ -122,6 +123,7 @@ public:
         std::normal_distribution<double> gauss(0.0, 1.0);
         std::uniform_real_distribution<double> u01(0.0, 1.0);
         int gust_left = 0; double gust = 0.0;
+        std::vector<double> wig; if (spec.gruau) wig.reserve(spec.max_steps);   // |x|+|ẋ|+|θ1|+|θ̇1| por paso (Gruau)
         for (; steps < spec.max_steps; steps++) {
             auto obs = observe(s);
             if (spec.obs_noise > 0)
@@ -135,6 +137,7 @@ public:
             }
             rk4(s, force);
             rk4(s, force);
+            if (spec.gruau) wig.push_back(std::fabs(s.x) + std::fabs(s.xd) + std::fabs(s.t1) + std::fabs(s.t1d));
             if (failed(s)) break;
             double c = std::cos(s.t1);
             upright += c > 0 ? 0.2 + 0.8 * c : 0.2 * (1.0 + c);   // colgando 0, horizontal 0.2, vertical 1
@@ -147,6 +150,11 @@ public:
         if (stats) *stats = ctrl.getStats();
         if (spec.swingup && spec.balance) return static_cast<double>(balanced);
         if (spec.swingup) return 100.0 * upright / spec.max_steps;
+        if (spec.gruau) {   // Gruau et al. 1996 / Stanley 2002 (non-Markov double pole)
+            double f1 = static_cast<double>(steps) / spec.max_steps, f2 = 0.0;
+            if (steps >= 100) { double sum = 0.0; for (size_t i = wig.size() - 100; i < wig.size(); i++) sum += wig[i]; f2 = 0.75 / sum; }
+            return 0.1 * f1 + 0.9 * f2;
+        }
         return static_cast<double>(steps);
     }
 };

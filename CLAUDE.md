@@ -28,6 +28,7 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-11-01-night.md` (ú
 | `popgym_npcp1_l1000` control `static_tuned` (tasas fijas = política media del MW; 40 semillas, 1500 gens) | tuned 339 vs static 289 (+50, A12 0.67, p 0.01); mw 359 vs tuned +20 (A12 0.56, p 0.38, n.s.) | en npcp ~70 % de la ganancia es "afinado automático de tasas"; la adaptación temporal suma +20 no significativo (distinto de dpole_nv) |
 | `lunar_wind` (viento de la librería; 40 semillas, 600 gens, resembrado) | **empate** (40 pares: examen 25 vs 20, A12 0.47, p 0.70; aterrizajes 24 vs 23 %; entrenamiento 202 vs 198); campeones AOS 25 % más pequeños (p < 0.001) | LunarLander cerrado (`docs/notes/campaign-d-lunar.md`): observación completa → empate aunque haya cola pesada |
 | `mjidp_p` / `mjidp` (MuJoCo InvertedDoublePendulum-v5 sólo posiciones / completo; Campaña E, 40 semillas, 5000 gens, `--max-hidden 512`) | `mjidp_p`: **empate tirando a negativo** (1587 → 1446, −9 %, A12 0.42, p 0.20; examen A12 0.38); `mjidp`: **ventaja transitoria** (+38 % a g1500, A12 0.66, p 0.01 → +17 % a g5000, A12 0.58, p 0.23); el AOS hace redes +50–64 % más grandes sin retorno | **descartado como tercer entorno** (`docs/notes/campaign-e-mjidp.md`); segundo caso de contraste junto a rp4 |
+| **`mjidp_p` a ventana 100 ms** (resembrado, 40 pares, 1500 gens; Campaña G, `docs/notes/campaign-g-mjidp-w100.md`) | 522 → 646 (+24 %), **A12 0.77, p < 0.0001**, 31/40; brecha creciente (+4 % g150 → +24 % g1500); examen en estados nuevos +14 % (A12 0.73, p 0.0004); el AOS gana **podando** (campeones 16 neuronas / 16 conexiones vs 48 / 117) | **efecto grande; tercer entorno** (librería MuJoCo sin tocar; ventana afinada sobre la estática). Pendiente: persistencia a 5000 gens |
 | todo lo demás (rl-tools pendulum/acrobot/memory*, cartpole_su, dpole con velocidades, pole2 ≠ 0.05, rp5/6/8, npcp_med, npcp_l1000 n = 10, bsuite, tmaze) | empate o trivial | descartado |
 
 - Control "estático afinado" (Exp. 3b): tasas fijas iguales a la política aprendida NO reproducen la ganancia → la ventaja es
@@ -39,13 +40,177 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-11-01-night.md` (ú
   MW global + ajuste pequeño por contexto. Debe compararse contra `mw_rank_lin`, no contra `static`.
 - Encuadre vigente de la tesis (2026-10-31 noche): **dos entornos con ganancia grande y persistente** (dpole_nv +61 % a 1500 gens,
   npcp σ 0.1 tope 1000 +24 % y creciendo) + **rp4 como análisis de convergencia** (misma asíntota, 2.5× más rápido a −0.1).
-  LunarLander completo y con viento = empate (Campaña D), vocp = pierde; MuJoCo (Campaña E, sin techo) = empate en `mjidp_p` y ventaja transitoria en `mjidp`: **descartado**; no hay candidato vigente a
-  tercer entorno grande (queda Campaña F en xi, y como opción no portada Hopper-P / Walker2d-P). AOS con estado como sección de resultado negativo.
+  LunarLander completo y con viento = empate (Campaña D), vocp = pierde; MuJoCo a 50 ms (Campaña E) empataba; **a ventana 100 ms (Campaña G, 2026-11-02) `mjidp_p` gana +24 % con A12 0.77 y p < 0.0001:
+  tercer entorno de efecto grande**, con mecanismo distinto (poda). Siguiente: persistencia a 5000 gens, 200 ms, `_fs`, Hopper-P. AOS con estado como sección de resultado negativo.
 
 ## Agenda pendiente (en orden)
 
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
+
+**2026-11-03 01:05 — lanzada la comparación de reacción en MuJoCo** (decisión del autor: "un entorno más de control tipo MuJoCo; sondas
+y variaciones de configuración"): `mjidp_p_fs2 --window 50 --max-spikes 10`, resembrado, static vs mw_rank_lin, 40 pares, 1500 gens
+(tmux `mjidp_fs2cmp`, `runs_cluster/mjidp_p_fs2_w50/`, 20 simultáneas, fin ~03:00). Portando HalfCheetah-P (locomoción sin caída, pariente
+de Swimmer) para sonda. Descartados sin sondar: Walker2d/Ant (atractor de pie como Hopper), Reacher/Pusher (recompensa de distancia).
+
+**2026-11-03 01:00 — H npcp FINAL (40 pares): EMPATE en control.** Examen en episodios nuevos 84 vs 86 (A12 0.55, p 0.49); entrenamiento
+263 vs 272 (+4 %, n.s.); sólo aceleración temprana (+11 % a g300, A12 0.70, p 0.002) que se cierra a g600. Redes mínimas (11–12 neuronas).
+**El +24 % de la Campaña A era eficiencia de memorización sobre 4 episodios fijos: npcp pasa a caso de contraste (tipo rp4).**
+dpole_nv H: 49/80, cierre ~01:30.
+
+**2026-11-03 00:30 — H provisional (va rápido: 54/160)**: dpole_nv resembrado, 9 pares: examen static 113 vs AOS 201 (+77 %, A12 0.68, n.s.
+aún; AOS con cv 0.64: algunas semillas despegan), entrenamiento 231 vs 417; npcp, 17 pares: examen 81 vs 86 (+7 %, A12 0.67, p 0.06–0.09),
+entrenamiento 258 vs 268. Esperar los 40 pares (~03:00).
+
+**2026-11-02 23:58 — CAMPAÑA H LANZADA** ("lanza H" del autor): dpole_nv y npcp resembrados, static vs mw_rank_lin, 40 pares, 1500 gens
+(tmux `campH_dpole`, `campH_npcp`; `runs_cluster/H_dpole_reseed/`, `H_npcp_reseed/`; config verificada; 12+12 simultáneas; fin ~03:00).
+Uso tras lanzar: 381 núcleos nuestros, carga 382. Hopper-P sin bono (3/20): dos atractores de "salto largo" (130 y ~210), plano desde
+g150–300, examen = entrenamiento → empate predicho; locomoción MuJoCo = límite del fenotipo.
+
+**2026-11-02 23:10 — InvertedPendulum descartado y Hopper con bono cerrado** (decisión del autor): `mjip` y `mjip_p` tocan el tope 1000
+en las generaciones 44 y 63 (saturan incluso sin velocidades: empate seguro) → sonda matada; Hopper con bono (6/40, atractor "de
+pie") matada. Hebras reasignadas: Hopper-P sin bono 20 (todas corriendo), Swimmer 40 (todas corriendo, fin ~03:00), persistencia 23 (todas, fin ~02:30). Uso tras subir: 329 núcleos, carga 416 (el autor pidió usar lo libre).
+
+**2026-11-02 23:05 — `fs2` + ventana 50 ms = mismo rendimiento (7.2 s vs 7.3 s a g600) a 1/7.5 del costo (13 vs 99 min/corrida)**:
+receta barata para la comparación de reacción en MuJoCo: `mjidp_p_fs2 --window 50 --max-spikes 10`, 40 pares a 1500 gens ≈ 2 h.
+Pendiente de aprobación (como la Campaña H).
+
+**2026-11-02 23:00 (mullo) — TOP 3 de MuJoCo portado, validado bit a bit y sondado** (`docs/notes/mujoco-survey.md`): nuevos entornos
+`mjhopper_p_h0` (Hopper-P con `healthy_reward=0`, argumento del constructor: sólo avance, termina al caer), `mjip` / `mjip_p`
+(InvertedPendulum-v5) y `mjswimmer` / `mjswimmer_p` (Swimmer-v5), sobre una base genérica `MjGymSim` (`src/mujoco_gym.cpp`,
+`env_mjgym.cpp`; validador `validate_mjgym`, trazas en `tests/data/mjip_traces.txt`, `mjswimmer_traces.txt`; 12/12 y 12/12 idénticos;
+Hopper 14/14). Sondas static resembradas (20 semillas, 600 gens, ventana 100) lanzadas 23:00: tmux `top3_hopper`, `top3_ip`, `top3_swim`
+→ `runs_cluster/top3_hopper_h0/`, `top3_ip/`, `top3_swimmer/` (8 simultáneas cada una). Filtro: progreso sostenido, examen que acompaña,
+cv ≥ 0.3, sin atractor trivial. Hopper con bono (sonda anterior): atractor "de pie", descartado.
+
+**2026-11-02 22:05 (mullo) — sondas resembradas cerradas; CAMPAÑA H propuesta, NO lanzada (`docs/notes/campaign-h-reseeded.md`)**:
+dpole_nv resembrado static 20 semillas 600 gens: best_ever 169 (cv 0.32), examen 93 (cv 0.18), redes de 15 neuronas, 5 min/corrida;
+npcp 221 (cv 0.13), examen 73, redes de 10, 3 min. Rendimiento honesto ≈ 2 s en estados nuevos; sin fitness memorizable la estructura no
+paga a 600 gens. Campaña H = rehacer entornos 1 y 2 con protocolo resembrado (4 episodios nuevos/gen + examen de 100), static vs
+mw_rank_lin, 40 pares, 1500 gens, techo 512, medida primaria = examen; ~3 h en mullo. Comandos en la nota; pendiente de aprobación del
+autor (el lanzamiento automático fue bloqueado por permisos).
+
+**2026-11-02 21:55 (mullo) — HALLAZGO CRÍTICO: las ganancias de dpole_nv y npcp NO generalizan.** Reevaluando los campeones de las
+Campañas C y A con `--eval-genome` en 100 episodios/estados nuevos: dpole_nv static 65 vs AOS 67 pasos (A12 0.47; en entrenamiento
+272 vs 437); npcp static 59 vs AOS 58 (A12 0.46; en entrenamiento 289 vs 359). Ambos brazos **memorizan** los episodios fijos del
+protocolo (1 estado fijo en dpole_nv; 4 episodios fijos en npcp). La única ganancia verificada en estados nuevos es la de MuJoCo
+`mjidp_p` a 100 ms con protocolo resembrado (Campaña G: examen +14 %, A12 0.73, p 0.0004). Gruau (fitness de Stanley): sin ganancia.
+**Consecuencia**: los entornos 1 y 2 deben rehacerse con protocolo resembrado (`--episodes 4 --reseed --test-episodes 100`), que
+es el de la Campaña G; sondas static resembradas lanzadas 21:45–21:55 (`runs_cluster/dpole_reseed/`, `npcp_reseed/`, 20 semillas,
+600 gens) para ver si la búsqueda conserva cola pesada con fitness no memorizable; después, comparaciones de 40 pares. Notas:
+`campaign-c-long-runs.md`, `campaign-a-npcp-long.md`.
+
+**2026-11-02 20:56 (mullo) — acuerdo con el autor: buscar PALANCAS, no entornos.** Diagnóstico honesto: donde el AOS gana estamos al
+4–16 % del tope (4 s de ganancia absoluta); donde nos acercamos al tope (lunar, cartpole, vocp) el AOS empata. Encuadre defendible: ahorro
+de cómputo (AOS a 1500 gens ≥ static a 5000: 3.3× menos evaluaciones) + techo del fenotipo identificado. Única palanca conocida que mueve
+el techo: reacción (`fs2` triplica: 2.9 → 9.1 s). **Sondas static lanzadas (10 semillas, 600 gens)**: `mjidp_p_fs1` (cada 10 ms;
+`runs_cluster/lever_fs1/`), `mjidp_p_fs2` con ventana 50 (`lever_fs2w50/`), dpole_nv con **población 1000** (la de Stanley;
+`lever_pop1000/`; nuevo `POP=` en los scripts). tmux `lever_mj`, `lever_dp`. **Fitness de Gruau programada (21:45)**: sufijo `_gruau` (p.ej. `dpole_nv_gruau`): 0.1·t/max + 0.9·0.75/Σ(|x|+|ẋ|+|θ1|+|θ̇1|) de los
+últimos 100 pasos; los campeones se comparan en PASOS con `--eval-genome` sobre `dpole_nv`. Sonda lanzada 21:45 (tmux `lever_gruau`,
+`runs_cluster/lever_gruau/`): `dpole_nv_gruau` y `dpole_nv` static, 20 semillas, 600 gens. **Población 1000 (21:30): no es palanca**: 380 vs 254 a 600 gens, pero igual que
+pop 150 a igual número de evaluaciones (≈ F1 static a g3000–5000: 328–374).
+
+**2026-11-02 19:50 — F1 (xi) TERMINADA, 40 pares**: dpole_nv 5000 gens, tope 10 000, sin techo: brecha +16 % (g600, n.s.) → +38 % (g1500, A12 0.63,
+p 0.003) → +50 % (g3000) → **+46 % a g5000 (374 → 545, IC [+21, +77], A12 0.64, Wilcoxon p 0.003, 27/40; semillas > 1000 pasos 1 vs 6)**. F2 npcp 15/80.
+
+**2026-11-02 19:40 (mullo) — resultados de la tarde**: (1) **techo 128 = techo 64** en el brazo AOS (311/437 idénticos; A12 0.51): la hipótesis
+"el techo regularizaba" queda **retirada**. La diferencia C vs F1 es que **xi no replica a mullo** (misma semilla, trayectorias distintas
+desde g0): son dos realizaciones independientes, y su desacuerdo mide el ruido: IC bootstrap de la brecha a g1500: C +61 % [+23, +108],
+F1 +33 % [+15, +55]; reportar siempre con IC (`campaign-f-long10k.md`, `docs/cluster.md`). (2) **size-penalty 0.5: sin ganancia** (vs AOS
+sin techo +29 n.s.; opción queda apagada por defecto). (3) **Reacción `mjidp_p_fs2` (decidir cada 20 ms): la estática TRIPLICA** (9.1 s vs
+2.9 s de equilibrio; examen 3.1 vs 1.3 s; 15/20 semillas, cv 0.17): el muro de reacción es el techo principal en MuJoCo; `frame_skip`
+es argumento del constructor de Gymnasium (configuración de librería). Candidato a 40 pares (99 min/corrida static). (4) Persistencia
+MuJoCo 22/80, Hopper 0/40 (gen ~300).
+
+**2026-11-02 17:27 (mullo) — crédito consciente del tamaño programado y sondado**: flag `--size-penalty λ` (resta λ·crecimiento relativo
+a los hijos que no suben en el ranking; registrado en config.txt; `docs/notes/aos-decomposition.md`). Sonda: dpole_nv AOS sin techo con
+λ 0.5, 40 semillas, 1500 gens (tmux `dpole_sp`, `runs_cluster/dpole_sp05/`, fin ~19:00) → comparar con AOS techo 64 (311/437), 128 (corriendo)
+y 512 (222/376) a g600/g1500.
+
+**2026-11-02 17:10 (mullo) — prueba del techo 128 lanzada** (decisión del autor: "cualquier cosa que ayude a la brecha"): dpole_nv
+`--max-hidden 128`, mw_rank_lin primero y luego static, 40 semillas, 1500 gens (tmux `dpole_h128`, `runs_cluster/dpole_h128/`, 16
+simultáneas, fin ~19:00). Comparar el brazo AOS con techo 64 (C: 311 / 437 a g600 / g1500), 128 y 512 (F1: 222 / 376). Si 128 recupera
+la brecha temprana → diseñar crédito consciente del tamaño en el bandido (frente 2).
+
+**2026-11-02 17:05 — F1 (xi) provisional, 39 pares (`docs/notes/campaign-f-long10k.md`)**: dpole_nv 5000 gens, tope 10 000, sin techo:
+brecha +8 % (g600) → +33 % (g1500) → +46 % (g3000) → **+49 % (g5000)**, A12 0.65, Wilcoxon p 0.005; semillas > 1000 pasos: 0 vs 5. Sigue
+abriéndose, sin asíntota. Pero a presupuesto igual la brecha temprana es menor que en la Campaña C (+58 % a g600 con techo 64 vs +8 %
+sin techo): el AOS sin techo crece redes más grandes y arranca más lento. Confirmado en dirección (17:15): campeones AOS a g600 53 neuronas / 186 conexiones sin techo vs 41 / 144 con techo 64 (static igual:
+33 / 106 vs 36 / 117); fitness AOS 222 vs 311 (p 0.056). El techo 64 regularizaba al AOS. Propuesta: 40 semillas AOS con `--max-hidden 128`
+(1500 gens, barato) y, si recupera la brecha temprana, crédito consciente del tamaño como mejora del AOS.
+
+**2026-11-02 16:50 (mullo) — DESCOMPOSICIÓN COMPLETA (`docs/notes/aos-decomposition.md`)**: control `static_tuned` a 40 semillas en los tres:
+dpole_nv **91–104 % adaptación temporal** (tuned 290 ≈ static 275; mw 442, A12 0.68 vs tuned, p 0.008), npcp 70 % mezcla / 30 % temporal,
+mjidp_p **100 % mezcla / 0 % temporal** (tuned 680 ≥ mw 646). Frase de tesis: el AOS gana en los tres; en todos encuentra la mezcla de
+operadores que el entorno premia sin afinado manual, y en dpole_nv (del todo) y npcp (en parte) explota además cambiarla durante la búsqueda.
+
+**2026-11-02 16:45 (mullo) — control afinado de MuJoCo**: `static_tuned` (política media del MW, casi igual a la estática salvo
+add_conn 0.12→0.09 y del_node 0.01→0.023) da 680 a g1500 vs static 522 y **mw 646**: toda la ganancia de `mjidp_p` es "tasas afinadas",
+la adaptación temporal no añade (−5 %, n.s.); campeones idénticos (16 neuronas). Decodificación por latencia en MuJoCo: 258 vs 522 →
+descartada. Encuadre: el AOS es una forma sin parámetros de hallar la mezcla estática correcta por entorno; la adaptación temporal
+suma en dpole_nv (Exp. 3b) y en parte en npcp (30 %), no en MuJoCo. Control afinado de dpole_nv a 40 semillas: terminando.
+
+**2026-11-02 16:10 (mullo) — Hopper-v5 portado y validado bit a bit** (`docs/notes/hopper-port.md`): entornos `mjhopper` (11 entradas) y
+`mjhopper_p` (Hopper-P de Ni et al., 5 posiciones), 6 salidas = 3 torques; 9–13 s/gen (episodios largos: quieto aguanta ~150 pasos = 140
+de retorno; la SNN a g10 ya 437). **Sonda static resembrada lanzada 16:10** (tmux `hopper`, `runs_cluster/hopper_probe/`, 20 semillas × 2,
+600 gens, ventana 100, 8 simultáneas): una noche. Candidatos MuJoCo restantes: InvertedPendulum-P (control fácil), Walker2d-P, Ant-P.
+
+**2026-11-02 15:47 (mullo) — lanzados además**: (c) control **`static_tuned` de dpole_nv** a 40 semillas, 1500 gens (política media MW de la
+Campaña C: perturb_w 0.213, reassign 0.146, add_conn 0.168, add_node 0.073, toggle 0.059, flip 0.064, neuron_type 0.066, i_offset 0.084,
+tau 0.063, del_conn 0.040, del_node 0.025; `logs/probs_dpole_nv_long.txt`), en `runs_cluster/long/dpole_nv/static_tuned/` (tmux `dpole_tuned`);
+(d) sondas static de MuJoCo a 100 ms: decodificación por latencia (`runs_cluster/mjidp_p_w100_lat/`) y reacción `mjidp_p_fs2`
+(`runs_cluster/mjidp_p_w100_fs2/`), 20 semillas, 1500 gens (tmux `mjidp_probe2`). Diagnósticos sobre corridas existentes (nota de
+Campaña G): ni la política media del MW ni sus excursiones distinguen dónde gana → la descomposición válida es `static_tuned`.
+Uso tras lanzar: 231 núcleos nuestros, carga 431.
+
+**2026-11-02 15:45 (mullo) — blindaje del entorno 3 lanzado**: (a) persistencia `mjidp_p` 100 ms a **5000 gens**, 40 pares (tmux `mjidp_5k`,
+`runs_cluster/mjidp_p_w100_5k/`, 16 simultáneas); (b) control **`static_tuned`** con la política media del MW de la Campaña G
+(perturb_w 0.506, reassign 0.090, add_conn 0.093, add_node 0.044, toggle 0.035, flip 0.034, neuron_type 0.042, i_offset 0.061, tau 0.047,
+del_conn 0.025, del_node 0.023; `logs/probs_mjidp_p_w100.txt`), 40 semillas, 1500 gens, misma carpeta `runs_cluster/mjidp_p_w100/` (tmux
+`mjidp_tuned`, 12 simultáneas). Nota: en MuJoCo el MW mantiene perturb_w en 0.5 (en dpole/npcp lo recorta a 0.12–0.24) y casi no usa
+del_*: la poda de los campeones viene de la selección, no de los operadores de borrado. Ventana 200 ms: `mjidp_p` colapsa (336, cv 0.05):
+100 ms es la única ventana con cola. **Frente 2 (mejorar el AOS)**: AOS con estado vuelta 2 (fase de búsqueda), bandido por especie,
+diagnóstico con crédito por rango; comparar contra `mw_rank_lin` en los 3 entornos.
+
+**2026-11-02 14:45 (mullo) — CAMPAÑA G TERMINADA (`docs/notes/campaign-g-mjidp-w100.md`)**: `mjidp_p` a 100 ms, 40 pares, 1500 gens:
+static 522 vs AOS 646 (+24 %), A12 0.77, MW p < 0.0001, Wilcoxon 0.0003, 31/40; brecha −6 % (g50) → +10 % (g300) → +18 % (g600) → +24 %
+(g1500); examen +14 % (A12 0.73); semillas ≥ 600: 7 vs 21. **Cumple la vara: tercer entorno.** Mecanismo: poda (16 vs 48 neuronas).
+Export con cortes a 5000 gens añadido (`analysis/export_results.py`). Sigue la sonda de 200 ms (12/40).
+
+**2026-11-02 13:20 (mullo) — MuJoCo a 100 ms**: static resembrado 20 semillas 1500 gens: `mjidp` completo sube 827 → 1002 (máx 1418,
+examen 436); `mjidp_p` baja de media (670 → 540) pero **aparece cola pesada** (cv 0.12 → 0.33, rango 386–971). Decisión del autor: lanzar
+la **comparación de 40 pares de `mjidp_p` a 100 ms** (tmux `mjidp_w100cmp`, `runs_cluster/mjidp_p_w100/`, static vs mw_rank_lin, 1500 gens,
+resembrado, `--window 100 --max-spikes 20 --max-hidden 512`, 20 simultáneas, fin ~16:30). Sigue la sonda de 200 ms (tmux `mjidp_winup`).
+Pendiente tras eso: sonda de reacción `mjidp_p_fs1/_fs2`.
+
+**2026-11-02 13:05 (mullo) — barrido de fenotipo en dpole_nv (`docs/notes/phenotype-window.md`)**: ventana 25/100/200 ms no mejora a 50
+(177/171/150 vs 197); decodificación: latencia 240 (cv 0.15, redes mínimas), traza 139, membrana 40 vs conteo 197. Comparación con
+latencia, 39 pares, 1500 gens: empate hasta g600 y luego +15 % (A12 0.66, p 0.013); la estática sube (301 vs 272) pero el AOS baja (346
+vs 437): **conteo + AOS sigue siendo el mejor controlador absoluto**. Nuevo flag `--decode count|trace|membrane|latency` y entornos
+`mjidp[_p]_fs<k>` (frame_skip de MuJoCo, ablación de reacción; tope escalado a 50 s), sin lanzar. **Foco del autor: lograr algo en
+MuJoCo (robótica)**: plan en fases: (1) entender el muro con ventana 100/200 (corriendo, 20 simultáneas), `_fs1/_fs2`, latencia y
+resolución de la acción; (2) sonda resembrada con la mejor configuración → 40 pares si hay cola; (3) Hopper/Walker2d -P.
+
+**2026-11-02 11:12 (mullo) — la ventana mueve el techo (`docs/notes/phenotype-window.md`)**: en MuJoCo resembrado static, 10 ms → 222,
+20 ms → 346, 50 ms → 670 (`mjidp_p`); el fitness se duplica con la ventana, y 50 ms nunca se afinó. Corrección: la ventana es tiempo
+interno de la SNN por decisión, no tiempo de reacción en el entorno (eso sería `frame_skip`, no implementado). **Barrido hacia arriba
+lanzado 11:12**: tmux `mjidp_winup` (100/200 ms, divisor 20/40, resembrado, 1500 gens) y `dpole_win` (dpole_nv static 25/100/200 ms,
+600 gens; base 50 ms = 197 pasos). Regla acordada: hiperparámetros del controlador se afinan por entorno sobre la estática; luego
+el AOS compite con la misma configuración. Si una ventana sube claramente el techo → relanzar los 40 pares de dpole_nv/npcp con ella.
+F1 en xi: 31 pares, +52 %, A12 0.66, Wilcoxon p 0.005; faltan 9 AOS (las lentas, fitness alto).
+
+**2026-11-02 10:50 (mullo) — sonda de ventana**: decisión del autor: la ventana de la SNN es un hiperparámetro por entorno (misma para
+static y AOS), no hace falta revalidar los otros entornos. Lanzadas en tmux `mjidp_win` y `mjidp_wins` (16+8 corridas simultáneas):
+`mjidp_p` y `mjidp` static, 20 semillas, 1500 gens, resembrado, `--window 10` y `--window 20`, con `--max-spikes` 10 (default) y
+escalado (2 y 4: misma escala de 200 Hz) → `runs_cluster/mjidp_win{10,20,10s,20s}/`. Criterio: cola pesada (cv ≳ 0.3) + progreso
+sostenido con fitness no memorizable → comparación de 40 pares con esa ventana. Flags existentes: `--window`, `--max-spikes`.
+
+**2026-11-02 10:50 (mullo)**: sonda resembrada de MuJoCo terminada: progreso lento y honesto (examen 285 vs 150 con estado fijo) pero
+**sin cola pesada** (cv 0.12 en `mjidp_p`, 0.18 en `mjidp`) → no se hace la comparación de 40 pares; MuJoCo queda como contraste.
+Regla afinada (`campaign-e-mjidp.md`): el AOS paga cuando la varianza entre semillas la produce la **búsqueda** (escalera larga de mejoras
+parciales no memorizables), no cuando la produce la memorización (estado fijo) ni un muro del fenotipo (MuJoCo cae en 5–11 pasos
+frente a decisiones cada 50 ms; con observación completa tampoco pasa de ~90 pasos, el LQR aguanta 1000). Ablación propuesta (variante
+propia, sólo de apoyo): `frame_skip` 1 en MuJoCo para ver si al ralentizar el sistema reaparecen la cola y la ganancia.
 
 **2026-11-02 09:42 (mullo)**: F1 en xi 65/80 (faltan 15 AOS, las lentas = fitness alto; 25 pares provisionales +35 %, A12 0.59, sesgado a la
 baja). Perfil afinado tras MuJoCo (`campaign-e-mjidp.md`): además de estado oculto + supervivencia + progreso lento, hace falta que la

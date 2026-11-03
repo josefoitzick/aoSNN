@@ -60,7 +60,7 @@ const mjModel_* MjIdpSim::model() {
     return m;
 }
 
-MjIdpSim::MjIdpSim() {
+MjIdpSim::MjIdpSim(int frame_skip_) : frame_skip(frame_skip_ > 0 ? frame_skip_ : FRAME_SKIP) {
     thread_local mjData* td = mj_makeData(const_cast<mjModel*>(model()));
     d = td;
 }
@@ -76,7 +76,7 @@ MjIdpObs MjIdpSim::reset(const std::array<double, 3>& qpos, const std::array<dou
 MjIdpObs MjIdpSim::step(double ctrl) {
     const mjModel* m = model();
     d->ctrl[0] = std::max(-1.0, std::min(1.0, ctrl));
-    for (int i = 0; i < FRAME_SKIP; i++) mj_step(m, d);   // mujoco.mj_step(model, data, nstep=frame_skip)
+    for (int i = 0; i < frame_skip; i++) mj_step(m, d);   // mujoco.mj_step(model, data, nstep=frame_skip)
     mj_rnePostConstraint(m, d);                          // MujocoEnv._step_mujoco_simulation
     return observe(m, d, true);
 }

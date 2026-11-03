@@ -58,6 +58,10 @@ add_library(neat STATIC
     src/env_lunar.cpp
     src/mujoco_idp.cpp
     src/env_mjidp.cpp
+    src/mujoco_hopper.cpp
+    src/env_mjhopper.cpp
+    src/mujoco_gym.cpp
+    src/env_mjgym.cpp
     src/population.cpp
 )
 target_include_directories(neat PUBLIC include ${SNN_DIR}/external/rl-tools/include)
@@ -75,3 +79,9 @@ target_link_libraries(validate_lunar PRIVATE neat)
 # Validación de InvertedDoublePendulum-v5 contra Gymnasium/MuJoCo (trazas en tests/data/, ver tools_mjidp_dump_trace.py)
 add_executable(validate_mjidp tests/validate_mjidp_vs_gym.cpp)
 target_link_libraries(validate_mjidp PRIVATE neat)
+
+add_executable(validate_mjhopper tests/validate_mjhopper_vs_gym.cpp)
+target_link_libraries(validate_mjhopper PRIVATE neat)
+
+add_executable(validate_mjgym tests/validate_mjgym_vs_gym.cpp)
+target_link_libraries(validate_mjgym PRIVATE neat)

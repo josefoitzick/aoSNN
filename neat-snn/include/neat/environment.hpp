@@ -25,6 +25,7 @@ class SnnController {
     const Config&       cfg;
     std::vector<double> currents;
     std::vector<int>    spike_counts;   // por neurona, para silent_fraction
+    std::vector<double> traces;         // decode=trace: traza exponencial por neurona de salida (persiste entre decisiones)
     EvalStats           stats;
 public:
     SnnController(Network& n, const Config& c);
@@ -60,6 +61,8 @@ struct CartPoleSpec {
     double obs_noise   = 0.0;    // _n<d>: ruido N(0, d/10) sumado a cada observación normalizada (como popgym_npcp)
     double gust_force  = 0.0;    // _g<F>: ráfagas de ±F N al carro, prob. 0.02 por paso, duración 10 pasos (0.2 s)
     double act_noise   = 0.0;    // _a<d>: ruido N(0, d/10 · FORCE_MAG) sumado a la fuerza
+    bool   gruau       = false;  // _gruau: fitness de Gruau/Stanley para el doble péndulo: 0.1·t/max_steps + 0.9·f2, f2 = 0 si t < 100,
+                                 // si no 0.75 / Σ_{últimos 100 pasos} (|x| + |ẋ| + |θ1| + |θ̇1|); premia amortiguar, no zigzaguear
 };
 std::unique_ptr<Environment> makeCartPole(const CartPoleSpec& spec);
 
@@ -101,8 +104,25 @@ std::unique_ptr<Environment> makeLunarLander(const LunarSpec& spec);
 struct MjIdpSpec {
     int  max_steps = 1000;     // TimeLimit de la librería
     bool pos_only  = false;    // true = mjidp_p: sólo x, sin/cos de los dos ángulos (sin velocidades ni fuerza de restricción)
+    int  frame_skip = 5;       // pasos de física de 10 ms por decisión (librería: 5). Ablación `_fs<k>`: k < 5 = decidir más seguido;
+                               // el tope de pasos se escala (1000·5/k) para conservar el horizonte de 50 s
 };
 std::unique_ptr<Environment> makeMjIdp(const MjIdpSpec& spec);
+
+// Gymnasium Hopper-v5 (MuJoCo), fitness = retorno de la librería; ver src/env_mjhopper.cpp.
+struct MjHopperSpec {
+    int  max_steps  = 1000;
+    bool pos_only   = false;   // true = mjhopper_p (Hopper-P de Ni et al. 2022): sin velocidades
+    int  frame_skip = 4;       // librería: 4 (dt 0.008 s); `_fs<k>` como ablación
+    double healthy_reward = 1.0;   // argumento del constructor de la librería; `_h0` = 0: sólo avance − costo, termina al caer
+};
+std::unique_ptr<Environment> makeMjHopper(const MjHopperSpec& spec);
+
+// InvertedPendulum-v5 (mjip) y Swimmer-v5 (mjswimmer) sobre MjGymSim; ver src/env_mjgym.cpp.
+struct MjGymSpec { int max_steps = 1000; bool pos_only = false; int frame_skip = 0; };   // frame_skip 0 = el de la librería
+std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec);
+std::unique_ptr<Environment> makeMjSwimmer(const MjGymSpec& spec);
+std::unique_ptr<Environment> makeMjHalfCheetah(const MjGymSpec& spec);   // HalfCheetah-v5 (mjhalfcheetah[_p])
 
 std::unique_ptr<Environment> makeEnvironment(const std::string& name);
 

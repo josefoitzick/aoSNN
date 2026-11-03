@@ -109,3 +109,9 @@ out=runs_cluster/npcp_long/$env/$name/s$seed
 Datos a relevar en ese cluster: gestor de colas, núcleos y RAM por nodo, límite de tiempo, módulos de gcc/cmake
 (`module avail gcc cmake`), internet desde los nodos de cómputo, cuota en `$HOME`/`$SCRATCH`. Claude corre en el login
 y sólo lanza con `sbatch`.
+
+**Reproducibilidad entre máquinas (2026-11-02):** la misma semilla NO da la misma trayectoria en mullo y en xi (compilador/libstdc++
+distintos → punto flotante y consumo del RNG distintos): a g600 sólo 1/40 corridas static y 0/39 AOS de dpole_nv coinciden entre la
+Campaña C (mullo) y F1 (xi). Dentro de una máquina sí es determinista (techo 64 vs 128: bit a bit hasta que el techo muerde). Por tanto,
+campañas en máquinas distintas son réplicas independientes, no la misma corrida; comparar siempre dentro de la misma máquina y
+reportar la brecha con IC bootstrap (`docs/notes/campaign-f-long10k.md`).

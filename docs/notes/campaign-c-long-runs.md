@@ -67,3 +67,12 @@ Related: [[campaign-a-npcp-long]], [[exp3-findings]], [[round4-survival]].
 - rp4: to -0.10 static 744 gens (35/40) vs AOS 300 (36/40), A12 0.71, p 0.001; to -0.05: 1146 (25) vs 870 (29), A12 0.59, p 0.17;
   to -0.02 and 0.0: no difference (18 vs 19 and 14 vs 14 seeds reach). => rp4 = same asymptote, ~2.5x faster early convergence:
   the "convergence analysis" environment. Report time-to-threshold curves for every environment.
+
+**GENERALISATION CHECK (2026-11-02 21:50, `--eval-genome` on 100 unseen initial states, `--eval-seed 999`):** the Campaign C
+champions (dpole_nv, 1500 gens, single fixed initial state per seed = Stanley-style protocol) score static 272 / AOS 437 on their
+training state but **65 / 67 steps on unseen states (A12 0.47, p 0.70)**: the +61 % does NOT transfer. Both arms memorise the
+one trajectory they were evolved on (same as mjidp_p under the fixed-state protocol, Campaign E). Per-seed best on unseen
+states: 136 vs 162 (A12 0.56, n.s.). Consequence: the dpole_nv result as reported measures search efficiency on a fixed
+instance, not control ability; the honest version of environment 1 needs the reseeded protocol (`--episodes 4 --reseed
+--test-episodes 100`) as in Campaign G. Static reseeded probe launched 21:50 (`runs_cluster/dpole_reseed/`, 20 seeds, 600 gens).
+Stanley's original protocol also used one fixed start but required a 625-state generalisation test to declare success.

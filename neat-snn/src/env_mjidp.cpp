@@ -25,7 +25,10 @@ class MjIdpEnv : public Environment {
 
 public:
     explicit MjIdpEnv(const MjIdpSpec& sp) : spec(sp) {}
-    std::string name() const override { return spec.pos_only ? "mjidp_p" : "mjidp"; }
+    std::string name() const override {
+        std::string n = spec.pos_only ? "mjidp_p" : "mjidp";
+        return spec.frame_skip == MjIdpSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip);
+    }
     int obsDim() const override { return spec.pos_only ? 5 : 9; }
     int numOutputs() const override { return 2; }
     double maxFitness() const override { return 9.36 * spec.max_steps; }
@@ -39,7 +42,7 @@ public:
         for (auto& q : qpos) q = u(rng);
         for (auto& v : qvel) v = MjIdpSim::RESET_NOISE * g(rng);
 
-        MjIdpSim sim;
+        MjIdpSim sim(spec.frame_skip);
         MjIdpObs o = sim.reset(qpos, qvel);
         SnnController ctrl(net, cfg);
         ctrl.reset();

@@ -1,0 +1,87 @@
+// Entornos NEAT sobre MjGymSim: mjip / mjip_p (InvertedPendulum-v5) y mjswimmer / mjswimmer_p (Swimmer-v5), sufijo opcional _fs<k>.
+#include "neat/environment.hpp"
+#include "neat/mujoco_gym.hpp"
+#include <algorithm>
+#include <cmath>
+#include <random>
+namespace neat {
+namespace {
+double clip(double v) { return std::max(-1.0, std::min(1.0, v)); }
+class MjIpEnv : public Environment {
+    MjGymSpec spec;
+public:
+    explicit MjIpEnv(const MjGymSpec& sp) : spec(sp) {}
+    std::string name() const override { std::string n = spec.pos_only ? "mjip_p" : "mjip"; return spec.frame_skip == MjIpSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip); }
+    int obsDim() const override { return spec.pos_only ? 2 : 4; }
+    int numOutputs() const override { return 2; }
+    double maxFitness() const override { return spec.max_steps; }
+    double solvedThreshold() const override { return spec.max_steps * 0.95; }
+    double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-MjIpSim::RESET_NOISE, MjIpSim::RESET_NOISE);
+        MjIpSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
+        for (auto& q : qp) q += u(rng); for (auto& v : qv) v += u(rng);
+        MjIpObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        double total = 0; int steps = 0;
+        for (; steps < spec.max_steps && !o.terminated; steps++) {
+            std::vector<double> in = { clip(o.s[0]), clip(o.s[1] / 0.2) };
+            if (!spec.pos_only) { in.push_back(clip(o.s[2] / 5.0)); in.push_back(clip(o.s[3] / 5.0)); }
+            auto r = ctrl.act(in); o = sim.step((r[0] - r[1]) * MjIpSim::CTRL_MAX); total += o.reward;
+        }
+        ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
+    }
+};
+class MjSwimmerEnv : public Environment {
+    MjGymSpec spec;
+public:
+    explicit MjSwimmerEnv(const MjGymSpec& sp) : spec(sp) {}
+    std::string name() const override { std::string n = spec.pos_only ? "mjswimmer_p" : "mjswimmer"; return spec.frame_skip == MjSwimmerSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip); }
+    int obsDim() const override { return spec.pos_only ? 3 : 8; }
+    int numOutputs() const override { return 4; }
+    double maxFitness() const override { return 360.0 * spec.max_steps / 1000.0; }   // PPO ≈ 360 (Gymnasium reward_threshold)
+    double solvedThreshold() const override { return 360.0 * spec.max_steps / 1000.0; }
+    double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-MjSwimmerSim::RESET_NOISE, MjSwimmerSim::RESET_NOISE);
+        MjSwimmerSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
+        for (auto& q : qp) q += u(rng); for (auto& v : qv) v += u(rng);
+        MjSwimmerObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        double total = 0; int steps = 0;
+        for (; steps < spec.max_steps && !o.terminated; steps++) {
+            std::vector<double> in;
+            double rot = std::remainder(o.s[0], 2 * M_PI);                     // rumbo en (−π, π]
+            in.push_back(clip(rot / M_PI)); in.push_back(clip(o.s[1] / 1.75)); in.push_back(clip(o.s[2] / 1.75));   // articulaciones ±100°
+            if (!spec.pos_only) for (int i = 3; i < 8; i++) in.push_back(clip(o.s[i] / 5.0));
+            auto r = ctrl.act(in); o = sim.step({ r[0] - r[1], r[2] - r[3] }); total += o.reward;
+        }
+        ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
+    }
+};
+class MjHalfCheetahEnv : public Environment {
+    MjGymSpec spec;
+public:
+    explicit MjHalfCheetahEnv(const MjGymSpec& sp) : spec(sp) {}
+    std::string name() const override { std::string n = spec.pos_only ? "mjhalfcheetah_p" : "mjhalfcheetah"; return spec.frame_skip == MjHalfCheetahSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip); }
+    int obsDim() const override { return spec.pos_only ? 8 : 17; }
+    int numOutputs() const override { return 12; }
+    double maxFitness() const override { return 4800.0 * spec.max_steps / 1000.0; }   // reward_threshold de Gymnasium
+    double solvedThreshold() const override { return 4800.0 * spec.max_steps / 1000.0; }
+    double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-MjHalfCheetahSim::RESET_NOISE, MjHalfCheetahSim::RESET_NOISE); std::normal_distribution<double> g(0.0, 1.0);
+        MjHalfCheetahSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
+        for (auto& q : qp) q += u(rng); for (auto& v : qv) v += MjHalfCheetahSim::RESET_NOISE * g(rng);
+        MjHalfCheetahObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        double total = 0; int steps = 0;
+        for (; steps < spec.max_steps && !o.terminated; steps++) {
+            std::vector<double> in = { clip(o.s[0] * 2.0), clip(o.s[1] / 1.5) };               // altura del tronco (~±0.5), ángulo del tronco
+            for (int i = 2; i < 8; i++) in.push_back(clip(o.s[i] / 1.5));                        // 6 articulaciones (rangos hasta ±1.3 rad)
+            if (!spec.pos_only) for (int i = 8; i < 17; i++) in.push_back(clip(o.s[i] / 10.0));
+            auto r = ctrl.act(in); std::vector<double> a(6); for (int k = 0; k < 6; k++) a[k] = r[2 * k] - r[2 * k + 1];
+            o = sim.step(a); total += o.reward;
+        }
+        ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
+    }
+};
+}
+std::unique_ptr<Environment> makeMjHalfCheetah(const MjGymSpec& spec) { return std::make_unique<MjHalfCheetahEnv>(spec); }
+std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec) { return std::make_unique<MjIpEnv>(spec); }
+std::unique_ptr<Environment> makeMjSwimmer(const MjGymSpec& spec) { return std::make_unique<MjSwimmerEnv>(spec); }
+}
