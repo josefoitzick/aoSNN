@@ -48,6 +48,17 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-11-02-night.md` (ú
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 
+**2026-11-03 18:40 — CAMPAÑA I CERRADA (`docs/notes/campaign-i-third-env.md`).** (1) `mjidp` completo a 200 ms, 40 pares, 1500 gens:
+**+92 % entrenamiento [+43, +158], +100 % examen [+27, +200], A12 0.83 / 0.75, p < 0.0001**, redes AOS −39 % neuronas: el mayor efecto honesto
+medido; variante del entorno 2, no cuenta como tercero. (2) **HalfCheetah-P: EMPATE** (−4 % entrenamiento, −1 % examen, A12 0.45 / 0.49; redes
+iguales; cv 0.17): locomoción MuJoCo cerrada (Swimmer, Hopper, Cheetah). (3) **xi: dpole_nv resembrado 5000 gens, 40 pares, config idéntica
+a H: EMPATE** (g1500 +12 % A12 0.48; g5000 +12 % A12 0.51; examen 132 → 157, +19 % [−12, +62], A12 0.56, p 0.34; redes −55 %, p 0.002).
+Los brazos estáticos coinciden entre réplicas (224 vs 225) y el AOS no (302 vs 250): el efecto en dpole_nv es de cola pesada (2–6 semillas
+despegan) y 40 semillas no lo fijan; 80 pares juntos ≈ +23 %, A12 ≈ 0.58, **bajo la vara**. **Cuadro vigente: el entorno robusto es
+MuJoCo `mjidp_p` a 100 ms (A12 0.73–0.82 a 1500 y 5000 gens, examen +14 → +27 %) y su variante completa a 200 ms; dpole_nv pasa a "cola
+pesada, requiere 80–100 semillas"; péndulo simple -P fs8 ganancia modesta (+14 %, A12 0.66); el resto empata.** CSV mullo exportado
+(2985 corridas). PPT breve de la reunión: https://claude.ai/artifact/JD6KdeSgRLbCCSCqb6aXkj (actualizar la fila de dpole_nv con las dos réplicas).
+
 **2026-11-03 11:05 — péndulo simple -P fs8, 40 pares: ganancia pequeña pero real, en el borde de la vara.** Examen 39 → 44 (+14 % [+4, +24],
 A12 0.66, Wilcoxon p 0.006, MW p 0.014, 23/40); entrenamiento 92 → 103 (+12 %, A12 0.68, p 0.004); MA50 +12 % (A12 0.69, p 0.0009).
 En segundos: 6.2 → 7.1 s de 40. Cumple A12 ≥ 0.65 y p < 0.01 (Wilcoxon) pero no "efecto grande". fs7 (+10 %, A12 0.64) y fs8 (+14 %,
