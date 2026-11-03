@@ -64,6 +64,10 @@ private:
     void removeCycles(Genome& g) const;
     void writeBestGenome() const;
     void testGeneralization();   // --test-episodes: mejor genoma sobre episodios no vistos
+    double heldOut(const Genome& g, unsigned marker, int n);   // media de n episodios reservados (semillas marker+e)
+    void probeGeneration();      // --test-every: test.csv
+    void reevalChampion();       // --reeval-top
+    std::ofstream test_log;
 };
 
 } // namespace neat

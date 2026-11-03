@@ -39,6 +39,10 @@ int main(int argc, char** argv) {
     app.add_option("--threads", cfg.threads, "hilos OpenMP (0 = todos)")->capture_default_str();
     app.add_option("--episodes", cfg.episodes_per_eval, "episodios por evaluación")->capture_default_str();
     app.add_option("--test-episodes", cfg.test_episodes, "al final, evaluar el mejor genoma en N episodios nuevos (generalization.txt)")->capture_default_str();
+    app.add_option("--test-every", cfg.test_every, "cada K gens, evaluar al mejor de la gen y al mejor histórico en episodios reservados (test.csv)")->capture_default_str();
+    app.add_option("--probe-episodes", cfg.probe_episodes, "episodios reservados de --test-every")->capture_default_str();
+    app.add_option("--reeval-top", cfg.reeval_top, "al final, reevaluar a los K mejores (+ mejor histórico) en episodios nuevos y elegir campeón (generalization_reeval.txt)")->capture_default_str();
+    app.add_option("--reeval-episodes", cfg.reeval_episodes, "episodios de la reevaluación de --reeval-top")->capture_default_str();
     app.add_option("--max-steps", max_steps, "pasos máximos (familia cartpole)")->capture_default_str();
     app.add_option("--pole2", pole2_half, "media longitud del 2º poste (dpole; 0.05 clásico, 0.1 difícil)")->capture_default_str();
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();

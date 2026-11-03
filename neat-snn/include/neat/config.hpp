@@ -66,6 +66,13 @@ struct Config {
     int    episodes_per_eval   = 1;      // episodios (semillas distintas) promediados por genoma
     bool   reseed_each_gen     = false;  // false: mismas condiciones iniciales toda la corrida (crédito limpio)
     int    test_episodes       = 0;      // >0: al final, evaluar el mejor genoma en N episodios nuevos (generalization.txt)
+    int    test_every          = 0;      // >0: cada K gens, evaluar al mejor de la generación y al mejor histórico en
+                                         // probe_episodes episodios reservados (test.csv): curva de aprendizaje honesta
+    int    probe_episodes      = 20;
+    int    reeval_top          = 0;      // >0: al final, reevaluar a los K mejores de la última población (+ el mejor
+                                         // histórico) en reeval_episodes episodios nuevos y elegir campeón por esa media
+                                         // (best_genome_reeval.txt, generalization_reeval.txt); Such et al. 2017
+    int    reeval_episodes     = 30;
 
     // ---- Selección de operadores ----
     std::string selector       = "static"; // static | uniform | pm | ap | ucb | mw | mwctx

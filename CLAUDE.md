@@ -48,6 +48,19 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-11-02-night.md` (ú
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 
+**2026-11-03 20:30 — reporte honesto del entrenamiento + flags nuevos.** El "mejor histórico" (best_ever) es un máximo sobre 225 000
+evaluaciones de 4 episodios y duplica al examen (mjidp 200 ms: 2375 vs 1096); el **mejor de cada generación** (columna best_fit de gen.csv)
+queda a 20–30 % del examen y mantiene las brechas (mjidp_p g1500 338 → 412 +22 % A12 0.76; g5000 367 → 522 +42 % A12 0.83; 200 ms 660 → 1406
++113 % A12 0.87; dpole H 154 → 203 +32 % A12 0.64). La ppt y las figuras usan ahora best_fit. **Flags nuevos (verificados con smoke)**:
+`--test-every K --probe-episodes 20` (cada K gens evalúa al mejor de la gen y al best_ever en 20 episodios reservados → `test.csv`: curva de
+aprendizaje honesta) y `--reeval-top 10 --reeval-episodes 30` (al final reevalúa a los 10 mejores de la última población + best_ever en 30
+episodios nuevos y elige campeón por esa media, Such et al. 2017 → `best_genome_reeval.txt`, `generalization_reeval.txt` con el mismo examen
+de 100). `best_genome.txt` y `generalization.txt` no cambian (comparables con todo lo anterior). Lectura: Henderson 2018, Agarwal 2021 (rliable).
+Plan acordado: **xi = corridas largas** (persistencia 5000 gens de mjidp 200 ms y réplica de mjidp_p 100 ms, con los flags nuevos);
+**mullo = búsqueda de los entornos 2 y 3** (siguiente: barrido de ventana de InvertedPendulum-P fs8; después Reacher-P/Pusher-P).
+Paper revisado por pedido de la profesora: TensorNEAT (Wang et al., GECCO 2024; NEAT tensorizado en JAX/Brax, 60–544× vs NEAT-Python,
+sólo velocidad, feedforward, sin AOS, interfaz abierta que admite SNN): no cambiar la pila de la tesis; GPU como trabajo futuro o spike acotado.
+
 **2026-11-03 18:40 — CAMPAÑA I CERRADA (`docs/notes/campaign-i-third-env.md`).** (1) `mjidp` completo a 200 ms, 40 pares, 1500 gens:
 **+92 % entrenamiento [+43, +158], +100 % examen [+27, +200], A12 0.83 / 0.75, p < 0.0001**, redes AOS −39 % neuronas: el mayor efecto honesto
 medido; variante del entorno 2, no cuenta como tercero. (2) **HalfCheetah-P: EMPATE** (−4 % entrenamiento, −1 % examen, A12 0.45 / 0.49; redes

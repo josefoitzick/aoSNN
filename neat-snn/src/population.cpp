@@ -79,7 +79,8 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     std::ofstream meta(cfg.out_dir + "/config.txt");
     meta << "env=" << env->name() << "\nselector=" << selector->name() << "\npop_size=" << cfg.pop_size
          << "\ngenerations=" << cfg.generations << "\nseed=" << cfg.seed
-         << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nreseed=" << cfg.reseed_each_gen << "\ntest_episodes=" << cfg.test_episodes << "\nrecurrent=" << cfg.recurrent
+         << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nreseed=" << cfg.reseed_each_gen << "\ntest_episodes=" << cfg.test_episodes << "\ntest_every=" << cfg.test_every << "\nprobe_episodes=" << cfg.probe_episodes
+         << "\nreeval_top=" << cfg.reeval_top << "\nreeval_episodes=" << cfg.reeval_episodes << "\nrecurrent=" << cfg.recurrent
          << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes << "\ndecode=" << cfg.decode << "\nsize_penalty=" << cfg.size_penalty
          << "\nsplit_inputs=" << cfg.split_inputs << "\nneuron_types=" << cfg.neuron_types.size()
          << "\nthreads=" << omp_get_max_threads() << "\n";
@@ -102,9 +103,11 @@ void Population::run() {
         selector->endGeneration();
         speciate();
         logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - tg).count());
+        if (cfg.test_every > 0 && (generation % cfg.test_every == 0 || generation == cfg.generations)) probeGeneration();
     }
     writeBestGenome();
     if (cfg.test_episodes > 0) testGeneralization();
+    if (cfg.reeval_top > 0) reevalChampion();
     if (cfg.verbose)
         std::cout << "Fin. Mejor: " << best_ever.summary() << "  (evaluaciones: " << evaluations
                   << ", resuelto en gen " << solved_gen << ")\n";
@@ -438,8 +441,10 @@ void Population::removeCycles(Genome& g) const {
 
 // ---------------------------------------------------------------- dump
 
-void Population::writeBestGenome() const {
-    std::ofstream f(cfg.out_dir + "/best_genome.txt");
+static void dumpGenome(const Genome& g, const std::string& path);
+void Population::writeBestGenome() const { dumpGenome(best_ever, cfg.out_dir + "/best_genome.txt"); }
+static void dumpGenome(const Genome& best_ever, const std::string& path) {
+    std::ofstream f(path);
     f << best_ever.summary() << "\nneurons (id role type i_offset tau_exc tau_inh):\n";
     for (const auto& n : best_ever.neurons)
         f << "  " << n.id << " " << (n.role == Role::Input ? "in" : n.role == Role::Output ? "out" : "hid")
@@ -471,6 +476,69 @@ void Population::testGeneralization() {
     if (cfg.verbose)
         std::cout << "Generalización del mejor (" << n << " episodios nuevos): media " << mean << " mediana " << sorted[n / 2]
                   << " min " << sorted.front() << " max " << sorted.back() << " (entrenamiento " << best_ever.fitness << ")\n";
+}
+
+// Media de n episodios reservados (semillas marker + e, nunca usadas en el entrenamiento ni en el test final).
+double Population::heldOut(const Genome& g, unsigned marker, int n) {
+    std::vector<double> r(n);
+    #pragma omp parallel for schedule(dynamic)
+    for (int e = 0; e < n; e++) {
+        Network net = buildNetwork(g, cfg);
+        r[e] = env->evaluate(net, cfg, mixSeed(cfg.seed, marker, 1000u + e), nullptr);
+    }
+    double m = 0; for (double v : r) m += v; return m / n;
+}
+
+// --test-every K: curva de aprendizaje honesta. Cada K generaciones, el mejor de la generación (por su fitness de
+// entrenamiento) y el mejor histórico se evalúan en probe_episodes episodios reservados (siempre los mismos).
+void Population::probeGeneration() {
+    if (!test_log.is_open()) {
+        test_log.open(cfg.out_dir + "/test.csv");
+        test_log << "gen,best_fit,probe_gen_best,best_ever_fit,probe_best_ever\n";
+    }
+    const Genome* bg = &genomes[0];
+    for (const auto& g : genomes) if (g.fitness > bg->fitness) bg = &g;
+    double pg = heldOut(*bg, 555555u, cfg.probe_episodes);
+    double pe = heldOut(best_ever, 555555u, cfg.probe_episodes);
+    test_log << generation << "," << bg->fitness << "," << pg << "," << best_ever.fitness << "," << pe << "\n";
+    test_log.flush();
+}
+
+// --reeval-top K: campeón elegido por reevaluación (Such et al. 2017). Los K mejores de la última población más el
+// mejor histórico se reevalúan en reeval_episodes episodios nuevos; el de mejor media es el campeón reevaluado, que se
+// examina en los mismos test_episodes del test estándar (comparable con generalization.txt).
+void Population::reevalChampion() {
+    std::vector<const Genome*> cand;
+    std::vector<size_t> idx(genomes.size());
+    for (size_t i = 0; i < idx.size(); i++) idx[i] = i;
+    std::sort(idx.begin(), idx.end(), [&](size_t a, size_t b) { return genomes[a].fitness > genomes[b].fitness; });
+    for (size_t i = 0; i < idx.size() && static_cast<int>(i) < cfg.reeval_top; i++) cand.push_back(&genomes[idx[i]]);
+    cand.push_back(&best_ever);
+    const Genome* champ = nullptr; double champ_mean = -1e300;
+    std::ofstream f(cfg.out_dir + "/generalization_reeval.txt");
+    f << "reeval_episodes=" << cfg.reeval_episodes << "\ncandidates=" << cand.size() << "\n";
+    for (size_t i = 0; i < cand.size(); i++) {
+        double m = heldOut(*cand[i], 888888u, cfg.reeval_episodes);
+        f << "cand_" << i << "_train=" << cand[i]->fitness << " reeval=" << m << (cand[i] == &best_ever ? " (best_ever)" : "") << "\n";
+        if (m > champ_mean) { champ_mean = m; champ = cand[i]; }
+    }
+    dumpGenome(*champ, cfg.out_dir + "/best_genome_reeval.txt");
+    f << "champion_train=" << champ->fitness << "\nchampion_reeval=" << champ_mean
+      << "\nchampion_is_best_ever=" << (champ == &best_ever ? 1 : 0) << "\n";
+    if (cfg.test_episodes > 0) {
+        const int n = cfg.test_episodes;
+        std::vector<double> r(n);
+        #pragma omp parallel for schedule(dynamic)
+        for (int e = 0; e < n; e++) {
+            Network net = buildNetwork(*champ, cfg);
+            r[e] = env->evaluate(net, cfg, mixSeed(cfg.seed, 777777u, 1000u + e), nullptr);
+        }
+        std::vector<double> sorted(r); std::sort(sorted.begin(), sorted.end());
+        double mean = 0; for (double v : r) mean += v; mean /= n;
+        f << "test_episodes=" << n << "\ntest_mean=" << mean << "\ntest_median=" << sorted[n / 2]
+          << "\ntest_min=" << sorted.front() << "\ntest_max=" << sorted.back() << "\n";
+        if (cfg.verbose) std::cout << "Campeón reevaluado: reeval " << champ_mean << "  test " << mean << "\n";
+    }
 }
 
 } // namespace neat
