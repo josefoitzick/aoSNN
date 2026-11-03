@@ -36,6 +36,10 @@ public:
     void finalizeStats();
 };
 
+// Traza opcional para visualizar un episodio (--trace en --eval-genome): si no es nullptr, cada entorno que lo soporte
+// agrega por paso un vector de estado (cartpole: x, θ1, θ2; mjidp: x, θ1, θ2 absolutos). Se usa en un solo hilo.
+extern std::vector<std::vector<double>>* g_trace;
+
 class Environment {
 public:
     virtual ~Environment() = default;
@@ -119,7 +123,7 @@ struct MjHopperSpec {
 std::unique_ptr<Environment> makeMjHopper(const MjHopperSpec& spec);
 
 // InvertedPendulum-v5 (mjip) y Swimmer-v5 (mjswimmer) sobre MjGymSim; ver src/env_mjgym.cpp.
-struct MjGymSpec { int max_steps = 1000; bool pos_only = false; int frame_skip = 0; };   // frame_skip 0 = el de la librería
+struct MjGymSpec { int max_steps = 1000; bool pos_only = false; int frame_skip = 0; double reset_noise = -1.0; };   // frame_skip 0 / reset_noise < 0 = los de la librería; sufijos _fs<k>, _rn<k> (ruido = k/100)
 std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec);
 std::unique_ptr<Environment> makeMjSwimmer(const MjGymSpec& spec);
 std::unique_ptr<Environment> makeMjHalfCheetah(const MjGymSpec& spec);   // HalfCheetah-v5 (mjhalfcheetah[_p])

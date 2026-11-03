@@ -11,6 +11,8 @@
 
 namespace neat {
 
+std::vector<std::vector<double>>* g_trace = nullptr;
+
 namespace {
 
 uint64_t mixSeed(uint64_t a, uint64_t b, uint64_t c) {

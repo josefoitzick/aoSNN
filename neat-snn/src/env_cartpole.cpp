@@ -137,6 +137,7 @@ public:
             }
             rk4(s, force);
             rk4(s, force);
+            if (g_trace) g_trace->push_back({ s.x, s.t1, s.t2, force });
             if (spec.gruau) wig.push_back(std::fabs(s.x) + std::fabs(s.xd) + std::fabs(s.t1) + std::fabs(s.t1d));
             if (failed(s)) break;
             double c = std::cos(s.t1);

@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-11-01-night.md` (último estado) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/notes/pause-2026-11-02-night.md` (último estado) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -47,6 +47,59 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-11-01-night.md` (ú
 
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
+
+**2026-11-03 11:05 — péndulo simple -P fs8, 40 pares: ganancia pequeña pero real, en el borde de la vara.** Examen 39 → 44 (+14 % [+4, +24],
+A12 0.66, Wilcoxon p 0.006, MW p 0.014, 23/40); entrenamiento 92 → 103 (+12 %, A12 0.68, p 0.004); MA50 +12 % (A12 0.69, p 0.0009).
+En segundos: 6.2 → 7.1 s de 40. Cumple A12 ≥ 0.65 y p < 0.01 (Wilcoxon) pero no "efecto grande". fs7 (+10 %, A12 0.64) y fs8 (+14 %,
+A12 0.66) dicen lo mismo: InvertedPendulum-P es un entorno de ganancia modesta y consistente, no un tercero de efecto grande.
+
+**2026-11-03 11:00 — visualizador `neat_viz` (raylib, como el `neurofest-game` del grupo)**: `neat-snn/viz/neat_viz.cpp` + `viz/README.md`;
+opción CMake `NEAT_BUILD_VIZ=ON` (raylib 5.5 clonado en `external/raylib`, no versionado; mullo no tiene X11: compilar en el PC). Corre
+un episodio nuevo con los campeones static y AOS (mismo entorno y SNN reales) y anima los dos carros lado a lado (paso, fitness,
+acción; teclas espacio/R/+/−). Nuevo `--trace` en `--eval-genome` (JSON paso a paso). Genomas campeones versionados en `viz/champions/`
+(dpole_nv s37 mediano y s3 mayor brecha; mjidp_p s25 y s29). Sintaxis verificada en mullo; falta compilar con pantalla.
+
+**2026-11-03 10:35 — péndulo simple -P fs7, 40 pares: NO cumple la vara.** Examen 72 → 80 (+10 % [0, +21], A12 0.64, p 0.04–0.05);
+entrenamiento +7 % (A12 0.63, p 0.04); brecha chica y plana (+3 → +12). Ganancia marginal, no tercer entorno (el +19 % con 21 pares
+regresó a la media). fs8 corriendo (24/80).
+
+**2026-11-03 10:10 — provisionales**: péndulo simple -P fs7, 21 pares: **examen +19 % [+7, +33], A12 0.72, Wilcoxon p 0.007**; entrenamiento
++7 % (A12 0.65). `mjidp` completo a 200 ms, 7 pares: +81 % entrenamiento, +48 % examen (A12 0.80–0.88), redes AOS 34 % más pequeñas (variante
+del entorno 3, no cuenta como tercero pero refuerza el mecanismo "mezcla"). Esperar los 40.
+
+**2026-11-03 09:50 — escalera completa del péndulo simple (-P)**: fs5 satura (100 %), fs5+ruido 0.30 90 %, **fs7 57 % y subiendo (cv 0.15)**,
+fs8 37 %, fs10 muro (19 %). Punto dulce fs7 (una decisión cada 140 ms). Comparaciones de 40 pares lanzadas para fs7 y fs8 (tmux `ip_cmp`,
+`runs_cluster/I_ip_mjip_p_fs7/`, `_fs8/`; 10 min/corrida, ~40 min cada una). Riesgo: dispersión moderada (cv 0.15 < 0.3).
+
+**2026-11-03 09:25 — escalera del péndulo simple, primer peldaño**: fs5 satura (todas en el tope 400), fs10 es muro (37/200, plano; con ruido
+0.10, 33). Segundo peldaño lanzado (tmux `ip_ladder2`): fs7, fs8 y fs5 + ruido 0.30. Cheetah va a ~70 gens/h con 80 simultáneas → ~16:30.
+xi: nodos `batch` de vuelta (idle); lanzada allí dpole_nv resembrado 5000 gens, 40 pares, 64 simultáneas (`runs_cluster/I_dpole_reseed5k/`).
+
+**2026-11-03 09:00 — plan B del tercer entorno: escalera de dificultad con argumentos de la librería.** Nuevo sufijo `_rn<k>` (reset_noise
+k/100) para `mjip`, `mjswimmer`, `mjhalfcheetah` (además de `_fs<k>`). Sonda lanzada (tmux `ip_ladder`, `runs_cluster/ip_ladder/`):
+InvertedPendulum-P con `frame_skip` 5, 10 y 10 + ruido 0.10, static, 10 semillas, 600 gens, resembrado (el péndulo simple saturaba con
+fs 2; con decisiones cada 100–200 ms y velocidad oculta debería caer en el régimen de dpole_nv). Criterio: progreso lento + cv ≥ 0.3 +
+examen que acompaña → 40 pares. Plan C si Cheetah queda corto: Cheetah con `frame_skip` 10 / ruido 0.3 / costo de control 1.0.
+
+**2026-11-03 08:25 — CAMPAÑA I lanzada (`docs/notes/campaign-i-third-env.md`; "búsqueda agresiva del tercero", máquina vacía)**: tres
+comparaciones de 40 pares en paralelo, protocolo honesto: HalfCheetah-P 600 gens (tmux `I_cheetah`, ~12 h), `mjidp` completo a 200 ms
+1500 gens (`I_mjidp200`, ~5 h), dpole_nv resembrado 5000 gens (`I_dpole5k`, ~3 h; persistencia del entorno 1). 451 núcleos nuestros. **08:35 (autor)**: dpole_nv 5000 resembrado matado (ya verificado a 1500; se repite de noche) y sonda
+HalfCheetah matada (redundante): sus hebras a Cheetah, que corre con las **80 a la vez** → fin ~14:30.
+
+**2026-11-03 08:20 — RESULTADOS DE LA NOCHE.** (1) **H dpole_nv resembrado, 40 pares: el AOS GANA en control**: examen en estados nuevos
+112 → 146 (+30 % [+7, +58], A12 0.67, MW p 0.010, Wilcoxon 0.023); entrenamiento 224 → 302 (+35 %, A12 0.68, p 0.007); brecha creciente
+(+5 → +13 → +18 → +35 % a g300/600/1000/1500); campeones AOS más pequeños (14 vs 25 neuronas). Entorno 1 sobrevive (magnitud menor que
+el +61 % memorizado). (2) **Comparación de reacción `fs2` + ventana 50: EMPATE** (4009 vs 4004; examen 1568 vs 1542, A12 0.51): la base
+triplica para los dos y la ventaja desaparece; la apuesta "visible en segundos" falla. (3) **Persistencia mjidp_p 100 ms a 5000 gens:
+la brecha sigue creciendo: +18 → +24 → +32 → +42 % [+27, +59] (A12 0.82, p < 0.0001); examen +27 % (A12 0.78)**: el entorno 3 es el
+resultado más fuerte. (4) **Swimmer satura** (345/360 y 356/360, cv 0.03/0.01): empate seguro, cerrado. (5) **HalfCheetah-P corre**: 3057
+de 4800 a g600 (cv 0.16, examen 2784, subiendo), 6 h/corrida; 8/20 listas; candidato a 40 pares. Cuadro vigente: **dos entornos con
+ganancia de control verificada (dpole_nv +30 %, MuJoCo mjidp_p +27 % en estados nuevos) + npcp y rp4 como contrastes (aceleración
+transitoria)**. Notas: campaign-h-reseeded.md, campaign-g-mjidp-w100.md, phenotype-window.md, mujoco-survey.md.
+
+**Cierre 2026-11-03 01:20** (`docs/notes/pause-2026-11-02-night.md`): xi: F2 cancelada (memorización), lanzada `mjidp_fs2_long` (mjidp_p_fs2
+ventana 50, resembrado, 40 pares, 5000 gens). mullo de noche: H dpole_nv, comparación fs2 (1500 gens), Swimmer, HalfCheetah, persistencia.
+PPT para la reunión de las 14:00: https://claude.ai/artifact/6ju16PG7ffi5NrtQ9UwNnv (actualizar la diapositiva de rigor con H por la mañana).
 
 **2026-11-03 01:05 — lanzada la comparación de reacción en MuJoCo** (decisión del autor: "un entorno más de control tipo MuJoCo; sondas
 y variaciones de configuración"): `mjidp_p_fs2 --window 50 --max-spikes 10`, resembrado, static vs mw_rank_lin, 40 pares, 1500 gens

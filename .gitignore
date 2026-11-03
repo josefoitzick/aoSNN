@@ -38,3 +38,4 @@ Thumbs.db
 # Salidas sueltas del simulador
 snn-simulator/voltajes.csv
 neat-snn/external/mujoco/
+neat-snn/external/raylib/

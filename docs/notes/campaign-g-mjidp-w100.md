@@ -74,3 +74,10 @@ growth per child halves (add_node - del_node 0.04 -> 0.021, add_conn 0.12 -> 0.0
 npcp (70 % tuned / 30 % temporal) and dpole_nv (Exp. 3b at 10 seeds: tuned did NOT reproduce the gain; 40-seed control running).
 Thesis framing: the AOS is a *parameter-free way to find the right static mix per environment*; whether it also adds temporal
 adaptation depends on the task (yes in dpole_nv, partly in npcp, no in mjidp_p).
+
+**Persistence to 5000 gens (2026-11-03 08:20, `runs_cluster/mjidp_p_w100_5k/`, 40 pairs, same config):** gap KEEPS GROWING:
++18 % (g600, A12 0.81) -> +24 % (g1500, 0.77) -> +32 % (g3000, 0.80) -> **+42 % [+27, +59] at g5000 (616 vs 877, A12 0.82,
+p < 0.0001, 32/40)**; MA50 367 vs 522 (+42 %); **test on unseen states 277 vs 353 (+27 % [+16, +39], A12 0.78, p < 0.0001)**;
+per-seed best on unseen 716 vs 999. Champions: AOS 17 neurons / 17 connections vs static 156 / 456 (static keeps growing
+structure that does not pay). In seconds: 3.3 vs 4.7 s on training states, 1.5 vs 1.9 s on unseen. Environment 3 is the
+strongest and cleanest result of the thesis (library env, honest protocol, growing gap, verified generalisation).

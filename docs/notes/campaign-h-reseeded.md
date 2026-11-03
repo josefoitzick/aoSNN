@@ -39,3 +39,13 @@ by g600 (+4 %, A12 0.58). Champions minimal in both arms (11-12 neurons, 18-19 c
 npcp is a TIE on control (rp4-like transient acceleration); the +24 % of Campaign A was memorisation efficiency on 4 fixed episodes.**
 Environment 2 drops from the "large effect" list; it becomes a contrast case (fast search, same asymptote, ~1.7 s of balance on
 unseen episodes for both).
+
+**dpole_nv reseeded, FINAL (2026-11-03 08:20, 40 pairs, 1500 gens): THE AOS WINS ON CONTROL.** Test on 100 unseen initial states
+static 112 vs AOS 146 steps (+30 % [+7, +58], A12 0.67, Mann-Whitney p 0.010, Wilcoxon p 0.023, 24/40) = 2.2 vs 2.9 s; per-seed
+best on unseen 253 vs 343 (+36 %, A12 0.65, p 0.019). Training best_ever 224 vs 302 (+35 % [+6, +70], A12 0.68, p 0.007), MA50
+154 vs 203 (+32 %, A12 0.64, p 0.036). Gap grows with budget: +5 % (g300) -> +13 % (g600) -> +18 % (g1000) -> +35 % (g1500).
+Champions SMALLER with the AOS (14 vs 25 neurons, 24 vs 54 connections, p < 0.001): under the honest protocol the AOS prunes here
+too. Bar: A12 0.67 (>= 0.65 yes), p 0.007 on training / 0.010 on test (at the 0.01 line), gap growing: **environment 1 survives as
+a control result, with smaller magnitude than the memorised +61 % and a wide CI.** Two independent realisations now agree in
+direction (fixed-state C/F1 and reseeded H).
+**Summary of H:** dpole_nv +30 % on unseen states (keeps), npcp tie (drops).

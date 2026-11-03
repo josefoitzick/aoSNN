@@ -11,13 +11,14 @@ class MjIpEnv : public Environment {
     MjGymSpec spec;
 public:
     explicit MjIpEnv(const MjGymSpec& sp) : spec(sp) {}
-    std::string name() const override { std::string n = spec.pos_only ? "mjip_p" : "mjip"; return spec.frame_skip == MjIpSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip); }
+    std::string name() const override { std::string n = spec.pos_only ? "mjip_p" : "mjip"; if (spec.frame_skip != MjIpSim::FRAME_SKIP) n += "_fs" + std::to_string(spec.frame_skip); if (spec.reset_noise >= 0) n += "_rn" + std::to_string((int)std::lround(spec.reset_noise * 100)); return n; }
     int obsDim() const override { return spec.pos_only ? 2 : 4; }
     int numOutputs() const override { return 2; }
     double maxFitness() const override { return spec.max_steps; }
     double solvedThreshold() const override { return spec.max_steps * 0.95; }
     double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
-        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-MjIpSim::RESET_NOISE, MjIpSim::RESET_NOISE);
+        double rn = spec.reset_noise >= 0 ? spec.reset_noise : MjIpSim::RESET_NOISE;
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn);
         MjIpSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
         for (auto& q : qp) q += u(rng); for (auto& v : qv) v += u(rng);
         MjIpObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
@@ -34,13 +35,14 @@ class MjSwimmerEnv : public Environment {
     MjGymSpec spec;
 public:
     explicit MjSwimmerEnv(const MjGymSpec& sp) : spec(sp) {}
-    std::string name() const override { std::string n = spec.pos_only ? "mjswimmer_p" : "mjswimmer"; return spec.frame_skip == MjSwimmerSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip); }
+    std::string name() const override { std::string n = spec.pos_only ? "mjswimmer_p" : "mjswimmer"; if (spec.frame_skip != MjSwimmerSim::FRAME_SKIP) n += "_fs" + std::to_string(spec.frame_skip); if (spec.reset_noise >= 0) n += "_rn" + std::to_string((int)std::lround(spec.reset_noise * 100)); return n; }
     int obsDim() const override { return spec.pos_only ? 3 : 8; }
     int numOutputs() const override { return 4; }
     double maxFitness() const override { return 360.0 * spec.max_steps / 1000.0; }   // PPO ≈ 360 (Gymnasium reward_threshold)
     double solvedThreshold() const override { return 360.0 * spec.max_steps / 1000.0; }
     double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
-        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-MjSwimmerSim::RESET_NOISE, MjSwimmerSim::RESET_NOISE);
+        double rn = spec.reset_noise >= 0 ? spec.reset_noise : MjSwimmerSim::RESET_NOISE;
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn);
         MjSwimmerSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
         for (auto& q : qp) q += u(rng); for (auto& v : qv) v += u(rng);
         MjSwimmerObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
@@ -59,15 +61,16 @@ class MjHalfCheetahEnv : public Environment {
     MjGymSpec spec;
 public:
     explicit MjHalfCheetahEnv(const MjGymSpec& sp) : spec(sp) {}
-    std::string name() const override { std::string n = spec.pos_only ? "mjhalfcheetah_p" : "mjhalfcheetah"; return spec.frame_skip == MjHalfCheetahSim::FRAME_SKIP ? n : n + "_fs" + std::to_string(spec.frame_skip); }
+    std::string name() const override { std::string n = spec.pos_only ? "mjhalfcheetah_p" : "mjhalfcheetah"; if (spec.frame_skip != MjHalfCheetahSim::FRAME_SKIP) n += "_fs" + std::to_string(spec.frame_skip); if (spec.reset_noise >= 0) n += "_rn" + std::to_string((int)std::lround(spec.reset_noise * 100)); return n; }
     int obsDim() const override { return spec.pos_only ? 8 : 17; }
     int numOutputs() const override { return 12; }
     double maxFitness() const override { return 4800.0 * spec.max_steps / 1000.0; }   // reward_threshold de Gymnasium
     double solvedThreshold() const override { return 4800.0 * spec.max_steps / 1000.0; }
     double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
-        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-MjHalfCheetahSim::RESET_NOISE, MjHalfCheetahSim::RESET_NOISE); std::normal_distribution<double> g(0.0, 1.0);
+        double rn = spec.reset_noise >= 0 ? spec.reset_noise : MjHalfCheetahSim::RESET_NOISE;
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn); std::normal_distribution<double> g(0.0, 1.0);
         MjHalfCheetahSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
-        for (auto& q : qp) q += u(rng); for (auto& v : qv) v += MjHalfCheetahSim::RESET_NOISE * g(rng);
+        for (auto& q : qp) q += u(rng); for (auto& v : qv) v += rn * g(rng);
         MjHalfCheetahObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
         double total = 0; int steps = 0;
         for (; steps < spec.max_steps && !o.terminated; steps++) {

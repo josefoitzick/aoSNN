@@ -114,3 +114,9 @@ test 1369 = 2.9 s, 37 neurons, **13 min/run** vs `fs2` + 100 ms: 7.3 s, ~2.9 s, 
 cost: with decisions every 20 ms the network needs only 50 ms of internal time per decision. **Recipe for the MuJoCo reaction
 comparison: `mjidp_p_fs2 --window 50 --max-spikes 10`**; a 40-pair comparison at 1500 gens costs ~30 min/run -> ~2 h at 20
 concurrent. Caveat: cv 0.09 at g600 (little tail); the 1500-gen tail is unknown.
+
+**fs2 + window 50 COMPARISON (2026-11-03 08:20, `runs_cluster/mjidp_p_fs2_w50/`, 40 pairs, 1500 gens, reseeded): TIE.** Training
+best_ever 4009 vs 4004 (8.6 s both), test 1568 vs 1542 (3.3 s both, A12 0.51); early +3 % at g600-1000 (A12 0.61, p 0.07) that
+closes. AOS champions 20 neurons vs static 66 (same fitness with 1/3 of the net). So the reaction lever raises the base 3x for
+BOTH methods and removes the AOS advantage: the "visible in seconds" bet fails. Reading: at fs2 the task becomes easy enough that
+static finds the controller too (cv 0.11-0.15, no tail); the AOS gains only where the search is hard (fs5 @100 ms, cv 0.3).

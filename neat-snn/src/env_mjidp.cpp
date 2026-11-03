@@ -52,6 +52,7 @@ public:
             auto rates = ctrl.act(normalize(o.s));
             o = sim.step(rates[0] - rates[1]);
             total += o.reward;
+            if (g_trace) { std::array<double, 3> qp, qv; sim.state(qp, qv); g_trace->push_back({ qp[0], qp[1], qp[2], rates[0] - rates[1] }); }
         }
         ctrl.finalizeStats();
         if (stats) { *stats = ctrl.getStats(); stats->steps = steps; }
