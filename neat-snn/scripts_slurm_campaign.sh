@@ -48,7 +48,7 @@ flags_env() {   # flags fijos por entorno (idénticos a los scripts de mullo)
     popgym_rp*|popgym_bandit*)   echo "--episodes 8" ;;
     popgym_npcp*|popgym_vocp*)   echo "--episodes 4" ;;
     lunar*)                      echo "$LUNAR_FLAGS" ;;
-    mjidp*|mjhopper*|mjip*|mjswimmer*|mjhalfcheetah*) echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
+    mjidp*|mjhopper*|mjip*|mjswimmer*|mjhalfcheetah*|mjreacher*|dmc_*) echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
     *) echo "" ;;
   esac
 }

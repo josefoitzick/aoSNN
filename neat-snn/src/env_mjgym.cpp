@@ -83,7 +83,37 @@ public:
         ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
     }
 };
+// Reacher-v5: 4 salidas = 2 torques (push-pull); -P quita las 2 velocidades articulares (obs 8). Fitness = retorno de la
+// librería (≤ 0; Gymnasium reward_threshold −3.75 en 50 pasos). El objetivo es nuevo en cada episodio: no memorizable por construcción.
+class MjReacherEnv : public Environment {
+    MjGymSpec spec;
+public:
+    explicit MjReacherEnv(const MjGymSpec& sp) : spec(sp) {}
+    std::string name() const override { std::string n = spec.pos_only ? "mjreacher_p" : "mjreacher"; if (spec.frame_skip != MjReacherSim::FRAME_SKIP) n += "_fs" + std::to_string(spec.frame_skip); if (spec.reset_noise >= 0) n += "_rn" + std::to_string((int)std::lround(spec.reset_noise * 100)); return n; }
+    int obsDim() const override { return spec.pos_only ? 8 : 10; }
+    int numOutputs() const override { return 4; }
+    double maxFitness() const override { return 0.0; }
+    double solvedThreshold() const override { return -3.75 * spec.max_steps / 50.0; }
+    double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
+        double rn = spec.reset_noise >= 0 ? spec.reset_noise : MjReacherSim::RESET_NOISE;
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn), ug(-MjReacherSim::GOAL_RADIUS, MjReacherSim::GOAL_RADIUS), uv(-MjReacherSim::VEL_NOISE, MjReacherSim::VEL_NOISE);
+        MjReacherSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
+        for (auto& q : qp) q += u(rng);
+        for (;;) { double gx = ug(rng), gy = ug(rng); if (std::sqrt(gx * gx + gy * gy) < MjReacherSim::GOAL_RADIUS) { qp[2] = gx; qp[3] = gy; break; } }
+        for (auto& v : qv) v += uv(rng); qv[2] = 0; qv[3] = 0;
+        MjReacherObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        double total = 0; int steps = 0;
+        for (; steps < spec.max_steps && !o.terminated; steps++) {
+            std::vector<double> in = { o.s[0], o.s[1], o.s[2], o.s[3], clip(o.s[4] / 0.2), clip(o.s[5] / 0.2) };   // cos, sin, objetivo (±0.2)
+            if (!spec.pos_only) { in.push_back(clip(o.s[6] / 10.0)); in.push_back(clip(o.s[7] / 10.0)); }          // θ̇ (rad/s)
+            in.push_back(clip(o.s[8] / 0.4)); in.push_back(clip(o.s[9] / 0.4));                                     // punta − objetivo (±0.4)
+            auto r = ctrl.act(in); o = sim.step({ r[0] - r[1], r[2] - r[3] }); total += o.reward;
+        }
+        ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
+    }
+};
 }
+std::unique_ptr<Environment> makeMjReacher(const MjGymSpec& spec) { return std::make_unique<MjReacherEnv>(spec); }
 std::unique_ptr<Environment> makeMjHalfCheetah(const MjGymSpec& spec) { return std::make_unique<MjHalfCheetahEnv>(spec); }
 std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec) { return std::make_unique<MjIpEnv>(spec); }
 std::unique_ptr<Environment> makeMjSwimmer(const MjGymSpec& spec) { return std::make_unique<MjSwimmerEnv>(spec); }

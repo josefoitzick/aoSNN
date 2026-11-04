@@ -62,6 +62,8 @@ add_library(neat STATIC
     src/env_mjhopper.cpp
     src/mujoco_gym.cpp
     src/env_mjgym.cpp
+    src/mujoco_dmc.cpp
+    src/env_dmc.cpp
     src/population.cpp
 )
 target_include_directories(neat PUBLIC include ${SNN_DIR}/external/rl-tools/include)
@@ -85,6 +87,8 @@ target_link_libraries(validate_mjhopper PRIVATE neat)
 
 add_executable(validate_mjgym tests/validate_mjgym_vs_gym.cpp)
 target_link_libraries(validate_mjgym PRIVATE neat)
+add_executable(validate_dmc tests/validate_dmc_vs_dmc.cpp)
+target_link_libraries(validate_dmc PRIVATE neat)
 
 # Visualizador raylib (opcional, necesita pantalla y las dependencias X11 de raylib; ver viz/README.md)
 option(NEAT_BUILD_VIZ "Compilar neat_viz (raylib)" OFF)

@@ -79,4 +79,24 @@ MjHalfCheetahObs MjHalfCheetahSim::step(const std::vector<double>& ctrl) {
     double cc = 0; for (double c : ctrl) { double v = std::max(-1.0, std::min(1.0, c)); cc += v * v; }
     o.reward = o.x_velocity - CTRL_COST * cc; o.terminated = false; return o;
 }
+
+// ---- Reacher-v5
+MjReacherSim::MjReacherSim(int fs) : MjGymSim("reacher.xml", fs) {
+    b_tip = mj_name2id(m, mjOBJ_BODY, "fingertip"); b_target = mj_name2id(m, mjOBJ_BODY, "target");
+}
+void MjReacherSim::observe(MjReacherObs& o) const {
+    o.s.clear();
+    o.s.push_back(std::cos(qpos(0))); o.s.push_back(std::cos(qpos(1)));
+    o.s.push_back(std::sin(qpos(0))); o.s.push_back(std::sin(qpos(1)));
+    o.s.push_back(qpos(2)); o.s.push_back(qpos(3));
+    o.s.push_back(qvel(0)); o.s.push_back(qvel(1));
+    double dx = d->xpos[3 * b_tip] - d->xpos[3 * b_target], dy = d->xpos[3 * b_tip + 1] - d->xpos[3 * b_target + 1], dz = d->xpos[3 * b_tip + 2] - d->xpos[3 * b_target + 2];
+    o.s.push_back(dx); o.s.push_back(dy); o.dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+MjReacherObs MjReacherSim::reset(const std::vector<double>& qp, const std::vector<double>& qv) { setState(qp, qv); MjReacherObs o; observe(o); return o; }
+MjReacherObs MjReacherSim::step(const std::vector<double>& ctrl) {
+    stepRaw(ctrl); MjReacherObs o; observe(o);
+    double cc = 0; for (double c : ctrl) { double v = std::max(-1.0, std::min(1.0, c)); cc += v * v; }
+    o.reward = -o.dist - CTRL_COST * cc; o.terminated = false; return o;
+}
 }

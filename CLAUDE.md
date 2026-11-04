@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-11-02-night.md` (último estado) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/notes/pause-2026-11-03-night.md` (último estado) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -47,6 +47,80 @@ Leer, en este orden: este archivo → `docs/notes/pause-2026-11-02-night.md` (ú
 
 Plan detallado de campañas (A: npcp horizonte largo, B: AOS con estado vuelta 2, C: corridas largas), criterios de éxito,
 reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
+
+**2026-11-04 11:00 — xi: RÉPLICA INDEPENDIENTE del entorno establecido CONFIRMADA** (`X_mjidp_p_w100_5k`, mjidp_p 100 ms, 40 pares, 5000 gens,
+80/80): mejor-de-gen +14 % (g600) → +35 % (g1500) → +37 % (g3000) → **+43 % (g5000, A12 0.84, 32/40)**; curva reservada +18 → +29 → **+40 %**
+(A12 0.86, 36/40); **examen +32 % (273 → 359, A12 0.83, Wilcoxon p < 0.0001, 34/40)**; campeón reevaluado +30 % (A12 0.81). Mullo había dado
+examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a diferencia de dpole_nv). `X_mjidp_w200_5k`: sólo el brazo
+static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
+`scontrol update JobId=1310556 ArrayTaskThrottle=64`.
+
+**2026-11-04 12:00 — sonda de PALANCAS del fenotipo para subir el absoluto (autor: "el objetivo es que la tarea se resuelva mejor").**
+Base = mjidp completo, ventana 200 (examen static 549 a g1500 en mullo). Nuevo flag `--i-max` (ganancia de entrada, default 20). Lanzador
+`neat-snn/scripts_xi_levers.sh` (xi, partición GPU, sólo CPUs): NEAT clásico, 20 semillas, 600 gens, resembrado + examen + curva reservada;
+brazos `L_base_w200`, `L_w400`, `L_w600`, `L_fs3_w200` (decide cada 30 ms), `L_imax40_w200`, `L_ep8_w200` (8 episodios por evaluación).
+Criterio: la palanca que suba claramente el examen de NEAT clásico pasa a 40 pares con AOS (la brecha debe sobrevivir). Siguiente palanca
+por implementar: operador de pesos fino (1–2 pesos, σ chico) como brazo extra del bandido.
+
+**2026-11-04 11:30 — absolutos de la réplica xi (mjidp_p 100 ms, g5000, examen de 100 episodios; máximo ≈ 9350 = 1000 pasos = 50 s)**:
+static media 273 = 29 pasos = 1.5 s (2.9 %), mediana 270, cuartiles 241–292, mejor semilla 444 (2.4 s), mejor episodio 1211 (6.5 s, 13 %);
+AOS media 359 = 38 pasos = 1.9 s (3.8 %), mediana 367, cuartiles 303–416, mejor semilla 480 (2.6 s), mejor episodio 1816 (9.7 s, 19 %).
+El primer cuartil del AOS (303) supera la mediana estática (270): ganancia pareja, no de cola. Absolutos muy lejos del máximo (fenotipo).
+
+**2026-11-04 10:15 — CAMPAÑA J lanzada (dos candidatas de dm_control a 40 pares; `docs/notes/dmc-port.md`, tabla de la mañana).**
+Sondas leídas: cartpole denso plano (empate), cartpole esparso casi muro, point_mass easy satura (lo difícil de hard son las ganancias
+ocultas), point_mass hard plano con redes que se duplican (reserva); **reacher hard -P** (curva reservada 272 → 397 → 445, cv 0.35, red
+23 → 52) y **ball_in_cup** (92–114 → 180–208, cv 0.70–0.87, máx 575, redes 86–99) pasan el filtro. Sondas restantes matadas (autor: "darle
+el cómputo a las candidatas"). Lanzadas: tmux `J_reacher` (`dmc_reacher_hard_p`, 1500 gens) y `J_ballincup` (`dmc_ballincup_catch_p`,
+600 gens), static vs mw_rank_lin, 40 pares, `--episodes 4 --reseed --test-episodes 100 --test-every 100 --reeval-top 10 --max-hidden 512
+--window 50 --max-spikes 10`, 32 simultáneas × 4 hebras cada una → `runs_cluster/J_dmc_reacher_hard_p/`, `J_dmc_ballincup_p/`. Fin estimado
+reacher ~18:00, ball_in_cup ~22:00. Medida primaria: examen (y generalization_reeval.txt); curva: test.csv.
+
+**Cierre 2026-11-03 23:10 (`docs/notes/pause-2026-11-03-night.md`).** Estado: **un entorno establecido** (MuJoCo mjidp_p 100 ms + variante
+completa 200 ms), **dos por definir**; dpole_nv cayó en la réplica de xi. ball_in_cup portado y validado (12/12; `dmc_ballincup_catch[_p]`,
+10 sub-pasos, 4.8 s/gen a 16 hebras). Corriendo en mullo (carga ~560, autorizada): sondas dm_control cartpole / pointmass hard / reacher hard
+(cierre ~02:00), ball_in_cup 600 gens (~04:00), pointmass easy (calibración, ~02:00). xi: X_mjidp_w200_5k y X_mjidp_p_w100_5k (4–5 nov).
+Mañana: filtro sobre las sondas (curva reservada, cv, examen, crecimiento) → 40 pares para las que pasen. CSV mullo exportado (3191 corridas).
+
+**2026-11-03 22:35 — Reacher Gymnasium DESCARTADO (muro: sin progreso ni dispersión; `reacher-port.md`)**: ventana 50, 20 semillas, 1500 gens:
+mejor-de-gen −6.8 plano desde g300, examen −7.8 (cv 0.07; quieto ≈ −9, resuelto −3.75), redes de 69 neuronas sin ganancia; ventana 100 igual.
+Sonda matada 22:30 y **barrido de ventana `mjidp_winup2` cancelado antes de arrancar** (el autor lo deja para otro día; relanzar con el mismo
+comando cuando toque). Prioridad: definir los 3 entornos. **Señales tempranas dm_control (g100–200, curva reservada)**: reacher hard 268 → 355
+(completo) y 282 → 407 (-P), cv ~0.5, máx 629, progreso sostenido → mejor candidato; point_mass hard 35–48 reservado (cv 0.8–1.0, máx 121),
+lento con cola → segundo; cartpole swingup denso -P plano en 381 desde g100 (cv 0.04, redes de 12) → empate predicho; swingup_sparse -P 12–17
+reservado (cv 0.83) → casi sin señal. Cierre de las sondas ~02:00 (ahora con los núcleos del Reacher).
+
+**2026-11-03 22:30 — la ventana de mjidp completo NO está en el techo a 200 ms.** Reevaluando campeones AOS de I_mjidp_w200 en 100 episodios
+nuevos con otras ventanas (divisor escalado, 200 Hz): s1 100 ms 837 → 200 ms 1012 → 300 ms 1385 → 400 ms 1512 → **600 ms 1579 (+56 %)**;
+s25 537 → 691 (300 ms); s12 plano (486 → 414). Con observación completa no hay memoria que diluir y la ventana sigue siendo palanca.
+**Barrido encadenado** (tmux `mjidp_winup2`, arranca al cerrar `reacher_probe`): `mjidp` static, ventanas 300 y 600 (divisor 60/120), 20 semillas,
+600 gens, resembrado, `--test-every 100`, 16 simultáneas → `runs_cluster/mjidp_w300/`, `mjidp_w600/`. Si 600 sube media y cola → 40 pares a esa
+ventana (el +100 % de 200 ms podría crecer). Nota: `phenotype-window.md` debe actualizarse con esto.
+
+**2026-11-03 22:10 — dm_control (DeepMind Control Suite) portado, validado y en sonda (`docs/notes/dmc-port.md`).** Revisadas las tres
+ramas (suite 51 tareas, manipulation 25, locomotion); top 3 por el perfil que paga: **cartpole swingup_sparse -P** (balance + escalera larga,
+recompensa esparsa), **point_mass hard** (ganancias de actuadores barajadas por episodio: estado oculto por diseño) y **reacher hard** (hermano
+esparso del Reacher de Gymnasium). Entornos `dmc_cartpole_{swingup,swingup_sparse,balance,balance_sparse}`, `dmc_pointmass_{easy,hard}`,
+`dmc_reacher_{easy,hard}` (+ `_p`), base `DmcSim` con copia de modelo por hilo y paso "legacy" de dm_control; **72/72 episodios idénticos**
+(validate_dmc). Sondas estáticas lanzadas 20:00 con 100 hebras cada una (tmux `dmc_cartpole`, `dmc_pointmass`, `dmc_reacher`; 20 semillas,
+1500 gens, ventana 50, `--test-every 100`; `runs_cluster/dmc_*/`), cierre ~01:00. Smoke: en point_mass hard y reacher hard el fitness de
+4 episodios es "suerte" (train 150–450 vs examen 0–6): sólo vale la curva reservada. Reacher Gymnasium: sonda en curso (tmux `reacher_probe`).
+
+**2026-11-03 21:40 — Reacher-v5 portado y validado bit a bit (`docs/notes/reacher-port.md`)**: entornos `mjreacher` / `mjreacher_p` (sufijos
+`_fs<k>`, `_rn<k>`), 12/12 episodios idénticos a Gymnasium; recompensa de la librería = −distancia − |a|² (peso de control 1 en el código de
+Gymnasium 1.4), 50 pasos, objetivo nuevo por episodio (no memorizable por construcción). Baratísimo (1500 gens ≈ 10 min). **Sonda estática
+lanzada 19:40** (tmux `reacher_probe`): 20 semillas, 1500 gens, resembrado, ventanas 50/100/200, ambos entornos → `runs_cluster/reacher_w*/`;
+filtro: progreso + examen + cv ≥ 0.3 + crecimiento de la red clásica → 40 pares. Scripts: `mjreacher*` añadido al case de flags en
+`scripts_round4_static.sh` y `scripts_slurm_campaign.sh` (sin eso MJIDP_FLAGS se ignoraba). **Barrido de ventana de InvertedPendulum-P fs8:
+ninguna ventana abre cola** (cv 0.12–0.19; 100 ms sigue siendo la mejor): IP-P queda como ganancia modesta, no candidato grande.
+
+**2026-11-03 21:00 — xi: corridas largas LANZADAS y verificadas** (config.txt idéntico al de mullo + flags nuevos): `runs_cluster/X_mjidp_w200_5k/`
+(mjidp completo, ventana 200, divisor 40; persistencia del +100 %) y `runs_cluster/X_mjidp_p_w100_5k/` (mjidp_p 100 ms; réplica independiente
+del resultado principal), static vs mw_rank_lin, 40 pares, 5000 gens, `--test-every 100 --reeval-top 10`, 32 simultáneas cada una (arrays
+1310556 y 1310589, partición batch), fin estimado 1–2 días. Para revisar: pegar la salida del script pareado (`pairs.py` adaptado, sin
+pandas) desde xi, como se hizo con I_dpole_reseed5k. **mullo 21:00**: sonda de ventana de InvertedPendulum-P fs8 lanzada (static, 20 semillas,
+600 gens, ventanas 50 y 200 ms; tmux `ip_win50`, `ip_win200`; `runs_cluster/ip_fs8_w50/`, `ip_fs8_w200/`; la de 100 ms ya existe en
+`I_ip_mjip_p_fs8/`): criterio para 40 pares = cola pesada (cv ≥ 0.3) + examen que acompaña.
 
 **2026-11-03 20:30 — reporte honesto del entrenamiento + flags nuevos.** El "mejor histórico" (best_ever) es un máximo sobre 225 000
 evaluaciones de 4 episodios y duplica al examen (mjidp 200 ms: 2375 vs 1096); el **mejor de cada generación** (columna best_fit de gen.csv)

@@ -44,4 +44,17 @@ public:
     MjHalfCheetahObs reset(const std::vector<double>& qpos, const std::vector<double>& qvel);
     MjHalfCheetahObs step(const std::vector<double>& ctrl);
 };
+// Reacher-v5: brazo plano de 2 eslabones; obs [cos θ (2), sin θ (2), objetivo (2), θ̇ (2), punta − objetivo (2)];
+// recompensa = −|punta − objetivo| − |a|² (pesos 1 y 1 en Gymnasium 1.4), sin término, 50 pasos; reset qpos U(±0.1), objetivo
+// U(±0.2)² con norma < 0.2, qvel U(±0.005) y 0 para el objetivo.
+struct MjReacherObs { std::vector<double> s; double reward = 0; bool terminated = false; double dist = 0; };
+class MjReacherSim : public MjGymSim {
+    int b_tip = -1, b_target = -1;
+public:
+    static constexpr int FRAME_SKIP = 2; static constexpr double RESET_NOISE = 0.1, GOAL_RADIUS = 0.2, VEL_NOISE = 0.005, CTRL_COST = 1.0;
+    explicit MjReacherSim(int fs = FRAME_SKIP);
+    MjReacherObs reset(const std::vector<double>& qpos, const std::vector<double>& qvel);
+    MjReacherObs step(const std::vector<double>& ctrl);
+    void observe(MjReacherObs& o) const;
+};
 }

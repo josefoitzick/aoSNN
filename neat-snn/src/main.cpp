@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
     std::string eval_genome; int eval_episodes = 100; unsigned long eval_seed = 999; std::string trace_file;
 
     CLI::App app{"NEAT sobre SNN de Izhikevich con selección de operadores"};
-    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>][_gruau] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p [_fs<k>] | mjhopper | mjhopper_p [_h0] [_fs<k>] | mjip | mjip_p | mjswimmer | mjswimmer_p | mjhalfcheetah | mjhalfcheetah_p [_fs<k>] [_rn<k>: ruido de reset k/100]")->capture_default_str();
+    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>][_gruau] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p [_fs<k>] | mjhopper | mjhopper_p [_h0] [_fs<k>] | mjip | mjip_p | mjswimmer | mjswimmer_p | mjhalfcheetah | mjhalfcheetah_p | mjreacher | mjreacher_p [_fs<k>] [_rn<k>: ruido de reset k/100] | dmc_cartpole_{swingup,swingup_sparse,balance,balance_sparse} | dmc_pointmass_{easy,hard} | dmc_reacher_{easy,hard} | dmc_ballincup_catch [_p]")->capture_default_str();
     app.add_option("--gens", cfg.generations, "generaciones")->capture_default_str();
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--max-hidden", cfg.max_hidden, "tope de neuronas ocultas por genoma (add_node deja de aplicarse al llegar; 64 muerde hacia la gen 1100-1300 en dpole_nv/npcp con AOS y en mjidp)")->capture_default_str();
@@ -47,6 +47,7 @@ int main(int argc, char** argv) {
     app.add_option("--pole2", pole2_half, "media longitud del 2º poste (dpole; 0.05 clásico, 0.1 difícil)")->capture_default_str();
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();
     app.add_option("--max-spikes", cfg.max_spikes, "spikes por ventana = tasa 1.0")->capture_default_str();
+    app.add_option("--i-max", cfg.i_max, "corriente inyectada por observación normalizada 1.0 (ganancia de entrada)")->capture_default_str();
     app.add_option("--decode", cfg.decode, "decodificación de salida: count | trace | membrane | latency")->check(CLI::IsMember({"count", "trace", "membrane", "latency"}))->capture_default_str();
     app.add_option("--compat", cfg.compat_threshold, "umbral de compatibilidad")->capture_default_str();
     app.add_option("--target-species", cfg.target_species, "ajuste dinámico del umbral (0 = fijo)")->capture_default_str();
@@ -79,14 +80,20 @@ int main(int argc, char** argv) {
 
     std::unique_ptr<neat::Environment> env;
     if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
-    else if (env_name.rfind("mjip", 0) == 0 || env_name.rfind("mjswimmer", 0) == 0 || env_name.rfind("mjhalfcheetah", 0) == 0) {   // InvertedPendulum | Swimmer | HalfCheetah (v5), [_p], [_fs<k>]
-        neat::MjGymSpec spec; bool ipenv = env_name.rfind("mjip", 0) == 0, hcenv = env_name.rfind("mjhalfcheetah", 0) == 0;
+    else if (env_name.rfind("mjip", 0) == 0 || env_name.rfind("mjswimmer", 0) == 0 || env_name.rfind("mjhalfcheetah", 0) == 0 || env_name.rfind("mjreacher", 0) == 0) {   // InvertedPendulum | Swimmer | HalfCheetah | Reacher (v5), [_p], [_fs<k>]
+        neat::MjGymSpec spec; bool ipenv = env_name.rfind("mjip", 0) == 0, hcenv = env_name.rfind("mjhalfcheetah", 0) == 0, reenv = env_name.rfind("mjreacher", 0) == 0;
         spec.pos_only = env_name.find("_p") != std::string::npos;
-        auto fs = env_name.find("_fs"); int lib_fs = ipenv ? 2 : hcenv ? 5 : 4;
+        auto fs = env_name.find("_fs"); int lib_fs = (ipenv || reenv) ? 2 : hcenv ? 5 : 4;
         spec.frame_skip = fs != std::string::npos ? std::stoi(env_name.substr(fs + 3)) : lib_fs;
         auto rn = env_name.find("_rn"); if (rn != std::string::npos) spec.reset_noise = std::stoi(env_name.substr(rn + 3)) / 100.0;   // _rn10 = 0.10
-        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : 1000 * lib_fs / spec.frame_skip;
-        env = ipenv ? neat::makeMjIp(spec) : hcenv ? neat::makeMjHalfCheetah(spec) : neat::makeMjSwimmer(spec);
+        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : (reenv ? 50 : 1000 * lib_fs / spec.frame_skip);   // Reacher: 50 pasos (Gymnasium)
+        env = ipenv ? neat::makeMjIp(spec) : hcenv ? neat::makeMjHalfCheetah(spec) : reenv ? neat::makeMjReacher(spec) : neat::makeMjSwimmer(spec);
+    }
+    else if (env_name.rfind("dmc_", 0) == 0) {   // dm_control: dmc_<tarea>[_p]
+        neat::DmcSpec spec; std::string t = env_name.substr(4);
+        if (t.size() > 2 && t.compare(t.size() - 2, 2, "_p") == 0) { spec.pos_only = true; t = t.substr(0, t.size() - 2); }
+        spec.task = t; if (max_steps > 0 && max_steps != 1000) spec.max_steps = max_steps;
+        env = neat::makeDmc(spec);
     }
     else if (env_name.rfind("mjhopper", 0) == 0) {   // mjhopper | mjhopper_p (Hopper-v5), sufijo opcional _fs<k>
         neat::MjHopperSpec spec;
