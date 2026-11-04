@@ -139,6 +139,17 @@ bool PerturbWeights::apply(MutationContext& ctx) {
     return true;
 }
 
+// ---------------------------------------------------------------- PerturbWeightsFine
+
+bool PerturbWeightsFine::apply(MutationContext& ctx) {
+    Genome& g = ctx.g;
+    if (g.connections.empty()) return false;
+    std::normal_distribution<double> n(0.0, ctx.cfg.fine_sigma);
+    int k = std::bernoulli_distribution(0.5)(ctx.rng) ? 2 : 1;
+    for (int i = 0; i < k; i++) { ConnectionGene& c = pick(g.connections, ctx.rng); c.magnitude = clampd(c.magnitude + n(ctx.rng), 0.0, ctx.cfg.w_max); }
+    return true;
+}
+
 // ---------------------------------------------------------------- ReassignWeight
 
 bool ReassignWeight::apply(MutationContext& ctx) {
@@ -204,11 +215,11 @@ bool PerturbTau::apply(MutationContext& ctx) {
 
 // ---------------------------------------------------------------- Portfolio
 
-std::vector<OperatorEntry> makeOperatorPortfolio() {
+std::vector<OperatorEntry> makeOperatorPortfolio(double fine_rate) {
     std::vector<OperatorEntry> p;
     // Las tasas estáticas son una traducción aproximada de NEAT clásico más
     // valores arbitrarios para los operadores SNN: NO están afinadas (a propósito).
-    p.push_back({std::make_unique<PerturbWeights>(),   0.50});
+    p.push_back({std::make_unique<PerturbWeights>(),   0.50 - fine_rate});
     p.push_back({std::make_unique<ReassignWeight>(),   0.10});
     p.push_back({std::make_unique<AddConnection>(),    0.12});
     p.push_back({std::make_unique<AddNode>(),          0.05});
@@ -219,6 +230,7 @@ std::vector<OperatorEntry> makeOperatorPortfolio() {
     p.push_back({std::make_unique<PerturbTau>(),       0.03});
     p.push_back({std::make_unique<DeleteConnection>(), 0.02});
     p.push_back({std::make_unique<DeleteNode>(),       0.01});
+    if (fine_rate > 0) p.push_back({std::make_unique<PerturbWeightsFine>(), fine_rate});   // índice 11, al final: logs antiguos intactos
     return p;
 }
 

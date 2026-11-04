@@ -47,6 +47,8 @@ int main(int argc, char** argv) {
     app.add_option("--pole2", pole2_half, "media longitud del 2º poste (dpole; 0.05 clásico, 0.1 difícil)")->capture_default_str();
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();
     app.add_option("--max-spikes", cfg.max_spikes, "spikes por ventana = tasa 1.0")->capture_default_str();
+    app.add_option("--fine-rate", cfg.fine_rate, "añade el operador perturb_w_fine con esta tasa estática (restada a perturb_w); 0 = portafolio clásico de 11")->capture_default_str();
+    app.add_option("--fine-sigma", cfg.fine_sigma, "σ del operador perturb_w_fine")->capture_default_str();
     app.add_option("--i-max", cfg.i_max, "corriente inyectada por observación normalizada 1.0 (ganancia de entrada)")->capture_default_str();
     app.add_option("--decode", cfg.decode, "decodificación de salida: count | trace | membrane | latency")->check(CLI::IsMember({"count", "trace", "membrane", "latency"}))->capture_default_str();
     app.add_option("--compat", cfg.compat_threshold, "umbral de compatibilidad")->capture_default_str();

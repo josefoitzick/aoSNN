@@ -37,6 +37,8 @@ struct Config {
     double w_init_max          = 10.0;   // magnitud inicial uniforme en [0, w_init_max]
     double w_sigma             = 2.0;    // desviación de la perturbación gaussiana
     double perturb_fraction    = 0.9;    // fracción de conexiones tocadas por PerturbWeights
+    double fine_rate           = 0.0;    // >0: añade el operador perturb_w_fine (12.º) con esta tasa estática, restada a perturb_w
+    double fine_sigma          = 0.5;    // σ del ajuste fino (1 o 2 pesos)
     double p_excitatory        = 0.7;    // prob. de que una conexión nueva sea excitatoria
     double add_node_in_weight  = 10.0;   // peso pre->nuevo al dividir una conexión
     double i_offset_min        = -5.0;

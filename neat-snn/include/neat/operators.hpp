@@ -28,7 +28,7 @@ struct OperatorEntry {
     std::unique_ptr<Operator> op;
     double static_prob;   // tasa del baseline "NEAT estático"
 };
-std::vector<OperatorEntry> makeOperatorPortfolio();
+std::vector<OperatorEntry> makeOperatorPortfolio(double fine_rate = 0.0);
 
 // Operadores individuales
 class AddNode          : public Operator { public: std::string name() const override { return "add_node"; }        bool apply(MutationContext&) override; };
@@ -37,6 +37,8 @@ class DeleteConnection : public Operator { public: std::string name() const over
 class DeleteNode       : public Operator { public: std::string name() const override { return "del_node"; }        bool apply(MutationContext&) override; };
 class ToggleEnable     : public Operator { public: std::string name() const override { return "toggle"; }          bool apply(MutationContext&) override; };
 class PerturbWeights   : public Operator { public: std::string name() const override { return "perturb_w"; }       bool apply(MutationContext&) override; };
+// Ajuste fino: mueve 1 peso (o 2, con prob. 0.5) con σ = cfg.fine_sigma. Complementa a perturb_w, que sacude el 90 % con σ 2.
+class PerturbWeightsFine : public Operator { public: std::string name() const override { return "perturb_w_fine"; } bool apply(MutationContext&) override; };
 class ReassignWeight   : public Operator { public: std::string name() const override { return "reassign_w"; }      bool apply(MutationContext&) override; };
 class FlipPolarity     : public Operator { public: std::string name() const override { return "flip_polarity"; }   bool apply(MutationContext&) override; };
 class ChangeNeuronType : public Operator { public: std::string name() const override { return "neuron_type"; }     bool apply(MutationContext&) override; };

@@ -55,6 +55,12 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-04 12:40 — operador fino implementado (`--fine-rate r --fine-sigma 0.5`)**: `perturb_w_fine` mueve 1 peso (o 2, prob. 0.5) con σ 0.5;
+con r > 0 se añade como 12.º operador (índice 11, al final: los logs antiguos no cambian) con tasa estática r restada a perturb_w; con r = 0 el
+portafolio es el clásico de 11 (todo lo anterior intacto); `config.txt` registra fine_rate/fine_sigma. Smoke OK (el MW lo usa: 0.13 a g5).
+Lanzador `neat-snn/scripts_xi_fine.sh`: `L_fine_w200` static y mw_rank_lin con fine 0.15, más `L_base_w200/mw_rank_lin` (AOS clásico),
+20 semillas, 600 gens, mjidp 200 ms → cuatro brazos (static/AOS × 11/12 operadores).
+
 **2026-11-04 12:00 — sonda de PALANCAS del fenotipo para subir el absoluto (autor: "el objetivo es que la tarea se resuelva mejor").**
 Base = mjidp completo, ventana 200 (examen static 549 a g1500 en mullo). Nuevo flag `--i-max` (ganancia de entrada, default 20). Lanzador
 `neat-snn/scripts_xi_levers.sh` (xi, partición GPU, sólo CPUs): NEAT clásico, 20 semillas, 600 gens, resembrado + examen + curva reservada;
