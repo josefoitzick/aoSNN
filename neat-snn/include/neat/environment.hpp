@@ -122,6 +122,26 @@ struct MjHopperSpec {
 };
 std::unique_ptr<Environment> makeMjHopper(const MjHopperSpec& spec);
 
+// Gymnasium Walker2d-v5 (MuJoCo), fitness = retorno de la librería; ver src/env_mjwalker.cpp.
+struct MjWalkerSpec {
+    int  max_steps  = 1000;
+    bool pos_only   = false;      // true = mjwalker_p (Walker-P de Ni et al. 2022): sin velocidades
+    int  frame_skip = 4;          // librería: 4
+    double healthy_reward = 1.0;  // `_h0` = 0
+    double reset_noise = 5e-3;    // `_rn<k>` = k/1000
+};
+std::unique_ptr<Environment> makeMjWalker(const MjWalkerSpec& spec);
+
+// Gymnasium Ant-v5 (MuJoCo), fitness = retorno de la librería; ver src/env_mjant.cpp.
+struct MjAntSpec {
+    int  max_steps  = 1000;
+    int  obs        = 1;          // 0 = mjant_p (13, sólo posiciones), 1 = mjant (27, sin contactos), 2 = mjant_c (105, por defecto de la librería)
+    int  frame_skip = 5;          // librería: 5 (dt 0.05 s)
+    double healthy_reward = 1.0;  // `_h0` = 0
+    double reset_noise = 0.1;     // `_rn<k>` = k/100
+};
+std::unique_ptr<Environment> makeMjAnt(const MjAntSpec& spec);
+
 // InvertedPendulum-v5 (mjip) y Swimmer-v5 (mjswimmer) sobre MjGymSim; ver src/env_mjgym.cpp.
 struct MjGymSpec { int max_steps = 1000; bool pos_only = false; int frame_skip = 0; double reset_noise = -1.0; };   // frame_skip 0 / reset_noise < 0 = los de la librería; sufijos _fs<k>, _rn<k> (ruido = k/100)
 std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec);

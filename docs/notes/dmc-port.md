@@ -67,3 +67,7 @@ hidden gains or the task itself) → `runs_cluster/dmc_pointmass_easy/`. The car
 | reacher hard -P | 272 → 397 → 379 → 445 | 362 | 0.35 | 23 → 52 | rising, dispersion, growth → **candidate** |
 | reacher hard (full) | 296 → 378 → 409 → 409 | 375 | 0.18 | 29 → 59 | rising, less dispersion → candidate (second choice) |
 | ball_in_cup catch / -P (600 gens) | 92–114 → 139–208 → 180–198 | 181–196 | 0.70–0.87 | 65–76 → 86–99 | rising, heavy tail (max 575), big nets → **candidate** |
+
+**2026-11-04 15:50 — ball_in_cup -P stopped (no signal).** Paired held-out curve, 16 pairs: +18 % (g200), −2 % (g300), −10 % (g400, 13 pairs),
+−13 % (g500, 6 pairs), A12 0.42–0.56. Test of the finished runs ~128 (static) vs ~137 (AOS). Compute released (~128 threads). Five finished
+runs kept in `runs_cluster/J_dmc_ballincup_p/`.

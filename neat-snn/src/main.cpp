@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
     std::string eval_genome; int eval_episodes = 100; unsigned long eval_seed = 999; std::string trace_file;
 
     CLI::App app{"NEAT sobre SNN de Izhikevich con selección de operadores"};
-    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>][_gruau] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p [_fs<k>] | mjhopper | mjhopper_p [_h0] [_fs<k>] | mjip | mjip_p | mjswimmer | mjswimmer_p | mjhalfcheetah | mjhalfcheetah_p | mjreacher | mjreacher_p [_fs<k>] [_rn<k>: ruido de reset k/100] | dmc_cartpole_{swingup,swingup_sparse,balance,balance_sparse} | dmc_pointmass_{easy,hard} | dmc_reacher_{easy,hard} | dmc_ballincup_catch [_p]")->capture_default_str();
+    app.add_option("--env", env_name, "cartpole | cartpole_nv | dpole | dpole_nv[_n<d>][_g<F>][_a<d>][_gruau] | pendulum | acrobot | acrobot_nv | acrobot_bal | acrobot_bal_nv | cartpole_su | cartpole_su_nv | cartpole_sb | cartpole_sb_nv | pendulum_sb | memory | memory_long | memory_sparse | popgym_rp4 | popgym_rp5 | popgym_rp6 | popgym_rp8 | popgym_pcp | popgym_vocp | popgym_vocp_l<L> | popgym_bandit | popgym_npcp | popgym_npcp_med | popgym_npcp_hard | popgym_npcp<s10>_l<L> | bsuite_mem<L>[b<B>] | tmaze<N> | lunar | lunar_p | lunar_v [_wind] | pendulum_p | pendulum_np | mjidp | mjidp_p [_fs<k>] | mjhopper | mjhopper_p [_h0] [_fs<k>] | mjwalker | mjwalker_p [_h0] [_fs<k>] [_rn<k>: ruido k/1000] | mjant | mjant_p | mjant_c [_h0] [_fs<k>] [_rn<k>: ruido k/100] | mjip | mjip_p | mjswimmer | mjswimmer_p | mjhalfcheetah | mjhalfcheetah_p | mjreacher | mjreacher_p [_fs<k>] [_rn<k>: ruido de reset k/100] | dmc_cartpole_{swingup,swingup_sparse,balance,balance_sparse} | dmc_pointmass_{easy,hard} | dmc_reacher_{easy,hard} | dmc_ballincup_catch [_p]")->capture_default_str();
     app.add_option("--gens", cfg.generations, "generaciones")->capture_default_str();
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--max-hidden", cfg.max_hidden, "tope de neuronas ocultas por genoma (add_node deja de aplicarse al llegar; 64 muerde hacia la gen 1100-1300 en dpole_nv/npcp con AOS y en mjidp)")->capture_default_str();
@@ -96,6 +96,24 @@ int main(int argc, char** argv) {
         if (t.size() > 2 && t.compare(t.size() - 2, 2, "_p") == 0) { spec.pos_only = true; t = t.substr(0, t.size() - 2); }
         spec.task = t; if (max_steps > 0 && max_steps != 1000) spec.max_steps = max_steps;
         env = neat::makeDmc(spec);
+    }
+    else if (env_name.rfind("mjant", 0) == 0) {   // mjant | mjant_p | mjant_c (Ant-v5), sufijos _h0 _fs<k> _rn<k>
+        neat::MjAntSpec spec;
+        spec.obs = env_name.rfind("mjant_p", 0) == 0 ? 0 : env_name.rfind("mjant_c", 0) == 0 ? 2 : 1;
+        if (env_name.find("_h0") != std::string::npos) spec.healthy_reward = 0.0;
+        auto fs = env_name.find("_fs"); if (fs != std::string::npos) spec.frame_skip = std::stoi(env_name.substr(fs + 3));
+        auto rn = env_name.find("_rn"); if (rn != std::string::npos) spec.reset_noise = std::stoi(env_name.substr(rn + 3)) / 100.0;
+        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : 1000;
+        env = neat::makeMjAnt(spec);
+    }
+    else if (env_name.rfind("mjwalker", 0) == 0) {   // mjwalker | mjwalker_p (Walker2d-v5), sufijos _h0 _fs<k> _rn<k>
+        neat::MjWalkerSpec spec;
+        spec.pos_only = env_name.rfind("mjwalker_p", 0) == 0;
+        if (env_name.find("_h0") != std::string::npos) spec.healthy_reward = 0.0;
+        auto fs = env_name.find("_fs"); if (fs != std::string::npos) spec.frame_skip = std::stoi(env_name.substr(fs + 3));
+        auto rn = env_name.find("_rn"); if (rn != std::string::npos) spec.reset_noise = std::stoi(env_name.substr(rn + 3)) / 1000.0;
+        spec.max_steps = max_steps > 0 && max_steps != 1000 ? max_steps : 1000;
+        env = neat::makeMjWalker(spec);
     }
     else if (env_name.rfind("mjhopper", 0) == 0) {   // mjhopper | mjhopper_p (Hopper-v5), sufijo opcional _fs<k>
         neat::MjHopperSpec spec;

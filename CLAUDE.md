@@ -55,6 +55,70 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-05 11:00 — Ant-v5 portado y validado (14/14 idéntico a Gymnasium, con fuerzas de contacto)**: `src/mujoco_ant.cpp`,
+`src/env_mjant.cpp`, `data/mujoco/ant.xml`, validador `validate_mjant` + `tools_mjant_dump_trace.py` (`tests/data/mjant_traces.txt`). Entornos
+`mjant` (27: posiciones + velocidades = `include_cfrc_ext_in_observation=False`), `mjant_p` (13, Ant-P), `mjant_c` (105, por defecto), sufijos
+`_h0`, `_fs<k>`, `_rn<k>` (k/100); 16 salidas = 8 torques. **Acción cero aguanta 1000 pasos y cobra ~990 de bono** (atractor de quieto más
+fuerte que Walker/Hopper) → usar `_h0`. **Costo: ~115 s/gen** (mjant_h0, ventana 200, i_max 80, 8 hebras en mullo cargado): ~100× mjidp;
+600 gens ≈ 19 h por corrida. Se correrá en el PC del autor (Ryzen 7 8700F, WSL) tras medir el tiempo por generación allí.
+
+**2026-11-05 10:00 — xi leído.** (1) **`X_mjidp_w200_5k` (ganancia 20), 40 pares: la brecha CRECE con el presupuesto**: best_fit +13 % (g600) →
++31 % (g1500) → +60 % (g2000) → +80 % (g4000, A12 0.89, 35/38); reservada +12 → +27 → +51 → +64 % (g3500, A12 0.90); static plano en ~450–500
+reservado desde g1500; examen provisional 19 pares +23 % (A12 0.68). 24 AOS siguen (16–18 h). (2) **Palancas cerradas (static, 20 semillas,
+600 gens)**: **i_max 40 final = 2248 (12 s; mediana 1008, cv 0.98, máx 7774)** — la cifra 1132 era parcial; w600 589 (+31 %), ep8 515 (+15 %),
+w400 516, fs3 1185 (en segundos +56 %). (3) **Operador fino: el static lo aprovecha (528 vs 448, +18 %) y el AOS no (549 vs 567)** → con fino
+la brecha a g600 cae de +27 % (A12 0.70) a +4 % (A12 0.53): parte de la ventaja del AOS en mjidp 200 ms es suplir un paso de pesos fino que
+el portafolio clásico no tiene (n = 20, 600 gens: confirmar). xi batch: 160 de 256 CPUs libres.
+
+**2026-11-05 09:18 — CAMPAÑA K LANZADA (aprobada por el autor)**: `mjidp` completo, ventana 200, `--i-max` 60 y 80, static vs mw_rank_lin,
+40 pares, 600 gens, mismos flags que las sondas `imax_w200` + `--reeval-top 10` (tmux `K_imax60`, `K_imax80`; 160 corridas a la vez × 2 hebras;
+`runs_cluster/K_imax60_w200/`, `K_imax80_w200/`; config verificada). Fin estimado ~15:00–17:00 (las corridas largas de la sonda: 4.7–6.2 h).
+Pregunta: ¿sobrevive la ventaja del AOS con la palanca? 60 = punto de máxima dispersión (cv 0.72), 80 = cerca del techo (40 s de 50).
+
+**2026-11-05 09:15 — NOCHE DE MULLO CERRADA (todo terminado).** (1) **Ganancia de entrada en mjidp completo 200 ms (static, 20 semillas,
+600 gens, examen de 100; tope 9350 = 50 s)**: 20 → 2.4 s, 40 → 6.1 s (xi), **60 → 20.9 s (cv 0.72, máx 47 s, mediana 11 s)**, **80 → 39.9 s
+(cv 0.37, 5/20 ≥ 9000)**, **120 → 45.1 s (cv 0.17, 6/20 ≥ 9000)**: la ganancia es LA palanca; a 80–120 el clásico casi resuelve (régimen de
+techo, donde el AOS empata históricamente); 60 es el punto con más dispersión y margen. Costo: 1.4 / 3.2 / 3.8 h por corrida (2 hebras).
+(2) **J reacher hard -P, 40 pares, 1500 gens: EMPATE** (examen +1 %, A12 0.51; reevaluado +7 %, A12 0.62, p 0.04; reservada −10 → +18 → 0 →
++8 %); campeones AOS la mitad (30 vs 63 neuronas, 72 vs 196 conexiones). Contraste: poda sin retorno. (3) **Walker2d-P sin bono, 20 pares,
+600 gens: el AOS PIERDE temprano** (reservada −15 % g100 A12 0.23 p 0.01 → −12 % g300 → −6 % g600 n.s.; examen −16 %, A12 0.40) — brecha que
+se cierra, redes iguales (57 vs 61). Ganancia 40 duplica al clásico (2.7 → 5.4 m, cv 0.55, máx 13 m). (4) Walker2d-P con bono: atractor de
+pie confirmado (948, cv 0.13). (5) Reacher con ganancia 40: peor (337 vs ~377 a g600): la palanca no sirve en reacher.
+
+**2026-11-04 22:03 — barrido de ganancia a 200 ms (autor: "el resultado principal es el de mayor mejora con aporte del AOS; nos quedamos
+con 200 ms y exploramos en torno a él")**: `mjidp` completo, ventana 200 (`--max-spikes 40`), NEAT clásico, 20 semillas, 600 gens, mismos flags
+que `L_*` de xi, `--i-max` 60 / 80 / 120 (tmux `imax60`, `imax80`, `imax120`, 12 × 2 hebras cada una, `runs_cluster/imax_w200/imax<g>/`).
+Referencias en xi: base (20) 448 = 2.4 s, i_max 40 1132 = 6.1 s. Siguiente: mejor ganancia (+ ventana 400/600 si suma) → 40 pares AOS vs static.
+
+**2026-11-04 21:40 — Walker2d-P sin bono ABRE COLA tarde y brazo AOS lanzado** (mullo, tmux `walker_aos`, 20 × 3 hebras,
+`runs_cluster/walker_probe/mjwalker_p_h0/mw_rank_lin/`, mismo binario congelado y flags que el static; fin ~04:00): static ganancia 20 curva
+reservada 186 → 263 (g300, cv 0.16) → 318 (g600, **cv 0.43**, máx 790), examen 338 (cv 0.49, 17/20); i_max 40 a g300: 409 (+55 %, cv 0.47).
+Lectura de 20 pares mañana → si hay brecha, 40 pares (¿ganancia 20 o 40?). J reacher 17 pares a g1500: reservada +6 % (A12 0.55), examen
++7 % (A12 0.54), examen con reevaluación +10 % (A12 0.65, p 0.05): empate o ganancia chica. i_max 40 en reacher: 318–405, cv 0.3–0.44 (base
+static J a g600 ≈ 390): sube la dispersión, no la media.
+
+**2026-11-04 18:36 — sondas i_max 40 en mullo** (la palanca de xi aplicada a las candidatas con poca dispersión): `mjwalker_p_h0`
+(ventana 100, 20 × 2 hebras, tmux `imax_walker`, `runs_cluster/imax40_walker/`) y `dmc_reacher_hard_p` (protocolo J: ventana 50,
+`--reeval-top 10`, 20 × 3 hebras, tmux `imax_reacher`, `runs_cluster/imax40_reacher/`), static, 20 semillas, 600 gens. Comparar contra
+`walker_probe/mjwalker_p_h0` y el brazo static de J_reacher a g600 (reservada, cv, examen). Si abre cola (cv ≥ 0.3) → 40 pares con i_max 40.
+
+**2026-11-04 17:30 — xi: PALANCAS leídas (mjidp completo 200 ms, static, 20 semillas, 600 gens; examen de 100).** Base 448 (cv 0.21);
+ventana 400 → 516 (+15 %); 600 → 584 (+30 %, 16/20); **fs3 → 1171 (+161 %, cv 0.42, máx 2839)**; **i_max 40 → 1132 (+153 %, cv 0.63,
+máx 2941; reservada máx 6006; sólo 11/20 listas y las que faltan son las de episodios largos)**; ep8 y fino recién arrancan. i_max es del
+controlador (igual para ambos brazos) y abre cola pesada: el régimen donde el AOS paga. Ojo: fs2 había triplicado a los dos y empatado.
+**200 ms a 5000 gens**: 40 pares a g1000: reservada +19 % (A12 0.73), best_fit +25 % (A12 0.70); examen 6 pares +50 % (A12 0.81); el
+brazo AOS sigue (32 corriendo, 11 en cola). scipy de xi roto (numpy 2.2 vs scipy viejo): p = nan; usar el script `~/xi_status.py`.
+
+**2026-11-04 15:50 — ball_in_cup DETENIDO** (sin señal: curva reservada +18 % g200 → −2 % → −10 % → −13 % g500, A12 0.42–0.56, 16 pares;
+examen de las corridas listas 128 vs 137): se liberan ~128 hebras (50 para un compañero). 5 corridas completas quedan en
+`runs_cluster/J_dmc_ballincup_p/`; relanzar = reanudar con el mismo comando. Siguen J_reacher y walker_probe.
+
+**2026-11-04 15:01 — Walker2d-v5 portado (14/14 idéntico a Gymnasium) y sonda lanzada** (`docs/notes/walker-port.md`): `mjwalker_p` (con bono
+de la librería) y `mjwalker_p_h0` (sin bono, sólo avance), static, 20 semillas, 600 gens, ventana 100, resembrado, `--test-every 100`
+(tmux `walker_probe`, `runs_cluster/walker_probe/`, 40 × 2 hebras, ~3–4 h). Razón: la tarea de Gymnasium más parecida a `mjidp_p`
+(equilibrio con caída, velocidades ocultas). Campaña J a las 14:40: reacher +16–21 % en la curva reservada desde g600 (n.s., 15 pares),
+ball_in_cup empate; cierre real mañana (corridas de ~5 h, no 2.5).
+
 **2026-11-04 12:40 — operador fino implementado (`--fine-rate r --fine-sigma 0.5`)**: `perturb_w_fine` mueve 1 peso (o 2, prob. 0.5) con σ 0.5;
 con r > 0 se añade como 12.º operador (índice 11, al final: los logs antiguos no cambian) con tasa estática r restada a perturb_w; con r = 0 el
 portafolio es el clásico de 11 (todo lo anterior intacto); `config.txt` registra fine_rate/fine_sigma. Smoke OK (el MW lo usa: 0.13 a g5).

@@ -60,6 +60,10 @@ add_library(neat STATIC
     src/env_mjidp.cpp
     src/mujoco_hopper.cpp
     src/env_mjhopper.cpp
+    src/mujoco_walker.cpp
+    src/env_mjwalker.cpp
+    src/mujoco_ant.cpp
+    src/env_mjant.cpp
     src/mujoco_gym.cpp
     src/env_mjgym.cpp
     src/mujoco_dmc.cpp
@@ -84,6 +88,12 @@ target_link_libraries(validate_mjidp PRIVATE neat)
 
 add_executable(validate_mjhopper tests/validate_mjhopper_vs_gym.cpp)
 target_link_libraries(validate_mjhopper PRIVATE neat)
+
+add_executable(validate_mjwalker tests/validate_mjwalker_vs_gym.cpp)
+target_link_libraries(validate_mjwalker PRIVATE neat)
+
+add_executable(validate_mjant tests/validate_mjant_vs_gym.cpp)
+target_link_libraries(validate_mjant PRIVATE neat)
 
 add_executable(validate_mjgym tests/validate_mjgym_vs_gym.cpp)
 target_link_libraries(validate_mjgym PRIVATE neat)
