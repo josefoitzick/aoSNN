@@ -57,4 +57,17 @@ public:
     MjReacherObs step(const std::vector<double>& ctrl);
     void observe(MjReacherObs& o) const;
 };
+// Pusher-v5: brazo 3D de 7 juntas que empuja un cilindro a una meta fija; obs [qpos[:7], qvel[:7], com(tips_arm), com(object),
+// com(goal)] (23); recompensa = −|objeto − meta| − 0.5·|objeto − punta| − 0.1·|a|² (a sin recortar, como la librería), sin término,
+// 100 pasos; reset: qpos = qpos0 salvo el objeto, U(−0.3, 0) × U(−0.2, 0.2) con norma > 0.17; meta (0, 0); qvel U(±0.005), 0 en objeto/meta.
+struct MjPusherObs { std::vector<double> s; double reward = 0; bool terminated = false; double dist = 0, near = 0; };
+class MjPusherSim : public MjGymSim {
+    int b_tip = -1, b_obj = -1, b_goal = -1;
+public:
+    static constexpr int FRAME_SKIP = 5; static constexpr double VEL_NOISE = 0.005, NEAR_W = 0.5, DIST_W = 1.0, CTRL_W = 0.1;
+    explicit MjPusherSim(int fs = FRAME_SKIP);
+    MjPusherObs reset(const std::vector<double>& qpos, const std::vector<double>& qvel);
+    MjPusherObs step(const std::vector<double>& ctrl);
+    void observe(MjPusherObs& o) const;
+};
 }

@@ -148,6 +148,7 @@ std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec);
 std::unique_ptr<Environment> makeMjSwimmer(const MjGymSpec& spec);
 std::unique_ptr<Environment> makeMjHalfCheetah(const MjGymSpec& spec);   // HalfCheetah-v5 (mjhalfcheetah[_p])
 std::unique_ptr<Environment> makeMjReacher(const MjGymSpec& spec);       // Reacher-v5 (mjreacher[_p]); max_steps 50 por defecto
+std::unique_ptr<Environment> makeMjPusher(const MjGymSpec& spec);       // Pusher-v5 (mjpusher[_p]); max_steps 100 por defecto
 // dm_control: dmc_cartpole_{swingup,swingup_sparse,balance,balance_sparse} | dmc_pointmass_{easy,hard} | dmc_reacher_{easy,hard} [_p]
 struct DmcSpec { std::string task; bool pos_only = false; int max_steps = 1000; };
 std::unique_ptr<Environment> makeDmc(const DmcSpec& spec);

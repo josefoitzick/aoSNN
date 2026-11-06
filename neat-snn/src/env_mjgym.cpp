@@ -112,7 +112,40 @@ public:
         ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
     }
 };
+// Pusher-v5: 14 salidas = 7 torques (push-pull, escala 2 = ctrlrange). Entradas: 7 ángulos (/2.3), 7 velocidades (/10; -P las quita),
+// punta (3) y objeto (x, y) relativos a la meta fija y /0.5 (la meta y la z del objeto son constantes en la librería: no se pasan a la red).
+// Fitness = retorno de la librería (≤ 0; quieto ≈ −45 en 100 pasos; reward_threshold 0). Objeto nuevo en cada episodio.
+class MjPusherEnv : public Environment {
+    MjGymSpec spec;
+public:
+    explicit MjPusherEnv(const MjGymSpec& sp) : spec(sp) {}
+    std::string name() const override { std::string n = spec.pos_only ? "mjpusher_p" : "mjpusher"; if (spec.frame_skip != MjPusherSim::FRAME_SKIP) n += "_fs" + std::to_string(spec.frame_skip); return n; }
+    int obsDim() const override { return spec.pos_only ? 12 : 19; }
+    int numOutputs() const override { return 14; }
+    double maxFitness() const override { return 0.0; }
+    double solvedThreshold() const override { return -1e-9; }
+    double evaluate(Network& net, const Config& cfg, uint64_t seed, EvalStats* stats) override {
+        std::mt19937_64 rng(seed); std::uniform_real_distribution<double> ux(-0.3, 0.0), uy(-0.2, 0.2), uv(-MjPusherSim::VEL_NOISE, MjPusherSim::VEL_NOISE);
+        MjPusherSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
+        for (;;) { double cx = ux(rng), cy = uy(rng); if (std::sqrt(cx * cx + cy * cy) > 0.17) { qp[7] = cx; qp[8] = cy; break; } }
+        qp[9] = 0; qp[10] = 0;
+        for (auto& v : qv) v += uv(rng); for (int i = 7; i < 11; i++) qv[i] = 0;
+        MjPusherObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        double total = 0; int steps = 0;
+        for (; steps < spec.max_steps && !o.terminated; steps++) {
+            std::vector<double> in;
+            for (int i = 0; i < 7; i++) in.push_back(clip(o.s[i] / 2.3));
+            if (!spec.pos_only) for (int i = 7; i < 14; i++) in.push_back(clip(o.s[i] / 10.0));
+            for (int j = 0; j < 3; j++) in.push_back(clip((o.s[14 + j] - o.s[20 + j]) / 0.5));
+            for (int j = 0; j < 2; j++) in.push_back(clip((o.s[17 + j] - o.s[20 + j]) / 0.5));
+            auto r = ctrl.act(in); std::vector<double> a(7); for (int i = 0; i < 7; i++) a[i] = 2.0 * (r[2 * i] - r[2 * i + 1]);
+            o = sim.step(a); total += o.reward;
+        }
+        ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
+    }
+};
 }
+std::unique_ptr<Environment> makeMjPusher(const MjGymSpec& spec) { return std::make_unique<MjPusherEnv>(spec); }
 std::unique_ptr<Environment> makeMjReacher(const MjGymSpec& spec) { return std::make_unique<MjReacherEnv>(spec); }
 std::unique_ptr<Environment> makeMjHalfCheetah(const MjGymSpec& spec) { return std::make_unique<MjHalfCheetahEnv>(spec); }
 std::unique_ptr<Environment> makeMjIp(const MjGymSpec& spec) { return std::make_unique<MjIpEnv>(spec); }

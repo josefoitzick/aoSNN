@@ -99,4 +99,25 @@ MjReacherObs MjReacherSim::step(const std::vector<double>& ctrl) {
     double cc = 0; for (double c : ctrl) { double v = std::max(-1.0, std::min(1.0, c)); cc += v * v; }
     o.reward = -o.dist - CTRL_COST * cc; o.terminated = false; return o;
 }
+
+// ---- Pusher-v5
+MjPusherSim::MjPusherSim(int fs) : MjGymSim("pusher_v5.xml", fs) {
+    b_tip = mj_name2id(m, mjOBJ_BODY, "tips_arm"); b_obj = mj_name2id(m, mjOBJ_BODY, "object"); b_goal = mj_name2id(m, mjOBJ_BODY, "goal");
 }
+void MjPusherSim::observe(MjPusherObs& o) const {
+    o.s.clear();
+    for (int i = 0; i < 7; i++) o.s.push_back(qpos(i));
+    for (int i = 0; i < 7; i++) o.s.push_back(qvel(i));
+    for (int b : { b_tip, b_obj, b_goal }) for (int j = 0; j < 3; j++) o.s.push_back(d->xpos[3 * b + j]);
+    double n2 = 0, d2 = 0;
+    for (int j = 0; j < 3; j++) { double a = o.s[17 + j] - o.s[14 + j], b = o.s[17 + j] - o.s[20 + j]; n2 += a * a; d2 += b * b; }
+    o.near = std::sqrt(n2); o.dist = std::sqrt(d2);
+}
+MjPusherObs MjPusherSim::reset(const std::vector<double>& qp, const std::vector<double>& qv) { setState(qp, qv); MjPusherObs o; observe(o); return o; }
+MjPusherObs MjPusherSim::step(const std::vector<double>& ctrl) {
+    stepRaw(ctrl); MjPusherObs o; observe(o);
+    double cc = 0; for (double c : ctrl) cc += c * c;
+    o.reward = -DIST_W * o.dist - CTRL_W * cc - NEAR_W * o.near; o.terminated = false; return o;
+}
+}
+

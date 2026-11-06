@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-11-03-night.md` (último estado) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/notes/pause-2026-11-05-night.md` (último estado) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -54,6 +54,31 @@ reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a diferencia de dpole_nv). `X_mjidp_w200_5k`: sólo el brazo
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
+
+**2026-11-05 22:05 — ENFOQUE DEL AUTOR: tesis sólo MuJoCo y centrada en robótica** (robots de Gymnasium que se ven moverse:
+Walker2d, Hopper, Ant, HalfCheetah; el doble péndulo es el entorno 1; dm_control = secundario, "veamos cómo le va"). Lanzadas en mullo
+sondas static de ventana 200: `M_walker_w200_g60` (Walker2d-P h0, ganancia 60) y `M_hopper_w200_g80` (Hopper-P h0, ganancia 80), 20
+semillas, 600 gens (tmux `walker_w200`, `hopper_w200`). xi: `X_K_imax60_w200_1500` (persistencia de K, 40 pares, 1500 gens) y
+`H2_hopper_g120`. Pendiente para la tesis (DESPUÉS de fijar los 3 entornos, decisión del autor): videos de campeones (static vs AOS) de los robots: `--trace` sólo llena cartpole y mjidp →
+añadir traza de qpos en los entornos de robots y renderizar fuera de pantalla con MuJoCo en el PC (mullo no tiene pantalla).
+Blindaje posterior (opcional): Optuna sobre NEAT clásico en el doble péndulo y luego 40 pares contra el AOS con esa configuración.
+
+**2026-11-05 21:40 — CAMPAÑA K CERRADA y CAMPAÑA N LANZADA (aprobada).** K (mjidp completo 200 ms, 40 pares, 600 gens): **ganancia 60
+examen 24.0 → 32.1 s (+34 %, mediana 23 → 38 s), A12 0.65, Wilcoxon p 0.011, 26/40; reevaluado +33 %; redes AOS 30/62 vs 46/114 (p < 0.001)**;
+reservada +103 % (g300) → +53 % (g600, A12 0.68); ganancia 80 empate (38.7 → 40.1 s, A12 0.58, p 0.47; ≥ 48 s 8 → 14 semillas).
+**Pusher = muro** (reservada plana en −36 desde g100, cv 0.03, ganancia 60 peor): sondas matadas a las 21:37 (reanudables). **N**:
+`mjwalker_p_h0` ventana 100 ganancia 60, static vs mw_rank_lin, 40 pares, 600 gens, `--reeval-top 10` (tmux `N_walker`,
+`runs_cluster/N_walker_p_h0_g60/`, 75 × 2 hebras; config verificada; fin estimado 6 nov 09:00–13:00). Base: sonda static g60 reservada
+g600 8.6 m (vs 2.5 m a ganancia 20, donde el AOS perdía).
+
+**2026-11-05 18:10 — Pusher-v5 portado (12/12 idéntico a Gymnasium, Δobs 0) y sondas de mullo con ganancia.** `MjPusherSim` en
+`src/mujoco_gym.cpp`, entornos `mjpusher` (19 entradas) / `mjpusher_p` (12; la meta y la z del objeto son constantes y no van a la red),
+14 salidas = 7 torques ×2, 100 pasos, quieto ≈ −50…−63; trazas `tests/data/mjpusher_traces.txt` (`validate_mjgym mjpusher`); ~0.5 s/gen.
+Sonda static (tmux `pusher_w{50,100}_g{20,60}`, `runs_cluster/P_pusher_w*_g*/`, 20 semillas, 1500 gens, ambos entornos, fin ~21–23 h).
+**K cerrando**: ganancia 60 examen 23.6 → 31.7 s (+34 %, A12 0.65, p 0.016, 39 pares); ganancia 80 empate (+3 %, 37 pares).
+**Sondas static de ganancia 60 (mullo, `runs_cluster/M_*`)**: Walker2d-P h0 reservada g300 2.1 → 6.2 m (cv 0.67), ball_in_cup-P 139 → 337
+(cv 0.71), point_mass hard-P 34 → 86 (g500), mjidp_p 100 ms examen 355 (cv 0.25, poca subida), Ant h0 ganancia 80 (8 semillas, 300 gens,
+fin 6 nov). Candidatas a 40 pares con AOS (pendiente de aprobación): Walker2d-P h0 y ball_in_cup-P a ganancia 60.
 
 **2026-11-05 11:00 — Ant-v5 portado y validado (14/14 idéntico a Gymnasium, con fuerzas de contacto)**: `src/mujoco_ant.cpp`,
 `src/env_mjant.cpp`, `data/mujoco/ant.xml`, validador `validate_mjant` + `tools_mjant_dump_trace.py` (`tests/data/mjant_traces.txt`). Entornos

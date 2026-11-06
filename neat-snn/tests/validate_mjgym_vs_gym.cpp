@@ -10,10 +10,10 @@
 using namespace neat;
 int main(int argc, char** argv) {
     if (argc < 3) { std::fprintf(stderr, "uso: validate_mjgym mjip|mjswimmer trazas.txt\n"); return 2; }
-    std::string env = argv[1], path = argv[2]; bool ip = env == "mjip", hc = env == "mjhalfcheetah", re = env == "mjreacher";
+    std::string env = argv[1], path = argv[2]; bool ip = env == "mjip", hc = env == "mjhalfcheetah", re = env == "mjreacher", pu = env == "mjpusher";
     std::ifstream in(path); if (!in) { std::fprintf(stderr, "no se puede abrir %s\n", path.c_str()); return 2; }
-    MjIpSim sip; MjSwimmerSim ssw; MjHalfCheetahSim shc; MjReacherSim sre; const MjGymSim& base = ip ? static_cast<const MjGymSim&>(sip) : hc ? static_cast<const MjGymSim&>(shc) : re ? static_cast<const MjGymSim&>(sre) : static_cast<const MjGymSim&>(ssw);
-    int NQ = base.nq(), NV = base.nv(), NU = base.nu(), NO = ip ? 4 : hc ? 17 : re ? 10 : 8;
+    MjIpSim sip; MjSwimmerSim ssw; MjHalfCheetahSim shc; MjReacherSim sre; MjPusherSim spu; const MjGymSim& base = pu ? static_cast<const MjGymSim&>(spu) : ip ? static_cast<const MjGymSim&>(sip) : hc ? static_cast<const MjGymSim&>(shc) : re ? static_cast<const MjGymSim&>(sre) : static_cast<const MjGymSim&>(ssw);
+    int NQ = base.nq(), NV = base.nv(), NU = base.nu(), NO = pu ? 23 : ip ? 4 : hc ? 17 : re ? 10 : 8;
     std::string line, tok; int episodes = 0, bad = 0; double worst_obs = 0, worst_rew = 0;
     while (std::getline(in, line)) {
         if (line.rfind("EPISODE", 0) != 0) continue;
@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
         std::getline(in, line); { std::istringstream ss(line); ss >> tok; for (auto& x : qv) ss >> x; }
         std::getline(in, line); { std::istringstream ss(line); ss >> tok; for (auto& x : s0) ss >> x; }
         std::vector<double> obs; double rew = 0; bool term = false;
-        if (ip) { auto o = sip.reset(qp, qv); obs = o.s; } else if (hc) { auto o = shc.reset(qp, qv); obs = o.s; } else if (re) { auto o = sre.reset(qp, qv); obs = o.s; } else { auto o = ssw.reset(qp, qv); obs = o.s; }
+        if (pu) { auto o = spu.reset(qp, qv); obs = o.s; } else if (ip) { auto o = sip.reset(qp, qv); obs = o.s; } else if (hc) { auto o = shc.reset(qp, qv); obs = o.s; } else if (re) { auto o = sre.reset(qp, qv); obs = o.s; } else { auto o = ssw.reset(qp, qv); obs = o.s; }
         double max_obs = 0, max_rew = 0, tot_py = 0, tot_cpp = 0; int first_div = -1, steps = 0; bool py_term = false;
         for (int i = 0; i < NO; i++) max_obs = std::max(max_obs, std::fabs(obs[i] - s0[i]));
         if (max_obs > 1e-6) first_div = 0;
@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
             std::getline(in, line); std::istringstream ss(line); std::vector<double> a(NU), s(NO); double r; int t;
             ss >> tok; for (auto& x : a) ss >> x; for (auto& x : s) ss >> x; ss >> r >> t;
             if (term) continue;
-            if (ip) { auto o = sip.step(a[0]); obs = o.s; rew = o.reward; term = o.terminated; } else if (hc) { auto o = shc.step(a); obs = o.s; rew = o.reward; term = o.terminated; } else if (re) { auto o = sre.step(a); obs = o.s; rew = o.reward; term = o.terminated; } else { auto o = ssw.step(a); obs = o.s; rew = o.reward; term = o.terminated; }
+            if (pu) { auto o = spu.step(a); obs = o.s; rew = o.reward; term = o.terminated; } else if (ip) { auto o = sip.step(a[0]); obs = o.s; rew = o.reward; term = o.terminated; } else if (hc) { auto o = shc.step(a); obs = o.s; rew = o.reward; term = o.terminated; } else if (re) { auto o = sre.step(a); obs = o.s; rew = o.reward; term = o.terminated; } else { auto o = ssw.step(a); obs = o.s; rew = o.reward; term = o.terminated; }
             tot_cpp += rew; tot_py += r; steps++;
             double e = 0; for (int i = 0; i < NO; i++) e = std::max(e, std::fabs(obs[i] - s[i])); double er = std::fabs(rew - r);
             if ((e > 1e-6 || er > 1e-5) && first_div < 0) first_div = k;
