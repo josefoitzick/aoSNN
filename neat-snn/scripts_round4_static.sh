@@ -39,6 +39,7 @@ flags_of() {
   case $1 in
     static)      echo "--selector static" ;;
     mw_rank_lin) echo "--selector mw --credit rank --lineage 3" ;;
+    mwctx3_rank_lin) echo "--selector mwctx --ctx 0.5,0.9 --credit rank --lineage 3" ;;   # AOS con estado (Exp. 4): contexto = rango del padre
     static_tuned) echo "--selector static --probs ${PROBS:?PROBS=p1,...,p11 (política media del MW) requerido para static_tuned}" ;;
     *) echo "condición desconocida: $1" >&2; exit 1 ;;
   esac

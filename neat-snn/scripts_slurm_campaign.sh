@@ -48,7 +48,7 @@ flags_env() {   # flags fijos por entorno (idénticos a los scripts de mullo)
     popgym_rp*|popgym_bandit*)   echo "--episodes 8" ;;
     popgym_npcp*|popgym_vocp*)   echo "--episodes 4" ;;
     lunar*)                      echo "$LUNAR_FLAGS" ;;
-    mjidp*|mjhopper*|mjwalker*|mjip*|mjswimmer*|mjhalfcheetah*|mjreacher*|dmc_*) echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
+    mjidp*|mjhopper*|mjwalker*|mjant*|mjpusher*|mjip*|mjswimmer*|mjhalfcheetah*|mjreacher*|dmc_*) echo "${MJIDP_FLAGS:---test-episodes 100}" ;;   # protocolo dpole_nv (1 episodio fijo por semilla) + generalización
     *) echo "" ;;
   esac
 }
@@ -56,6 +56,7 @@ flags_of() {
   case $1 in
     static)       echo "--selector static" ;;
     mw_rank_lin)  echo "--selector mw --credit rank --lineage 3" ;;
+    mwctx3_rank_lin) echo "--selector mwctx --ctx 0.5,0.9 --credit rank --lineage 3" ;;   # AOS con estado (Exp. 4): contexto = rango del padre
     static_tuned) echo "--selector static --probs ${PROBS:?PROBS=p1,...,p11 requerido para static_tuned}" ;;
     *) echo "condición desconocida: $1" >&2; exit 1 ;;
   esac

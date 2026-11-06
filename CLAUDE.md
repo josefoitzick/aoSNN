@@ -55,6 +55,19 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-06 09:30 — DECISIONES DEL AUTOR Y RONDA 1 DE PALANCAS.** (1) **Entorno 1 FIJADO: doble péndulo completo (`mjidp`), ventana 200 ms,
+ganancia 60** (K: examen +34 %, A12 0.65; el AOS al 66 % del umbral 9100 de la librería). (2) Método nuevo: **primero resolver de manera
+decente** cada robot moviendo palancas (no buscar más entornos: lección de dpole), **después** AOS sin estado y con estado (`mwctx3_rank_lin`,
+ya en los dos lanzadores); un empate o pérdida del AOS sin estado no descarta el entorno. Uno o dos entornos a la vez: **Ant + Hopper**.
+Walker2d-P h0 g60 (9.8 m, decente; AOS sin estado −35 %, A12 0.27, el MW recorta perturb_w a 0.24) y HalfCheetah-P g60 (examen 3357 = 70 % del
+umbral 4800) quedan en fila para la fase AOS. Umbrales de Gymnasium: IDP 9100, HalfCheetah 4800, Hopper 3800 y Ant 6000 (con bono),
+Swimmer 360, IP 950, Reacher −3.75, Pusher 0, Walker2d ninguno. PC: Ant h0 g60 w200 4 semillas 300 gens = examen 490 (~25 m en 50 s,
+cv 0.30, camina); g120 no aprende; mullo g80 no aprende (mediana 2.8): en Ant la ganancia buena es ≤ 60. **Ronda 1 (mullo, static)**:
+Ant h0 300 gens 10 semillas × 4 hebras: `A_ant_g40_w200`, `A_ant_g60_w200`, `A_ant_g60_w100` (~9–17 h); Hopper 600 gens 20 semillas:
+`B_hopper_p_g160`, `B_hopper_p_g200`, `B_hopper_full_g120` (observación completa de la librería, nunca probada; ~10 h). Siguiente palanca
+por implementar: normalización por variable calibrada (`--obs-norm`), sugerida por un compañero; las escalas fijas actuales (ángulos /3,
+velocidades /10) dejan las variables de operación casi bajo el umbral de disparo.
+
 **2026-11-05 22:05 — ENFOQUE DEL AUTOR: tesis sólo MuJoCo y centrada en robótica** (robots de Gymnasium que se ven moverse:
 Walker2d, Hopper, Ant, HalfCheetah; el doble péndulo es el entorno 1; dm_control = secundario, "veamos cómo le va"). Lanzadas en mullo
 sondas static de ventana 200: `M_walker_w200_g60` (Walker2d-P h0, ganancia 60) y `M_hopper_w200_g80` (Hopper-P h0, ganancia 80), 20
