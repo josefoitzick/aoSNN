@@ -46,7 +46,10 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
     std::vector<double> v_sum(out_ids.size(), 0.0);
     int n_steps = static_cast<int>(std::lround(cfg.window_ms / cfg.dt));
     const bool use_trace = cfg.decode == "trace", use_membrane = cfg.decode == "membrane", use_latency = cfg.decode == "latency";
-    const double decay = use_trace ? std::exp(-cfg.dt / cfg.window_ms) : 1.0;   // tau = ventana
+    const double tau = cfg.decode_tau > 0 ? cfg.decode_tau : cfg.window_ms;       // --decode-tau (0 = ventana, histórico)
+    const double decay = use_trace ? std::exp(-cfg.dt / tau) : 1.0;
+    // escala de la traza: con tau explícito, actividad máxima 200 Hz sostenida -> traza ~ 0.2*tau; sin él, max_spikes (histórico)
+    const double trace_full = cfg.decode_tau > 0 ? 0.2 * tau : static_cast<double>(cfg.max_spikes);
     if (traces.size() != out_ids.size()) traces.assign(out_ids.size(), 0.0);
     for (int s = 0; s < n_steps; s++) {
         net.setInputCurrents(currents);
@@ -70,7 +73,7 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
     auto clip01 = [](double x) { return std::max(0.0, std::min(1.0, x)); };
     for (size_t o = 0; o < out_ids.size(); o++) {
         stats.output_spikes += out_counts[o];
-        if (use_trace)         rates[o] = clip01(traces[o] / cfg.max_spikes);            // en régimen a 200 Hz y tau 50 ms ≈ 10
+        if (use_trace)         rates[o] = clip01(traces[o] / trace_full);
         else if (use_membrane) rates[o] = clip01((v_sum[o] / n_steps + 65.0) / 95.0);   // Izhikevich: reposo ~-65, pico 30
         else if (use_latency)  rates[o] = first_spike[o] < 0 ? 0.0 : 1.0 - static_cast<double>(first_spike[o]) / n_steps;
         else                   rates[o] = std::min(1.0, static_cast<double>(out_counts[o]) / cfg.max_spikes);

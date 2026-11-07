@@ -1,0 +1,92 @@
+Estado al detener mullo: sáb 07 nov 2026 00:00:30 -03
+neat_snn vivos: 0
+
+runs_cluster/O_idp_on_g60 / mjidp / static: 7/20 terminadas, gens 499–600
+  reservada g100:  40.30 s (n 20, cv 0.19, máx   50.1)
+  reservada g200:  43.19 s (n 20, cv 0.13, máx   50.0)
+  reservada g300:  45.60 s (n 20, cv 0.08, máx   50.1)
+  reservada g400:  44.44 s (n 20, cv 0.12, máx   50.1)
+  reservada g500:  46.22 s (n 19, cv 0.08, máx   50.1)
+  reservada g600:  46.67 s (n  7, cv 0.05, máx   50.0)
+  examen:         45.63 s (n  7, cv 0.05, máx   49.1)
+runs_cluster/O_hopper_p_on_g20 / mjhopper_p_h0 / static: 20/20 terminadas, gens 600–600
+  reservada g100:   2.73 m (n 20, cv 0.20, máx    4.1)
+  reservada g200:   3.96 m (n 20, cv 0.39, máx    8.6)
+  reservada g300:   5.04 m (n 20, cv 0.40, máx    9.5)
+  reservada g400:   5.84 m (n 20, cv 0.39, máx   10.7)
+  reservada g500:   6.52 m (n 20, cv 0.36, máx   13.1)
+  reservada g600:   6.78 m (n 20, cv 0.30, máx   10.7)
+  examen:          8.05 m (n 20, cv 0.27, máx   13.1)
+runs_cluster/O_hopper_p_on_g40 / mjhopper_p_h0 / static: 20/20 terminadas, gens 600–600
+  reservada g100:   4.59 m (n 20, cv 0.30, máx    8.8)
+  reservada g200:   6.05 m (n 20, cv 0.29, máx   11.1)
+  reservada g300:   7.06 m (n 20, cv 0.35, máx   12.1)
+  reservada g400:   7.88 m (n 20, cv 0.38, máx   14.2)
+  reservada g500:   8.38 m (n 20, cv 0.32, máx   14.4)
+  reservada g600:   8.60 m (n 20, cv 0.29, máx   14.2)
+  examen:          9.57 m (n 20, cv 0.26, máx   14.5)
+runs_cluster/O_hopper_p_on_g80 / mjhopper_p_h0 / static: 20/20 terminadas, gens 600–600
+  reservada g100:   6.19 m (n 20, cv 0.28, máx    9.8)
+  reservada g200:   7.51 m (n 20, cv 0.21, máx   10.4)
+  reservada g300:   8.08 m (n 20, cv 0.15, máx   10.2)
+  reservada g400:   8.56 m (n 20, cv 0.20, máx   11.5)
+  reservada g500:   8.56 m (n 20, cv 0.18, máx   10.9)
+  reservada g600:   8.74 m (n 20, cv 0.19, máx   14.4)
+  examen:          9.82 m (n 20, cv 0.21, máx   13.1)
+runs_cluster/O_hopper_p_on_g120 / mjhopper_p_h0 / static: 20/20 terminadas, gens 600–600
+  reservada g100:   8.08 m (n 20, cv 0.24, máx   11.3)
+  reservada g200:   9.27 m (n 20, cv 0.26, máx   12.9)
+  reservada g300:   9.74 m (n 20, cv 0.22, máx   13.0)
+  reservada g400:  10.22 m (n 20, cv 0.22, máx   15.1)
+  reservada g500:  10.26 m (n 20, cv 0.22, máx   13.1)
+  reservada g600:  10.17 m (n 20, cv 0.23, máx   15.4)
+  examen:         10.94 m (n 20, cv 0.18, máx   15.0)
+runs_cluster/O_hopper_p_on_g160 / mjhopper_p_h0 / static: 20/20 terminadas, gens 600–600
+  reservada g100:   7.23 m (n 20, cv 0.27, máx   10.9)
+  reservada g200:   8.09 m (n 20, cv 0.25, máx   12.3)
+  reservada g300:   8.31 m (n 20, cv 0.23, máx   12.2)
+  reservada g400:   8.93 m (n 20, cv 0.24, máx   12.6)
+  reservada g500:   9.68 m (n 20, cv 0.18, máx   12.7)
+  reservada g600:   9.21 m (n 20, cv 0.25, máx   14.3)
+  examen:         10.23 m (n 20, cv 0.20, máx   13.3)
+runs_cluster/O_walker_p_on_g40 / mjwalker_p_h0 / static: 0/20 terminadas, gens 310–530
+  reservada g100:   8.35 m (n 20, cv 0.39, máx   16.3)
+  reservada g200:  10.06 m (n 20, cv 0.31, máx   17.1)
+  reservada g300:  10.63 m (n 20, cv 0.24, máx   17.3)
+  reservada g400:  11.38 m (n  6, cv 0.17, máx   15.1)
+  reservada g500:   7.90 m (n  2, cv 0.26, máx    9.9)
+  examen:        -
+runs_cluster/O_walker_p_on_g60 / mjwalker_p_h0 / static: 2/20 terminadas, gens 407–600
+  reservada g100:   9.57 m (n 20, cv 0.28, máx   12.9)
+  reservada g200:  10.07 m (n 20, cv 0.22, máx   14.4)
+  reservada g300:  11.60 m (n 20, cv 0.25, máx   14.9)
+  reservada g400:  12.02 m (n 20, cv 0.24, máx   18.3)
+  reservada g500:  10.60 m (n  7, cv 0.35, máx   15.4)
+  reservada g600:   8.60 m (n  2, cv 0.46, máx   12.5)
+  examen:          8.33 m (n  2, cv 0.51, máx   12.6)
+runs_cluster/O_walker_p_on_g80 / mjwalker_p_h0 / static: 0/20 terminadas, gens 308–452
+  reservada g100:   9.83 m (n 20, cv 0.26, máx   14.4)
+  reservada g200:  11.19 m (n 20, cv 0.18, máx   13.8)
+  reservada g300:  10.72 m (n 20, cv 0.26, máx   16.2)
+  reservada g400:  10.97 m (n  2, cv 0.07, máx   11.7)
+  examen:        -
+runs_cluster/O_ant_on_g20 / mjant_h0 / static: 0/10 terminadas, gens 104–112
+  reservada g100:  35.42 m (n 10, cv 0.14, máx   42.6)
+  examen:        -
+runs_cluster/O_ant_on_g40 / mjant_h0 / static: 0/10 terminadas, gens 101–104
+  reservada g100:  -4.85 m (n 10, cv -0.91, máx    2.6)
+  examen:        -
+runs_cluster/A_ant_g40_w200 / mjant_h0 / static: 0/10 terminadas, gens 230–249
+  reservada g100:  19.67 m (n 10, cv 0.51, máx   34.9)
+  reservada g200:  30.53 m (n 10, cv 0.33, máx   49.5)
+  examen:        -
+runs_cluster/A_ant_g60_w200 / mjant_h0 / static: 0/10 terminadas, gens 231–243
+  reservada g100:  15.17 m (n 10, cv 0.51, máx   31.3)
+  reservada g200:  20.77 m (n 10, cv 0.28, máx   34.7)
+  examen:        -
+runs_cluster/A_ant_g60_w100 / mjant_h0 / static: 10/10 terminadas, gens 300–300
+  reservada g100:  10.99 m (n 10, cv 0.89, máx   25.6)
+  reservada g200:  14.52 m (n 10, cv 0.86, máx   30.5)
+  reservada g300:  17.04 m (n 10, cv 0.70, máx   30.6)
+  examen:         16.27 m (n 10, cv 0.76, máx   30.1)
+4249 corridas exportadas a results_cluster/best_ever_by_run.csv

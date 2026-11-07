@@ -55,6 +55,12 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-07 — PROTOCOLO DE FASE 0/1 (`docs/notes/phase1-phenotype-protocol.md`).** mullo prestado a un compañero (no lanzar nada allí);
+xi por consola del autor. Decisiones: misma ventana y mismos recursos en los 4 robots (si el péndulo no comparte ventana, se descarta);
+normalización en todos; ganancia por robot afinada sobre static; orden: ventana → ganancia → normalización de punto fijo (máx. 1 repetición)
+→ preregistro → static 40 semillas. Sondas de ventana `runs_cluster/W_*` en xi (static, 10 semillas, 50 y 25 ms robots; péndulo normalizado
+g20/40/60 a 50/100 ms): Hopper y Walker pasan a 50 ms; Ant pendiente. Binario de xi recompilado (el viejo no tenía `--obs-norm`).
+
 **2026-11-06 23:15 — PUNTOS DE CONTROL, PRIOR UNIFORME y APP `evoviz` (decisión del autor: "llevar la tesis al siguiente nivel").**
 (1) `--checkpoint-every K [--keep-checkpoints]`: guarda TODO el estado (población, especies, innovaciones, RNG, selector AOS,
 linaje) en `<out>/checkpoint.txt` y reanuda solo al relanzar el mismo comando (logs truncados y en append). Verificado: corrida

@@ -13,4 +13,4 @@ fi
 [ -d evoviz/external/implot ] || git clone --depth 1 --branch v0.16 https://github.com/epezent/implot evoviz/external/implot
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNEAT_BUILD_EVOVIZ=ON
 cmake --build build -j"$(nproc)" --target neat_snn evoviz evoviz_replay
-echo "listo: ./build/evoviz runs_cluster/<campaña>"
+echo "listo: ./build/evoviz/evoviz runs_cluster/<campaña>"

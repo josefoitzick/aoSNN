@@ -61,6 +61,7 @@ struct Config {
     double window_ms           = 50.0;   // ms de simulación por paso del entorno
     double i_max               = 20.0;   // corriente máxima inyectada (obs normalizada 1.0)
     int    max_spikes          = 10;     // spikes en la ventana que equivalen a tasa 1.0
+    double decode_tau          = 0.0;    // trace: constante de tiempo (ms); 0 = window_ms (histórico). Normaliza por max_rate*tau
     bool   split_inputs        = true;   // 2 neuronas por observación (parte + y parte -)
     // Normalización por variable (--obs-norm): z = (x - media) / (k · sd) sobre la observación ya escalada a mano,
     // antes del recorte a [-1,1] y de la ganancia. Vacío = apagado (lo histórico).

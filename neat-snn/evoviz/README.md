@@ -5,8 +5,8 @@ de una generación corriendo **con la red real** (SNN de Izhikevich) en **MuJoCo
 Pistas paralelas estilo Isaac Gym (una por semilla), azul = NEAT clásico, naranja = AOS, gris = se cayó.
 
 ```
-./build/evoviz runs_cluster/N_walker_p_h0_g60                 # una campaña
-./build/evoviz runs_cluster/O_hopper_p_on_g80 runs_cluster/K_imax60_w200 --env mjidp
+./build/evoviz/evoviz runs_cluster/N_walker_p_h0_g60                 # una campaña
+./build/evoviz/evoviz runs_cluster/O_hopper_p_on_g80 runs_cluster/K_imax60_w200 --env mjidp
 ```
 
 ## Qué muestra
@@ -38,7 +38,7 @@ Unidades: Hopper y Walker2d m = fitness/125; Ant y HalfCheetah m = fitness/20; d
 ```bash
 git clone <repo> aoSNN && cd aoSNN/neat-snn
 bash evoviz/setup_ubuntu.sh      # apt (glfw, GL, ffmpeg, CLI11), clones (rl-tools, pybox2d, MuJoCo 3.17, ImGui 1.89.9, ImPlot 0.16), cmake, build
-./build/evoviz runs_cluster/<campaña>
+./build/evoviz/evoviz runs_cluster/<campaña>
 ```
 
 Las campañas viven en `runs_cluster/` del servidor: copiar al notebook sólo lo que se quiera ver, por ejemplo
