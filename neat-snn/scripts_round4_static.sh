@@ -6,7 +6,8 @@
 #   tmux new -d -s round4 'bash ~/aoSNN/neat-snn/scripts_round4_static.sh 2>&1 | tee ~/aoSNN/neat-snn/logs/round4.log'
 #   Diagnóstico:  ~/neat-venv/bin/python analysis/rankdiag.py runs_cluster/round4/<env>/static
 #
-# Variables: OUT (runs_cluster/<campaña>), ENVS, CONDS (def. static), NSEEDS (20), GENS (600), JOBS (10), THREADS (4), EXTRA, DRY=1.
+# Variables: OUT (runs_cluster/<campaña>), ENVS, CONDS (def. static), NSEEDS (20), GENS (600), JOBS (10), THREADS (4), EXTRA, DRY=1,
+# CKPT (50: --checkpoint-every; una corrida interrumpida se reanuda sola al relanzar; 0 = sin puntos de control).
 # Campaña C:  OUT=runs_cluster/long ENVS="dpole_nv popgym_rp4" CONDS="static mw_rank_lin" NSEEDS=40 GENS=1500 JOBS=25 bash scripts_round4_static.sh
 # Campaña D (lunar en mullo, 2026-10-31 20:10): OUT=runs_cluster/lunar ENVS=lunar CONDS="static mw_rank_lin" NSEEDS=40 GENS=1000 JOBS=32 THREADS=4 bash scripts_round4_static.sh
 set -euo pipefail
@@ -40,6 +41,8 @@ flags_of() {
     static)      echo "--selector static" ;;
     mw_rank_lin) echo "--selector mw --credit rank --lineage 3" ;;
     mwctx3_rank_lin) echo "--selector mwctx --ctx 0.5,0.9 --credit rank --lineage 3" ;;   # AOS con estado (Exp. 4): contexto = rango del padre
+    mw_rank_lin_uni) echo "--selector mw --credit rank --lineage 3 --prior uniform" ;;       # caso 1 del profesor: el AOS parte de 1/n
+    mwctx3_rank_lin_uni) echo "--selector mwctx --ctx 0.5,0.9 --credit rank --lineage 3 --prior uniform" ;;
     static_tuned) echo "--selector static --probs ${PROBS:?PROBS=p1,...,p11 (política media del MW) requerido para static_tuned}" ;;
     *) echo "condición desconocida: $1" >&2; exit 1 ;;
   esac
@@ -51,7 +54,7 @@ for seed in $(seq 1 "$NSEEDS"); do
     for cond in $CONDS; do
       d=$OUT/$env/$cond/s$seed
       [ -f "$d/best_genome.txt" ] && continue
-      echo "nice -n 10 $FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop $POP --gens $GENS --threads $THREADS --out $d --quiet > logs/$(basename "$OUT")_${env}_${cond}_s$seed.log 2>&1"
+      echo "nice -n 10 $FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop $POP --gens $GENS --threads $THREADS --checkpoint-every ${CKPT:-50} --out $d --quiet > logs/$(basename "$OUT")_${env}_${cond}_s$seed.log 2>&1"
     done
   done
 done > "$TASKS"

@@ -63,6 +63,9 @@ private:
     void applyOperator(Genome& child);
     void removeCycles(Genome& g) const;
     void writeBestGenome() const;
+    void openLogs(bool resume);                 // trunca los logs a la generación del punto de control y sigue en append
+    void saveCheckpoint() const;                // <out>/checkpoint.txt (atómico) [+ ckpt/gen_NNNNN.txt]
+    bool loadCheckpoint(const std::string& path);
     void testGeneralization();   // --test-episodes: mejor genoma sobre episodios no vistos
     double heldOut(const Genome& g, unsigned marker, int n);   // media de n episodios reservados (semillas marker+e)
     void probeGeneration();      // --test-every: test.csv

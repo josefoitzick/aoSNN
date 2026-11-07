@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-11-05-night.md` (último estado) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/notes/pause-2026-11-06-night.md` (último estado; tabla final en `pause-2026-11-06-night-status.txt`) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -54,6 +54,71 @@ reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a diferencia de dpole_nv). `X_mjidp_w200_5k`: sólo el brazo
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
+
+**2026-11-06 23:15 — PUNTOS DE CONTROL, PRIOR UNIFORME y APP `evoviz` (decisión del autor: "llevar la tesis al siguiente nivel").**
+(1) `--checkpoint-every K [--keep-checkpoints]`: guarda TODO el estado (población, especies, innovaciones, RNG, selector AOS,
+linaje) en `<out>/checkpoint.txt` y reanuda solo al relanzar el mismo comando (logs truncados y en append). Verificado: corrida
+matada en g19 reanudada desde g10 = logs y campeón **bit a bit idénticos**; también con `mwctx`. Los lanzadores ponen
+`--checkpoint-every ${CKPT:-50}`. (2) `--prior uniform` (caso 1 del profesor: el AOS parte de 1/n); condiciones nuevas
+`mw_rank_lin_uni`, `mwctx3_rank_lin_uni` en ambos lanzadores; `config.txt` registra aos_prior y checkpoint_every.
+(3) Fábrica de entornos movida a `src/env_factory.cpp` (`makeEnvironmentByName`); `g_trace` thread_local; `readCheckpointPopulation`.
+(4) **`neat-snn/evoviz/`** (README allí): app C++ MuJoCo + GLFW + ImGui + ImPlot que carga una campaña y simula con la red real a
+los robots de cualquier generación con punto de control (pistas estilo Isaac Gym, línea de tiempo, carrusel, paneles de fitness /
+operadores / red, exportar mp4). Núcleo probado en mullo (`build/evoviz/evoviz_replay` con N y K); la ventana pasa la sintaxis pero
+**se compila y estrena en el notebook Ubuntu del autor** (`evoviz/setup_ubuntu.sh`). Las campañas nuevas deben llevar
+`--keep-checkpoints` para que evoviz tenga generaciones intermedias.
+
+**2026-11-06 20:40 — DECISIÓN DEL AUTOR: 4 ENTORNOS por complejidad del robot (doble péndulo → Hopper → Walker2d → Ant); fin de
+la exploración; fin de semana = AOS** (40 pares × 4 brazos: static, mw_rank_lin, mwctx3_rank_lin, MW con prior uniforme = caso 1 del
+profesor, por implementar; antes implementar puntos de control). **mullo se detiene a las 00:00** (`neat-snn/logs/stop_midnight.sh`:
+mata sondas, escribe `docs/notes/pause-2026-11-06-night-status.txt`, exporta CSV, `git add -A`); xi lo pausa el autor. **Doble péndulo
+normalizado: reservada 40.3 s a g100 (K static 3.1 s, K AOS 3.2 s) → el clásico casi resuelve: régimen de techo**; decidir entorno 1
+(sin normalizar / todos normalizados / mjidp_p normalizado). Nota: `docs/notes/pause-2026-11-06-night.md`.
+
+**2026-11-06 18:27 — sonda de doble péndulo NORMALIZADO (pedido del autor; el entorno 1 sin normalizar sigue siendo el fijado).**
+Calibración `data/obsnorm/mjidp.txt` con los 40 campeones static de K (30 episodios c/u, eval-seed 4242; reevaluación 4713 vs examen
+4488): a ganancia 60, 1 sd de las variables de operación = 3–5 de corriente (umbral ~4; cos θ 0.5–1), salvo la posición del carro (20).
+`runs_cluster/O_idp_on_g60/` (tmux `on_idp_g60`): mjidp, static, 20 semillas, 600 gens, mismos flags que K + `--obs-norm`, 4 hebras.
+Comparar con K static (examen 24.0 s; reservada g600). Ojo: si el clásico se acerca al techo (K ganancia 80: 40 s), el AOS empató.
+
+**2026-11-06 17:45 — `--obs-norm` confirmado en Hopper y Walker (curva reservada = columna 3 de test.csv, metros).** Hopper-P
+normalizado: g20 examen 8.05 m, g40 9.27 m (16/20), g80 9.68 m (7/20), g120 reservada 9.27 m a g200 (la mejor; 18/20 en g300),
+g160 8.09 m a g200; sin normalizar 3.18 m de examen → ×2.5–3. Observación completa sin normalizar g120: examen 9.16 m (cv 0.51).
+**Walker2d-P normalizado g60 (contra lo predicho): reservada 9.6 m a g100 (N static 2.2 m) y 9.8 m a g200** (16/20; las corridas
+lentas son las buenas, sesgo a la baja). Lanzados 17:43 en mullo (cluster libre): `O_walker_p_on_g40/_g80` (cadena cancelada,
+arrancan ya) y **Ant normalizado** `O_ant_on_g20/_g40` (10 semillas, 300 gens, 4 hebras, mismos flags que A_ant; ya no hace falta
+xi). Ant ronda 1 a g100: g40 w200 19.7 m (máx 35), g60 w200 15.2, g60 w100 11.0 (g200 14.5); M_ant g80 no camina.
+
+**2026-11-06 14:06 — tercer entorno en duda entre Walker2d (bípedo; el autor se quiere dedicar a robótica) y Hopper (monópodo
+clásico, ~2× más barato: 2.8–4.6 h vs 7.4 h por corrida). AOS: Walker pierde dos veces (g20 −16 % examen; N g60 −33 %); Hopper nunca se
+comparó.** Sonda de Walker2d normalizado lanzada: calibración con los 40 campeones static de N (`data/obsnorm/mjwalker_p_h0.txt`, 30 episodios
+c/u; reproduce el examen 8.91 vs 8.84 m; las variables ya están sobre el umbral: 1 sd = 8–13 de corriente a g60, en Hopper eran 1–2 →
+se espera menos ganancia que en Hopper). `runs_cluster/O_walker_p_on_g60/` (tmux `on_walker_g60`, mismos flags que N sin `--reeval-top`);
+g40 y g80 encadenadas (tmux `on_walker_chain`, arrancan al terminar `on_hopper_g20/40/80`). Comparar con la curva reservada y el examen
+de N static. Decisión Walker vs Hopper con esos datos.
+
+**2026-11-06 13:55 — DECISIÓN DEL AUTOR: entorno 2 = Ant (asume el riesgo); entorno 3 propuesto = Hopper-P sin bono con `--obs-norm`
+(pendiente de confirmar). `--obs-norm` es la palanca más grande de Hopper**: curva reservada (probe_gen_best/125, 20 semillas) a g200:
+sin normalizar g160/g200 2.29 m, observación completa g120 4.74 m, normalizado g20 3.96, g40 6.05 (cv 0.29), **g80 7.51 m (cv 0.21,
+mín 4.6, máx 10.4)** → ×3.3; sigue subiendo (g300 7.7 m, n 11). Lanzados 13:52 `O_hopper_p_on_g120`, `_g160` (tmux `on_hopper_g120/160`).
+Walker2d N (−33 %) queda como caso de contraste ya pagado. Ojo: en `test.csv` la reservada es la columna 3 (probe_gen_best), no la 2.
+
+**2026-11-06 13:45 — videos de campeones (`neat-snn/render/`, decisión del autor: "quiero ver al robot caminar").** `--trace` ahora
+guarda qpos por paso + modelo + dt en los robots (ant, hopper, walker, halfcheetah, swimmer, ip; mjidp sin cambio de formato);
+`render/trace_runs.py` (campeón → episodio mediano de 9 nuevos con la config de su `config.txt`) y `render/render_mj.py` (mp4 con MuJoCo
+fuera de pantalla en mullo vía EGL de Mesa; modos `lanes` estilo Isaac Gym y `split`); `render/make_videos.sh` = galería de 8 videos
+publicada en https://claude.ai/artifact/Dr5kpNYnQeL94DY25iSKpi (Walker 20 semillas, Walker mejor 17.7 m, HalfCheetah 233 m, Ant mullo
+12.4 m, Hopper 20 (caen en ~1.5 s), doble péndulo K 10 pares (aguantan 50 s: 3 vs 6), Walker N 10 pares (9.1 vs 4.7 m)). Pendiente:
+campeones de Ant del PC (25 m) y re-render tras la ronda de palancas.
+
+**2026-11-06 11:40 — `--obs-norm` implementado y sonda de Hopper lanzada.** Flags: `--dump-obs F` (con `--eval-genome`: por variable
+de entrada "n suma suma2", sumables entre campeones) y `--obs-norm F [--obs-norm-k 2]` (z = (x − media)/(k·sd) sobre la observación ya
+escalada a mano, antes del recorte y de la ganancia; variables constantes intactas; `config.txt` registra obs_norm). Calibración en
+`neat-snn/data/obsnorm/` (`raw/` = un archivo por campeón): Hopper-P h0 = 4 campeones que avanzan 2.8–3.7 m (B g200 s11, M w200 g80 s5/s9/s13);
+Ant h0 = 1 campeón (M_ant_g80 s5, 7.5 m; recalibrar con los del PC, que caminan 25 m). Hallazgo: muchas variables usan 2–5 % del rango
+(sd 0.024–0.06: con ganancia 60 dan < 4 de corriente, bajo el umbral) y Ant tiene offsets constantes (cuaternión w ≈ 0.96). Smoke Hopper
+g40 normalizado: 244 a g14 vs ~130 sin normalizar. **Sonda (mullo, static, 20 semillas, 600 gens, mismos flags que B_hopper)**:
+`runs_cluster/O_hopper_p_on_g{20,40,80}/` (tmux `on_hopper_g*`). Ant normalizado → xi (requiere subir el código y los archivos de calibración).
 
 **2026-11-06 09:30 — DECISIONES DEL AUTOR Y RONDA 1 DE PALANCAS.** (1) **Entorno 1 FIJADO: doble péndulo completo (`mjidp`), ventana 200 ms,
 ganancia 60** (K: examen +34 %, A12 0.65; el AOS al 66 % del umbral 9100 de la librería). (2) Método nuevo: **primero resolver de manera

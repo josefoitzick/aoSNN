@@ -39,3 +39,9 @@ Thumbs.db
 snn-simulator/voltajes.csv
 neat-snn/external/mujoco/
 neat-snn/external/raylib/
+MUJOCO_LOG.TXT
+
+# videos y trazas de neat-snn/render (se regeneran con render/make_videos.sh)
+neat-snn/render/traces/
+neat-snn/render/videos/
+neat-snn/evoviz/external/

@@ -62,6 +62,11 @@ struct Config {
     double i_max               = 20.0;   // corriente máxima inyectada (obs normalizada 1.0)
     int    max_spikes          = 10;     // spikes en la ventana que equivalen a tasa 1.0
     bool   split_inputs        = true;   // 2 neuronas por observación (parte + y parte -)
+    // Normalización por variable (--obs-norm): z = (x - media) / (k · sd) sobre la observación ya escalada a mano,
+    // antes del recorte a [-1,1] y de la ganancia. Vacío = apagado (lo histórico).
+    std::string obs_norm_file;
+    double obs_norm_k          = 2.0;
+    std::vector<double> obs_mean, obs_div;   // llenados al cargar obs_norm_file
     std::string decode         = "count"; // decodificación de salida: count (spikes/max_spikes), trace (conteo con traza
                                           // exponencial tau = window_ms, persiste entre decisiones), membrane (potencial medio
                                           // de la salida en la ventana, (v+65)/95), latency (1 - t_primer_spike/window)
@@ -91,6 +96,8 @@ struct Config {
     double aos_eta             = 1.0;    // sensibilidad del selector multiplicativo (mw)
     bool   aos_extreme         = false;  // crédito por valor extremo en vez de media
     bool   aos_init_static     = true;   // PM/AP arrancan en la distribución estática
+    std::string aos_prior      = "static"; // prior del AOS (mw/mwctx/pm/ap/ucb): static = tasas del portafolio (histórico);
+                                           // uniform = 1/n para todos los operadores (caso 1 del diseño del profesor)
     // Crédito: "raw" = parte positiva de (hijo - padre); "rank" = rango normalizado
     // de (hijo - padre) entre todos los hijos de la generación (libre de escala).
     std::string credit         = "raw";
@@ -104,6 +111,11 @@ struct Config {
 
     // ---- Salida ----
     std::string out_dir        = "runs/default";
+    // Puntos de control (--checkpoint-every K): cada K gens se escribe <out>/checkpoint.txt con TODO el estado (población,
+    // especies, innovaciones, RNG, selector AOS, linaje) y la corrida se reanuda sola desde ahí si se relanza con el mismo
+    // comando. Con keep_checkpoints se conserva además una copia por generación en <out>/ckpt/gen_NNNNN.txt (evoviz).
+    int    checkpoint_every    = 0;
+    bool   keep_checkpoints    = false;
     int    threads             = 0;      // 0 = todos
     bool   verbose             = true;
 };

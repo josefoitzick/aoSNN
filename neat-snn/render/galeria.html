@@ -1,0 +1,137 @@
+<title>Campeones MuJoCo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+  /* Cuaderno de laboratorio: un video destacado y luego fichas de experimento en dos columnas; azul = NEAT clásico, naranja = AOS (mismos colores que en los videos) */
+  :root {
+    --bg: #f2f5f8; --surface: #ffffff; --fg: #14202c; --muted: #566676; --line: #d4dde6;
+    --neat: #2a6bdb; --aos: #e47812; --fell: #7b8794;
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0e1319; --surface: #161f29; --fg: #e5ecf3; --muted: #93a3b4; --line: #263443;
+      --neat: #6fa3ff; --aos: #ffa24f; --fell: #8d99a6; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #0e1319; --surface: #161f29; --fg: #e5ecf3; --muted: #93a3b4; --line: #263443;
+    --neat: #6fa3ff; --aos: #ffa24f; --fell: #8d99a6; color-scheme: dark; }
+
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; display: grid; gap: 40px; }
+  header { display: grid; gap: 10px; max-width: 70ch; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--display); font-weight: 600; font-size: clamp(34px, 6vw, 52px); line-height: 1.02; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.1; margin: 0; text-wrap: balance; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  .lede { color: var(--muted); font-size: 17px; }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+  .key span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .sw.neat { background: var(--neat); } .sw.aos { background: var(--aos); } .sw.fell { background: var(--fell); }
+
+  video { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+  .hero { display: grid; gap: 12px; }
+  .section { display: grid; gap: 18px; }
+  .section > p { color: var(--muted); max-width: 70ch; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .spec { font-family: var(--mono); font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .facts b { font-weight: 600; }
+  .neat-t { color: var(--neat); font-weight: 600; } .aos-t { color: var(--aos); font-weight: 600; }
+  .note { font-size: 14.5px; color: var(--muted); }
+  footer { border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 8px; color: var(--muted); font-size: 14.5px; max-width: 80ch; }
+  code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">NEAT-SNN · neuronas de Izhikevich · MuJoCo 3.17</div>
+    <h1>Campeones MuJoCo</h1>
+    <p class="lede">Cada robot lo controla la red de neuronas con disparos que evolucionó NEAT. El episodio se repite con la red real y MuJoCo lo dibuja tal cual ocurrió: no hay animación inventada. De cada campeón se muestra su episodio mediano entre 9 nuevos, no el mejor.</p>
+    <div class="key">
+      <span><i class="sw neat"></i>NEAT clásico</span>
+      <span><i class="sw aos"></i>AOS (mw_rank_lin)</span>
+      <span><i class="sw fell"></i>gris: el episodio terminó (se cayó)</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <video src="videos/walker_lanes20.mp4" poster="videos/walker_lanes20.png" autoplay muted loop playsinline controls preload="auto"></video>
+    <h2>Walker2d: 20 semillas a la vez</h2>
+    <p class="spec">Walker2d-v5 sin velocidades, sin bono por estar de pie · ganancia 60 · ventana 100 ms · campaña N, semillas 1–20</p>
+    <div class="facts"><span>avance mediano <b>11.6 m</b> en 8 s</span><span>mejor <b>17.7 m</b></span><span>terminan los 8 s: <b>9 de 20</b></span></div>
+    <p class="note">Cada semilla evolucionó su propia forma de caminar: unos dan zancadas, otros se inclinan y avanzan a saltos cortos.</p>
+  </section>
+
+  <section class="section">
+    <h2>Robots que ya caminan</h2>
+    <p>Todos con NEAT clásico. Son los campeones que hoy avanzan de verdad en los robots de Gymnasium.</p>
+    <div class="grid">
+      <article class="card">
+        <video src="videos/walker_best.mp4" poster="videos/walker_best.png" controls muted loop playsinline preload="none"></video>
+        <h3>Walker2d, mejor campeón</h3>
+        <p class="spec">semilla 14 · ganancia 60 · ventana 100 ms</p>
+        <div class="facts"><span><b>17.7 m</b> en 8 s</span><span>~2.2 m/s</span></div>
+      </article>
+      <article class="card">
+        <video src="videos/cheetah_best.mp4" poster="videos/cheetah_best.png" controls muted loop playsinline preload="none"></video>
+        <h3>HalfCheetah, mejor campeón</h3>
+        <p class="spec">HalfCheetah-v5 sin velocidades · semilla 40 · ganancia 20 · ventana 100 ms · campaña I</p>
+        <div class="facts"><span><b>233 m</b> en 50 s</span><span>~4.7 m/s</span><span>video: primeros 25 s</span></div>
+      </article>
+      <article class="card">
+        <video src="videos/cheetah_lanes6.mp4" poster="videos/cheetah_lanes6.png" controls muted loop playsinline preload="none"></video>
+        <h3>HalfCheetah, 6 semillas</h3>
+        <p class="spec">semillas 1–6 · misma configuración</p>
+        <div class="facts"><span>avance mediano <b>161 m</b> en 50 s</span><span>video: primeros 20 s</span></div>
+      </article>
+      <article class="card">
+        <video src="videos/ant_s5.mp4" poster="videos/ant_s5.png" controls muted loop playsinline preload="none"></video>
+        <h3>Ant, campeón de mullo</h3>
+        <p class="spec">Ant-v5 sin bono · semilla 5 · ganancia 80 · ventana 200 ms</p>
+        <div class="facts"><span><b>12.4 m</b> en 50 s</span><span>video: primeros 30 s</span></div>
+        <p class="note">Es el único Ant que camina entre los de mullo. Los campeones del PC, con ganancia 60, avanzan unos 25 m.</p>
+      </article>
+      <article class="card">
+        <video src="videos/hopper_lanes20.mp4" poster="videos/hopper_lanes20.png" controls muted loop playsinline preload="none"></video>
+        <h3>Hopper, 20 semillas</h3>
+        <p class="spec">Hopper-v5 sin velocidades, sin bono · ganancia 80 · ventana 200 ms · cámara lenta 0.5×</p>
+        <div class="facts"><span>avance mediano <b>2.2 m</b></span><span>mejor 3.7 m</span><span>terminan los 8 s: <b>0 de 20</b></span></div>
+        <p class="note">Saltan hacia adelante dos o tres veces y caen en ~1.5 s. Es el robot que más falta por resolver.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>NEAT clásico frente a AOS</h2>
+    <p>Pares de la misma semilla en pistas vecinas, azul y naranja. Son 10 pares por video; los porcentajes de examen son de las campañas completas de 40 pares.</p>
+    <div class="grid">
+      <article class="card">
+        <video src="videos/idp_cmp10.mp4" poster="videos/idp_cmp10.png" controls muted loop playsinline preload="none"></video>
+        <h3>Doble péndulo, entorno 1</h3>
+        <p class="spec">InvertedDoublePendulum-v5 completo · ganancia 60 · ventana 200 ms · campaña K, semillas 1–10</p>
+        <div class="facts"><span>aguantan los 50 s: <span class="neat-t">3 de 10</span> vs <span class="aos-t">6 de 10</span></span><span>duración mediana <span class="neat-t">22 s</span> vs <span class="aos-t">50 s</span></span></div>
+        <p class="note">Campaña completa: examen +34 % para el AOS (A12 0.65, p 0.011).</p>
+      </article>
+      <article class="card">
+        <video src="videos/walker_cmp10.mp4" poster="videos/walker_cmp10.png" controls muted loop playsinline preload="none"></video>
+        <h3>Walker2d, el caso donde el AOS pierde</h3>
+        <p class="spec">ganancia 60 · ventana 100 ms · campaña N, semillas 21–30</p>
+        <div class="facts"><span>avance mediano <span class="neat-t">9.1 m</span> vs <span class="aos-t">4.7 m</span></span><span>terminan los 8 s: <span class="neat-t">6</span> vs <span class="aos-t">4</span></span></div>
+        <p class="note">Campaña completa: examen −33 % para el AOS (A12 0.28, p 0.0007).</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p>Cómo se hizo: cada campeón se jugó en 9 episodios nuevos con su configuración original del controlador; se guardó la postura del robot (qpos) en cada paso del episodio mediano y MuJoCo lo dibujó fuera de pantalla en mullo. Los robots en gris terminaron su episodio antes, al caer.</p>
+    <p>Para regenerar: <code>render/trace_runs.py</code> (trazas) y <code>render/make_videos.sh</code> (videos), en <code>neat-snn/render/</code>.</p>
+  </footer>
+</div>

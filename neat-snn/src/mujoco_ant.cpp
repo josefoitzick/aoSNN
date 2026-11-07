@@ -59,4 +59,6 @@ MjAntObs MjAntSim::step(const std::array<double, NU>& ctrl) {
     o.reward = o.x_velocity + (h ? healthy_reward : 0.0) - CTRL_COST * cc - CONTACT_COST * kc;
     return o;
 }
+std::vector<double> MjAntSim::qposVec() const { const mjModel* m = model(); return std::vector<double>(d->qpos, d->qpos + m->nq); }
+double MjAntSim::dt() const { return model()->opt.timestep * frame_skip; }
 }

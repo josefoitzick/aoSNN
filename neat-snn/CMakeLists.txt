@@ -69,6 +69,7 @@ add_library(neat STATIC
     src/mujoco_dmc.cpp
     src/env_dmc.cpp
     src/population.cpp
+    src/env_factory.cpp
 )
 target_include_directories(neat PUBLIC include ${SNN_DIR}/external/rl-tools/include)
 target_link_libraries(neat PUBLIC snn_core box2d mujoco OpenMP::OpenMP_CXX)
@@ -113,4 +114,10 @@ if(NEAT_BUILD_VIZ)
   endif()
   add_executable(neat_viz viz/neat_viz.cpp)
   target_link_libraries(neat_viz PRIVATE neat raylib CLI11::CLI11)
+endif()
+
+# evoviz: visor de la evolución (MuJoCo + GLFW + ImGui); ver evoviz/README.md. El núcleo sin GL se compila siempre que se active.
+option(NEAT_BUILD_EVOVIZ "Compilar evoviz" OFF)
+if(NEAT_BUILD_EVOVIZ)
+  add_subdirectory(evoviz)
 endif()

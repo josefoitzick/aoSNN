@@ -21,12 +21,12 @@ public:
         std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn);
         MjIpSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
         for (auto& q : qp) q += u(rng); for (auto& v : qv) v += u(rng);
-        MjIpObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        MjIpObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset(); if (g_trace) { g_trace_meta = { "inverted_pendulum.xml", sim.dt() }; g_trace->push_back(sim.qposVec()); }
         double total = 0; int steps = 0;
         for (; steps < spec.max_steps && !o.terminated; steps++) {
             std::vector<double> in = { clip(o.s[0]), clip(o.s[1] / 0.2) };
             if (!spec.pos_only) { in.push_back(clip(o.s[2] / 5.0)); in.push_back(clip(o.s[3] / 5.0)); }
-            auto r = ctrl.act(in); o = sim.step((r[0] - r[1]) * MjIpSim::CTRL_MAX); total += o.reward;
+            auto r = ctrl.act(in); o = sim.step((r[0] - r[1]) * MjIpSim::CTRL_MAX); total += o.reward; if (g_trace) g_trace->push_back(sim.qposVec());
         }
         ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
     }
@@ -45,14 +45,14 @@ public:
         std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn);
         MjSwimmerSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
         for (auto& q : qp) q += u(rng); for (auto& v : qv) v += u(rng);
-        MjSwimmerObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        MjSwimmerObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset(); if (g_trace) { g_trace_meta = { "swimmer.xml", sim.dt() }; g_trace->push_back(sim.qposVec()); }
         double total = 0; int steps = 0;
         for (; steps < spec.max_steps && !o.terminated; steps++) {
             std::vector<double> in;
             double rot = std::remainder(o.s[0], 2 * M_PI);                     // rumbo en (−π, π]
             in.push_back(clip(rot / M_PI)); in.push_back(clip(o.s[1] / 1.75)); in.push_back(clip(o.s[2] / 1.75));   // articulaciones ±100°
             if (!spec.pos_only) for (int i = 3; i < 8; i++) in.push_back(clip(o.s[i] / 5.0));
-            auto r = ctrl.act(in); o = sim.step({ r[0] - r[1], r[2] - r[3] }); total += o.reward;
+            auto r = ctrl.act(in); o = sim.step({ r[0] - r[1], r[2] - r[3] }); total += o.reward; if (g_trace) g_trace->push_back(sim.qposVec());
         }
         ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
     }
@@ -71,14 +71,14 @@ public:
         std::mt19937_64 rng(seed); std::uniform_real_distribution<double> u(-rn, rn); std::normal_distribution<double> g(0.0, 1.0);
         MjHalfCheetahSim sim(spec.frame_skip); std::vector<double> qp, qv; sim.initState(qp, qv);
         for (auto& q : qp) q += u(rng); for (auto& v : qv) v += rn * g(rng);
-        MjHalfCheetahObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset();
+        MjHalfCheetahObs o = sim.reset(qp, qv); SnnController ctrl(net, cfg); ctrl.reset(); if (g_trace) { g_trace_meta = { "half_cheetah.xml", sim.dt() }; g_trace->push_back(sim.qposVec()); }
         double total = 0; int steps = 0;
         for (; steps < spec.max_steps && !o.terminated; steps++) {
             std::vector<double> in = { clip(o.s[0] * 2.0), clip(o.s[1] / 1.5) };               // altura del tronco (~±0.5), ángulo del tronco
             for (int i = 2; i < 8; i++) in.push_back(clip(o.s[i] / 1.5));                        // 6 articulaciones (rangos hasta ±1.3 rad)
             if (!spec.pos_only) for (int i = 8; i < 17; i++) in.push_back(clip(o.s[i] / 10.0));
             auto r = ctrl.act(in); std::vector<double> a(6); for (int k = 0; k < 6; k++) a[k] = r[2 * k] - r[2 * k + 1];
-            o = sim.step(a); total += o.reward;
+            o = sim.step(a); total += o.reward; if (g_trace) g_trace->push_back(sim.qposVec());
         }
         ctrl.finalizeStats(); if (stats) { *stats = ctrl.getStats(); stats->steps = steps; } return total;
     }

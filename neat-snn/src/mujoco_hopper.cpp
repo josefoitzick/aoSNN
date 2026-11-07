@@ -58,4 +58,6 @@ MjHopperObs MjHopperSim::step(const std::array<double, NU>& ctrl) {
     return o;
 }
 void MjHopperSim::state(std::array<double, NQ>& qpos, std::array<double, NV>& qvel) const { for (int i = 0; i < NQ; i++) qpos[i] = d->qpos[i]; for (int i = 0; i < NV; i++) qvel[i] = d->qvel[i]; }
+std::vector<double> MjHopperSim::qposVec() const { const mjModel* m = model(); return std::vector<double>(d->qpos, d->qpos + m->nq); }
+double MjHopperSim::dt() const { return model()->opt.timestep * frame_skip; }
 }

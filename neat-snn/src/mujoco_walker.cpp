@@ -50,4 +50,6 @@ MjWalkerObs MjWalkerSim::step(const std::array<double, NU>& ctrl) {
     o.reward = (h ? healthy_reward : 0.0) + o.x_velocity - CTRL_COST * cc;
     return o;
 }
+std::vector<double> MjWalkerSim::qposVec() const { const mjModel* m = model(); return std::vector<double>(d->qpos, d->qpos + m->nq); }
+double MjWalkerSim::dt() const { return model()->opt.timestep * frame_skip; }
 }

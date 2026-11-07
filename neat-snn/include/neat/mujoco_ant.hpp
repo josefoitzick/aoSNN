@@ -4,6 +4,7 @@
 // termina cuando deja de estar sano (estado no finito o z del torso fuera de [0.2, 1.0]). El ruido de reset lo inyecta el llamador.
 #pragma once
 #include <array>
+#include <vector>
 struct mjModel_; struct mjData_;
 namespace neat {
 struct MjAntObs { std::array<double, 105> s; double reward = 0.0; bool terminated = false; double x_velocity = 0.0; };
@@ -15,6 +16,8 @@ public:
     static constexpr int FRAME_SKIP = 5, NQ = 15, NV = 14, NU = 8, NBODY = 14;
     static constexpr double HEALTHY_REWARD = 1.0, CTRL_COST = 0.5, CONTACT_COST = 5e-4, RESET_NOISE = 0.1;
     static const mjModel_* model();
+    std::vector<double> qposVec() const;   // qpos actual (traza para el renderizador)
+    double dt() const;                     // timestep · frame_skip
     explicit MjAntSim(int frame_skip_ = FRAME_SKIP, double healthy_reward_ = HEALTHY_REWARD);
     void initState(std::array<double, NQ>& qpos, std::array<double, NV>& qvel) const;
     MjAntObs reset(const std::array<double, NQ>& qpos, const std::array<double, NV>& qvel);

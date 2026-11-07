@@ -44,6 +44,7 @@ public:
 
         MjIdpSim sim(spec.frame_skip);
         MjIdpObs o = sim.reset(qpos, qvel);
+        if (g_trace) g_trace_meta = { "inverted_double_pendulum.xml", 0.01 * spec.frame_skip };   // timestep 0.01 del XML
         SnnController ctrl(net, cfg);
         ctrl.reset();
         double total = 0.0;

@@ -18,15 +18,23 @@ void SnnController::reset() {
 
 std::vector<double> SnnController::act(const std::vector<double>& obs) {
     // Observación -> corrientes
+    if (g_obs_stats) {   // --dump-obs (sólo con --eval-genome, secuencial)
+        if (g_obs_stats->size() < obs.size()) g_obs_stats->resize(obs.size(), {0.0, 0.0, 0.0});
+        for (size_t i = 0; i < obs.size(); i++) { auto& a = (*g_obs_stats)[i]; a[0] += 1; a[1] += obs[i]; a[2] += obs[i] * obs[i]; }
+    }
+    auto norm = [&](size_t i) {
+        if (i < cfg.obs_div.size()) return (obs[i] - cfg.obs_mean[i]) / cfg.obs_div[i];
+        return obs[i];
+    };
     if (cfg.split_inputs) {
         for (size_t i = 0; i < obs.size() && 2 * i + 1 < currents.size(); i++) {
-            double v = std::max(-1.0, std::min(1.0, obs[i]));
+            double v = std::max(-1.0, std::min(1.0, norm(i)));
             currents[2 * i]     = std::max(v, 0.0) * cfg.i_max;
             currents[2 * i + 1] = std::max(-v, 0.0) * cfg.i_max;
         }
     } else {
         for (size_t i = 0; i < obs.size() && i < currents.size(); i++) {
-            double v = std::max(-1.0, std::min(1.0, obs[i]));
+            double v = std::max(-1.0, std::min(1.0, norm(i)));
             currents[i] = (v + 1.0) * 0.5 * cfg.i_max;
         }
     }

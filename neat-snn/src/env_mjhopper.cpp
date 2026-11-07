@@ -37,12 +37,12 @@ public:
         sim.initState(qpos, qvel);
         for (auto& q : qpos) q += u(rng);
         for (auto& v : qvel) v += u(rng);
-        MjHopperObs o = sim.reset(qpos, qvel);
+        MjHopperObs o = sim.reset(qpos, qvel); if (g_trace) { g_trace_meta = { "hopper.xml", sim.dt() }; g_trace->push_back(sim.qposVec()); }
         SnnController ctrl(net, cfg); ctrl.reset();
         double total = 0.0; int steps = 0;
         for (; steps < spec.max_steps && !o.terminated; steps++) {
             auto r = ctrl.act(normalize(o.s));
-            o = sim.step({ r[0] - r[1], r[2] - r[3], r[4] - r[5] });
+            o = sim.step({ r[0] - r[1], r[2] - r[3], r[4] - r[5] }); if (g_trace) g_trace->push_back(sim.qposVec());
             total += o.reward;
         }
         ctrl.finalizeStats();

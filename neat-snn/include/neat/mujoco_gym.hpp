@@ -16,6 +16,7 @@ public:
     void initState(std::vector<double>& qpos, std::vector<double>& qvel) const;        // qpos0 del modelo, qvel 0
     void stepRaw(const std::vector<double>& ctrl);                                     // frame_skip x mj_step + rnePostConstraint
     double qpos(int i) const; double qvel(int i) const;
+    std::vector<double> qposVec() const;   // qpos actual (traza para el renderizador)
 };
 // InvertedPendulum-v5: obs [x, θ, ẋ, θ̇], recompensa 1 por paso no terminado, termina si |θ| > 0.2 o no finito; ruido U(±0.01)
 struct MjIpObs { std::vector<double> s; double reward = 0; bool terminated = false; };

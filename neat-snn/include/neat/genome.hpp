@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <iosfwd>
 #include <map>
 #include <random>
 #include <string>
@@ -86,6 +87,14 @@ Genome makeMinimalGenome(int n_inputs, int n_outputs, InnovationTracker& tracker
 
 // Fenotipo: red fresca construida desde el genoma.
 Network buildNetwork(const Genome& g, const Config& cfg);
+
+// Serialización completa (todos los campos, incluido el linaje) para los puntos de control (src/genome_io.cpp).
+void   writeGenomeRaw(std::ostream& os, const Genome& g);
+Genome readGenomeRaw(std::istream& is);
+
+// Población guardada en un punto de control (checkpoint.txt / ckpt/gen_NNNNN.txt): sólo lo que necesita evoviz.
+struct CheckpointPopulation { int generation = 0; long evaluations = 0; std::vector<Genome> genomes; Genome best_ever; };
+CheckpointPopulation readCheckpointPopulation(const std::string& path);
 
 // Lee un best_genome.txt escrito por Population::writeBestGenome (src/genome_io.cpp).
 Genome readGenomeText(const std::string& path);

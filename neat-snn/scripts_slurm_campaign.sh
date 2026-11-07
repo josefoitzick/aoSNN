@@ -57,6 +57,8 @@ flags_of() {
     static)       echo "--selector static" ;;
     mw_rank_lin)  echo "--selector mw --credit rank --lineage 3" ;;
     mwctx3_rank_lin) echo "--selector mwctx --ctx 0.5,0.9 --credit rank --lineage 3" ;;   # AOS con estado (Exp. 4): contexto = rango del padre
+    mw_rank_lin_uni) echo "--selector mw --credit rank --lineage 3 --prior uniform" ;;       # caso 1 del profesor: el AOS parte de 1/n
+    mwctx3_rank_lin_uni) echo "--selector mwctx --ctx 0.5,0.9 --credit rank --lineage 3 --prior uniform" ;;
     static_tuned) echo "--selector static --probs ${PROBS:?PROBS=p1,...,p11 requerido para static_tuned}" ;;
     *) echo "condición desconocida: $1" >&2; exit 1 ;;
   esac
@@ -68,7 +70,7 @@ for cond in $CONDS; do            # static primero: el diagnóstico (rankdiag) p
     for seed in $(seq 1 "$NSEEDS"); do
       d=$OUT/$env/$cond/s$seed
       [ -f "$d/best_genome.txt" ] && continue
-      echo "$FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop $POP --gens $GENS --threads $CPUS --out $d --quiet"
+      echo "$FROZEN --env $env $(flags_env "$env") $EXTRA $(flags_of "$cond") --seed $seed --pop $POP --gens $GENS --threads $CPUS --checkpoint-every ${CKPT:-50} --out $d --quiet"
     done
   done
 done > "$TASKS"

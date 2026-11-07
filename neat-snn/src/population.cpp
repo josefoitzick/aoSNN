@@ -1,4 +1,7 @@
+#include <cstdio>
+#include <cstdlib>
 #include <stdexcept>
+#include <fstream>
 #include "neat/population.hpp"
 #include <algorithm>
 #include <chrono>
@@ -11,7 +14,23 @@
 
 namespace neat {
 
-std::vector<std::vector<double>>* g_trace = nullptr;
+thread_local std::vector<std::vector<double>>* g_trace = nullptr;
+thread_local TraceMeta g_trace_meta;
+std::vector<std::array<double, 3>>* g_obs_stats = nullptr;
+
+void loadObsNorm(Config& cfg) {
+    cfg.obs_mean.clear(); cfg.obs_div.clear();
+    if (cfg.obs_norm_file.empty()) return;
+    std::ifstream f(cfg.obs_norm_file);
+    if (!f) throw std::runtime_error("no se pudo abrir --obs-norm " + cfg.obs_norm_file);
+    double n, s1, s2;
+    while (f >> n >> s1 >> s2) {
+        double m = n > 0 ? s1 / n : 0.0, var = n > 1 ? std::max(0.0, s2 / n - m * m) : 0.0, sd = std::sqrt(var);
+        if (sd < 1e-6) { cfg.obs_mean.push_back(0.0); cfg.obs_div.push_back(1.0); }   // variable constante: sin tocar
+        else { cfg.obs_mean.push_back(m); cfg.obs_div.push_back(cfg.obs_norm_k * sd); }
+    }
+    if (cfg.obs_mean.empty()) throw std::runtime_error("--obs-norm vacío: " + cfg.obs_norm_file);
+}
 
 namespace {
 
@@ -45,6 +64,8 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
         double sum = 0; for (double v : cfg.static_probs) sum += v;
         for (size_t i = 0; i < ops.size(); i++) probs[i] = cfg.static_probs[i] / sum;
     }
+    if (cfg.aos_prior == "uniform" && cfg.selector != "static") probs.assign(ops.size(), 1.0 / ops.size());
+    else if (cfg.aos_prior != "static" && cfg.aos_prior != "uniform") throw std::runtime_error("--prior debe ser static | uniform");
     AosParams prm;
     prm.window = cfg.aos_window; prm.p_min = cfg.aos_pmin; prm.beta = cfg.aos_beta;
     prm.ucb_c = cfg.aos_ucb_c; prm.extreme = cfg.aos_extreme; prm.init_static = cfg.aos_init_static;
@@ -62,27 +83,17 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     }
 
     std::filesystem::create_directories(cfg.out_dir);
-    gen_log.open(cfg.out_dir + "/gen.csv");
-    op_log.open(cfg.out_dir + "/ops.csv");
-    lineage_log.open(cfg.out_dir + "/lineage.csv");
-    gen_log << "gen,evals,best_fit,mean_fit,best_ever,n_species,compat_threshold,"
-               "best_neurons,best_conns,mean_neurons,mean_conns,mean_spikes,mean_silent,solved,elapsed_s\n";
-    op_log << "gen,op_id,op_name,prob,applied,improved,mean_delta,max_delta,"
-              "applied_nox,improved_nox,mean_delta_nox,max_delta_nox\n";
-    lineage_log << "gen,id,species,parent_a,parent_b,crossover,op,parent_fitness,fitness,"
-                   "neurons,conns,enabled,total_spikes,silent_fraction,ctx\n";
-    if (selector->numContexts() > 1) {
-        ctx_log.open(cfg.out_dir + "/ctx_probs.csv");
-        ctx_log << "gen,ctx,op_id,op_name,prob\n";
-    }
+    bool resumed = cfg.checkpoint_every > 0 && loadCheckpoint(cfg.out_dir + "/checkpoint.txt");
+    openLogs(resumed);
 
     std::ofstream meta(cfg.out_dir + "/config.txt");
     meta << "env=" << env->name() << "\nselector=" << selector->name() << "\npop_size=" << cfg.pop_size
          << "\ngenerations=" << cfg.generations << "\nseed=" << cfg.seed
          << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nreseed=" << cfg.reseed_each_gen << "\ntest_episodes=" << cfg.test_episodes << "\ntest_every=" << cfg.test_every << "\nprobe_episodes=" << cfg.probe_episodes
          << "\nfine_rate=" << cfg.fine_rate << "\nfine_sigma=" << cfg.fine_sigma << "\nreeval_top=" << cfg.reeval_top << "\nreeval_episodes=" << cfg.reeval_episodes << "\nrecurrent=" << cfg.recurrent
-         << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes << "\ndecode=" << cfg.decode << "\nsize_penalty=" << cfg.size_penalty
+         << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes << "\ndecode=" << cfg.decode << "\nsize_penalty=" << cfg.size_penalty << "\nobs_norm=" << (cfg.obs_norm_file.empty() ? "none" : cfg.obs_norm_file) << "\nobs_norm_k=" << cfg.obs_norm_k
          << "\nsplit_inputs=" << cfg.split_inputs << "\nneuron_types=" << cfg.neuron_types.size()
+         << "\naos_prior=" << cfg.aos_prior << "\ncheckpoint_every=" << cfg.checkpoint_every
          << "\nthreads=" << omp_get_max_threads() << "\n";
     meta << "operators=";
     for (size_t i = 0; i < ops.size(); i++) meta << ops[i].op->name() << ":" << ops[i].static_prob << (i + 1 < ops.size() ? "," : "\n");
@@ -91,11 +102,18 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
 // ---------------------------------------------------------------- run
 
 void Population::run() {
-    auto t0 = std::chrono::steady_clock::now();
-    evaluate();
-    speciate();
-    logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
-    for (generation = 1; generation <= cfg.generations; generation++) {
+    int first = 1;
+    if (generation > 0 || evaluations > 0) {       // reanudada desde checkpoint.txt (constructor)
+        first = generation + 1;
+        if (cfg.verbose) std::cout << "reanudando desde la generación " << generation << " (checkpoint)\n";
+    } else {
+        auto t0 = std::chrono::steady_clock::now();
+        evaluate();
+        speciate();
+        logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+        if (cfg.checkpoint_every > 0) saveCheckpoint();
+    }
+    for (generation = first; generation <= cfg.generations; generation++) {
         auto tg = std::chrono::steady_clock::now();
         reproduce();
         evaluate();
@@ -104,7 +122,9 @@ void Population::run() {
         speciate();
         logGeneration(std::chrono::duration<double>(std::chrono::steady_clock::now() - tg).count());
         if (cfg.test_every > 0 && (generation % cfg.test_every == 0 || generation == cfg.generations)) probeGeneration();
+        if (cfg.checkpoint_every > 0 && (generation % cfg.checkpoint_every == 0 || generation == cfg.generations)) saveCheckpoint();
     }
+    generation = cfg.generations;
     writeBestGenome();
     if (cfg.test_episodes > 0) testGeneralization();
     if (cfg.reeval_top > 0) reevalChampion();
@@ -437,6 +457,120 @@ void Population::removeCycles(Genome& g) const {
         if (c.enabled && acc.createsCycle(c.pre, c.post)) c.enabled = false;
         acc.connections.push_back(c);
     }
+}
+
+// ---------------------------------------------------------------- checkpoints
+
+// Al reanudar, los logs conservan sólo las filas con gen <= generación del punto de control y siguen en append.
+static void truncateLog(const std::string& path, int gen) {
+    std::ifstream in(path);
+    if (!in) return;
+    std::vector<std::string> keep; std::string line;
+    if (std::getline(in, line)) keep.push_back(line);            // cabecera
+    while (std::getline(in, line)) {
+        if (line.empty()) continue;
+        int g = std::atoi(line.c_str());
+        if (g <= gen) keep.push_back(line);
+    }
+    in.close();
+    std::ofstream out(path, std::ios::trunc);
+    for (const auto& l : keep) out << l << "\n";
+}
+
+void Population::openLogs(bool resume) {
+    const std::string gen_p = cfg.out_dir + "/gen.csv", op_p = cfg.out_dir + "/ops.csv", lin_p = cfg.out_dir + "/lineage.csv",
+                      ctx_p = cfg.out_dir + "/ctx_probs.csv", test_p = cfg.out_dir + "/test.csv";
+    if (resume) {
+        for (const auto& p : {gen_p, op_p, lin_p, ctx_p, test_p}) truncateLog(p, generation);
+        gen_log.open(gen_p, std::ios::app); op_log.open(op_p, std::ios::app); lineage_log.open(lin_p, std::ios::app);
+        if (selector->numContexts() > 1) ctx_log.open(ctx_p, std::ios::app);
+        if (cfg.test_every > 0 && std::filesystem::exists(test_p)) test_log.open(test_p, std::ios::app);
+        return;
+    }
+    gen_log.open(gen_p);
+    op_log.open(op_p);
+    lineage_log.open(lin_p);
+    gen_log << "gen,evals,best_fit,mean_fit,best_ever,n_species,compat_threshold,"
+               "best_neurons,best_conns,mean_neurons,mean_conns,mean_spikes,mean_silent,solved,elapsed_s\n";
+    op_log << "gen,op_id,op_name,prob,applied,improved,mean_delta,max_delta,"
+              "applied_nox,improved_nox,mean_delta_nox,max_delta_nox\n";
+    lineage_log << "gen,id,species,parent_a,parent_b,crossover,op,parent_fitness,fitness,"
+                   "neurons,conns,enabled,total_spikes,silent_fraction,ctx\n";
+    if (selector->numContexts() > 1) {
+        ctx_log.open(ctx_p);
+        ctx_log << "gen,ctx,op_id,op_name,prob\n";
+    }
+}
+
+void Population::saveCheckpoint() const {
+    const std::string tmp = cfg.out_dir + "/checkpoint.tmp", final = cfg.out_dir + "/checkpoint.txt";
+    {
+        std::ofstream f(tmp);
+        f.precision(17);
+        f << "neat_ckpt 1\n" << generation << " " << evaluations << " " << next_species_id << " " << next_genome_id << " "
+          << (solved ? 1 : 0) << " " << solved_gen << " " << cfg.compat_threshold << "\n";
+        f << "rng " << rng << "\n";
+        f << "tracker " << tracker.next_innov << " " << tracker.next_node << " " << tracker.conn_innov.size() << " "
+          << tracker.split_node.size() << "\n";
+        for (const auto& [k, v] : tracker.conn_innov) f << k.first << " " << k.second << " " << v << "\n";
+        for (const auto& [k, v] : tracker.split_node) f << k << " " << v << "\n";
+        f << "genomes " << genomes.size() << "\n";
+        for (const auto& g : genomes) writeGenomeRaw(f, g);
+        f << "species " << species.size() << "\n";
+        for (const auto& sp : species) {
+            f << sp.id << " " << sp.best_fitness << " " << sp.last_improved << " " << sp.age << " " << sp.members.size();
+            for (size_t m : sp.members) f << " " << m;
+            f << "\n";
+            writeGenomeRaw(f, sp.representative);
+        }
+        f << "best_ever\n"; writeGenomeRaw(f, best_ever);
+        f << "ancestry " << ancestry.size() << "\n";
+        for (const auto& [id, a] : ancestry) f << id << " " << a.op << " " << a.parent_a << " " << a.gen << " " << a.ctx << "\n";
+        f << "selector\n"; selector->save(f);
+        f << "end\n";
+        if (!f) throw std::runtime_error("no se pudo escribir " + tmp);
+    }
+    std::filesystem::rename(tmp, final);
+    if (cfg.keep_checkpoints) {
+        std::filesystem::create_directories(cfg.out_dir + "/ckpt");
+        char name[32]; std::snprintf(name, sizeof name, "/ckpt/gen_%05d.txt", generation);
+        std::filesystem::copy_file(final, cfg.out_dir + name, std::filesystem::copy_options::overwrite_existing);
+    }
+}
+
+bool Population::loadCheckpoint(const std::string& path) {
+    std::ifstream f(path);
+    if (!f) return false;
+    std::string tag; int ver;
+    f >> tag >> ver;
+    if (tag != "neat_ckpt" || ver != 1) throw std::runtime_error("formato de checkpoint desconocido en " + path);
+    int sv;
+    f >> generation >> evaluations >> next_species_id >> next_genome_id >> sv >> solved_gen >> cfg.compat_threshold;
+    solved = sv != 0;
+    f >> tag >> rng;
+    size_t nconn, nsplit;
+    f >> tag >> tracker.next_innov >> tracker.next_node >> nconn >> nsplit;
+    tracker.conn_innov.clear(); tracker.split_node.clear();
+    for (size_t i = 0; i < nconn; i++) { int a, b, v; f >> a >> b >> v; tracker.conn_innov[{a, b}] = v; }
+    for (size_t i = 0; i < nsplit; i++) { int a, v; f >> a >> v; tracker.split_node[a] = v; }
+    size_t n;
+    f >> tag >> n; genomes.clear(); genomes.reserve(n);
+    for (size_t i = 0; i < n; i++) genomes.push_back(readGenomeRaw(f));
+    f >> tag >> n; species.clear();
+    for (size_t i = 0; i < n; i++) {
+        Species sp; size_t nm;
+        f >> sp.id >> sp.best_fitness >> sp.last_improved >> sp.age >> nm;
+        sp.members.resize(nm); for (auto& m : sp.members) f >> m;
+        sp.representative = readGenomeRaw(f);
+        species.push_back(std::move(sp));
+    }
+    f >> tag; best_ever = readGenomeRaw(f);
+    f >> tag >> n; ancestry.clear();
+    for (size_t i = 0; i < n; i++) { long id; AncestorRecord a; f >> id >> a.op >> a.parent_a >> a.gen >> a.ctx; ancestry[id] = a; }
+    f >> tag; selector->load(f);
+    f >> tag;
+    if (!f || tag != "end") throw std::runtime_error("checkpoint incompleto o corrupto: " + path);
+    return true;
 }
 
 // ---------------------------------------------------------------- dump

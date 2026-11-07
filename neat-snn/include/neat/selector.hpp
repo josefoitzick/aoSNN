@@ -1,5 +1,6 @@
 #pragma once
 #include <deque>
+#include <iosfwd>
 #include <memory>
 #include <string>
 #include <vector>
@@ -25,6 +26,9 @@ public:
     virtual void reward(int op, double credit, int /*ctx*/) { reward(op, credit); }
     virtual int  numContexts() const { return 1; }
     virtual std::vector<double> probabilities(int /*ctx*/) const { return probabilities(); }
+    // Estado dinámico para los puntos de control (los parámetros fijos se reconstruyen desde la Config).
+    virtual void save(std::ostream& /*os*/) const {}
+    virtual void load(std::istream& /*is*/) {}
 };
 
 // Distribución fija: equivale a NEAT con tasas estáticas.
@@ -72,6 +76,8 @@ public:
     void reward(int op, double credit) override;
     int select(Rng& rng) override;
     std::vector<double> probabilities() const override { return probs; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
 };
 
 // Probability Matching: p_i = p_min + (1 - K p_min) q_i / sum q
@@ -110,6 +116,8 @@ public:
     std::string name() const override { return prm.extreme ? "ucb_ext" : "ucb"; }
     int select(Rng& rng) override;
     void endGeneration() override;
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
 };
 
 // AOS con estado (bandido contextual): un selector `mw` independiente por contexto
@@ -131,6 +139,8 @@ public:
     int  numContexts() const override { return static_cast<int>(subs.size()); }
     std::vector<double> probabilities() const override;
     std::vector<double> probabilities(int ctx) const override { return subs[ctx]->probabilities(); }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
 };
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,

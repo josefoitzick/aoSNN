@@ -34,6 +34,7 @@ MjGymSim::MjGymSim(const std::string& xml, int fs) : m(model(xml)), frame_skip(f
 }
 int MjGymSim::nq() const { return m->nq; } int MjGymSim::nv() const { return m->nv; } int MjGymSim::nu() const { return m->nu; }
 double MjGymSim::dt() const { return m->opt.timestep * frame_skip; }
+std::vector<double> MjGymSim::qposVec() const { return std::vector<double>(d->qpos, d->qpos + m->nq); }
 void MjGymSim::setState(const std::vector<double>& qpos, const std::vector<double>& qvel) {
     mj_resetData(m, d); for (int i = 0; i < m->nq; i++) d->qpos[i] = qpos[i]; for (int i = 0; i < m->nv; i++) d->qvel[i] = qvel[i]; mj_forward(m, d);
 }

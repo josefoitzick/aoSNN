@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <array>
 #include <vector>
 #include "core/network.hpp"
 #include "neat/config.hpp"
@@ -38,7 +39,14 @@ public:
 
 // Traza opcional para visualizar un episodio (--trace en --eval-genome): si no es nullptr, cada entorno que lo soporte
 // agrega por paso un vector de estado (cartpole: x, θ1, θ2; mjidp: x, θ1, θ2 absolutos). Se usa en un solo hilo.
-extern std::vector<std::vector<double>>* g_trace;
+extern thread_local std::vector<std::vector<double>>* g_trace;   // thread_local: evoviz repite episodios en paralelo
+// Robots MuJoCo (mjant, mjhopper, mjwalker, mjhalfcheetah, mjswimmer, mjip): cada fila es qpos completo (primera fila = estado
+// inicial) y el entorno anota el XML y el dt por decisión, para repetir el episodio en el renderizador (neat-snn/render/).
+struct TraceMeta { std::string model; double dt = 0.0; };
+extern thread_local TraceMeta g_trace_meta;
+extern std::vector<std::array<double, 3>>* g_obs_stats;   // --dump-obs: por variable {n, suma, suma de cuadrados}
+// Carga un archivo de --dump-obs (líneas "n suma suma2", sumables entre campeones) y llena cfg.obs_mean / obs_div.
+void loadObsNorm(Config& cfg);
 
 class Environment {
 public:
@@ -154,5 +162,8 @@ struct DmcSpec { std::string task; bool pos_only = false; int max_steps = 1000; 
 std::unique_ptr<Environment> makeDmc(const DmcSpec& spec);
 
 std::unique_ptr<Environment> makeEnvironment(const std::string& name);
+
+// Entorno por nombre con todos los sufijos (src/env_factory.cpp). max_steps 1000 y pole2_half 0.05 son los defaults del binario.
+std::unique_ptr<Environment> makeEnvironmentByName(const std::string& env_name, int max_steps = 1000, double pole2_half = 0.05);
 
 } // namespace neat

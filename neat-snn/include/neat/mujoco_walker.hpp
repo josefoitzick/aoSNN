@@ -3,6 +3,7 @@
 // termina cuando deja de estar sano (z fuera de (0.8, 2.0) o ángulo del torso fuera de (−1, 1)). El ruido de reset lo inyecta el llamador.
 #pragma once
 #include <array>
+#include <vector>
 struct mjModel_; struct mjData_;
 namespace neat {
 struct MjWalkerObs { std::array<double, 17> s; double reward = 0.0; bool terminated = false; double x_velocity = 0.0; };
@@ -14,6 +15,8 @@ public:
     static constexpr int FRAME_SKIP = 4, NQ = 9, NV = 9, NU = 6;
     static constexpr double HEALTHY_REWARD = 1.0, CTRL_COST = 1e-3, RESET_NOISE = 5e-3;
     static const mjModel_* model();
+    std::vector<double> qposVec() const;   // qpos actual (traza para el renderizador)
+    double dt() const;                     // timestep · frame_skip
     explicit MjWalkerSim(int frame_skip_ = FRAME_SKIP, double healthy_reward_ = HEALTHY_REWARD);
     void initState(std::array<double, NQ>& qpos, std::array<double, NV>& qvel) const;
     MjWalkerObs reset(const std::array<double, NQ>& qpos, const std::array<double, NV>& qvel);

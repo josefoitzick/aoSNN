@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
+#include <iostream>
 #include <stdexcept>
 
 namespace neat {
@@ -176,6 +177,47 @@ std::vector<double> ContextualSelector::probabilities() const {
         for (int i = 0; i < n; i++) p[i] += w * q[i];
     }
     return p;
+}
+
+// ---------------------------------------------------------------- checkpoints
+
+void WindowedSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "windowed " << n << "\n";
+    for (int i = 0; i < n; i++) { os << rewards[i].size(); for (double r : rewards[i]) os << " " << r; os << "\n"; }
+    for (int i = 0; i < n; i++) os << probs[i] << (i + 1 < n ? " " : "\n");
+}
+
+void WindowedSelector::load(std::istream& is) {
+    std::string tag; int m;
+    is >> tag >> m;
+    if (tag != "windowed" || m != n) throw std::runtime_error("checkpoint: estado del selector incompatible");
+    for (int i = 0; i < n; i++) { size_t k; is >> k; rewards[i].clear(); for (size_t j = 0; j < k; j++) { double r; is >> r; rewards[i].push_back(r); } }
+    for (int i = 0; i < n; i++) is >> probs[i];
+}
+
+void UCBSelector::save(std::ostream& os) const {
+    WindowedSelector::save(os);
+    for (int i = 0; i < n; i++) os << pulls[i] << (i + 1 < n ? " " : "\n");
+}
+
+void UCBSelector::load(std::istream& is) {
+    WindowedSelector::load(is);
+    for (int i = 0; i < n; i++) is >> pulls[i];
+}
+
+void ContextualSelector::save(std::ostream& os) const {
+    os << "ctx " << subs.size() << "\n";
+    for (size_t c = 0; c < subs.size(); c++) os << uses_last[c] << (c + 1 < subs.size() ? " " : "\n");
+    for (const auto& s : subs) s->save(os);
+}
+
+void ContextualSelector::load(std::istream& is) {
+    std::string tag; size_t m;
+    is >> tag >> m;
+    if (tag != "ctx" || m != subs.size()) throw std::runtime_error("checkpoint: número de contextos incompatible");
+    for (size_t c = 0; c < m; c++) is >> uses_last[c];
+    for (auto& s : subs) s->load(is);
 }
 
 // ---------------------------------------------------------------- factory

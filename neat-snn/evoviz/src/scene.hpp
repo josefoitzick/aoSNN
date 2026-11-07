@@ -1,0 +1,49 @@
+// evoviz: escena MuJoCo con varios robots a la vez (pistas paralelas, estilo Isaac Gym) a partir de trayectorias de qpos.
+// Sólo depende de MuJoCo (mjv/mjr); el contexto de render (mjr) se crea cuando ya existe un contexto OpenGL (GLFW).
+#pragma once
+#include <string>
+#include <vector>
+#include <mujoco/mujoco.h>
+#include "replay.hpp"
+
+namespace evoviz {
+
+struct CamPreset { double dist0, zlook, elev, azim, lane; };
+CamPreset camPreset(const std::string& model);
+// Posición (x, y) del robot en el mundo a partir de su qpos (para seguir con la cámara y etiquetar)
+void rootXY(const std::string& model, const std::vector<double>& qpos, double& x, double& y);
+
+class Scene {
+public:
+    ~Scene() { freeAll(); }
+    // (Re)carga el modelo si cambia y reserva n datos. `root` = carpeta neat-snn (data/mujoco/<model>). Devuelve false con error.
+    bool load(const std::string& root, const std::string& model, int n_robots, std::string& err);
+    void makeContext();                  // tras crear la ventana GL (o al cambiar de modelo)
+    bool hasContext() const { return ctx_ok; }
+    const std::string& model() const { return xml; }
+
+    // Actualiza posturas, colores y cámara para el tiempo t (s). trs ya vienen ordenadas (pista 0 = la más cercana a y<0).
+    void frame(const std::vector<const Trajectory*>& trs, double t, bool tint_groups, double lane_override = 0.0);
+    void render(int x, int y, int w, int h);
+    void readPixels(std::vector<unsigned char>& rgb, int x, int y, int w, int h);   // RGB, de abajo hacia arriba
+    bool project(const double p[3], int w, int h, float& sx, float& sy) const;      // mundo -> píxeles del viewport (y hacia abajo)
+    void robotAnchor(size_t i, double out[3]) const;                                 // punto sobre el robot i para su etiqueta
+
+    const mjrContext& context() const { return con; }
+    mjvCamera cam;
+    double user_zoom = 1.0;              // multiplicador de distancia (rueda del ratón)
+    double user_azim = 0.0, user_elev = 0.0;   // desplazamientos de órbita (arrastre)
+
+private:
+    void freeAll();
+    mjModel* m = nullptr;
+    std::vector<mjData*> datas;
+    mjvScene scn{}; mjvOption opt{}; mjvPerturb pert{}; mjrContext con{};
+    bool scn_ok = false, ctx_ok = false;
+    std::string xml;
+    std::vector<double> lanes_y, anchor_x, anchor_y, anchor_z;
+    double cx = 0, cdist = 0, cz = 0; bool cam_init = false;
+    double fovy = 45.0;
+};
+
+} // namespace evoviz
