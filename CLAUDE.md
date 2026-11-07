@@ -55,6 +55,28 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-07 21:40 — OBSERVACIÓN COMPLETA EN LOS 4 ROBOTS (decisión del autor: "nos permite compararnos con los demás").** Hopper y Walker2d
+pasan de -P a la observación de la librería: `mjhopper_h0` (11 entradas), `mjwalker_h0` (17); péndulo `mjidp` (9) y `mjant_h0` (27, sin fuerzas de
+contacto) ya lo eran. Los resultados -P quedan como variante "velocidades ocultas" (análisis secundario). En xi: arrays de Hopper (1311437) y Walker
+(1311476) de la grilla cancelados y sus celdas -P parciales apartadas; péndulo y Ant siguen. Calibración v0 de `--obs-norm` para los dos robots
+completos con receta uniforme (`neat-snn/scripts_xi_calib.sh`): sonda static SIN normalizar, 10 semillas, 100 gens, ventana 8 ms, ganancia previa
+(Hopper 120, Walker 60) → `runs_cluster/CAL_<robot>/`; luego `build` = volcado de 30 episodios por campeón + suma → `data/obsnorm/mjhopper_h0.txt`,
+`mjwalker_h0.txt` (se generan en xi y van al repo desde xi). Después se relanzan Hopper y Walker en la grilla (`scripts_xi_grid.sh` ya apunta a los
+entornos completos). Codificador fijado por diseño (corriente proporcional retenida en la ventana; su parámetro = ganancia, barrida en la grilla);
+codificación poblacional = trabajo futuro.
+
+**2026-11-07 20:28 — GRILLA COMPLETA LECTOR × GANANCIA LANZADA EN xi (`neat-snn/scripts_xi_grid.sh`; decisión del autor: "la
+rigurosidad que necesitamos"; todo lo anterior de xi cancelado: W_*, K persistencia, X_mjidp_w200_5k, reanudables).** NEAT clásico, 10 semillas,
+ventana = periodo de control de la librería (Hopper/Walker2d 8 ms `--max-spikes 2`, péndulo/Ant 50 ms `--max-spikes 10`), normalización vigente,
+**4 lectores (count, trace τ20, membrane, latency) × 5 ganancias IGUALES en los 4 robots (10, 20, 40, 80, 160)** = 80 celdas, 800 corridas
+(`runs_cluster/G_<robot>_<lector>_g<ganancia>/`; péndulo 300 gens, robots 150; `--test-every 50`, examen 100). Arrays: 1311410 (Ant GPU, ganancias
+10/20/40, 24 simult.), 1311435 (Ant batch, 80/160, 14), 1311436/1311437/1311476 (idp/hopper/walker, 12 c/u); 224 núcleos; fin estimado ~13–15 h
+(8 nov mañana/mediodía). Decisión: por robot, mejor valor de cada lector sobre sus ganancias; **lector único = mejor promedio normalizado en los 4**;
+de paso queda la ganancia por robot. Leer: `python3 analysis/probe_summary.py runs_cluster/G_hopper_*` (pegar desde xi). Sonda previa D_* en mullo
+(ganancia actual, 10 semillas; Ant interrumpida en g125): péndulo count 31.0 s > trace τ50 23.8 > membrane 20.5 > latency 1.1; Hopper count 7.2 m >
+latency 5.9 > trace τ20 5.9 > τ50 3.7 > membrane 1.7 (quieto); Walker trace τ50 8.2 ≈ count 7.0 > latency 4.4 > membrane 1.6. Grilla frente a
+bayesiana: grilla porque el espacio es chico y queremos la superficie completa; Optuna queda para las tasas de operadores (`static_optuna`).
+
 **2026-11-07 — PROTOCOLO DE FASE 0/1 (`docs/notes/phase1-phenotype-protocol.md`).** mullo prestado a un compañero (no lanzar nada allí);
 xi por consola del autor. Decisiones: misma ventana y mismos recursos en los 4 robots (si el péndulo no comparte ventana, se descarta);
 normalización en todos; ganancia por robot afinada sobre static; orden: ventana → ganancia → normalización de punto fijo (máx. 1 repetición)

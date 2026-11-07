@@ -48,3 +48,43 @@ servidor, 180 corridas, `scripts_decode_probe.sh`, `runs_cluster/D_<robot>_<lect
 ant 20). Las sondas de ventana de xi (W_*) quedan como ablación "acelerada". Taxonomía de lectores para el paper: conteo (Adrian), latencia
 (Thorpe), rank-order, vector de población (Georgopoulos), tren filtrado / integrador con fuga (Gerstner; SuperSpike, LSNN, Lava), membrana
 no pulsante (PopSAN).
+
+## 2026-11-07 20:28 — full decoder × gain grid on xi (`scripts_xi_grid.sh`)
+
+The D_* probe on mullo compared decoders at the gain tuned *with count*: a conditional comparison, biased toward count
+(membrane is the most gain-sensitive reader). Author's decision: cancel everything on xi and run the full grid, same gains
+in all four robots, every decoder. Design: static, 10 seeds, window = library control period, current normalization files,
+4 decoders (count, trace τ = 20 ms, membrane, latency) × 5 gains (10, 20, 40, 80, 160) × 4 robots = 80 cells, 800 runs.
+Layout `runs_cluster/G_<robot>_<decoder>_g<gain>/<env>/static/s<seed>`. Ant split over the GPU partition (gains 10/20/40)
+and batch (80/160) so the whole grid finishes in ~13–15 h instead of Ant trailing for days.
+
+Decision rule: per robot, each decoder's best held-out value over its gains (g100 for robots, g300 for the pendulum; exam as
+secondary); normalize per robot by the best decoder; average across the four; single decoder = highest average. The gain of
+the winning decoder per robot becomes the fixed gain of step 3 (so steps 2 and 3 are merged). Grid rather than Bayesian
+search because the space is small and discrete and the paper wants the whole response surface; Optuna is reserved for the
+11 continuous operator rates of the `static_optuna` arm.
+
+Note on levers: gain and normalization are nearly the same knob — input current = i_max · (x − mean)/(k·sd) clipped to ±1;
+k sets how many sd saturate, i_max the current at saturation. The gain ladder is therefore also the input-scale ladder.
+
+D_* partial results (mullo, gain as before): pendulum count 31.0 s, trace τ50 23.8, membrane 20.5, latency 1.1 (g300);
+Hopper count 7.2 m, latency 5.9, trace τ20 5.9, τ50 3.7, τ100 2.2, membrane 1.7 (still); Walker trace τ50 8.2, count 7.0,
+latency 4.4, membrane 1.6 (still). Ant cells killed at g125 (resumable).
+
+## 2026-11-07 21:40 — full observation in all four robots; encoder fixed by design
+
+Reviewer argument: with IDP and Ant fully observed and Hopper/Walker2d position-only, the "AOS vs robot complexity" trend is
+confounded with observability. Author's decision: library observation in all four (comparable to RL baselines and Gymnasium
+thresholds; a real robot has velocity estimates). Ant stays at 27 (no contact forces, library constructor flag; declared).
+The -P runs become the hidden-velocity variant (secondary analysis).
+
+Consequence: Hopper and Walker grid arrays cancelled and relaunched on `mjhopper_h0` / `mjwalker_h0` after a v0 calibration
+with a uniform recipe (`scripts_xi_calib.sh`): unnormalized static probe, 10 seeds, 100 gens, real-time window, previous gain
+→ `--eval-genome --dump-obs`, 30 new episodes per champion → column-wise sum → `data/obsnorm/<env>.txt`. Step 4 (fixed point)
+recalibrates with the champions of the final configuration.
+
+Encoder: constant input current proportional to the normalized sensor value, held for the window (zero-order hold, as a real
+sensor sample; the most direct sensor→SNN interface in neuromorphic hardware, bias/current inputs). Two input neurons per
+variable (sign split). Its single parameter is the gain, swept in the grid. Population (Gaussian receptive field) coding
+(Bohte 2002; PopSAN) is declared future work, not tested: it would change the input-layer size per robot and confound
+"robot complexity" with input dimensionality.
