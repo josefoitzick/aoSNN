@@ -55,23 +55,36 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-08 00:40 — CODIFICADORES NUEVOS Y GRILLA G2 (el autor viaja 5 días; "démosle más chance a codificadores y lectores, con más
+semillas").** Flags `--encoder current|poisson|population` y `--pop-n 5` (config.txt los registra; `current` = histórico bit a bit; render y
+evoviz leen las claves nuevas). Poisson: spike forzado (v = 30) con prob. |z|·i_max/100 por ms, RNG resembrado fijo en cada `reset()` →
+reproducible (verificado). Poblacional: 5 neuronas por variable, campos gaussianos en [−1, 1], σ 0.5, 5×obs_dim entradas (Hopper 55, Ant 135).
+Humo OK en péndulo, Hopper y Ant. **G2 (`neat-snn/scripts_xi_grid2.sh`)**: 3 codificadores × 4 lectores × 9 ganancias (10…160, ×√2) × 4 robots
+× 20 semillas = 8640 corridas (las de `current` reutilizan las carpetas G_ del 7 nov; las nuevas en `G_<robot>_<enc>_<lector>_g<g>/`);
+~4–4.5 días en xi; Ant partida por ganancias entre GPU (10–40) y batch (57–160). Regla de decisión preregistrada en
+`docs/notes/phase1-phenotype-protocol.md` (mejor ganancia por celda → normalizar por robot → promedio de 4 → codificador y lector únicos;
+ganancia por robot = la de esa celda; empates < 3 % al mecanismo más simple). Al volver (viernes 13 nov): leer con
+`python3 analysis/probe_summary.py runs_cluster/G_<robot>_*` y armar el cuadro; luego recalibración de punto fijo con la configuración elegida.
+
+**2026-11-07 22:00 — RELANZADO LIMPIO DESDE CERO EN xi con `neat-snn/scripts_xi_phase0.sh` (el autor pidió "todo junto, sin mini arreglos").**
+Arrays: Ant GPU 1311520 (ganancias 10/20/40, 24 simult.), Ant batch 1311545 (80/160, 10), péndulo 1311546 (12), calibración Hopper 1311547 y
+Walker 1311548 (10 c/u), y `neat_CAL_build` 1311549 (afterok de las dos: construye `data/obsnorm/mjhopper_h0.txt` y `mjwalker_h0.txt` y lanza
+`G_hopper_*` y `G_walker_*` con 12 simult. c/u). Revisar mañana: `squeue -u $USER -h -o '%j %T' | sort | uniq -c; ls runs_cluster/G_*/*/static/s*/best_genome.txt | wc -l;
+grep -E 'variables|sd' logs/CAL_build_*.out`. Los archivos de calibración nacen en xi: subirlos al repo desde allí (`git add data/obsnorm`).
+Si `neat_CAL_build` no corrió (alguna calibración falló): `bash scripts_xi_calib.sh build && ROBOTS="hopper walker" bash scripts_xi_grid.sh`.
+
 **2026-11-07 21:40 — OBSERVACIÓN COMPLETA EN LOS 4 ROBOTS (decisión del autor: "nos permite compararnos con los demás").** Hopper y Walker2d
 pasan de -P a la observación de la librería: `mjhopper_h0` (11 entradas), `mjwalker_h0` (17); péndulo `mjidp` (9) y `mjant_h0` (27, sin fuerzas de
-contacto) ya lo eran. Los resultados -P quedan como variante "velocidades ocultas" (análisis secundario). En xi: arrays de Hopper (1311437) y Walker
-(1311476) de la grilla cancelados y sus celdas -P parciales apartadas; péndulo y Ant siguen. Calibración v0 de `--obs-norm` para los dos robots
-completos con receta uniforme (`neat-snn/scripts_xi_calib.sh`): sonda static SIN normalizar, 10 semillas, 100 gens, ventana 8 ms, ganancia previa
-(Hopper 120, Walker 60) → `runs_cluster/CAL_<robot>/`; luego `build` = volcado de 30 episodios por campeón + suma → `data/obsnorm/mjhopper_h0.txt`,
-`mjwalker_h0.txt` (se generan en xi y van al repo desde xi). Después se relanzan Hopper y Walker en la grilla (`scripts_xi_grid.sh` ya apunta a los
-entornos completos). Codificador fijado por diseño (corriente proporcional retenida en la ventana; su parámetro = ganancia, barrida en la grilla);
-codificación poblacional = trabajo futuro.
+contacto) ya lo eran. Los resultados -P quedan como variante "velocidades ocultas" (análisis secundario). Calibración v0 de `--obs-norm` para los dos
+robots completos con receta uniforme (`scripts_xi_calib.sh`): sonda static SIN normalizar, 10 semillas, 100 gens, ventana 8 ms, ganancia previa
+(Hopper 120, Walker 60) → `runs_cluster/CAL_<robot>/`; `build` = volcado de 30 episodios por campeón + suma. Codificador fijado por diseño (corriente
+proporcional retenida en la ventana; su parámetro = ganancia, barrida en la grilla); codificación poblacional = trabajo futuro.
 
 **2026-11-07 20:28 — GRILLA COMPLETA LECTOR × GANANCIA LANZADA EN xi (`neat-snn/scripts_xi_grid.sh`; decisión del autor: "la
 rigurosidad que necesitamos"; todo lo anterior de xi cancelado: W_*, K persistencia, X_mjidp_w200_5k, reanudables).** NEAT clásico, 10 semillas,
 ventana = periodo de control de la librería (Hopper/Walker2d 8 ms `--max-spikes 2`, péndulo/Ant 50 ms `--max-spikes 10`), normalización vigente,
 **4 lectores (count, trace τ20, membrane, latency) × 5 ganancias IGUALES en los 4 robots (10, 20, 40, 80, 160)** = 80 celdas, 800 corridas
-(`runs_cluster/G_<robot>_<lector>_g<ganancia>/`; péndulo 300 gens, robots 150; `--test-every 50`, examen 100). Arrays: 1311410 (Ant GPU, ganancias
-10/20/40, 24 simult.), 1311435 (Ant batch, 80/160, 14), 1311436/1311437/1311476 (idp/hopper/walker, 12 c/u); 224 núcleos; fin estimado ~13–15 h
-(8 nov mañana/mediodía). Decisión: por robot, mejor valor de cada lector sobre sus ganancias; **lector único = mejor promedio normalizado en los 4**;
+(`runs_cluster/G_<robot>_<lector>_g<ganancia>/`; péndulo 300 gens, robots 150; `--test-every 50`, examen 100). Primer lanzamiento (Hopper/Walker en -P) cancelado a las 21:40 y relanzado limpio a las 22:00 con observación completa (ver arriba). Decisión: por robot, mejor valor de cada lector sobre sus ganancias; **lector único = mejor promedio normalizado en los 4**;
 de paso queda la ganancia por robot. Leer: `python3 analysis/probe_summary.py runs_cluster/G_hopper_*` (pegar desde xi). Sonda previa D_* en mullo
 (ganancia actual, 10 semillas; Ant interrumpida en g125): péndulo count 31.0 s > trace τ50 23.8 > membrane 20.5 > latency 1.1; Hopper count 7.2 m >
 latency 5.9 > trace τ20 5.9 > τ50 3.7 > membrane 1.7 (quieto); Walker trace τ50 8.2 ≈ count 7.0 > latency 4.4 > membrane 1.6. Grilla frente a

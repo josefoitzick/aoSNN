@@ -16,6 +16,9 @@ neat::Config configFromRun(const Run& r, const std::string& root) {
     cfg.i_max       = std::atof(get(r, "i_max", "20").c_str());
     cfg.max_spikes  = std::atoi(get(r, "max_spikes", "10").c_str());
     cfg.decode      = get(r, "decode", "count");
+    cfg.decode_tau  = std::atof(get(r, "decode_tau", "0").c_str());
+    cfg.encoder     = get(r, "encoder", "current");
+    cfg.pop_n       = std::atoi(get(r, "pop_n", "5").c_str());
     cfg.split_inputs = get(r, "split_inputs", "1") != "0";
     cfg.recurrent   = get(r, "recurrent", "1") != "0";
     cfg.obs_norm_k  = std::atof(get(r, "obs_norm_k", "2").c_str());

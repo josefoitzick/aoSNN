@@ -63,6 +63,12 @@ struct Config {
     int    max_spikes          = 10;     // spikes en la ventana que equivalen a tasa 1.0
     double decode_tau          = 0.0;    // trace: constante de tiempo (ms); 0 = window_ms (histórico). Normaliza por max_rate*tau
     bool   split_inputs        = true;   // 2 neuronas por observación (parte + y parte -)
+    // Codificador de entrada (--encoder): current = corriente constante proporcional al valor normalizado, retenida en la ventana
+    // (2 neuronas por variable con split_inputs: lo histórico); poisson = cada ms la neurona de entrada dispara con probabilidad
+    // |z| · i_max/100 (i_max 20 -> 200 Hz; realización congelada por episodio, semilla fija); population = pop_n neuronas por
+    // variable con campos receptivos gaussianos en [-1,1] (centros equiespaciados, sigma = separación), corriente i_max·exp(-(z-c)²/2σ²)
+    std::string encoder        = "current";
+    int    pop_n               = 5;
     // Normalización por variable (--obs-norm): z = (x - media) / (k · sd) sobre la observación ya escalada a mano,
     // antes del recorte a [-1,1] y de la ganancia. Vacío = apagado (lo histórico).
     std::string obs_norm_file;

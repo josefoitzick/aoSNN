@@ -88,3 +88,29 @@ sensor sample; the most direct sensor→SNN interface in neuromorphic hardware, 
 variable (sign split). Its single parameter is the gain, swept in the grid. Population (Gaussian receptive field) coding
 (Bohte 2002; PopSAN) is declared future work, not tested: it would change the input-layer size per robot and confound
 "robot complexity" with input dimensionality.
+
+## 2026-11-08 00:40 — G2: encoder × decoder × gain grid, 20 seeds (preregistration)
+
+Author away ~5 days (Sun–Thu); xi runs one large grid so the phenotype decision is made with data, not by design.
+Encoders implemented today (`--encoder current|poisson|population`, `--pop-n 5`; recorded in config.txt; `current` is
+bit-identical to the historical behaviour):
+- **current**: constant current ∝ clipped normalized value, held for the window; 2 neurons/variable (sign split).
+- **poisson**: each ms the input neuron is forced to spike (v set to the 30 mV threshold before integration) with probability
+  |z| · i_max/100 (gain 20 → 200 Hz max, capped at 1 spike/ms); sign split; RNG reseeded with a fixed constant at every
+  `reset()` → frozen noise realization per episode, runs reproducible (verified: identical gen.csv and champion across runs/threads).
+- **population**: pop_n = 5 neurons per variable, Gaussian receptive fields with centres at −1, −0.5, 0, 0.5, 1 and σ = 0.5,
+  current i_max · exp(−(z − c)²/2σ²). Input layer = 5 × obs_dim (Hopper 55, Ant 135). PopSAN-style; the gain here scales the
+  peak current.
+Gain mapping across encoders: "gain 20" is the nominal strength in all three (20 of current / 200 Hz / 20 peak current).
+
+Grid (`scripts_xi_grid2.sh`): 3 encoders × 4 decoders (count, trace τ 20 ms, membrane, latency) × 9 gains (10, 14, 20, 28,
+40, 57, 80, 113, 160; ×√2) × 4 robots (full observation, library window) × 20 seeds = 8640 runs; the `current` cells reuse
+the G folders of 7 Nov (seeds 1–10 at gains 10/20/40/80/160 already done). Estimated 19 000–22 000 CPU-h ≈ 4–4.5 days on
+224 cores; Ant (≈ 80 % of the cost) is split by gain between the GPU partition (gains 10–40) and batch (57–160).
+
+**Decision rule, fixed before the data:** per robot and per (encoder, decoder) cell, take the best gain by the held-out
+curve (probe_gen_best at g100 for robots, g300 for the pendulum; exam of 100 episodes as secondary check). Normalize per
+robot by the best cell of that robot; average over the four robots; the single encoder and single decoder for the thesis are
+the pair with the highest average; the gain of each robot is the gain of that pair's best cell in that robot. Ties (< 3 %)
+go to the simpler mechanism (current over poisson/population; count over the rest). Membrane and latency failures are
+reported as such. Then step 4 (fixed-point normalization) with the chosen configuration.

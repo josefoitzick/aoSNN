@@ -92,7 +92,7 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
          << "\nmax_hidden=" << cfg.max_hidden << "\nepisodes_per_eval=" << cfg.episodes_per_eval << "\nreseed=" << cfg.reseed_each_gen << "\ntest_episodes=" << cfg.test_episodes << "\ntest_every=" << cfg.test_every << "\nprobe_episodes=" << cfg.probe_episodes
          << "\nfine_rate=" << cfg.fine_rate << "\nfine_sigma=" << cfg.fine_sigma << "\nreeval_top=" << cfg.reeval_top << "\nreeval_episodes=" << cfg.reeval_episodes << "\nrecurrent=" << cfg.recurrent
          << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes << "\ndecode=" << cfg.decode << "\ndecode_tau=" << cfg.decode_tau << "\nsize_penalty=" << cfg.size_penalty << "\nobs_norm=" << (cfg.obs_norm_file.empty() ? "none" : cfg.obs_norm_file) << "\nobs_norm_k=" << cfg.obs_norm_k
-         << "\nsplit_inputs=" << cfg.split_inputs << "\nneuron_types=" << cfg.neuron_types.size()
+         << "\nsplit_inputs=" << cfg.split_inputs << "\nencoder=" << cfg.encoder << "\npop_n=" << cfg.pop_n << "\nneuron_types=" << cfg.neuron_types.size()
          << "\naos_prior=" << cfg.aos_prior << "\ncheckpoint_every=" << cfg.checkpoint_every
          << "\nthreads=" << omp_get_max_threads() << "\n";
     meta << "operators=";

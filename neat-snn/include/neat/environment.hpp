@@ -4,6 +4,7 @@
 #include <string>
 #include <array>
 #include <vector>
+#include <random>
 #include "core/network.hpp"
 #include "neat/config.hpp"
 
@@ -17,8 +18,9 @@ struct EvalStats {
 };
 
 // Controlador: envuelve una Network y la usa como política.
-//  - Observación normalizada a [-1,1] -> corrientes en [0, i_max]
-//    (con split_inputs: dos neuronas por observación, parte positiva y negativa)
+//  - Observación normalizada a [-1,1] -> entrada según cfg.encoder: current (corrientes en [0, i_max]; con split_inputs dos
+//    neuronas por observación, parte positiva y negativa), poisson (spikes forzados con probabilidad |z|·i_max/100 por ms) o
+//    population (pop_n neuronas por variable con campos receptivos gaussianos)
 //  - Simula window_ms por paso del entorno SIN reiniciar el estado de membrana
 //  - Salida: tasa de disparo de cada neurona de salida en [0,1]
 class SnnController {
@@ -28,9 +30,14 @@ class SnnController {
     std::vector<int>    spike_counts;   // por neurona, para silent_fraction
     std::vector<double> traces;         // decode=trace: traza exponencial por neurona de salida (persiste entre decisiones)
     EvalStats           stats;
+    std::mt19937        rng;            // encoder=poisson: realización congelada por episodio (se resiembra en reset())
+    std::vector<double> spike_prob;     // encoder=poisson: probabilidad de disparo por ms de cada neurona de entrada
 public:
     SnnController(Network& n, const Config& c);
-    static int inputNeuronsFor(int obs_dim, const Config& c) { return c.split_inputs ? 2 * obs_dim : obs_dim; }
+    static int inputNeuronsFor(int obs_dim, const Config& c) {
+        if (c.encoder == "population") return c.pop_n * obs_dim;
+        return c.split_inputs ? 2 * obs_dim : obs_dim;
+    }
     void reset();                                           // inicio de episodio
     std::vector<double> act(const std::vector<double>& obs); // obs en [-1,1]
     const EvalStats& getStats() const { return stats; }

@@ -1,6 +1,7 @@
 #include "neat/environment.hpp"
 #include <algorithm>
 #include <cmath>
+#include <random>
 
 namespace neat {
 
@@ -11,6 +12,7 @@ SnnController::SnnController(Network& n, const Config& c) : net(n), cfg(c) {
 
 void SnnController::reset() {
     net.fastReset();
+    rng.seed(0x5EEDu);   // poisson: misma realización de ruido en cada episodio (reproducible entre corridas y brazos)
     std::fill(spike_counts.begin(), spike_counts.end(), 0);
     traces.assign(net.getOutputNeuronIds().size(), 0.0);
     stats = EvalStats{};
@@ -26,7 +28,24 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
         if (i < cfg.obs_div.size()) return (obs[i] - cfg.obs_mean[i]) / cfg.obs_div[i];
         return obs[i];
     };
-    if (cfg.split_inputs) {
+    const bool enc_poisson = cfg.encoder == "poisson", enc_pop = cfg.encoder == "population";
+    if (enc_pop) {   // campos receptivos gaussianos: pop_n neuronas por variable, centros en [-1,1], sigma = separación
+        const int N = std::max(2, cfg.pop_n);
+        const double sep = 2.0 / (N - 1), inv2s2 = 1.0 / (2.0 * sep * sep);
+        for (size_t i = 0; i < obs.size() && N * (i + 1) <= currents.size(); i++) {
+            double v = std::max(-1.0, std::min(1.0, norm(i)));
+            for (int k = 0; k < N; k++) { double c = -1.0 + sep * k; currents[N * i + k] = cfg.i_max * std::exp(-(v - c) * (v - c) * inv2s2); }
+        }
+    } else if (enc_poisson) {   // probabilidad de spike por ms = |z| · i_max/100 (i_max 20 -> 200 Hz), desdoblada por signo
+        if (spike_prob.size() != currents.size()) spike_prob.assign(currents.size(), 0.0);
+        std::fill(currents.begin(), currents.end(), 0.0);
+        const double p_max = std::min(1.0, cfg.i_max / 100.0);
+        for (size_t i = 0; i < obs.size() && 2 * i + 1 < spike_prob.size(); i++) {
+            double v = std::max(-1.0, std::min(1.0, norm(i)));
+            spike_prob[2 * i]     = std::max(v, 0.0) * p_max;
+            spike_prob[2 * i + 1] = std::max(-v, 0.0) * p_max;
+        }
+    } else if (cfg.split_inputs) {
         for (size_t i = 0; i < obs.size() && 2 * i + 1 < currents.size(); i++) {
             double v = std::max(-1.0, std::min(1.0, norm(i)));
             currents[2 * i]     = std::max(v, 0.0) * cfg.i_max;
@@ -51,8 +70,15 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
     // escala de la traza: con tau explícito, actividad máxima 200 Hz sostenida -> traza ~ 0.2*tau; sin él, max_spikes (histórico)
     const double trace_full = cfg.decode_tau > 0 ? 0.2 * tau : static_cast<double>(cfg.max_spikes);
     if (traces.size() != out_ids.size()) traces.assign(out_ids.size(), 0.0);
+    std::uniform_real_distribution<double> U01(0.0, 1.0);
+    const auto& in_ids = net.getInputNeuronIds();
     for (int s = 0; s < n_steps; s++) {
-        net.setInputCurrents(currents);
+        if (enc_poisson) {   // spike forzado: v al umbral justo antes de integrar -> dispara en este paso y se propaga en el siguiente
+            for (size_t i = 0; i < in_ids.size() && i < spike_prob.size(); i++)
+                if (spike_prob[i] > 0.0 && U01(rng) < spike_prob[i]) net.getNeuronMut(in_ids[i]).setVoltage(30.0);   // V_THRESHOLD de Izhikevich (privado en el simulador)
+        } else {
+            net.setInputCurrents(currents);
+        }
         net.step();
         auto spikes = net.getSpikes();
         for (size_t i = 0; i < spikes.size(); i++)

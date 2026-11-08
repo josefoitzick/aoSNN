@@ -50,6 +50,8 @@ int main(int argc, char** argv) {
     app.add_option("--fine-rate", cfg.fine_rate, "añade el operador perturb_w_fine con esta tasa estática (restada a perturb_w); 0 = portafolio clásico de 11")->capture_default_str();
     app.add_option("--fine-sigma", cfg.fine_sigma, "σ del operador perturb_w_fine")->capture_default_str();
     app.add_option("--i-max", cfg.i_max, "corriente inyectada por observación normalizada 1.0 (ganancia de entrada)")->capture_default_str();
+    app.add_option("--encoder", cfg.encoder, "codificador de entrada: current (corriente constante, histórico) | poisson (spikes con prob. |z|·i_max/100 por ms) | population (pop_n neuronas por variable, campos gaussianos)")->check(CLI::IsMember({"current", "poisson", "population"}))->capture_default_str();
+    app.add_option("--pop-n", cfg.pop_n, "encoder=population: neuronas por variable de entrada")->capture_default_str();
     app.add_option("--decode-tau", cfg.decode_tau, "trace: tau en ms (0 = ventana); con tau la traza se normaliza por 200 Hz * tau")->capture_default_str();
     app.add_option("--decode", cfg.decode, "decodificación de salida: count | trace | membrane | latency")->check(CLI::IsMember({"count", "trace", "membrane", "latency"}))->capture_default_str();
     app.add_option("--compat", cfg.compat_threshold, "umbral de compatibilidad")->capture_default_str();

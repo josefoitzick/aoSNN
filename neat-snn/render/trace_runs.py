@@ -37,6 +37,10 @@ def controller_flags(cfg):
     f = ["--env", cfg["env"], "--i-max", cfg["i_max"], "--window", cfg["window_ms"], "--max-spikes", cfg["max_spikes"]]
     if cfg.get("decode"):
         f += ["--decode", cfg["decode"]]
+    if cfg.get("decode_tau") and cfg["decode_tau"] not in ("0", "0.0"):
+        f += ["--decode-tau", cfg["decode_tau"]]
+    if cfg.get("encoder"):
+        f += ["--encoder", cfg["encoder"], "--pop-n", cfg.get("pop_n", "5")]
     on = cfg.get("obs_norm", "none")
     if on and on != "none":
         f += ["--obs-norm", on, "--obs-norm-k", cfg.get("obs_norm_k", "2")]
