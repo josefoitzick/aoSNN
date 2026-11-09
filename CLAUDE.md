@@ -3,7 +3,7 @@
 Este archivo es el punto de entrada para cualquier sesión nueva de Claude Code (por ejemplo en el cluster).
 Las sesiones y la memoria automática de Claude NO viajan con el repo: todo el estado del proyecto está aquí,
 en `docs/notes/` (notas por tema, en inglés, formato memoria) y en `neat-snn/README.md` (diseño y resultados, en español).
-Leer, en este orden: este archivo → `docs/notes/pause-2026-11-06-night.md` (último estado; tabla final en `pause-2026-11-06-night-status.txt`) → `neat-snn/README.md`.
+Leer, en este orden: este archivo → `docs/metodologia-fenotipo.md` (fase 0 vigente) → `docs/notes/pause-2026-11-06-night.md` (último estado; tabla final en `pause-2026-11-06-night-status.txt`) → `neat-snn/README.md`.
 
 ## Qué es el proyecto
 
@@ -54,6 +54,20 @@ reparto por cluster y escenarios de cierre: **`docs/plan-campanas.md`**.
 examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a diferencia de dpole_nv). `X_mjidp_w200_5k`: sólo el brazo
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
+
+**2026-11-09 13:00 — TODO DESDE CERO: GRILLA P0 CON METODOLOGÍA DE PAPER (`docs/metodologia-fenotipo.md` = preregistro v2; leerlo primero).**
+Decisión del autor: nada de tratar a Walker distinto; una sola receta y descarte rápido tipo racing. Lo corrido el 7–9 nov pasa a ser
+**piloto** (`runs_cluster/_piloto_v0/`; no se reporta). Cambios respecto de G2: (1) **calibración v1 con la misma receta en los 4 robots**
+(`scripts_xi_recal.sh`: top 10 campeones del piloto por examen, 30 episodios; v0 guardada en `data/obsnorm/<env>_v0.txt`); (2) **150 gens en
+los 4** (el péndulo ya no lleva 300); (3) escalera de ganancia **5…113** (10 niveles; el óptimo de Ant caía en el borde inferior 10);
+(4) **5 lectores**: count, trace20, trace50, membrane, latency (la traza τ20 gana en Hopper y falla en el péndulo; τ50 al revés);
+(5) **medida primaria = examen** (100 episodios), no la reservada; (6) **carrera**: tareas con la semilla por fuera (grilla balanceada en
+todo momento), dos rondas de 10 semillas; Ant sólo `current` (regla E1 con el piloto, se verifica con la ronda A; rebanada de confirmación
+`round antconf`); ronda B de Ant tras la regla E2; (7) `runs_cluster/P0_PROVENANCE.txt` (commit, md5). Lanzador único
+`neat-snn/scripts_xi_p0.sh` (carpetas `P0_<robot>_<enc>_<lector>_g<g>/`); cuadro y decisión `analysis/grid_table.py`. Ronda A = 5000 corridas
+(GPU: Ant ganancias 5/7/10; batch: resto de Ant + 9 arrays baratos); ronda B de los baratos encadenada. **Para las fases siguientes**:
+semillas 101–140 (disjuntas de la selección), todos los brazos en la misma máquina, reportar también el retorno estándar con bono.
+Corrección a mi análisis previo: "Poisson no puede ganar aritméticamente" era falso con dos robots sin medir; la regla E1 es de dominancia.
 
 **2026-11-09 10:30 — REVISIÓN DE G2 A LAS 33 h (2492/8640; sin fallos de infraestructura) Y DOS CORRECCIONES PROPUESTAS.**
 Cuadro parcial (`neat-snn/analysis/grid_table.py`, reservada / examen): **péndulo (20 semillas, g300)** corriente+conteo máx. en ganancia 28:

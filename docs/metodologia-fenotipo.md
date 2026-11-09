@@ -1,0 +1,119 @@
+# Metodología de la fase 0: selección del fenotipo (preregistro v2, 2026-11-09)
+
+Documento de referencia para el paper. Fija **antes de los datos de la grilla P0** qué se compara, cómo se decide y qué se reporta.
+Sustituye a la regla del 8 nov (`docs/notes/phase1-phenotype-protocol.md`), que queda como historial.
+
+## 1. Dos capas que no se cruzan
+
+- **Fenotipo** (cómo la SNN lee los sensores y produce la acción): se elige una sola vez, con NEAT clásico y sus tasas de operadores
+  por defecto. Es esta fase.
+- **Búsqueda** (tasas fijas, uniformes, afinadas, o adaptativas = AOS): es la variable experimental de la tesis; se compara después,
+  con el fenotipo congelado e idéntico para todos los brazos. El fenotipo nunca se afina mirando al AOS.
+
+## 2. Fijado por diseño (sin búsqueda)
+
+| elemento | valor | justificación |
+|---|---|---|
+| robots | InvertedDoublePendulum, Hopper, Walker2d, Ant (Gymnasium v5, MuJoCo 3.17; puertos validados bit a bit) | complejidad creciente del cuerpo |
+| observación | la completa de la librería (9, 11, 17, 27 variables; Ant sin fuerzas de contacto, argumento del constructor) | comparabilidad con la literatura |
+| recompensa de entrenamiento | la de la librería con `healthy_reward = 0` en Hopper, Walker2d y Ant (argumento del constructor) | evita el atractor de "quedarse de pie"; al reportar se da también el retorno estándar con bono |
+| ventana de la SNN | periodo de control de la librería: 8 ms (Hopper, Walker2d), 50 ms (péndulo, Ant); 1 ms de red por 1 ms de mundo | fidelidad temporal; no es un hiperparámetro nuestro |
+| recursos de búsqueda | población 150, 4 episodios nuevos por generación, 150 generaciones, techo 512 ocultas, 11 operadores | iguales en los 4 robots |
+| normalización de entrada | z = (x − media)/(2·sd) por variable, recorte a ±1; receta única de calibración (§4) | igual en los 4 robots |
+
+## 3. Candidatas
+
+- **Codificador** (3): `current` (corriente proporcional retenida en la ventana, 2 neuronas por variable), `poisson` (pulsos con
+  probabilidad |z|·g/100 por ms, ruido congelado por episodio), `population` (5 neuronas por variable, campos gaussianos, σ 0.5).
+- **Lector** (5): `count` (pulsos / 200 Hz·ventana), `trace20` y `trace50` (integrador con fuga, τ fijo de 20 y 50 ms), `membrane`
+  (voltaje medio), `latency` (tiempo al primer pulso). El piloto mostró que la traza depende de τ; se incluyen dos constantes físicas
+  fijas en vez de afinar τ por robot.
+- **Parámetro libre de cada candidata: la ganancia de entrada g**, 10 niveles en escala ×√2 (5 … 113), los mismos en los 4 robots.
+  Es lo único que puede diferir entre robots en la configuración final (equivale a la escala de los sensores).
+
+Una candidata es un par (codificador, lector): 15 en total. El resultado de la fase es **un par único para los 4 robots** más una
+ganancia por robot.
+
+## 4. Normalización: una receta para los cuatro
+
+1. **Piloto** (7–9 nov, 2492 corridas, calibraciones provisionales de origen desigual: campañas viejas en péndulo y Ant, sonda corta
+   en Hopper y Walker2d). Con él, Walker2d no caminaba: su calibración venía de campeones parados.
+2. **Calibración v1** (`scripts_xi_recal.sh`), idéntica en los 4 robots: los 10 campeones de mayor examen entre todas las corridas
+   del piloto de ese robot; 30 episodios nuevos por campeón; media y sd por variable sobre la observación cruda.
+3. **Grilla P0** con v1 (este documento).
+4. **Verificación de punto fijo** al cerrar P0: se recalcula con los 10 mejores campeones de la configuración elegida; si alguna sd
+   cambia más de 25 %, se recalibra una vez (los 4 robots) y se repite sólo la configuración elegida. Máximo una iteración.
+
+Ninguna cifra del piloto se reporta como resultado. Del piloto se usaron cuatro cosas, todas declaradas: la calibración v1, la escalera
+de ganancia (se extendió hacia abajo porque el óptimo de Ant caía en el borde inferior, y se quitó 160), el lector `trace50`, y la
+eliminación de dos codificadores en la instancia cara (§5).
+
+## 5. Diseño de carrera (racing)
+
+Las candidatas se evalúan en instancias de costo creciente (péndulo < Hopper < Walker2d ≪ Ant: Ant cuesta ~10× las otras tres juntas),
+en dos rondas de 10 semillas (1–10 y 11–20). Dentro de cada ronda las tareas se ordenan con la semilla por fuera: todas las celdas
+reciben la semilla k antes que la k+1, de modo que la grilla está balanceada en cualquier corte.
+
+- **E1, antes de la instancia cara.** Un codificador no corre en Ant si, en los tres robots baratos, su mejor celda (cualquier lector
+  y ganancia) queda por debajo de la mejor celda del codificador líder **y** en al menos uno queda bajo el 50 %. Con el piloto la
+  cumplen `poisson` y `population` (péndulo: 3 s y 2 s contra 34 s; Hopper 8.2 y 5.7 m contra 11.3 m; Walker2d por debajo).
+  **Verificación**: se vuelve a evaluar con la ronda A de P0; si un codificador deja de cumplirla, corre en Ant completo.
+  **Confirmación**: los eliminados corren en Ant una rebanada reducida (lector `count`, 3 ganancias, 10 semillas) para reportar el número.
+- **E2, entre rondas en Ant.** Una candidata no recibe la ronda B en Ant si tras la ronda A su puntaje agregado (§6) es menor que la
+  mitad del de la líder. En los robots baratos todas reciben las dos rondas.
+
+No hay eliminación de lectores antes de Ant: el piloto mostró que su orden cambia con el robot.
+
+## 6. Medida y regla de decisión
+
+- **Medida primaria por corrida**: examen del campeón (100 episodios nuevos al final de la corrida, las mismas condiciones iniciales
+  para todas las candidatas). Secundaria: curva reservada (20 episodios cada 50 generaciones).
+- **Por celda**: media del examen sobre las semillas. **Por candidata y robot**: su mejor ganancia.
+- **Agregación**: puntaje = examen / mejor candidata de ese robot; promedio de los 4 robots. **Gana el par de mayor promedio.**
+- **Empate**: si los dos primeros difieren menos de 3 %, o sus intervalos bootstrap (remuestreo de semillas, 95 %) se solapan, se
+  desempata con una corrida de confirmación de ambos (40 semillas nuevas); si persiste, gana el mecanismo más simple
+  (`current` sobre los otros; `count` sobre los otros).
+- **Borde**: si la mejor ganancia del par ganador cae en un extremo de la escalera en algún robot, se añaden dos niveles por ese
+  lado en ese robot antes de congelar.
+- **Robustez**: se reporta también el rango medio entre robots; si contradice al promedio normalizado, se dice.
+
+Herramienta: `python3 neat-snn/analysis/grid_table.py` (cuadro completo y tabla de decisión).
+
+## 7. Confirmación y reporte
+
+- La grilla sólo **selecciona**. Las cifras del paper salen de corridas nuevas con el fenotipo congelado: **40 semillas disjuntas de
+  las de selección (101–140)**, al presupuesto final de generaciones, todos los brazos de una comparación en la misma máquina y con
+  el mismo binario congelado (xi y mullo no son bit a bit idénticos).
+- Estadística: mediana e IQM con intervalo bootstrap, Mann-Whitney, A12 de Vargha-Delaney, brecha en unidades del robot (m, s);
+  corrección de Holm sobre los 4 robots.
+- Además del fitness de entrenamiento se reporta el **retorno estándar de la librería** (con bono de salud) de los campeones, para
+  comparar con valores publicados.
+- Texto principal: configuración elegida y curvas de respuesta a la ganancia por robot. Suplemento: cuadro completo, incluidas las
+  celdas que fallan y la rebanada de confirmación de los codificadores eliminados.
+
+## 8. Reproducibilidad
+
+Binario congelado por campaña (`build/neat_snn_P0`) y `runs_cluster/P0_PROVENANCE.txt` (commit, md5 del binario y de los 4 archivos
+de calibración, flags). Corridas deterministas dado (semilla, binario, máquina); episodios de entrenamiento y de examen derivados de
+la semilla de la corrida, no de la candidata (números aleatorios comunes). Puntos de control cada 50 generaciones; relanzar = reanudar.
+
+## 9. Amenazas a la validez (para el paper)
+
+1. Selección con 20 semillas y 150 generaciones; el orden de las candidatas podría cambiar con más presupuesto. Mitigación: confirmación
+   a presupuesto final y desempate con 40 semillas.
+2. Elegir la mejor de 10 ganancias sesga al alza la celda elegida; por eso las cifras reportadas usan semillas nuevas.
+3. Codificadores `poisson` y `population` en una sola configuración cada uno (sin afinar N, σ ni tasa máxima), y en Ant sólo en
+   rebanada reducida.
+4. El fenotipo se elige con las tasas por defecto de NEAT: sesgo, si existe, a favor del brazo clásico y en contra del AOS.
+5. La calibración usa campeones de un piloto con calibraciones provisionales; mitigado por la verificación de punto fijo.
+6. `healthy_reward = 0` cambia el objetivo respecto de la tarea estándar; se reporta también el retorno estándar.
+
+## 10. Operación
+
+```
+cd ~/aoSNN/neat-snn && bash scripts_xi_p0.sh                 # cancela, recalibra los 4, aparta el piloto, ronda A + ronda B baratos
+python3 analysis/grid_table.py                               # cuadro y decisión (--min-n 5)
+bash scripts_xi_p0.sh round ant 11 20                        # ronda B de Ant, tras aplicar E2
+bash scripts_xi_p0.sh round antconf 1 10                     # rebanada de confirmación de los codificadores eliminados
+bash scripts_xi_p0.sh resume                                 # reanudar todo lo pendiente
+```
