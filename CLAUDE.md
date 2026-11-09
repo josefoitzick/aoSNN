@@ -55,6 +55,30 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-09 10:30 — REVISIÓN DE G2 A LAS 33 h (2492/8640; sin fallos de infraestructura) Y DOS CORRECCIONES PROPUESTAS.**
+Cuadro parcial (`neat-snn/analysis/grid_table.py`, reservada / examen): **péndulo (20 semillas, g300)** corriente+conteo máx. en ganancia 28:
+31.2 / 33.9 s (20: 25.5; 14: 18.9; 57: 16.7; ≥ 80 cae); corriente+membrana 34 s en ganancias 28–80; traza τ20 ≤ 5.4 s (τ20 no sirve a 50 ms;
+τ50 daba 23.8); latencia 1 s; **Poisson ≤ 3.1 s y poblacional ≤ 2.3 s en todas las ganancias** (720/720 y 257/720): pierden por 10×.
+**Hopper completo (g100)**: corriente+traza 11.3 / 12.3 m (g40), conteo 9.4–9.5 m (g28–80), latencia 9.9 m (g80), membrana quieta; Poisson 8.2 m
+(g40, n 4), poblacional 5.7 m (g28). **Walker2d completo: NO CAMINA en ninguna celda (máx. 3.6 m traza g40; conteo 1.9 m)**: la calibración v0
+salió de campeones parados (1.6 m) y en 4 de 8 posiciones la sd es 2.2–2.7× menor y la media está corrida 1.3–1.8 sd respecto de la de
+campeones que caminan (Hopper v0 ≈ la vieja, por eso sí funciona) → `scripts_xi_walker_recal.sh` (top 10 campeones por examen → v1 →
+aparta `_walker_v0/` y relanza Walker). **Ant**: corriente+conteo g10 34.6 / 37.3 m (n 16), g57–160 negativo; membrana g80 31.1 m; Poisson g10 21.5 m.
+Las celdas buenas de Ant tardan ~8–11 h por corrida (episodios completos): la grilla entera de Ant no cabe en la semana → propuesta: cancelar
+Ant Poisson/poblacional (no pueden ganar el promedio tras el péndulo), pasar las ganancias 28/40 de Ant corriente a batch y subir topes.
+**Error del 7 nov detectado**: en `scripts_xi_phase0.sh` los dos lanzamientos de Ant cayeron en el mismo segundo y compartieron archivo de
+tareas → las ganancias 10/20/40 de Ant de la grilla G nunca corrieron (G2 las cubre enteras; las de 80/160 corrieron duplicadas, deterministas, sin daño).
+
+**2026-11-08 00:35 — CIERRE; G2 LANZADA EN xi; el autor viaja, se retoma el viernes 13 nov.** Arrays G2: Ant GPU 1311871/1311872/1311873
+(current/poisson/population, ganancias 10–40), Ant batch 1311874/1311879/1311880 (57–160), péndulo 1311881/1311882/1311883, Hopper
+1311884/1311886/1311887, Walker 1311888/1311889/1311892; 6249 corridas nuevas + las de la grilla G del 7 nov (que sigue corriendo; su
+`neat_CAL_build` ya construyó `data/obsnorm/mjhopper_h0.txt` y `mjwalker_h0.txt` y lanzó Hopper/Walker completos: **subirlos al repo desde xi**).
+**Hoja de ruta del autor**: ventana (hecha: periodo de la librería) → codificador único + lector único + ganancia por robot (G2) → recalibración
+de punto fijo → definir los casos de la fase 1 (tasas por defecto / uniformes 1/11 / Optuna, una configuración desde el péndulo; Optuna por
+robot como cota superior opcional) → fase 2 AOS sin estado → fase 3 AOS con estado. Fenotipo y búsqueda son capas separadas: el fenotipo se fija
+con NEAT clásico por defecto y no se cruza con las tasas. Viernes: `squeue -u $USER -h -o "%j %T" | sort | uniq -c; ls runs_cluster/G_*/*/static/s*/best_genome.txt | wc -l`
+(meta 8640); si falta, el mismo bloque de lanzamiento reanuda.
+
 **2026-11-08 00:40 — CODIFICADORES NUEVOS Y GRILLA G2 (el autor viaja 5 días; "démosle más chance a codificadores y lectores, con más
 semillas").** Flags `--encoder current|poisson|population` y `--pop-n 5` (config.txt los registra; `current` = histórico bit a bit; render y
 evoviz leen las claves nuevas). Poisson: spike forzado (v = 30) con prob. |z|·i_max/100 por ms, RNG resembrado fijo en cada `reset()` →
