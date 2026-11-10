@@ -42,6 +42,7 @@ uint64_t episodeSeed(unsigned long base, int k) { return 0x5EED0000ull + base * 
 Trajectory replay(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed) {
     Trajectory tr; tr.cond = r.cond; tr.seed = r.seed; tr.group = groupIndex(r.cond);
     tr.label = groupOf(r.cond).label + " s" + std::to_string(r.seed);
+    tr.run = &r; tr.ep_seed = seed;
     tr.neurons = static_cast<int>(g.neurons.size()); tr.conns = static_cast<int>(g.connections.size()); tr.genome = g;
     try {
         neat::Config cfg = configFromRun(r, root);
@@ -62,11 +63,29 @@ Trajectory replay(const Run& r, const neat::Genome& g, const std::string& root, 
     return tr;
 }
 
-Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best) {
+neat::Telemetry telemetry(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed) {
+    neat::Telemetry tel;
+    neat::Config cfg = configFromRun(r, root);
+    auto env = neat::makeEnvironmentByName(r.env);
+    Network net = neat::buildNetwork(g, cfg);
+    neat::g_telemetry = &tel;
+    try { env->evaluate(net, cfg, seed, nullptr); } catch (...) { neat::g_telemetry = nullptr; throw; }
+    neat::g_telemetry = nullptr;
+    return tel;
+}
+
+Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best, bool with_diag) {
     std::vector<Trajectory> c;
     for (int k = 0; k < std::max(1, candidates); k++) c.push_back(replay(r, g, root, episodeSeed(base, k)));
+    std::vector<double> fits; for (auto& t : c) if (t.ok) fits.push_back(t.fitness);
     std::sort(c.begin(), c.end(), [](const Trajectory& a, const Trajectory& b) { return a.fitness < b.fitness; });
-    return best ? c.back() : c[c.size() / 2];
+    Trajectory tr = best ? std::move(c.back()) : std::move(c[c.size() / 2]);
+    tr.cand = std::move(fits);
+    if (with_diag && tr.ok) {
+        try { tr.diag = diagnose(r, tr, telemetry(r, tr.genome, root, tr.ep_seed), configFromRun(r, root)); }
+        catch (const std::exception& e) { tr.diag.alerts.push_back({1, std::string("diagnóstico no disponible: ") + e.what()}); }
+    }
+    return tr;
 }
 
 } // namespace evoviz

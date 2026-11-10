@@ -16,6 +16,7 @@ namespace neat {
 
 thread_local std::vector<std::vector<double>>* g_trace = nullptr;
 thread_local TraceMeta g_trace_meta;
+thread_local Telemetry* g_telemetry = nullptr;
 std::vector<std::array<double, 3>>* g_obs_stats = nullptr;
 
 void loadObsNorm(Config& cfg) {

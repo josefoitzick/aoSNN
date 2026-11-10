@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include "campaign.hpp"
+#include "diag.hpp"
 #include "neat/config.hpp"
 
 namespace evoviz {
@@ -20,6 +21,12 @@ struct Trajectory {
     int neurons = 0, conns = 0;
     neat::Genome genome;
     bool ok = false; std::string error;
+    // para repetir el mismo episodio con telemetría y para el diagnóstico
+    const Run* run = nullptr; uint64_t ep_seed = 0;
+    std::vector<double> cand;                 // fitness de los episodios probados por replayPick (consistencia)
+    Diagnosis diag;
+    // presentación (carrera de generaciones): pista explícita y color propio
+    int lane = -1; bool has_tint = false; float tint[4] = {1, 1, 1, 1};
     double duration() const { return qpos.empty() ? 0.0 : (qpos.size() - 1) * dt; }
     const std::vector<double>& at(double t_s) const {          // postura en el tiempo t (se congela al final)
         static const std::vector<double> none;
@@ -40,7 +47,10 @@ uint64_t episodeSeed(unsigned long base, int k);
 // Un episodio; seguro de llamar desde varios hilos a la vez (cada hilo crea su entorno).
 Trajectory replay(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed);
 
+// Repite el episodio `seed` registrando la telemetría del controlador (sensores, corrientes, disparos, salidas).
+neat::Telemetry telemetry(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed);
+
 // Elige el episodio mediano (o el mejor) entre `candidates` semillas consecutivas: lo honesto para mostrar un campeón.
-Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best = false);
+Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best = false, bool with_diag = true);
 
 } // namespace evoviz

@@ -56,10 +56,10 @@ bool Scene::load(const std::string& root, const std::string& model, int n_robots
         m->vis.global.offwidth = std::max(m->vis.global.offwidth, 1920);
         m->vis.global.offheight = std::max(m->vis.global.offheight, 1080);
         mjv_defaultOption(&opt); mjv_defaultPerturb(&pert); mjv_defaultFreeCamera(m, &cam);
-        mjv_defaultScene(&scn); mjv_makeScene(m, &scn, 2000 + 200 * n_robots); scn_ok = true;
+        mjv_defaultScene(&scn); mjv_makeScene(m, &scn, 2500 + 300 * n_robots); scn_ok = true;
         cam_init = false;
-    } else if (scn_ok && scn.maxgeom < 2000 + 200 * n_robots) {
-        mjv_freeScene(&scn); mjv_defaultScene(&scn); mjv_makeScene(m, &scn, 2000 + 200 * n_robots);
+    } else if (scn_ok && scn.maxgeom < 2500 + 300 * n_robots) {
+        mjv_freeScene(&scn); mjv_defaultScene(&scn); mjv_makeScene(m, &scn, 2500 + 300 * n_robots);
     }
     while (static_cast<int>(datas.size()) < n_robots) datas.push_back(mj_makeData(m));
     return true;
@@ -73,18 +73,27 @@ void Scene::makeContext() {
     ctx_ok = true;
 }
 
-void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint_groups, double lane_override) {
+static bool locomotion(const std::string& model) {
+    return model == "hopper.xml" || model == "walker2d.xml" || model == "half_cheetah.xml" || model == "ant.xml" || model == "swimmer.xml";
+}
+
+void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint_groups, const SceneView& view) {
     if (!m || trs.empty()) return;
     const size_t n = std::min(trs.size(), datas.size());
     CamPreset cp = camPreset(xml);
-    const double lane = lane_override > 0 ? lane_override : cp.lane;
+    const double lane = view.lane_override > 0 ? view.lane_override : cp.lane;
     lanes_y.resize(n); anchor_x.resize(n); anchor_y.resize(n); anchor_z.resize(n);
     std::vector<double> xs; xs.reserve(n);
     std::vector<bool> ended(n);
     int groups_seen = 0; { std::vector<int> gs; for (auto* tr : trs) if (std::find(gs.begin(), gs.end(), tr->group) == gs.end()) gs.push_back(tr->group); groups_seen = static_cast<int>(gs.size()); }
+    int n_lanes = 1; bool shared = false;
+    for (size_t i = 0; i < n; i++) { int li = trs[i]->lane >= 0 ? trs[i]->lane : static_cast<int>(i); n_lanes = std::max(n_lanes, li + 1); if (trs[i]->lane >= 0) shared = true; }
+    if (!shared) n_lanes = static_cast<int>(n);
+    double ymin = 1e300, ymax = -1e300;
     for (size_t i = 0; i < n; i++) {
         const Trajectory* tr = trs[i];
-        lanes_y[i] = n > 1 ? (static_cast<double>(i) - (n - 1) / 2.0) * lane : 0.0;
+        const int li = tr->lane >= 0 ? tr->lane : static_cast<int>(i);
+        lanes_y[i] = n_lanes > 1 ? (static_cast<double>(li) - (n_lanes - 1) / 2.0) * lane : 0.0;
         const auto& q = tr->at(t);
         ended[i] = tr->ended(t);
         mjData* d = datas[i];
@@ -94,24 +103,41 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
         double rx, ry; rootXY(xml, q, rx, ry);
         xs.push_back(rx);
         anchor_x[i] = rx; anchor_y[i] = ry + lanes_y[i];
+        ymin = std::min(ymin, anchor_y[i]); ymax = std::max(ymax, anchor_y[i]);
         double top = 0; for (int b = 1; b < m->nbody; b++) top = std::max(top, d->xpos[3 * b + 2]);
         anchor_z[i] = top + 0.25;
     }
+    const double span = (n_lanes - 1) * lane;
+    ymin = std::min(ymin, -span / 2); ymax = std::max(ymax, span / 2);
     // Cámara: sigue los percentiles 20–80 de x (suavizado), mira al centro de las pistas
-    std::sort(xs.begin(), xs.end());
-    double lo = xs[static_cast<size_t>(0.2 * (xs.size() - 1))], hi = xs[static_cast<size_t>(0.8 * (xs.size() - 1))];
-    double span = (n - 1) * lane;
-    double target_x = 0.5 * (lo + hi), target_dist = (cp.dist0 + 1.05 * span + 0.7 * (hi - lo)) * user_zoom;
-    double ty = 0; if (n == 1) { double rx, ry; rootXY(xml, trs[0]->at(t), rx, ry); ty = ry; }
+    std::vector<double> sx = xs; std::sort(sx.begin(), sx.end());
+    double lo = sx[static_cast<size_t>(0.2 * (sx.size() - 1))], hi = sx[static_cast<size_t>(0.8 * (sx.size() - 1))];
+    if (shared) { lo = sx.front(); hi = sx.back(); }   // carrera de generaciones: encuadrar desde el más lento hasta el líder
+    double target_x = 0.5 * (lo + hi), target_dist = ((n_lanes > 1 || shared ? 1.5 : 1.0) * cp.dist0 + 1.3 * span + (shared ? 1.0 : 0.7) * (hi - lo)) * user_zoom;
+    double ty = 0; if (n == 1) ty = anchor_y[0];
+    double elev = (n_lanes > 1 ? std::min(cp.elev, -25.0) : cp.elev), azim = cp.azim;
+    fovy = n_lanes > 1 ? 30.0 : 45.0;
+    const bool sel_ok = view.selected >= 0 && view.selected < static_cast<int>(n);
+    if (view.top) {
+        // encuadra desde el origen hasta el robot más adelantado y todo el ancho ocupado
+        fovy = 45.0;
+        const double x0 = std::min(0.0, sx.front()) - 1.0, x1 = std::max(1.0, sx.back()) + 1.5, y0 = ymin - 1.5, y1 = ymax + 1.5;
+        const double need = std::max(y1 - y0, (x1 - x0) / std::max(0.2, view.aspect));
+        target_x = 0.5 * (x0 + x1); ty = 0.5 * (y0 + y1);
+        target_dist = need / (2.0 * std::tan(fovy * M_PI / 360.0)) * user_zoom;
+        elev = -89.9; azim = 90.0;
+        if (view.follow && sel_ok) { target_x = anchor_x[view.selected]; ty = anchor_y[view.selected]; target_dist = cp.dist0 * 2.0 * user_zoom; }
+    } else if (view.follow && sel_ok) {
+        target_x = anchor_x[view.selected]; ty = anchor_y[view.selected]; target_dist = cp.dist0 * 1.3 * user_zoom; elev = cp.elev; fovy = 45.0;
+    }
     if (!cam_init) { cx = target_x; cdist = target_dist; cz = ty; cam_init = true; }
     const double k = 0.08;
     cx += k * (target_x - cx); cdist += k * (target_dist - cdist); cz += k * (ty - cz);
     cam.type = mjCAMERA_FREE;
-    cam.lookat[0] = cx; cam.lookat[1] = cz; cam.lookat[2] = cp.zlook;
+    cam.lookat[0] = cx; cam.lookat[1] = cz; cam.lookat[2] = view.top ? 0.0 : cp.zlook;
     cam.distance = cdist;
-    cam.azimuth = cp.azim + user_azim;
-    cam.elevation = (n > 1 ? std::min(cp.elev, -22.0) : cp.elev) + user_elev;
-    fovy = n > 1 ? 30.0 : 45.0;
+    cam.azimuth = azim + user_azim;
+    cam.elevation = std::max(-89.9, std::min(89.9, elev + user_elev));
     m->vis.global.fovy = static_cast<float>(fovy);
 
     // Geometría: robot 0 con todo (piso incluido), el resto sólo lo dinámico; luego desplazar y teñir cada pista
@@ -124,8 +150,63 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
             mjvGeom& geom = scn.geoms[j];
             if (geom.category != mjCAT_DYNAMIC) continue;     // piso y luces: sin desplazar
             geom.pos[1] += static_cast<float>(lanes_y[i]);
-            if (ended[i]) blend(geom.rgba, 0.45f, 0.45f, 0.45f, 0.8f);
+            if (trs[i]->has_tint) { blend(geom.rgba, trs[i]->tint[0], trs[i]->tint[1], trs[i]->tint[2], 0.9f); geom.rgba[3] = trs[i]->tint[3]; if (ended[i]) blend(geom.rgba, 0.45f, 0.45f, 0.45f, 0.5f); }
+            else if (ended[i]) blend(geom.rgba, 0.45f, 0.45f, 0.45f, 0.8f);
             else if (tint_groups && groups_seen > 1) blend(geom.rgba, g.rgb[0], g.rgb[1], g.rgb[2], 0.55f);
+        }
+    }
+
+    // Decoración: marcas de distancia, estelas y marcador del robot elegido (geoms sueltos, categoría decorativa)
+    const mjtNum eye[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    auto add = [&]() -> mjvGeom* { return scn.ngeom < scn.maxgeom ? &scn.geoms[scn.ngeom++] : nullptr; };
+    mark_x.clear(); mark_y = ymin - 0.6;
+    const bool loco = locomotion(xml);
+    if (view.marks && loco) {
+        const double far = std::max(2.0, sx.back());
+        const double step = far < 12 ? 1.0 : far < 40 ? 5.0 : far < 120 ? 10.0 : 25.0;
+        const double halfw = 0.5 * (ymax - ymin) + 0.6, yc = 0.5 * (ymax + ymin);
+        for (double x = 0; x <= far + step && mark_x.size() < 60; x += step) {
+            mjvGeom* gm = add(); if (!gm) break;
+            const mjtNum size[3] = {x == 0 ? 0.03 : 0.012, halfw, 0.002}, pos[3] = {x, yc, 0.003};
+            const float rgba[4] = {1.f, 1.f, 1.f, x == 0 ? 0.9f : 0.45f};
+            mjv_initGeom(gm, mjGEOM_BOX, size, pos, eye, rgba);
+            gm->category = mjCAT_DECOR;
+            mark_x.push_back(x);
+        }
+    }
+    if (view.trails && loco) {
+        for (size_t i = 0; i < n; i++) {
+            const Trajectory* tr = trs[i];
+            if (tr->qpos.size() < 2 || tr->dt <= 0) continue;
+            const size_t last = std::min(tr->qpos.size() - 1, static_cast<size_t>(std::max(0.0, t) / tr->dt));
+            const size_t stride = std::max<size_t>(1, last / 60);
+            const Group& g = groupAt(tr->group);
+            float rgba[4] = {g.rgb[0], g.rgb[1], g.rgb[2], 0.9f};
+            if (tr->has_tint) { rgba[0] = tr->tint[0]; rgba[1] = tr->tint[1]; rgba[2] = tr->tint[2]; }
+            const double zt = view.top ? 0.05 : 0.02, width = (view.top ? 0.012 : 0.006) * std::max(1.0, cdist / 6.0);
+            double px, py; rootXY(xml, tr->qpos[0], px, py);
+            for (size_t s = stride; ; s += stride) {
+                const size_t idx = std::min(s, last);
+                double qx, qy; rootXY(xml, tr->qpos[idx], qx, qy);
+                if (std::fabs(qx - px) + std::fabs(qy - py) > 1e-4) {
+                    mjvGeom* gm = add(); if (!gm) break;
+                    const mjtNum from[3] = {px, py + lanes_y[i], zt}, to[3] = {qx, qy + lanes_y[i], zt};
+                    mjv_initGeom(gm, mjGEOM_CAPSULE, nullptr, nullptr, nullptr, rgba);
+                    mjv_connector(gm, mjGEOM_CAPSULE, width, from, to);
+                    gm->category = mjCAT_DECOR;
+                    px = qx; py = qy;
+                }
+                if (idx == last) break;
+            }
+        }
+    }
+    if (sel_ok && n > 1) {
+        if (mjvGeom* gm = add()) {
+            const mjtNum r = view.top ? 0.12 : 0.05;
+            const mjtNum size[3] = {r, r, r}, pos[3] = {anchor_x[view.selected], anchor_y[view.selected], anchor_z[view.selected] + 0.15};
+            const float rgba[4] = {1.f, 0.95f, 0.3f, 1.f};
+            mjv_initGeom(gm, mjGEOM_SPHERE, size, pos, eye, rgba);
+            gm->category = mjCAT_DECOR;
         }
     }
 }

@@ -5,6 +5,7 @@
 #include <array>
 #include <vector>
 #include <random>
+#include <utility>
 #include "core/network.hpp"
 #include "neat/config.hpp"
 
@@ -51,6 +52,20 @@ extern thread_local std::vector<std::vector<double>>* g_trace;   // thread_local
 // inicial) y el entorno anota el XML y el dt por decisión, para repetir el episodio en el renderizador (neat-snn/render/).
 struct TraceMeta { std::string model; double dt = 0.0; };
 extern thread_local TraceMeta g_trace_meta;
+// Telemetría opcional de un episodio (evoviz y evoviz_diag): si no es nullptr, SnnController::act agrega una fila por decisión
+// con lo que entra a la red y lo que sale. Con el puntero en nullptr (siempre durante la evolución) no cambia nada.
+// Los índices de neurona son los de la Network: primero entradas, luego salidas, luego ocultas (orden del genoma en cada rol).
+struct Telemetry {
+    int n_neurons = 0, n_inputs = 0, n_outputs = 0, window_steps = 0;
+    std::vector<std::vector<float>> obs;       // observación tal como llega al controlador (ya con la escala fija del entorno)
+    std::vector<std::vector<float>> z;         // normalizada ANTES del recorte a [-1, 1] (|z| > 1 = variable saturada)
+    std::vector<std::vector<float>> cur;       // entrada por neurona de entrada: corriente (current/population) o prob. de spike por ms (poisson)
+    std::vector<std::vector<float>> rates;     // salida del lector por neurona de salida, en [0, 1]
+    std::vector<std::vector<float>> vend;      // potencial de membrana de cada neurona al final de la ventana (mV)
+    std::vector<std::vector<uint8_t>> counts;  // disparos de cada neurona en la ventana (tope 255)
+    std::vector<std::pair<uint32_t, uint16_t>> events;   // (paso de simulación desde el inicio del episodio, neurona): ráster
+};
+extern thread_local Telemetry* g_telemetry;
 extern std::vector<std::array<double, 3>>* g_obs_stats;   // --dump-obs: por variable {n, suma, suma de cuadrados}
 // Carga un archivo de --dump-obs (líneas "n suma suma2", sumables entre campeones) y llena cfg.obs_mean / obs_div.
 void loadObsNorm(Config& cfg);

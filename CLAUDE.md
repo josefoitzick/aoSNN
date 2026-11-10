@@ -55,6 +55,51 @@ examen +27 % (A12 0.78) y g5000 +42 % (A12 0.83): las dos réplicas coinciden (a
 static ha corrido (37/40 en g4150–5000; los AOS esperan cola, array con tope 32) → fin estimado 5 nov; acelerar con
 `scontrol update JobId=1310556 ArrayTaskThrottle=64`.
 
+**2026-11-09 21:40 — APP `evoviz` AMPLIADA (pedido del autor: "necesito ver por qué las cosas fallan"; README en `neat-snn/evoviz/`).**
+(1) **Telemetría en el controlador**: `neat::g_telemetry` (nullptr durante la evolución; verificado `gen.csv` y campeón bit a bit
+idénticos en Walker y péndulo Poisson) registra por decisión observación, z antes del recorte, entrada por neurona, disparos, potencial
+y salida del lector. (2) **Diagnóstico** (`evoviz/src/diag.*`): alertas por episodio (sensores saturados o que no llegan a la red,
+motores sin camino / sin señal / pegados, causa de término, sobrevive sin avanzar, desvío lateral y vuelco en Ant, inconsistencia entre
+episodios, entrenamiento vs examen). (3) **`evoviz_diag`**: lo mismo en texto y sin pantalla, corre en xi
+(`cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF && cmake --build build -j8 --target evoviz_diag`; no toca el binario
+congelado). (4) Pestañas nuevas **Robot** (sensores y motores en vivo), **Red** (actividad en vivo + ráster) y **Diagnóstico**.
+(5) **Carrera de generaciones** (fantasmas en la misma pista, violeta → amarillo), **vista cenital**, estelas y marcas de distancia
+(en Ant: estela por generación vista desde arriba). (6) `evoviz_shot` (`-DEVOVIZ_SHOT=ON`): capturas de la ventana completa con EGL sin
+pantalla; así se probó toda la interfaz en mullo. Falta estrenar la ventana GLFW en el notebook. **Las fases 1 y 2 deben lanzarse con
+`--keep-checkpoints`** (la grilla P0 sólo guarda al campeón final: sirve para Robot / Red / Diagnóstico, no para la carrera).
+Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, subida, lomos) y daño a mitad de la evolución como
+experimento de readaptación del AOS; caja de arena en la app.
+
+**2026-11-09 19:10 — P0 a las 8.5 h: 1097/5000, sin fallos; MANTENCIÓN de xi 16:18–20:18 (reserva `sroot_19`, IGNORE_JOBS) dejó en espera todo
+lo nuevo (Ant siguió corriendo); `batch` volvió a 256 núcleos.** Topes subidos (`scontrol update ArrayTaskThrottle`): Walker 16, Hopper 10,
+péndulo 6 por array (antes 3; tareas baratas = 2 núcleos) → 192 + 64 de Ant = 256. Ronda B barata reemplazada por el trabajo **1315576**
+(`afterany` de los 9 arrays, `MAXCONC_CHEAP=10`). Duración media por corrida: péndulo 4 min, Hopper 23, Walker 47 (sólo count y trace20),
+Ant 194 (máx. 506, sesgada a la baja). Fin estimado: baratos ronda A mié 11, ronda B vie 13–sáb 14, Ant ronda A jue 12–vie 13.
+Provisional (1 semilla; péndulo 4–8): **Walker SÍ camina con trace20: examen 8.9 m (g40), 7.8 m (g28)**; count sigue en 2–4 m; Ant 50–56 m
+(count g14 49.9, trace20 g14 50.9, trace50 g20 55.9; ≥ g40 no camina; latencia negativa); Hopper 11–13 m (count g28, trace20 g40, trace50 g20;
+membrana quieta); péndulo membrana 28.2 s (g20), trace50 24.2 (g28), count 10.4; Poisson/poblacional ≤ 3.7 s en péndulo y bajo `current`
+en Hopper (10.1 vs 12.9) y Walker (6.3 vs 8.9): E1 se sostiene por ahora.
+
+**2026-11-09 14:30 — P0 a las 4 h: infraestructura sana (639/5000, sin fallos, 0 errores en logs, configs correctas, semillas parejas).**
+Lectura con 1–5 semillas (provisional): **Hopper igual que el piloto** (count 11.8 m g28, trace20 12.3 m g40); **Ant mejor que antes con v1**
+(reservada parcial: count 35.7 m g14, trace20 46.7 m g14, trace50 61.7 m g20; el óptimo ya no está en el borde); péndulo a 150 gens: membrana
+30 s y trace50 26 s por encima de count 9 s (n 3; en el piloto a 300 gens empataban); Poisson y poblacional ≤ 3.5 s en el péndulo.
+**Walker2d NO mejoró con la calibración v1** (semilla 1: count 0–3.9 m, trace20 4.1 m, poisson count 5.2 m; media ≈ piloto): la hipótesis
+"era la calibración" queda en duda; con velocidades ocultas caminaba 7–9 m al mismo presupuesto. Decidir el viernes con 10 semillas: si sigue
+en 2–4 m, o se acepta como robot difícil para NEAT clásico o se revisa una regla común (observación o generaciones), nunca un trato aparte.
+Ojo E1: en Walker Poisson no está dominado con n = 1 → si se mantiene, la contingencia manda correr Poisson en Ant.
+
+**2026-11-09 10:30 (hora de xi) — P0 LANZADA; el autor viaja, se retoma el viernes 13 nov.** Procedencia `runs_cluster/P0_PROVENANCE.txt`
+(commit f56b3be, binario md5 f5f6f9bf…). Arrays ronda A: Ant GPU 1314308 (ganancias 5/7/10, 24 simult.), Ant batch 1314333 (14–113, 16),
+péndulo 1314350/54/58, Hopper 1314362/66/70, Walker 1314374/79/83 (current/poisson/population, 3 simult. c/u), y `P0_roundB_cheap` 1314384
+(encadenado: semillas 11–20 de los baratos). **Calibración v1 (10 mejores campeones del piloto por robot)**: péndulo, campeones con mediana
+= episodio completo, sd algo menores que v0; Hopper, campeones 12–14 m (v4 con sd 0.004: actuará como sensor de signo); **Walker, campeones
+5.6–9.9 m: v5 y v8 suben de sd 0.09/0.08 a 0.20/0.19 (igual que la calibración vieja de caminantes) y v1 se recentra**; **Ant, campeones 35–46 m:
+la v0 (un solo campeón) era estrecha: varias posiciones pasan de sd 0.04–0.06 a 0.23–0.39 y cambian de media, velocidades 2–6× más anchas**.
+**Los archivos v1, sus copias `_v0` y `raw/` existen sólo en xi: subirlos al repo desde allí.** Piloto en `runs_cluster/_piloto_v0/`.
+Viernes: `cd ~/aoSNN/neat-snn && squeue -u $USER -h -o '%j %T' | sort | uniq -c; python3 analysis/grid_table.py` → verificar E1, aplicar E2,
+`bash scripts_xi_p0.sh round ant 11 20` y `round antconf 1 10`. Riesgo principal a mirar primero: que Walker camine con v1.
+
 **2026-11-09 13:00 — TODO DESDE CERO: GRILLA P0 CON METODOLOGÍA DE PAPER (`docs/metodologia-fenotipo.md` = preregistro v2; leerlo primero).**
 Decisión del autor: nada de tratar a Walker distinto; una sola receta y descarte rápido tipo racing. Lo corrido el 7–9 nov pasa a ser
 **piloto** (`runs_cluster/_piloto_v0/`; no se reporta). Cambios respecto de G2: (1) **calibración v1 con la misma receta en los 4 robots**

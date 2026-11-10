@@ -1,7 +1,7 @@
 # evoviz: visor de la evolución (se añade desde neat-snn/CMakeLists.txt con -DNEAT_BUILD_EVOVIZ=ON).
 # Núcleo sin OpenGL (campaña, repetición, escena, video): se compila en cualquier máquina y tiene pruebas sin pantalla.
 # GUI (GLFW + ImGui + ImPlot): -DEVOVIZ_GUI=ON (por defecto); necesita libglfw3-dev y los clones de evoviz/external/ (setup_ubuntu.sh).
-add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/scene.cpp src/video.cpp)
+add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp)
 target_include_directories(evoviz_core PUBLIC src)
 target_link_libraries(evoviz_core PUBLIC neat)
 target_compile_definitions(evoviz_core PUBLIC EVOVIZ_ROOT="${CMAKE_SOURCE_DIR}")
@@ -10,13 +10,29 @@ add_executable(evoviz_readckpt tests/read_ckpt.cpp)
 target_link_libraries(evoviz_readckpt PRIVATE evoviz_core)
 add_executable(evoviz_replay tests/replay_test.cpp)
 target_link_libraries(evoviz_replay PRIVATE evoviz_core)
+# Diagnóstico en texto, sin pantalla (sirve en el cluster): por qué falla o funciona cada campeón
+add_executable(evoviz_diag src/diag_main.cpp)
+target_link_libraries(evoviz_diag PRIVATE evoviz_core)
+
+set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/imgui")
+set(IMPLOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/implot")
+
+# Capturas de la ventana completa sin pantalla (servidores con Mesa): contexto EGL sobre pbuffer, sin GLFW ni cabeceras GL.
+#   cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF -DEVOVIZ_SHOT=ON   (necesita los clones de imgui e implot)
+option(EVOVIZ_SHOT "Compilar evoviz_shot (capturas sin pantalla con EGL)" OFF)
+if(EVOVIZ_SHOT)
+  add_executable(evoviz_shot tests/shot.cpp
+      ${IMGUI_DIR}/imgui.cpp ${IMGUI_DIR}/imgui_draw.cpp ${IMGUI_DIR}/imgui_tables.cpp ${IMGUI_DIR}/imgui_widgets.cpp
+      ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp ${IMPLOT_DIR}/implot.cpp ${IMPLOT_DIR}/implot_items.cpp)
+  target_include_directories(evoviz_shot BEFORE PRIVATE ${IMGUI_DIR} ${IMPLOT_DIR})
+  target_link_libraries(evoviz_shot PRIVATE evoviz_core -l:libEGL.so.1 ${CMAKE_DL_LIBS})
+  target_compile_options(evoviz_shot PRIVATE -w)
+endif()
 
 option(EVOVIZ_GUI "Compilar la ventana de evoviz (GLFW + ImGui + ImPlot)" ON)
 if(EVOVIZ_GUI)
   find_package(glfw3 3.3 REQUIRED)
   find_package(OpenGL REQUIRED)
-  set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/imgui")
-  set(IMPLOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/implot")
   if(NOT EXISTS "${IMGUI_DIR}/imgui.h" OR NOT EXISTS "${IMPLOT_DIR}/implot.h")
     message(FATAL_ERROR "Faltan evoviz/external/imgui o implot: correr evoviz/setup_ubuntu.sh")
   endif()

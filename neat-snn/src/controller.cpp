@@ -59,6 +59,17 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
     }
 
     // Simular la ventana, contando spikes de salida
+    Telemetry* const tel = g_telemetry;   // sólo evoviz: registra sin alterar el cálculo
+    std::vector<uint8_t> tel_counts;
+    if (tel) {
+        std::vector<float> o(obs.begin(), obs.end()), zz(obs.size());
+        for (size_t i = 0; i < obs.size(); i++) zz[i] = static_cast<float>(norm(i));
+        tel->obs.push_back(std::move(o)); tel->z.push_back(std::move(zz));
+        if (enc_poisson) tel->cur.emplace_back(spike_prob.begin(), spike_prob.end());
+        else             tel->cur.emplace_back(currents.begin(), currents.end());
+        tel_counts.assign(net.getNeuronCount(), 0);
+        tel->n_neurons = static_cast<int>(net.getNeuronCount()); tel->n_inputs = static_cast<int>(net.getInputCount());
+    }
     const auto& out_ids = net.getOutputNeuronIds();
     std::vector<int> out_counts(out_ids.size(), 0);
     std::vector<int> first_spike(out_ids.size(), -1);
@@ -83,6 +94,11 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
         auto spikes = net.getSpikes();
         for (size_t i = 0; i < spikes.size(); i++)
             if (spikes[i]) { spike_counts[i]++; stats.total_spikes += 1.0; }
+        if (tel) {
+            const uint32_t t0 = static_cast<uint32_t>(stats.steps) * static_cast<uint32_t>(n_steps) + static_cast<uint32_t>(s);
+            for (size_t i = 0; i < spikes.size(); i++)
+                if (spikes[i]) { if (tel_counts[i] < 255) tel_counts[i]++; tel->events.emplace_back(t0, static_cast<uint16_t>(i)); }
+        }
         for (size_t o = 0; o < out_ids.size(); o++) {
             bool sp = spikes[out_ids[o]];
             if (sp) { out_counts[o]++; if (first_spike[o] < 0) first_spike[o] = s; }
@@ -103,6 +119,13 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
         else if (use_membrane) rates[o] = clip01((v_sum[o] / n_steps + 65.0) / 95.0);   // Izhikevich: reposo ~-65, pico 30
         else if (use_latency)  rates[o] = first_spike[o] < 0 ? 0.0 : 1.0 - static_cast<double>(first_spike[o]) / n_steps;
         else                   rates[o] = std::min(1.0, static_cast<double>(out_counts[o]) / cfg.max_spikes);
+    }
+    if (tel) {
+        tel->n_outputs = static_cast<int>(out_ids.size()); tel->window_steps = n_steps;
+        tel->rates.emplace_back(rates.begin(), rates.end());
+        auto v = net.getVoltages();
+        tel->vend.emplace_back(v.begin(), v.end());
+        tel->counts.push_back(std::move(tel_counts));
     }
     return rates;
 }

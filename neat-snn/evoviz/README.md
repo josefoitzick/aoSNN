@@ -13,13 +13,61 @@ Pistas paralelas estilo Isaac Gym (una por semilla), azul = NEAT clásico, naran
 
 | zona | contenido |
 |---|---|
-| izquierda | campaña, entorno, condiciones (con su color), semillas, qué robot mostrar (mejor de la generación / mejor histórico / los k mejores de la población), episodio mediano u óptimo entre N nuevos, tinte, etiquetas |
-| centro | la escena: todos los robots elegidos a la vez; cámara que sigue al grupo; etiqueta por robot (semilla y metros recorridos); HUD con generación y tiempo |
+| izquierda | campaña, entorno, condiciones (con su color), semillas, qué robot mostrar (mejor de la generación / mejor histórico / los k mejores de la población), episodio mediano u óptimo entre N nuevos, **carrera de generaciones**, opciones de vista |
+| centro | la escena: todos los robots elegidos a la vez; cámara que sigue al grupo; etiqueta por robot (semilla o generación y metros recorridos); marcas de distancia en el piso; estela del recorrido; HUD con generación y tiempo |
 | abajo | línea de tiempo de generaciones (puntos de control), play/pausa, carrusel (avanza solo de generación), velocidad |
-| derecha | **Fitness**: curva reservada (o de entrenamiento) por condición con banda mín–máx y la generación actual; tabla con examen final. **Operadores**: probabilidades del AOS por operador en el tiempo y barras de la generación actual. **Red**: genoma del robot elegido dibujado (entradas, ocultas, salidas; azul excitatoria, roja inhibitoria). **Exportar**: mp4 de la escena (sin paneles) o png |
+| derecha | pestañas **Fitness**, **Operadores**, **Robot**, **Red**, **Diagnóstico**, **Exportar** (abajo) |
 
-Teclas: `espacio` pausa, `R` reinicia, `←`/`→` generación anterior/siguiente, `+`/`−` velocidad, `C` carrusel.
+Pestañas de la derecha (Robot, Red y Diagnóstico se refieren al robot elegido en el desplegable; lleva una esfera amarilla encima):
+
+- **Fitness**: curva reservada (o de entrenamiento) por condición con banda mín–máx y la generación actual; tabla con examen final.
+- **Operadores**: probabilidades del AOS por operador en el tiempo y barras de la generación actual.
+- **Robot**: lo que entra y lo que sale de la red en el instante que se ve. Por sensor: valor, valor normalizado `z`, barra en
+  [−1, 1] (roja si `|z| ≥ 1`: saturado, la red ya no distingue) y disparos de sus neuronas de entrada en esa decisión; clic en una
+  fila = curva de ese sensor en todo el episodio. Por motor: acción (salida + menos salida −) y curva de todas las acciones.
+  Arriba: avance, desvío lateral, altura, velocidad y por qué terminó el episodio.
+- **Red**: el genoma dibujado con actividad en vivo (anillo blanco = la neurona disparó en esta decisión; las conexiones que
+  salen de una neurona que disparó se iluminan) y el ráster de disparos (entradas, salidas, ocultas) con ventana ajustable.
+- **Diagnóstico**: alertas calculadas del episodio (ver abajo), resumen por sensor y por motor, y una tabla con todos los
+  robots cargados y su alerta más grave (clic = elegirlo).
+- **Exportar**: mp4 de la escena (sin paneles) o png.
+
+**Carrera de generaciones** (casilla "fantasmas de generaciones anteriores"): por cada corrida elegida corre en la MISMA pista
+el mejor de varias generaciones (2 a 8, repartidas entre la primera y la última con punto de control); violeta = antigua,
+amarillo = la última; las antiguas van semitransparentes. Con dos condiciones (clásico y AOS) cada una va en su pista.
+En Ant conviene la **vista cenital** (`T`): se ve la estela de cada generación desde el origen y cuánto se desvía de lado
+(la librería sólo premia el avance en x). Necesita corridas con `--keep-checkpoints`.
+
+Alertas del diagnóstico (GRAVE / AVISO / nota):
+
+| alerta | qué significa |
+|---|---|
+| sensores saturados | la variable pasa ≥ 30 % del episodio recortada en ±1: ganancia o normalización mal puestas |
+| sensores que no llegan a la red | la variable cambia pero sus neuronas de entrada nunca disparan (corriente bajo el umbral) |
+| motores sin camino / sin señal / pegados / constantes | salida desconectada de las entradas, torque siempre 0, siempre en un extremo, o que no reacciona |
+| las dos salidas al máximo | salida + y salida − saturadas a la vez: se anulan |
+| causa de término | qué condición de la librería cortó el episodio y cuándo (altura, inclinación, punta del péndulo) |
+| sobrevive sin avanzar, retrocede, se desvía, termina volcado | comportamientos que el fitness no deja ver |
+| inconsistente entre episodios | coeficiente de variación > 0.5 entre los episodios nuevos probados |
+| entrenamiento vs examen | el mejor fitness de entrenamiento supera 1.5× al examen |
+| ocultas mudas o sin camino útil | más de la mitad de las ocultas no disparan o no conectan entradas con salidas |
+
+Teclas: `espacio` pausa, `R` reinicia, `←`/`→` generación anterior/siguiente, `+`/`−` velocidad, `C` carrusel, `[`/`]` robot
+anterior/siguiente, `T` vista cenital, `F` seguir al robot elegido.
 Ratón sobre la escena: arrastrar orbita, rueda acerca, doble clic vuelve a la cámara automática.
+
+## Diagnóstico en texto, sin pantalla (`evoviz_diag`)
+
+Las mismas alertas en la terminal: sirve en el cluster, sin copiar nada al notebook.
+
+```bash
+cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF && cmake --build build -j8 --target evoviz_diag
+./build/evoviz/evoviz_diag runs_cluster/P0_walker_current_count_g14 runs_cluster/P0_walker_current_trace20_g40 --seed 1 --full
+./build/evoviz/evoviz_diag runs_cluster/P0_walker_current_*_g28 --brief      # una línea por corrida
+```
+
+Por corrida: repite 9 episodios nuevos con la red real, elige el mediano, lo repite con telemetría y lista las alertas;
+`--full` añade las tablas por sensor y por motor. Opciones: `--env`, `--cond`, `--seed` (repetible), `--gen`, `--episodes`, `--threads`.
 
 ## De dónde salen los datos
 
@@ -50,13 +98,25 @@ Sin pantalla (mullo) se compila sólo el núcleo y sus pruebas: `cmake -S . -B b
 ## Estructura
 
 ```
-evoviz/src/campaign.*   modelo de datos de la campaña (sin GL)       evoviz/src/video.*  mp4/png por tubería a ffmpeg
-evoviz/src/replay.*     episodios con la red real -> qpos por paso   evoviz/src/app.cpp  ventana, paneles, teclado, grabación
-evoviz/src/scene.*      escena MuJoCo multi-robot, cámara, etiquetas evoviz/tests/       pruebas sin pantalla
+evoviz/src/campaign.*   modelo de datos de la campaña (sin GL)       evoviz/src/video.*      mp4/png por tubería a ffmpeg
+evoviz/src/replay.*     episodios con la red real -> qpos por paso   evoviz/src/app.cpp      ventana, paneles, teclado, grabación
+evoviz/src/diag.*       telemetría -> estadísticas y alertas         evoviz/src/diag_main.cpp evoviz_diag (texto)
+evoviz/src/scene.*      escena MuJoCo multi-robot, cámara, estelas   evoviz/tests/           pruebas sin pantalla
 ```
 
-Estado (2026-11-06): núcleo probado en mullo con campañas reales (N Walker2d, K doble péndulo); la ventana (`app.cpp`) pasa
-la comprobación de sintaxis contra ImGui 1.89.9 / ImPlot 0.16 / GLFW 3.4 pero aún no se ha ejecutado con pantalla: la primera
-compilación en el notebook puede pedir ajustes menores.
+La telemetría sale del propio controlador: `neat::g_telemetry` (`include/neat/environment.hpp`) es un puntero que durante la
+evolución vale `nullptr` (verificado: `gen.csv` y campeón idénticos antes y después del cambio); evoviz lo activa para repetir
+un episodio y `SnnController::act` anota por decisión la observación, el valor normalizado antes del recorte, la entrada a cada
+neurona de entrada, los disparos de cada neurona, el potencial al final de la ventana y la salida del lector.
 
-Pendiente: ráster de disparos en vivo del robot elegido; población entera en grilla; presets de cámara por entorno para la defensa.
+`app.cpp` separa la lógica de un cuadro (`tick`, `drawScene`, `drawUI`, `handleInput`) de GLFW. `tests/shot.cpp` la reutiliza
+con un contexto EGL sobre pbuffer para sacar **capturas de la ventana completa sin pantalla** (`-DEVOVIZ_SHOT=ON`, necesita los
+clones de imgui e implot y Mesa): `./build/evoviz/evoviz_shot <salida> <campaña>... [--race] [--top] [--seeds 1,2] [--frac 0.5]
+[--robot k]` escribe un PPM por pestaña. Así se revisó la interfaz en mullo.
+
+Estado (2026-11-09): interfaz completa ejecutada sin pantalla en mullo (Walker2d, Hopper, Ant, doble péndulo; carrera de
+generaciones con una campaña de prueba con puntos de control). La ventana con GLFW pasa la comprobación de sintaxis pero aún
+no se ha abierto en un monitor: la primera compilación en el notebook puede pedir ajustes menores (teclado, ratón, HiDPI).
+
+Pendiente: caja de arena (empujar al robot, cambiar piso o gravedad, apagar una pata: requiere simular en vivo en vez de
+repetir trayectorias); población entera en grilla; presets de cámara por entorno para la defensa.

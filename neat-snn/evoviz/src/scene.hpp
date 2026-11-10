@@ -13,6 +13,17 @@ CamPreset camPreset(const std::string& model);
 // Posición (x, y) del robot en el mundo a partir de su qpos (para seguir con la cámara y etiquetar)
 void rootXY(const std::string& model, const std::vector<double>& qpos, double& x, double& y);
 
+// Opciones de vista de un cuadro
+struct SceneView {
+    bool top = false;        // vista cenital (útil en Ant: se ve el desvío lateral)
+    bool trails = false;     // estela del recorrido de cada robot
+    bool marks = false;      // líneas de distancia en el piso
+    bool follow = false;     // la cámara sigue al robot elegido
+    int  selected = -1;      // robot elegido (índice en trs): lleva un marcador encima
+    double lane_override = 0.0;
+    double aspect = 1.6;     // ancho / alto del viewport (para encuadrar la vista cenital)
+};
+
 class Scene {
 public:
     ~Scene() { freeAll(); }
@@ -23,7 +34,11 @@ public:
     const std::string& model() const { return xml; }
 
     // Actualiza posturas, colores y cámara para el tiempo t (s). trs ya vienen ordenadas (pista 0 = la más cercana a y<0).
-    void frame(const std::vector<const Trajectory*>& trs, double t, bool tint_groups, double lane_override = 0.0);
+    // Cada trayectoria usa su pista `lane` si es >= 0 (varias pueden compartir pista: fantasmas) y su color `tint` si lo trae.
+    void frame(const std::vector<const Trajectory*>& trs, double t, bool tint_groups, const SceneView& view);
+    void frame(const std::vector<const Trajectory*>& trs, double t, bool tint_groups, double lane_override = 0.0) { SceneView v; v.lane_override = lane_override; frame(trs, t, tint_groups, v); }
+    // Marcas de distancia del último cuadro (x en metros) y el borde de pista donde rotularlas
+    std::vector<double> mark_x; double mark_y = 0.0;
     void render(int x, int y, int w, int h);
     void readPixels(std::vector<unsigned char>& rgb, int x, int y, int w, int h);   // RGB, de abajo hacia arriba
     bool project(const double p[3], int w, int h, float& sx, float& sy) const;      // mundo -> píxeles del viewport (y hacia abajo)
