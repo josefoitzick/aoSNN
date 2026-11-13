@@ -117,3 +117,42 @@ bash scripts_xi_p0.sh round ant 11 20                        # ronda B de Ant, t
 bash scripts_xi_p0.sh round antconf 1 10                     # rebanada de confirmación de los codificadores eliminados
 bash scripts_xi_p0.sh resume                                 # reanudar todo lo pendiente
 ```
+
+## 11. Desviaciones del preregistro (se reportan en el paper)
+
+Registradas antes de ver los datos que afectan.
+
+**D1 (2026-11-10): la ronda B de Ant corre en mullo, no en xi.** Motivo: la ronda B de Ant era el camino crítico de la fase 0
+(~3 días en xi, lanzada recién el viernes 13) y mullo tenía 300 hebras libres. Semillas 1–10 de las 50 celdas de Ant en xi,
+semillas 11–20 de las mismas 50 celdas en mullo. Las dos máquinas no dan trayectorias idénticas con la misma semilla
+(`docs/cluster.md`), por lo que la máquina se trata como **bloque**: el diseño queda balanceado (toda celda recibe 10 + 10) y no
+introduce sesgo entre candidatas. Mismo código (commit `608fa1e`; la procedencia de xi registra `f56b3be`, que sólo añade un
+CSV), mismos flags, misma calibración v1 (`data/obsnorm/mjant_h0.txt`, md5 `ce7a0b75…`, verificado por el lanzador). El binario
+difiere (otra máquina y compilación): `runs_cluster/P0_PROVENANCE_mullo.txt`. Lanzador: `neat-snn/scripts_mullo_p0_ant.sh`.
+En el análisis: reportar el cuadro de Ant también por bloque (semillas 1–10 y 11–20) y comprobar que el orden de las candidatas
+no cambia entre bloques.
+
+**D2 (2026-11-10): la ronda B de Ant se da a las 50 celdas, sin aplicar antes la regla E2.** E2 era una regla de ahorro
+(no dar la ronda B a candidatas con puntaje agregado menor que la mitad del de la líder). Se omite porque al lanzar la ronda A
+de Ant aún no terminaba; la desviación es conservadora: ninguna candidata se descarta antes de tiempo y la decisión final usa
+más datos, no menos. E1 (codificadores en Ant) no cambia: sigue la rebanada de confirmación `antconf`.
+
+**D3 (2026-11-11): las semillas 16–20 de Walker2d corren en mullo.** Motivo: la ronda B de Walker era lo último en terminar en xi.
+Semillas 1–15 de las 150 celdas de Walker en xi, 16–20 de las mismas 150 celdas en mullo (`neat-snn/scripts_mullo_p0_cheap.sh
+walker 16 20`; mismo código `608fa1e`, mismos flags, misma calibración v1, md5 verificado por el lanzador). Balanceado entre celdas:
+máquina = bloque, como en D1. En xi se cancelan las tareas pendientes de esas semillas; **si alguna (celda, semilla) llega a existir
+en las dos máquinas, vale la de xi y la de mullo se descarta** (regla fijada antes de ver esos datos). En el análisis: cuadro de
+Walker también por bloque.
+
+**Nota (2026-11-11): la rebanada de confirmación `antconf` (Poisson y poblacional en Ant, lector count, ganancias 7/10/14,
+semillas 1–10) corre en mullo.** Se compara contra las celdas `current`+count de Ant de las mismas ganancias; como esas semillas
+1–10 de `current` son de xi, la comparación cruza máquinas: reportarla también contra el bloque de mullo (semillas 11–20).
+
+**D4 (2026-11-11): las semillas 11–15 de Walker2d con codificador Poisson y poblacional corren en mullo.** Motivo: al cancelar en xi
+las tareas pendientes de las semillas 16–20 (D3) se cancelaron enteros los dos arrays de Walker que aún no habían empezado
+(`poisson` y `population`, semillas 11–20); `current` no se vio afectado. Además xi quedó con la mitad de sus núcleos reservados
+(nodos xicpu03 y xigpu02), y lo que queda se dedica a la ronda A de Ant. Resultado para Walker: `current` semillas 1–15 en xi y
+16–20 en mullo; `poisson` y `population` semillas 1–10 en xi y 11–20 en mullo. **Esto deja, en las semillas 11–15, la comparación
+entre codificadores cruzada con la máquina.** Mitigación fijada de antemano: la regla E1 (descarte de codificadores) se evalúa y se
+reporta también sólo con el bloque de semillas 1–10, que es íntegramente de xi para los tres codificadores; si el veredicto de E1
+difiere entre ese bloque y el total, manda el bloque de xi. La elección de lector y de ganancia usa sólo `current` y no depende de D4.

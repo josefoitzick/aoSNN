@@ -68,7 +68,80 @@ congelado). (4) Pestañas nuevas **Robot** (sensores y motores en vivo), **Red**
 pantalla; así se probó toda la interfaz en mullo. Falta estrenar la ventana GLFW en el notebook. **Las fases 1 y 2 deben lanzarse con
 `--keep-checkpoints`** (la grilla P0 sólo guarda al campeón final: sirve para Robot / Red / Diagnóstico, no para la carrera).
 Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, subida, lomos) y daño a mitad de la evolución como
-experimento de readaptación del AOS; caja de arena en la app.
+experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
+en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
+
+**2026-11-11 21:32 — xi: EL `scancel` DE LAS SEMILLAS 16–20 CANCELÓ ENTEROS LOS ARRAYS DE WALKER POISSON Y POBLACIONAL (1319328, 1319330;
+aún no habían empezado: faltaban sus semillas 11–20).** Walker `current` (1319327) intacto: semillas 11–14 completas y la 15 terminando.
+Además **xi tiene reservados xicpu03 (128 núcleos) y xigpu02 (48)**: sólo quedan 128 en `batch` (xicpu02) + 48 en `GPU` (xigpu01) → por eso
+había "núcleos libres" sin usar. Decisión (mandato del autor: cerrar lo antes posible con mullo): **las 500 corridas que faltan de Walker
+Poisson/poblacional, semillas 11–15, van a mullo** (tmux `P0_walker_mullo_pp`, `ENCS="poisson population" TAG=_pp scripts_mullo_p0_cheap.sh
+walker 11 15`, parte con 10 a la vez y `P0_subir_walker_pp` la sube a 150 cuando termine `P0_walker_mullo`); desviación **D4** en la
+metodología (E1 se reporta también sólo con semillas 1–10, todo xi). **En xi NO relanzar Walker**; xi queda para la ronda A de Ant
+(1314333, tope 48; pedir `scontrol update JobId=1314333 Partition=batch,GPU` para que use xigpu01).
+
+**2026-11-11 21:40 — ANÁLISIS DE CIERRE LISTO (probado con el bloque de mullo).** `analysis/p0_export.py <maquina>` (CSV por máquina en
+`results/p0_runs_<maquina>.csv`; subir el de xi por el repo), `analysis/p0_decision.py results/p0_runs_xi.csv results/p0_runs_mullo.csv`
+(decisión con IC por remuestreo, costo del lector único, E1 + rebanada, bloques por máquina; duplicados: vale xi),
+`scripts_p0_fixedpoint.sh <maquina> <robot> <enc> <lector> <ganancia>` (volcado por campeón en `data/obsnorm/fp/`, en cada máquina) y
+`analysis/p0_fixedpoint.py [--write]` (top 10 entre máquinas vs v1, umbral 25 %). **Adelanto: la verificación de punto fijo casi seguro
+FALLA en Ant** (10 campeones de mullo de trace50 g14: 7 de 27 variables cambian > 25 %; v25 de sd 0.038 a 0.335) → según el preregistro,
+recalibrar una vez los 4 robots (v2) y repetir sólo la configuración elegida (4 celdas × 20 semillas; ~5 h en mullo, las cuatro en la
+misma máquina). Ganancias provisionales de `current`+`trace50`: péndulo 40 (28 empata), Hopper 28, Walker 57, Ant 14.
+
+**2026-11-11 21:14 — mullo: WALKER SEMILLAS 16–20 LANZADO ("hazlo" del autor; desviación D3 en la metodología).** tmux `P0_walker_mullo`,
+750 corridas, 90 a la vez × 2 hebras (presupuesto del autor: 300 hebras, junto con `antconf`); tmux `P0_subir_walker` sube la concurrencia
+a 150 cuando termine `antconf` (escribe `logs/jobs_P0_walker_mullo`). Avance: `ls runs_cluster/P0_walker_*/mjwalker_h0/static/s{16..20}/best_genome.txt | wc -l`
+(meta 750) y `ls runs_cluster/P0_ant_{poisson,population}_*/mjant_h0/static/s*/best_genome.txt | wc -l` (meta 60). **Falta en xi**: cancelar las
+tareas pendientes de esas semillas (`scancel -t PENDING 1319327_[250-499] 1319328_[250-499] 1319330_[250-499]`) y subir topes (Ant 1314333 a 48,
+Walker a 64, particiones `batch,GPU`).
+
+**2026-11-11 21:04 — mullo: `antconf` LANZADA** (tmux `P0_antconf_mullo`, 60 corridas: poisson/population × count × ganancias 7/10/14,
+semillas 1–10, 30 a la vez × 4 hebras; cubierta por el visto bueno del 10 nov a "lo de Ant"). Lanzador listo y probado en seco para
+**Walker semillas 16–20 en mullo** (`scripts_mullo_p0_cheap.sh walker 16 20`, 750 corridas, 120 a la vez × 2 hebras; sería la desviación
+D3): **pendiente de "hazlo"** y de cancelar en xi las tareas que aún no parten: `scancel -t PENDING 1319327_[250-499] 1319328_[250-499]
+1319330_[250-499]` (duplicados: vale la de xi).
+
+**2026-11-11 21:00 — CUADRO DE xi (péndulo y Hopper con 20 semillas; Walker 10–15; Ant xi 6–10): GANADORA CLARA `current` + `trace50`,
+puntaje 0.97 (péndulo 0.86 g40 24.0 s; Hopper 1.00 g28 12.1 m; Walker 1.00 g57 9.7 m; Ant 1.00 g20 47.8 m); segundas count y trace20 con
+0.64, membrana 0.51 (gana el péndulo, 27.8 s, y deja quietos a Hopper y Walker), latencia 0.23.** Ningún óptimo de trace50 en el borde.
+**E1 se cumple**: Poisson (3.3 s / 9.9 m / 7.4 m) y poblacional (3.6 / 8.3 / 7.4) bajo el líder en los tres baratos y < 50 % en el péndulo.
+Estado xi 20:58: péndulo y Hopper 3000/3000, Walker A 1500 + B 210/1500, Ant A 391/500; 0 errores; **128 núcleos libres en `batch` y 96 en
+`GPU`** con arrays de Walker B (1319327 current corriendo a tope 32; 1319328 poisson y 1319330 population en espera por Priority/Resources:
+revisar por qué) y Ant A a tope 16 (1314333). Arrays ronda B: Hopper 1319323–25, Walker 1319327/28/30.
+
+**2026-11-11 21:00 — RONDA B DE ANT TERMINADA EN MULLO: 500/500, 0 errores (joblog), 500 exámenes; media 184 min por corrida, máx. 271.**
+Bloque mullo (semillas 11–20, n 10 por celda, examen en m): trace50 50.8 (g14; 49.7 g10), count 47.3 (g7), membrane 39.9 (g80),
+trace20 37.3 (g20), latencia negativa; ≥ g40 no camina salvo membrana. Ningún óptimo en el borde. Falta: `antconf 1 10` (60 corridas,
+pendiente de visto bueno), juntar con el bloque de xi (semillas 1–10) y comprobar que el orden de candidatas coincide entre bloques (D1).
+
+**2026-11-10 18:32 — RONDA B DE ANT LANZADA EN MULLO (decisión del autor: cerrar la fase 0 antes del fin de semana para explorar AOS).**
+tmux `P0_ant_mullo`, 500 corridas (semillas 11–20 de las 50 celdas `current`), 75 a la vez × 4 hebras, lanzador
+`neat-snn/scripts_mullo_p0_ant.sh ant 11 20` (relanzar = reanudar; concurrencia en caliente: `neat-snn/logs/jobs_P0_ant_mullo`).
+Binario `build/neat_snn_P0` de mullo = código `608fa1e` compilado en `~/aoSNN_p0src` (worktree; no borrar mientras corra: el binario
+enlaza su MuJoCo por esa ruta); calibración v1 traída de xi por el repo (commit 24383f0; los 4 md5 coinciden con `P0_PROVENANCE.txt`);
+procedencia `runs_cluster/P0_PROVENANCE_mullo.txt`. Humo: 53 s/gen al inicio (xi promedia 123 s/gen) → fin estimado mié 11 noche–jue 12.
+**Desviaciones D1 (máquina como bloque) y D2 (sin E2 antes de la ronda B de Ant) anotadas en `docs/metodologia-fenotipo.md` §11.**
+Avance: `ls runs_cluster/P0_ant_*/mjant_h0/static/s{11..20}/best_genome.txt | wc -l` (en `neat-snn/`). Pendiente: `antconf 1 10` en mullo
+al terminar (60 corridas); **en xi NO lanzar `round ant 11 20`**; juntar las dos mitades de Ant para el cuadro (copiar a mullo
+`config.txt`, `test.csv`, `generalization.txt` de `P0_ant_*` de xi, o correr `grid_table.py` en cada máquina y reportar por bloque).
+
+**2026-11-10 18:45 — xi: ronda B barata reemplazada por el trabajo 1318814** (`afterany` de los 5 arrays vivos de Hopper y Walker,
+`MAXCONC_CHEAP=32`: SLURM reparte solo; Walker toma los núcleos cuando péndulo y Hopper B terminen) y tope de `P0_walker_population_all`
+(1314383) subido a 64. Fin estimado de la fase 0: **viernes 13** (ronda B de Walker jue 12 noche–vie 13; falta decisión + verificación de
+punto fijo de la calibración, 25 %; si no pasa, +1 día).
+
+**2026-11-10 18:15 — revisión de xi: 4205/5000 de la ronda A, 0 fallos, 0 errores** (2688 tareas completadas desde anoche). Péndulo 1500/1500,
+Hopper 1365, Walker 1120, Ant 220/500 (semilla 7). Duración media real: péndulo 4 min, Hopper 30, Walker 73 (máx. 234), Ant 308 (máx. 589).
+36 núcleos libres en `batch` (arrays que se van acabando) → sugerido `scontrol update JobId=1314383 ArrayTaskThrottle=64`. Estimado: Hopper
+termina hoy ~21:00, Walker mié 11 en la mañana (ahí arranca sola la ronda B barata, 1315576), Ant ronda A jue 12 ~mediodía; ronda B de
+Walker = la más lenta (~60 h con tope 10 por array: subirlo cuando péndulo y Hopper B terminen).
+
+**2026-11-09 21:40 — CIERRE; xi sano tras la mantención; se retoma el viernes 13 nov.** 1520/5000 listas (péndulo 1151, Hopper 196,
+Walker 98, Ant 75), 0 fallos y 0 errores desde las 20:18, 256/256 núcleos en `batch` y 96/96 en `GPU`. Corriendo: Ant 40, Hopper 30,
+Walker 54 (tope subido a 32 por array; `population` espera recursos), péndulo 12 (el array Poisson del péndulo ya terminó); ronda B
+barata (1315576) en espera por dependencia. Viernes: mismo bloque de revisión + `python3 analysis/grid_table.py`, verificar E1, aplicar E2,
+`bash scripts_xi_p0.sh round ant 11 20` y `round antconf 1 10`; pedir al autor la lista de mejoras de evoviz.
 
 **2026-11-09 19:10 — P0 a las 8.5 h: 1097/5000, sin fallos; MANTENCIÓN de xi 16:18–20:18 (reserva `sroot_19`, IGNORE_JOBS) dejó en espera todo
 lo nuevo (Ant siguió corriendo); `batch` volvió a 256 núcleos.** Topes subidos (`scontrol update ArrayTaskThrottle`): Walker 16, Hopper 10,
