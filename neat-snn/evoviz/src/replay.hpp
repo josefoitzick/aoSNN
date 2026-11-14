@@ -17,7 +17,8 @@ struct Trajectory {
     double fitness = 0.0;
     int steps = 0;
     // etiquetas
-    std::string cond, label; int seed = 0, gen = 0, group = 0;
+    std::string cond, label; int seed = 0, gen = 0, group = 0;   // group = orden estable del brazo (armOrder)
+    float rgb[3] = {0.55f, 0.57f, 0.6f};      // color del brazo (armStyle)
     int neurons = 0, conns = 0;
     neat::Genome genome;
     bool ok = false; std::string error;

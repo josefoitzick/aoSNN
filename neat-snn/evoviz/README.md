@@ -1,122 +1,165 @@
-# evoviz — ver evolucionar a los robots
+# evoviz — centro de mando de las campañas
 
-App de escritorio (C++17, MuJoCo + GLFW + Dear ImGui + ImPlot) que carga una campaña de `neat_snn` y muestra a los robots
-de una generación corriendo **con la red real** (SNN de Izhikevich) en **MuJoCo real**: no reproduce videos, simula.
-Pistas paralelas estilo Isaac Gym (una por semilla), azul = NEAT clásico, naranja = AOS, gris = se cayó.
+App de escritorio (C++17, MuJoCo + GLFW + Dear ImGui + ImPlot) para seguir las campañas de `neat_snn` sin usar la terminal:
 
-```
-./build/evoviz/evoviz runs_cluster/N_walker_p_h0_g60                 # una campaña
-./build/evoviz/evoviz runs_cluster/O_hopper_p_on_g80 runs_cluster/K_imax60_w200 --env mjidp
-```
+- **qué hay y cómo va** en cada máquina (mullo, xi): corridas hechas, en curso y detenidas, fin estimado, Optuna;
+- **qué resultó**: puntaje de cada brazo contra la referencia con IC, curvas reservadas, dispersión por semilla;
+- **por qué falla o funciona un robot**: lo simula con su red real (SNN de Izhikevich) en MuJoCo real y muestra sensores,
+  motores, red, disparos y alertas.
 
-## Qué muestra
+La app se conecta sola a las máquinas por SSH, arma allá un paquete liviano de la campaña que elijas y lo descarga.
+Capturas (sacadas sin pantalla en mullo): `evoviz/docs/`.
 
-| zona | contenido |
+| | |
 |---|---|
-| izquierda | campaña, entorno, condiciones (con su color), semillas, qué robot mostrar (mejor de la generación / mejor histórico / los k mejores de la población), episodio mediano u óptimo entre N nuevos, **carrera de generaciones**, opciones de vista |
-| centro | la escena: todos los robots elegidos a la vez; cámara que sigue al grupo; etiqueta por robot (semilla o generación y metros recorridos); marcas de distancia en el piso; estela del recorrido; HUD con generación y tiempo |
-| abajo | línea de tiempo de generaciones (puntos de control), play/pausa, carrusel (avanza solo de generación), velocidad |
-| derecha | pestañas **Fitness**, **Operadores**, **Robot**, **Red**, **Diagnóstico**, **Exportar** (abajo) |
+| ![Biblioteca](docs/01_biblioteca.png) | ![Estudio](docs/02_estudio.png) |
+| ![Visor](docs/05_visor_robot.png) | ![Carrera de generaciones en Ant](docs/08_visor_ant_carrera.png) |
 
-Pestañas de la derecha (Robot, Red y Diagnóstico se refieren al robot elegido en el desplegable; lleva una esfera amarilla encima):
+## Puesta en marcha en el notebook (una vez)
 
-- **Fitness**: curva reservada (o de entrenamiento) por condición con banda mín–máx y la generación actual; tabla con examen final.
-- **Operadores**: probabilidades del AOS por operador en el tiempo y barras de la generación actual.
-- **Robot**: lo que entra y lo que sale de la red en el instante que se ve. Por sensor: valor, valor normalizado `z`, barra en
-  [−1, 1] (roja si `|z| ≥ 1`: saturado, la red ya no distingue) y disparos de sus neuronas de entrada en esa decisión; clic en una
-  fila = curva de ese sensor en todo el episodio. Por motor: acción (salida + menos salida −) y curva de todas las acciones.
-  Arriba: avance, desvío lateral, altura, velocidad y por qué terminó el episodio.
-- **Red**: el genoma dibujado con actividad en vivo (anillo blanco = la neurona disparó en esta decisión; las conexiones que
-  salen de una neurona que disparó se iluminan) y el ráster de disparos (entradas, salidas, ocultas) con ventana ajustable.
-- **Diagnóstico**: alertas calculadas del episodio (ver abajo), resumen por sensor y por motor, y una tabla con todos los
-  robots cargados y su alerta más grave (clic = elegirlo).
-- **Exportar**: mp4 de la escena (sin paneles) o png.
+```bash
+cd aoSNN && git pull
+cd neat-snn && bash evoviz/setup_ubuntu.sh     # instala lo que falte y compila (la primera vez tarda unos minutos)
+./build/evoviz/evoviz
+```
 
-**Carrera de generaciones** (casilla "fantasmas de generaciones anteriores"): por cada corrida elegida corre en la MISMA pista
-el mejor de varias generaciones (2 a 8, repartidas entre la primera y la última con punto de control); violeta = antigua,
-amarillo = la última; las antiguas van semitransparentes. Con dos condiciones (clásico y AOS) cada una va en su pista.
-En Ant conviene la **vista cenital** (`T`): se ve la estela de cada generación desde el origen y cuánto se desvía de lado
-(la librería sólo premia el avance en x). Necesita corridas con `--keep-checkpoints`.
+Si ya estaba compilado de antes: `cmake --build build -j8 --target evoviz` y abrir.
 
-Alertas del diagnóstico (GRAVE / AVISO / nota):
+Dentro de la app:
+
+1. **Máquinas** (arriba): elegir `mullo`, escribir su nombre de red (o el alias de `~/.ssh/config`) y tu usuario; **Guardar**.
+2. **Probar conexión**. Si dice que este equipo no está autorizado, copiar los dos comandos de "Configurar acceso" en una
+   terminal (el segundo pide la contraseña de la máquina, por última vez) y volver a probar. Repetir con `xi`.
+3. **Actualizar** (arriba a la derecha). Aparecen las campañas en la **Biblioteca**.
+
+La app nunca pide ni guarda contraseñas: usa el `ssh` del notebook, así que sirve la misma llave, VPN o máquina de salto
+(ProxyJump en `~/.ssh/config`) con la que ya entras por terminal.
+
+## Uso diario
+
+| quiero… | dónde |
+|---|---|
+| ver qué está corriendo y cuánto falta | **Biblioteca** → "Corriendo ahora", o **Estado** (carga, sesiones tmux / cola SLURM, detenidas) |
+| ver el resultado de un estudio | **Biblioteca** → **Resumen** en la tarjeta del estudio |
+| ver robots | **Ver robots** (si la campaña no está en el notebook la descarga y la abre sola) |
+| traer datos nuevos | **Actualizar** (o esperar: la app relee las máquinas cada 10 min y avisa si algo termina o se detiene) |
+| liberar disco | icono del basurero en la fila de la campaña (sólo borra la copia del notebook) |
+
+## Las pantallas
+
+- **Biblioteca**: todas las campañas de todas las máquinas, agrupadas por fase y estudio (nombres legibles; la carpeta real
+  va al lado). Filtros por fase, estado y texto. Cada carpeta: avance, estado, peso y botón Descargar / Ver robots.
+- **Estudio** (no necesita descargar nada): puntaje por brazo = media entre robots de (examen del brazo / examen de la
+  referencia) con IC 95 % por remuestreo de semillas, igual que `analysis/f1_metodos.py`; curva reservada por robot;
+  un punto por semilla (dispersión, A12, p de Mann-Whitney); "Lectura" con lo que hay que mirar (brazos bajo la referencia,
+  corridas detenidas, entrenamiento que sobrestima al examen); tabla de todas las corridas (ordenable; doble clic abre el visor).
+  Estudios de una sola condición (grillas de fenotipo): compara las carpetas por robot. Estudios de Optuna: avance, valor de
+  cada prueba, mejor hasta ahora y las tasas encontradas contra las de por defecto (marca las que quedaron en el piso).
+- **Visor**: escena con los robots de una generación (una pista por corrida; color = brazo), selección a la izquierda,
+  inspector a la derecha, línea de tiempo abajo (episodio y generaciones con su curva reservada).
+- **Estado**: por máquina, carga, hebras nuestras, disco, trabajos, campañas en curso con fin estimado, detenidas y terminadas.
+- **Máquinas**: conexiones, prueba, ayuda para la llave, tamaño de la interfaz, lectura automática.
+
+### Inspector del Visor
+
+- **Curvas**: reservada (honesta), entrenamiento y percentiles de la población del robot elegido; tamaño del mejor genoma.
+- **Operadores**: mapa de la probabilidad de cada operador por generación, y para la ventana actual su uso y cuántos hijos
+  mejoran al padre. Dice si el selector adapta, reparte parejo o apuesta todo a uno.
+- **Robot**: lo que entra y sale de la red en el instante que se ve. Por sensor: valor, `z` normalizado, barra en [−1, 1]
+  (roja si `|z| ≥ 1`: saturado) y disparos; clic = su curva. Por motor: acción y salidas + / −.
+- **Red**: el genoma con actividad en vivo y el ráster de disparos.
+- **Diagnóstico**: alertas del episodio y tabla de todos los robots en escena con su alerta más grave.
+- **Exportar**: mp4 de la escena (con rótulos, sin paneles) o png. Necesita `ffmpeg`.
+
+**Carrera de generaciones** (casilla a la izquierda): por cada corrida corre en la misma pista el mejor de varias
+generaciones (violeta = antigua, amarillo = la última). En Ant conviene la vista cenital (`T`). Necesita corridas lanzadas
+con `--checkpoint-every 50 --keep-checkpoints`.
+
+Alertas del diagnóstico:
 
 | alerta | qué significa |
 |---|---|
 | sensores saturados | la variable pasa ≥ 30 % del episodio recortada en ±1: ganancia o normalización mal puestas |
-| sensores que no llegan a la red | la variable cambia pero sus neuronas de entrada nunca disparan (corriente bajo el umbral) |
-| motores sin camino / sin señal / pegados / constantes | salida desconectada de las entradas, torque siempre 0, siempre en un extremo, o que no reacciona |
+| sensores que no llegan a la red | la variable cambia pero sus neuronas de entrada nunca disparan |
+| motores sin camino / sin señal / pegados / constantes | salida desconectada, torque siempre 0, siempre en un extremo, o que no reacciona |
 | las dos salidas al máximo | salida + y salida − saturadas a la vez: se anulan |
-| causa de término | qué condición de la librería cortó el episodio y cuándo (altura, inclinación, punta del péndulo) |
+| causa de término | qué condición de la librería cortó el episodio y cuándo |
 | sobrevive sin avanzar, retrocede, se desvía, termina volcado | comportamientos que el fitness no deja ver |
 | inconsistente entre episodios | coeficiente de variación > 0.5 entre los episodios nuevos probados |
 | entrenamiento vs examen | el mejor fitness de entrenamiento supera 1.5× al examen |
 | ocultas mudas o sin camino útil | más de la mitad de las ocultas no disparan o no conectan entradas con salidas |
 
-Teclas: `espacio` pausa, `R` reinicia, `←`/`→` generación anterior/siguiente, `+`/`−` velocidad, `C` carrusel, `[`/`]` robot
-anterior/siguiente, `T` vista cenital, `F` seguir al robot elegido.
-Ratón sobre la escena: arrastrar orbita, rueda acerca, doble clic vuelve a la cámara automática.
+Teclas (Visor): `espacio` pausa, `R` reinicia, `←`/`→` generación, `+`/`−` velocidad, `C` carrusel, `[`/`]` robot,
+`T` cenital, `F` seguir al elegido; `F5` actualiza las máquinas. Ratón en la escena: arrastrar orbita, rueda acerca,
+clic elige un robot, doble clic vuelve a la cámara automática.
 
-## Diagnóstico en texto, sin pantalla (`evoviz_diag`)
+## Cómo funciona por dentro
 
-Las mismas alertas en la terminal: sirve en el cluster, sin copiar nada al notebook.
+```
+ mullo / xi                                             notebook
+ runs_cluster/<carpeta>/<env>/<brazo>/s<semilla>/        ~/.local/share/evoviz/
+        │  evoviz_pack.py scan                              settings.json            (máquinas, ajustes)
+        ▼                                                   library/<máquina>/
+ evoviz_data/catalog.json            ── rsync ──►              catalog.json
+        │  evoviz_pack.py pack <carpeta>                       campaigns/<carpeta>/   (paquetes descargados)
+        ▼
+ evoviz_data/campaigns/<carpeta>/    ── rsync ──►
+```
+
+- **Empaquetador** `evoviz/tools/evoviz_pack.py` (Python 3.6+, sólo biblioteca estándar). La app lo sube a
+  `<proyecto>/evoviz_data/.tool/` cada vez, así no depende de qué versión del repositorio haya en la máquina.
+  - `scan`: lee archivos chicos de cada corrida y escribe `catalog.json` (carpetas, estudios, Optuna desde `study.db`,
+    estado de la máquina). Incremental: en mullo, 337 carpetas y 6849 corridas en 4 s la primera vez y 1 s después.
+  - `pack <carpeta>`: paquete liviano = config, curvas, operadores, examen, campeón, los 5 mejores genomas de cada punto de
+    control (en vez de la población entera), percentiles de la población (`pop.csv`, desde `lineage.csv`) y la calibración de
+    observaciones que usó la corrida (`_assets/`). Prueba de métodos de Walker: 2.3 GB → 96 MB.
+- **Reglas del catálogo** `evoviz/tools/catalog_rules.json`: la primera expresión regular que coincide con el nombre de la
+  carpeta decide el estudio (título, fase, brazo de referencia, corridas esperadas). **Para una campaña nueva basta agregar
+  una entrada**; lo que no coincide cae en "Archivo".
+- **Estados de una corrida**: terminada (`best_genome.txt`), corriendo (escribió hace menos de 45 min), detenida (el resto).
+- **Colores**: por familia de método (referencias azul, MW naranja, FRRMAB aqua, PM amarillo, RecPM magenta, AP verde,
+  AUC-MAB violeta, DYTS rojo); las variantes de una familia cambian claridad y marcador (`armStyle` en `campaign.cpp`).
+
+Código:
+
+```
+src/library.*      catálogo, biblioteca local, trabajos por SSH     src/app.cpp         marco, barra superior, bucle principal
+src/proc.*         ejecutar ssh / rsync / python con avance         src/app_state.hpp   estado y cargas en segundo plano
+src/json.hpp       JSON mínimo           src/stats.hpp  estadística src/ui_theme.hpp    colores, tipografía, componentes
+src/campaign.*     modelo de una campaña                            src/view_home.hpp   Biblioteca
+src/replay.*       episodios con la red real                        src/view_study.hpp  Estudio y Optuna
+src/diag.*         telemetría → alertas                             src/view_status.hpp Estado y Máquinas
+src/scene.*        escena MuJoCo multi-robot                        src/view_viewer.hpp Visor
+assets/fonts/      Inter, JetBrains Mono, Font Awesome (libres)     tools/              empaquetador y reglas
+```
+
+## Herramientas sin pantalla
 
 ```bash
-cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF && cmake --build build -j8 --target evoviz_diag
-./build/evoviz/evoviz_diag runs_cluster/P0_walker_current_count_g14 runs_cluster/P0_walker_current_trace20_g40 --seed 1 --full
-./build/evoviz/evoviz_diag runs_cluster/P0_walker_current_*_g28 --brief      # una línea por corrida
+cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF -DEVOVIZ_SHOT=ON && cmake --build build -j8 --target evoviz_diag evoviz_lib evoviz_shot
+./build/evoviz/evoviz_diag runs_cluster/F1_metodos_walker --seed 201 --full      # diagnóstico en texto (sirve en xi)
+./build/evoviz/evoviz_lib status | refresh <máquina> | download <máquina> <carpeta>...   # la biblioteca por consola
+./build/evoviz/evoviz_shot <salida> --shots home,study:mullo/f1_metodos,status,viewer:robot --open mullo/F1_metodos_walker
+python3 evoviz/tools/evoviz_pack.py scan --runs runs_cluster --out evoviz_data   # el catálogo a mano
 ```
 
-Por corrida: repite 9 episodios nuevos con la red real, elige el mediano, lo repite con telemetría y lista las alertas;
-`--full` añade las tablas por sensor y por motor. Opciones: `--env`, `--cond`, `--seed` (repetible), `--gen`, `--episodes`, `--threads`.
+`evoviz_shot` dibuja la app completa con EGL sobre pbuffer y guarda PPM: así se revisa la interfaz en un servidor.
+`EVOVIZ_HOME` cambia la carpeta de datos de la app; `EVOVIZ_SSH` el programa ssh (pruebas); `EVOVIZ_THREADS` las hebras
+de simulación.
 
-## De dónde salen los datos
+## Problemas frecuentes
 
-- **Puntos de control**: las campañas lanzadas con `--checkpoint-every K --keep-checkpoints` dejan `ckpt/gen_NNNNN.txt` con toda
-  la población; evoviz reconstruye cualquiera de esas generaciones. (Los lanzadores ponen `--checkpoint-every 50` por defecto;
-  añadir `--keep-checkpoints` en `MJIDP_FLAGS`/`EXTRA` para conservar las copias. Un `ckpt` de Walker pesa ~1 MB.)
-- **Campañas antiguas** (sin `ckpt/`): sólo la última generación, con `best_genome.txt`. Sirve como galería de campeones.
-- `config.txt` de cada corrida fija la configuración del controlador (ventana, ganancia, normalización…), igual que `render/trace_runs.py`.
-- Curvas: `test.csv` (reservada, columna `probe_gen_best`), `gen.csv` (entrenamiento), `ops.csv` (probabilidades del AOS),
-  `generalization.txt` (examen).
+| síntoma | qué hacer |
+|---|---|
+| "este equipo no está autorizado" | falta la llave: Máquinas → Configurar acceso |
+| "no se encuentra la máquina" / "no responde" | nombre mal escrito, sin red o sin VPN; probar `ssh <máquina>` en una terminal |
+| "no se encontró la carpeta del proyecto" | revisar la ruta `neat-snn` de esa máquina en Máquinas |
+| una campaña sale INCOMPLETA y no está corriendo | se cortó o espera reanudación: relanzar su script (salta lo terminado) |
+| la carrera muestra una sola generación | esa campaña no guardó puntos de control (`--keep-checkpoints`) |
+| letras muy chicas o muy grandes | Máquinas → Tamaño de la interfaz |
+| no graba video | instalar `ffmpeg` |
 
-Unidades: Hopper y Walker2d m = fitness/125; Ant y HalfCheetah m = fitness/20; doble péndulo s = fitness/187.
+Unidades: Hopper y Walker2d m = fitness/125; Ant m = fitness/20; doble péndulo s = fitness/187.
 
-## Compilar en el notebook (Ubuntu)
-
-```bash
-git clone <repo> aoSNN && cd aoSNN/neat-snn
-bash evoviz/setup_ubuntu.sh      # apt (glfw, GL, ffmpeg, CLI11), clones (rl-tools, pybox2d, MuJoCo 3.17, ImGui 1.89.9, ImPlot 0.16), cmake, build
-./build/evoviz/evoviz runs_cluster/<campaña>
-```
-
-Las campañas viven en `runs_cluster/` del servidor: copiar al notebook sólo lo que se quiera ver, por ejemplo
-`rsync -av --include='*/' --include='config.txt' --include='*.csv' --include='best_genome*.txt' --include='generalization*.txt' --include='ckpt/*' --exclude='*' mullo:aoSNN/neat-snn/runs_cluster/N_walker_p_h0_g60 runs_cluster/`.
-
-Sin pantalla (mullo) se compila sólo el núcleo y sus pruebas: `cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF`,
-`./build/evoviz/evoviz_replay runs_cluster/K_imax60_w200 mjidp 7` (carga, repite y compone la escena sin dibujar).
-
-## Estructura
-
-```
-evoviz/src/campaign.*   modelo de datos de la campaña (sin GL)       evoviz/src/video.*      mp4/png por tubería a ffmpeg
-evoviz/src/replay.*     episodios con la red real -> qpos por paso   evoviz/src/app.cpp      ventana, paneles, teclado, grabación
-evoviz/src/diag.*       telemetría -> estadísticas y alertas         evoviz/src/diag_main.cpp evoviz_diag (texto)
-evoviz/src/scene.*      escena MuJoCo multi-robot, cámara, estelas   evoviz/tests/           pruebas sin pantalla
-```
-
-La telemetría sale del propio controlador: `neat::g_telemetry` (`include/neat/environment.hpp`) es un puntero que durante la
-evolución vale `nullptr` (verificado: `gen.csv` y campeón idénticos antes y después del cambio); evoviz lo activa para repetir
-un episodio y `SnnController::act` anota por decisión la observación, el valor normalizado antes del recorte, la entrada a cada
-neurona de entrada, los disparos de cada neurona, el potencial al final de la ventana y la salida del lector.
-
-`app.cpp` separa la lógica de un cuadro (`tick`, `drawScene`, `drawUI`, `handleInput`) de GLFW. `tests/shot.cpp` la reutiliza
-con un contexto EGL sobre pbuffer para sacar **capturas de la ventana completa sin pantalla** (`-DEVOVIZ_SHOT=ON`, necesita los
-clones de imgui e implot y Mesa): `./build/evoviz/evoviz_shot <salida> <campaña>... [--race] [--top] [--seeds 1,2] [--frac 0.5]
-[--robot k]` escribe un PPM por pestaña. Así se revisó la interfaz en mullo.
-
-Estado (2026-11-09): interfaz completa ejecutada sin pantalla en mullo (Walker2d, Hopper, Ant, doble péndulo; carrera de
-generaciones con una campaña de prueba con puntos de control). La ventana con GLFW pasa la comprobación de sintaxis pero aún
-no se ha abierto en un monitor: la primera compilación en el notebook puede pedir ajustes menores (teclado, ratón, HiDPI).
-
-Pendiente: caja de arena (empujar al robot, cambiar piso o gravedad, apagar una pata: requiere simular en vivo en vez de
-repetir trayectorias); población entera en grilla; presets de cámara por entorno para la defensa.
+La telemetría sale del propio controlador (`neat::g_telemetry`, `nullptr` durante la evolución: verificado bit a bit).
+Pendiente e ideas: `docs/notes/evoviz-roadmap.md`.

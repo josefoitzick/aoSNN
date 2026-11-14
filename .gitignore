@@ -48,3 +48,6 @@ neat-snn/evoviz/external/
 
 # Artículos con derechos de editorial (se leen localmente, no se versionan)
 docs/papers/
+
+# Biblioteca liviana de evoviz (la genera evoviz/tools/evoviz_pack.py; se regenera)
+neat-snn/evoviz_data/

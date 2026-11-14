@@ -1,6 +1,6 @@
 ---
 name: evoviz-roadmap
-description: Futuro de la app evoviz: qué está hecho al 2026-11-09 y las ideas que le gustaron al autor, en orden
+description: Futuro de la app evoviz: qué está hecho (2.0 del 2026-11-14: biblioteca, conexión SSH, pantallas nuevas) y las ideas que le gustaron al autor, en orden
 metadata:
   type: project
 ---
@@ -21,9 +21,32 @@ herramienta de diagnóstico y después material para la defensa y el video del p
 Estado: la ventana se estrenó en el notebook del autor el 2026-11-09; su veredicto: **"faltan muchas mejoras"**.
 Pedirle el viernes 13 nov la lista concreta de lo que vio mal y anotarla aquí antes de programar nada.
 
+## Hecho (2026-11-14): evoviz 2.0, centro de mando
+
+Pedido del autor: que el visualizador funcione "bien y no por medio de comandos raros desde el cluster a mi PC", con datos y
+conexión dentro de la app, e interfaz "a nivel de grandes empresas de robótica" que dé información para entender cómo van las
+cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso y arquitectura: `neat-snn/evoviz/README.md`.
+
+- **Sistema de datos**: `evoviz/tools/evoviz_pack.py` (catálogo incremental de todas las campañas + paquete liviano por
+  campaña: 2.3 GB → 96 MB en la prueba de métodos de Walker) y `catalog_rules.json` (nombres legibles, fase, referencia,
+  corridas esperadas). La app sube el empaquetador a la máquina y lo ejecuta por SSH; descarga con rsync, con avance y
+  cancelación. Biblioteca local en `~/.local/share/evoviz`.
+- **Pantallas nuevas**: Biblioteca (catálogo por fase y estudio, "Corriendo ahora"), Estudio (puntaje por brazo con IC,
+  curvas, dispersión por semilla, lectura automática, tabla de corridas; variante para Optuna y para grillas de una
+  condición), Estado (carga, tmux / SLURM, en curso con fin estimado, detenidas) y Máquinas (conexión, prueba, ayuda de llave).
+- **Visor rehecho**: tipografía Inter + iconos, escena de estudio oscuro (piso de grilla de 1 m, sombras, robots lisos
+  teñidos por brazo), rótulos y leyenda con la tipografía de la app (salen en el video), línea de tiempo con la curva
+  reservada, pestañas Curvas (con percentiles de la población), Operadores (mapa por generación + éxito de cada operador),
+  Robot, Red, Diagnóstico, Exportar; clic en un robot para elegirlo.
+- **Vigilancia**: relee las máquinas cada 10 min y avisa cuando una campaña termina o se detiene.
+- Probado sin pantalla en mullo con `evoviz_shot` (capturas en `neat-snn/evoviz/docs/`) y con un sustituto local de ssh
+  (actualizar, descargar y abrir). La versión con ventana pasa la comprobación de sintaxis con `-Wall -Wextra`.
+  **Falta estrenarla en el notebook** (conexión SSH real, HiDPI, ratón): pedirle al autor qué ve mal y anotarlo aquí.
+
 ## Pendiente, en el orden acordado
 
-1. **Pulir lo existente** según la lista del autor (cámara, legibilidad, etiquetas, lo que haya notado en el notebook).
+1. **Pulir lo existente** según lo que el autor vea al estrenar la versión 2.0 en el notebook (la lista del 9 nov quedó
+   cubierta en lo general por el rediseño; pedirle la concreta).
 2. **Carrera de generaciones con campañas reales**: las fases 1 y 2 deben lanzarse con `--checkpoint-every 50 --keep-checkpoints`
    (la grilla P0 sólo guarda al campeón final). En Hopper y Walker2d pista recta; en Ant vista cenital con la estela de cada
    generación en su color (idea del autor: "un radio según el avance").

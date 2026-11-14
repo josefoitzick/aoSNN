@@ -10,34 +10,59 @@ namespace fs = std::filesystem;
 
 namespace evoviz {
 
-const std::vector<Group>& groups() {
-    static const std::vector<Group> g = {
-        {"static",              "NEAT clásico",   {0.16f, 0.42f, 0.86f}},
-        {"mw_rank_lin",         "AOS",            {0.89f, 0.47f, 0.07f}},
-        {"mwctx3_rank_lin",     "AOS con estado", {0.55f, 0.30f, 0.75f}},
-        {"mw_rank_lin_uni",     "AOS uniforme",   {0.15f, 0.65f, 0.55f}},
-        {"mwctx3_rank_lin_uni", "AOS estado unif.", {0.80f, 0.20f, 0.45f}},
-        {"uniform",             "uniforme",       {0.50f, 0.55f, 0.20f}},
-        {"static_tuned",        "clásico afinado", {0.10f, 0.60f, 0.80f}},
+// Tonos de las 8 familias (paleta categórica para fondo oscuro; orden fijo)
+static const float HUES[9][3] = {
+    {0.224f, 0.529f, 0.898f},   // 0 azul     referencias (clásico, 1/11, tasas fijas)
+    {0.851f, 0.349f, 0.149f},   // 1 naranja  MW (pesos multiplicativos)
+    {0.098f, 0.620f, 0.439f},   // 2 aqua     FRRMAB
+    {0.788f, 0.522f, 0.000f},   // 3 amarillo PM
+    {0.835f, 0.318f, 0.506f},   // 4 magenta  RecPM
+    {0.000f, 0.514f, 0.000f},   // 5 verde    AP
+    {0.565f, 0.522f, 0.914f},   // 6 violeta  AUC-MAB / UCB
+    {0.902f, 0.404f, 0.404f},   // 7 rojo     DYTS
+    {0.545f, 0.565f, 0.604f},   // 8 gris     otros
+};
+static const char* FAMILY[9] = {"Referencia", "MW", "FRRMAB", "PM", "RecPM", "AP", "AUC-MAB", "DYTS", "Otros"};
+
+ArmStyle armStyle(const std::string& cond) {
+    auto starts = [&](const char* p) { return cond.rfind(p, 0) == 0; };
+    ArmStyle a; a.label = cond; a.fam = 8;
+    struct Known { const char* name; const char* label; int fam, variant; };
+    static const Known known[] = {
+        {"static", "NEAT clásico", 0, 0}, {"uniform", "1/11", 0, 0}, {"default", "Tasas por defecto", 0, 1}, {"optuna", "Tasas Optuna", 0, 2},
+        {"static_tuned", "Clásico afinado", 0, 3}, {"mw_rank_lin", "mw_rank_lin", 1, 0}, {"mw_base", "mw_base", 1, 0}, {"mw", "mw", 1, 0},
+        {"frrmab_c1", "frrmab_c1", 2, 0}, {"frrmab_base", "frrmab_base", 2, 0}, {"frrmab_c5", "frrmab_c5", 2, 1}, {"pm", "pm", 3, 0}, {"pm_base", "pm_base", 3, 0},
+        {"recpm", "recpm", 4, 0}, {"recpm_base", "recpm_base", 4, 0}, {"ap", "ap", 5, 0}, {"aucmab", "aucmab", 6, 0}, {"faucmab", "faucmab", 6, 1},
+        {"dyts", "dyts", 7, 0},
     };
-    return g;
+    bool found = false;
+    for (auto& k : known) if (cond == k.name) { a.label = k.label; a.fam = k.fam; a.variant = k.variant; found = true; break; }
+    if (!found) {
+        if (starts("static") || starts("uniform") || starts("default") || starts("optuna")) a.fam = 0;
+        else if (starts("mw")) a.fam = 1;
+        else if (starts("frrmab")) a.fam = 2;
+        else if (starts("pm")) a.fam = 3;
+        else if (starts("recpm")) a.fam = 4;
+        else if (starts("ap")) a.fam = 5;
+        else if (starts("aucmab") || starts("faucmab") || starts("ucb")) a.fam = 6;
+        else if (starts("dyts")) a.fam = 7;
+        unsigned h = 2166136261u; for (unsigned char c : cond) h = (h ^ c) * 16777619u;
+        a.variant = 1 + static_cast<int>(h % 3);                 // 1..3: la variante 0 queda para el brazo base de la familia
+    }
+    a.family = FAMILY[a.fam]; a.reference = a.fam == 0;
+    // claridad por variante: 0 tono base, 1 más claro, 2 más oscuro, 3 el más claro
+    static const float mix[4] = {0.f, 0.38f, -0.28f, 0.62f};
+    for (int k = 0; k < 3; k++) {
+        const float c = HUES[a.fam][k], m = mix[a.variant & 3];
+        a.rgb[k] = m >= 0 ? c + (0.93f - c) * m : c * (1.f + m);
+    }
+    unsigned h = 0; for (unsigned char c : cond) h = h * 131u + c;
+    a.order = a.fam * 100000 + a.variant * 10000 + static_cast<int>(h % 10000);
+    if (cond == "static" || cond == "uniform") a.order = 0; else if (cond == "default") a.order = 1; else if (cond == "optuna") a.order = 2;
+    return a;
 }
 
-int groupIndex(const std::string& cond) {
-    const auto& g = groups();
-    for (size_t i = 0; i < g.size(); i++) if (g[i].cond == cond) return static_cast<int>(i);
-    return static_cast<int>(g.size());
-}
-
-const Group& groupOf(const std::string& cond) {
-    static const Group other = {"", "otra", {0.45f, 0.45f, 0.45f}};
-    int i = groupIndex(cond);
-    return i < static_cast<int>(groups().size()) ? groups()[i] : other;
-}
-
-const Group& groupAt(int idx) {
-    return idx >= 0 && idx < static_cast<int>(groups().size()) ? groups()[idx] : groupOf("");
-}
+int armOrder(const std::string& cond) { return armStyle(cond).order; }
 
 Units unitsFor(const std::string& env) {
     auto starts = [&](const char* p) { return env.rfind(p, 0) == 0; };
@@ -55,13 +80,22 @@ Units unitsFor(const std::string& env) {
 
 static std::vector<std::vector<std::string>> readCsv(const fs::path& p) {
     std::vector<std::vector<std::string>> rows;
-    std::ifstream f(p);
-    std::string line;
-    while (std::getline(f, line)) {
-        if (line.empty()) continue;
-        std::vector<std::string> cells; std::string c; std::stringstream ss(line);
-        while (std::getline(ss, c, ',')) cells.push_back(c);
-        rows.push_back(std::move(cells));
+    std::ifstream f(p, std::ios::binary);
+    if (!f) return rows;
+    std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    size_t i = 0; const size_t n = text.size();
+    while (i < n) {
+        size_t e = text.find('\n', i); if (e == std::string::npos) e = n;
+        if (e > i) {
+            std::vector<std::string> cells; size_t a = i;
+            while (true) {
+                size_t c = text.find(',', a);
+                if (c == std::string::npos || c >= e) { size_t end = e; if (end > a && text[end - 1] == '\r') end--; cells.emplace_back(text, a, end - a); break; }
+                cells.emplace_back(text, a, c - a); a = c + 1;
+            }
+            rows.push_back(std::move(cells));
+        }
+        i = e + 1;
     }
     return rows;
 }
@@ -93,11 +127,23 @@ static Run loadRun(const fs::path& dir, const std::string& env, const std::strin
         int first_gen = std::atoi(o[1][0].c_str());
         for (size_t i = 1; i < o.size() && std::atoi(o[i][0].c_str()) == first_gen; i++) r.op_names.push_back(o[i][2]);
         r.op_probs.assign(r.gens.size(), std::vector<float>(r.op_names.size(), 0.f));
+        r.op_applied = r.op_probs; r.op_improved = r.op_probs;
         for (size_t i = 1; i < o.size(); i++) {
             const auto& c = o[i]; if (c.size() < 4) continue;
             auto it = gen_index.find(std::atoi(c[0].c_str())); int op = std::atoi(c[1].c_str());
-            if (it != gen_index.end() && op >= 0 && op < static_cast<int>(r.op_names.size())) r.op_probs[it->second][op] = static_cast<float>(num(c[3]));
+            if (it != gen_index.end() && op >= 0 && op < static_cast<int>(r.op_names.size())) {
+                r.op_probs[it->second][op] = static_cast<float>(num(c[3]));
+                if (c.size() > 5) { r.op_applied[it->second][op] = static_cast<float>(num(c[4])); r.op_improved[it->second][op] = static_cast<float>(num(c[5])); }
+            }
         }
+    }
+    auto pp = readCsv(dir / "pop.csv");
+    for (size_t i = 1; i < pp.size(); i++) {
+        const auto& c = pp[i]; if (c.size() < 14) continue;
+        PopRow w; w.gen = std::atoi(c[0].c_str()); w.n = std::atoi(c[1].c_str()); w.fmin = num(c[2]); w.p10 = num(c[3]); w.p25 = num(c[4]); w.p50 = num(c[5]);
+        w.p75 = num(c[6]); w.p90 = num(c[7]); w.fmax = num(c[8]); w.neurons_p50 = std::atoi(c[9].c_str()); w.neurons_max = std::atoi(c[10].c_str());
+        w.conns_p50 = std::atoi(c[11].c_str()); w.conns_max = std::atoi(c[12].c_str()); w.species = std::atoi(c[13].c_str());
+        r.pop.push_back(w);
     }
     if (fs::exists(dir / "ckpt")) {
         for (auto& e : fs::directory_iterator(dir / "ckpt")) {
@@ -156,12 +202,12 @@ const TestRow* Run::testRow(int gen) const {
 
 // ---------------------------------------------------------------- campaña
 
-Campaign loadCampaign(const fs::path& dir) {
+Campaign loadCampaign(const fs::path& dir, std::atomic<int>* progress) {
     if (!fs::is_directory(dir)) throw std::runtime_error("no es una carpeta de campaña: " + dir.string());
     Campaign c; c.dir = dir; c.name = dir.filename().string();
     std::set<std::string> envs, conds;
     for (auto& e : fs::directory_iterator(dir)) {
-        if (!e.is_directory()) continue;
+        if (!e.is_directory() || e.path().filename().string().rfind("_", 0) == 0) continue;
         for (auto& cd : fs::directory_iterator(e.path())) {
             if (!cd.is_directory()) continue;
             for (auto& sd : fs::directory_iterator(cd.path())) {
@@ -169,17 +215,19 @@ Campaign loadCampaign(const fs::path& dir) {
                 if (!sd.is_directory() || std::sscanf(sd.path().filename().string().c_str(), "s%d", &seed) != 1) continue;
                 if (!fs::exists(sd.path() / "config.txt")) continue;
                 c.runs.push_back(loadRun(sd.path(), e.path().filename().string(), cd.path().filename().string(), seed));
+                if (fs::is_directory(dir / "_assets")) c.runs.back().assets = dir / "_assets";
+                if (progress) (*progress)++;
                 envs.insert(c.runs.back().env); conds.insert(c.runs.back().cond);
             }
         }
     }
     c.envs.assign(envs.begin(), envs.end());
     c.conds.assign(conds.begin(), conds.end());
-    std::sort(c.conds.begin(), c.conds.end(), [](const std::string& a, const std::string& b) { return groupIndex(a) < groupIndex(b); });
+    std::sort(c.conds.begin(), c.conds.end(), [](const std::string& a, const std::string& b) { return armOrder(a) < armOrder(b); });
     std::sort(c.runs.begin(), c.runs.end(), [](const Run& a, const Run& b) {
         if (a.env != b.env) return a.env < b.env;
         if (a.seed != b.seed) return a.seed < b.seed;
-        return groupIndex(a.cond) < groupIndex(b.cond);
+        return armOrder(a.cond) < armOrder(b.cond);
     });
     return c;
 }

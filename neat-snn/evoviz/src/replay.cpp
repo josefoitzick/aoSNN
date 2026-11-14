@@ -29,7 +29,10 @@ neat::Config configFromRun(const Run& r, const std::string& root) {
     std::string on = get(r, "obs_norm", "none");
     if (!on.empty() && on != "none") {
         std::filesystem::path p(on);
-        if (!p.is_absolute() && !std::filesystem::exists(p)) p = std::filesystem::path(root) / p;
+        if (!p.is_absolute()) {
+            if (!r.assets.empty() && std::filesystem::exists(r.assets / p)) p = r.assets / p;      // la calibración que viajó con el paquete
+            else if (!std::filesystem::exists(p)) p = std::filesystem::path(root) / p;
+        }
         cfg.obs_norm_file = p.string();
         neat::loadObsNorm(cfg);
     }
@@ -40,8 +43,8 @@ neat::Config configFromRun(const Run& r, const std::string& root) {
 uint64_t episodeSeed(unsigned long base, int k) { return 0x5EED0000ull + base * 1000003ull + k; }
 
 Trajectory replay(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed) {
-    Trajectory tr; tr.cond = r.cond; tr.seed = r.seed; tr.group = groupIndex(r.cond);
-    tr.label = groupOf(r.cond).label + " s" + std::to_string(r.seed);
+    Trajectory tr; tr.cond = r.cond; tr.seed = r.seed;
+    { const ArmStyle st = armStyle(r.cond); tr.group = st.order; for (int k = 0; k < 3; k++) tr.rgb[k] = st.rgb[k]; tr.label = st.label + " s" + std::to_string(r.seed); }
     tr.run = &r; tr.ep_seed = seed;
     tr.neurons = static_cast<int>(g.neurons.size()); tr.conns = static_cast<int>(g.connections.size()); tr.genome = g;
     try {

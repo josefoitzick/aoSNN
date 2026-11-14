@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 
 namespace evoviz {
 
@@ -35,22 +37,81 @@ void Scene::freeAll() {
     xml.clear();
 }
 
+// Aspecto de la escena (sólo el modelo de dibujo; la física de los episodios usa el XML original sin tocar):
+// cielo en degradé oscuro, piso con grilla de 1 m, robots lisos sin la textura moteada de la librería.
+static std::string restyleXml(std::string xml) {
+    // fuera el skybox de la librería (sólo puede haber uno)
+    for (size_t p = xml.find("<texture"); p != std::string::npos; p = xml.find("<texture", p)) {
+        const size_t e = xml.find("/>", p); if (e == std::string::npos) break;
+        if (xml.substr(p, e - p).find("skybox") != std::string::npos) xml.erase(p, e + 2 - p);
+        else p = e;
+    }
+    const std::string assets =
+        "<asset>"
+        "<texture name=\"evz_sky\" type=\"skybox\" builtin=\"gradient\" rgb1=\"0.30 0.36 0.46\" rgb2=\"0.10 0.12 0.15\" width=\"256\" height=\"1536\"/>"
+        "<texture name=\"evz_grid\" type=\"2d\" builtin=\"flat\" rgb1=\"0.12 0.13 0.16\" width=\"512\" height=\"512\"/>"
+        "<material name=\"evz_floor\" texture=\"evz_grid\" texrepeat=\"1 1\" reflectance=\"0.10\" specular=\"0.15\" shininess=\"0.2\"/>"
+        "</asset>";
+    const size_t end = xml.rfind("</mujoco>");
+    if (end != std::string::npos) xml.insert(end, assets);
+    return xml;
+}
+
+static void paintGrid(mjModel* m, int tex) {
+    const int w = m->tex_width[tex], h = m->tex_height[tex], nc = m->tex_nchannel[tex];
+    mjtByte* px = m->tex_data + m->tex_adr[tex];
+    const int cell = w / 2;                                   // la textura cubre 2 m x 2 m: celdas de 1 m
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        const bool odd = ((x / cell) + (y / cell)) % 2;
+        float c[3] = {odd ? 0.165f : 0.190f, odd ? 0.185f : 0.212f, odd ? 0.225f : 0.255f};
+        const int dx = std::min(x % cell, cell - x % cell), dy = std::min(y % cell, cell - y % cell);
+        const float d = static_cast<float>(std::min(dx, dy));
+        const float t = d < 1.f ? 1.f : d < 3.f ? (3.f - d) / 2.f : 0.f;      // línea de ~1.5 cm con borde suave
+        const float line[3] = {0.36f, 0.41f, 0.50f};
+        for (int k = 0; k < 3 && k < nc; k++) px[(static_cast<size_t>(y) * w + x) * nc + k] = static_cast<mjtByte>(255.f * (c[k] * (1 - t) + line[k] * t));
+    }
+}
+
 bool Scene::load(const std::string& root, const std::string& model, int n_robots, std::string& err) {
     n_robots = std::max(1, n_robots);
     if (model != xml) {
         freeAll();
-        std::string path = (std::filesystem::path(root) / "data" / "mujoco" / model).string();
+        const std::string path = (std::filesystem::path(root) / "data" / "mujoco" / model).string();
         char e[512] = {0};
-        m = mj_loadXML(path.c_str(), nullptr, e, sizeof e);
+        {   // primero con el retoque visual desde memoria; si algo falla, el XML tal cual
+            std::ifstream f(path, std::ios::binary);
+            std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+            if (!text.empty()) {
+                const std::string styled = restyleXml(text);
+                mjVFS vfs; mj_defaultVFS(&vfs);
+                if (mj_addBufferVFS(&vfs, "evz_model.xml", styled.data(), static_cast<int>(styled.size())) == 0) m = mj_loadXML("evz_model.xml", &vfs, e, sizeof e);
+                mj_deleteVFS(&vfs);
+            }
+        }
+        if (!m) m = mj_loadXML(path.c_str(), nullptr, e, sizeof e);
         if (!m) { err = std::string("mj_loadXML: ") + e; return false; }
         xml = model;
-        // Escena más clara que la de la librería y piso 60x más grande (robots que avanzan cientos de metros)
-        for (int i = 0; i < 3; i++) { m->vis.headlight.ambient[i] = 0.35f; m->vis.headlight.diffuse[i] = 0.65f; }
+        for (int i = 0; i < 3; i++) { m->vis.headlight.ambient[i] = 0.48f; m->vis.headlight.diffuse[i] = 0.58f; m->vis.headlight.specular[i] = 0.10f; }
+        const float haze[4] = {0.17f, 0.20f, 0.26f, 1.f};
+        for (int i = 0; i < 4; i++) m->vis.rgba.haze[i] = haze[i];
+        m->vis.quality.shadowsize = 4096;
+        const int grid = mj_name2id(m, mjOBJ_TEXTURE, "evz_grid"), floor_mat = mj_name2id(m, mjOBJ_MATERIAL, "evz_floor");
+        if (grid >= 0) paintGrid(m, grid);
         for (int g = 0; g < m->ngeom; g++) {
-            if (m->geom_type[g] == mjGEOM_PLANE && m->geom_bodyid[g] == 0 && m->geom_size[3 * g] > 0) {
-                m->geom_size[3 * g] *= 60; m->geom_size[3 * g + 1] *= 60;
-                int mat = m->geom_matid[g];
-                if (mat >= 0 && !m->mat_texuniform[mat]) { m->mat_texrepeat[2 * mat] *= 60; m->mat_texrepeat[2 * mat + 1] *= 60; }
+            float* rgba = m->geom_rgba + 4 * g;
+            if (m->geom_type[g] == mjGEOM_PLANE && m->geom_bodyid[g] == 0) {
+                // piso 60x más grande (robots que avanzan cientos de metros), con la grilla de 1 m
+                if (m->geom_size[3 * g] > 0) { m->geom_size[3 * g] *= 60; m->geom_size[3 * g + 1] *= 60; }
+                if (floor_mat >= 0) {
+                    m->geom_matid[g] = floor_mat; rgba[0] = rgba[1] = rgba[2] = rgba[3] = 1.f;
+                    m->mat_texrepeat[2 * floor_mat] = static_cast<float>(m->geom_size[3 * g]);          // mosaico de 2 m
+                    m->mat_texrepeat[2 * floor_mat + 1] = static_cast<float>(m->geom_size[3 * g + 1]);
+                }
+                if (model == "inverted_double_pendulum.xml" || model == "inverted_pendulum.xml") m->geom_pos[3 * g + 2] = -0.13;   // el piso de la librería queda 3 m abajo
+            } else if (m->geom_bodyid[g] == 0) {
+                m->geom_matid[g] = -1; rgba[0] = 0.30f; rgba[1] = 0.33f; rgba[2] = 0.38f; rgba[3] = 1.f;      // riel y otros fijos
+            } else {
+                m->geom_matid[g] = -1; rgba[0] = 0.80f; rgba[1] = 0.82f; rgba[2] = 0.86f; rgba[3] = 1.f;      // cuerpo del robot: liso, lo tiñe el brazo
             }
         }
         m->vis.global.offwidth = std::max(m->vis.global.offwidth, 1920);
@@ -85,7 +146,6 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
     lanes_y.resize(n); anchor_x.resize(n); anchor_y.resize(n); anchor_z.resize(n);
     std::vector<double> xs; xs.reserve(n);
     std::vector<bool> ended(n);
-    int groups_seen = 0; { std::vector<int> gs; for (auto* tr : trs) if (std::find(gs.begin(), gs.end(), tr->group) == gs.end()) gs.push_back(tr->group); groups_seen = static_cast<int>(gs.size()); }
     int n_lanes = 1; bool shared = false;
     for (size_t i = 0; i < n; i++) { int li = trs[i]->lane >= 0 ? trs[i]->lane : static_cast<int>(i); n_lanes = std::max(n_lanes, li + 1); if (trs[i]->lane >= 0) shared = true; }
     if (!shared) n_lanes = static_cast<int>(n);
@@ -145,14 +205,18 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
     std::vector<int> start(n + 1); start[0] = 0; start[1] = scn.ngeom;
     for (size_t i = 1; i < n; i++) { mjv_addGeoms(m, datas[i], &opt, &pert, mjCAT_DYNAMIC, &scn); start[i + 1] = scn.ngeom; }
     for (size_t i = 0; i < n; i++) {
-        const Group& g = groupAt(trs[i]->group);
+        const float* g = trs[i]->rgb;
+        const bool sel = static_cast<int>(i) == view.selected;
         for (int j = start[i]; j < start[i + 1]; j++) {
             mjvGeom& geom = scn.geoms[j];
             if (geom.category != mjCAT_DYNAMIC) continue;     // piso y luces: sin desplazar
             geom.pos[1] += static_cast<float>(lanes_y[i]);
-            if (trs[i]->has_tint) { blend(geom.rgba, trs[i]->tint[0], trs[i]->tint[1], trs[i]->tint[2], 0.9f); geom.rgba[3] = trs[i]->tint[3]; if (ended[i]) blend(geom.rgba, 0.45f, 0.45f, 0.45f, 0.5f); }
-            else if (ended[i]) blend(geom.rgba, 0.45f, 0.45f, 0.45f, 0.8f);
-            else if (tint_groups && groups_seen > 1) blend(geom.rgba, g.rgb[0], g.rgb[1], g.rgb[2], 0.55f);
+            if (trs[i]->has_tint) { blend(geom.rgba, trs[i]->tint[0], trs[i]->tint[1], trs[i]->tint[2], 0.9f); geom.rgba[3] = trs[i]->tint[3]; if (ended[i]) blend(geom.rgba, 0.30f, 0.32f, 0.36f, 0.5f); }
+            else {
+                if (tint_groups) blend(geom.rgba, g[0], g[1], g[2], 0.78f);
+                if (ended[i]) { blend(geom.rgba, 0.27f, 0.29f, 0.33f, 0.72f); geom.rgba[3] = sel ? 0.9f : 0.55f; }
+            }
+            geom.specular = 0.25f; geom.shininess = 0.4f;
         }
     }
 
@@ -167,8 +231,8 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
         const double halfw = 0.5 * (ymax - ymin) + 0.6, yc = 0.5 * (ymax + ymin);
         for (double x = 0; x <= far + step && mark_x.size() < 60; x += step) {
             mjvGeom* gm = add(); if (!gm) break;
-            const mjtNum size[3] = {x == 0 ? 0.03 : 0.012, halfw, 0.002}, pos[3] = {x, yc, 0.003};
-            const float rgba[4] = {1.f, 1.f, 1.f, x == 0 ? 0.9f : 0.45f};
+            const mjtNum size[3] = {x == 0 ? 0.025 : 0.01, halfw, 0.002}, pos[3] = {x, yc, 0.003};
+            const float rgba[4] = {0.78f, 0.82f, 0.90f, x == 0 ? 0.85f : 0.32f};
             mjv_initGeom(gm, mjGEOM_BOX, size, pos, eye, rgba);
             gm->category = mjCAT_DECOR;
             mark_x.push_back(x);
@@ -180,8 +244,7 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
             if (tr->qpos.size() < 2 || tr->dt <= 0) continue;
             const size_t last = std::min(tr->qpos.size() - 1, static_cast<size_t>(std::max(0.0, t) / tr->dt));
             const size_t stride = std::max<size_t>(1, last / 60);
-            const Group& g = groupAt(tr->group);
-            float rgba[4] = {g.rgb[0], g.rgb[1], g.rgb[2], 0.9f};
+            float rgba[4] = {tr->rgb[0], tr->rgb[1], tr->rgb[2], 0.9f};
             if (tr->has_tint) { rgba[0] = tr->tint[0]; rgba[1] = tr->tint[1]; rgba[2] = tr->tint[2]; }
             const double zt = view.top ? 0.05 : 0.02, width = (view.top ? 0.012 : 0.006) * std::max(1.0, cdist / 6.0);
             double px, py; rootXY(xml, tr->qpos[0], px, py);
@@ -201,12 +264,16 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
         }
     }
     if (sel_ok && n > 1) {
+        // robot elegido: aro en el piso (azul de la interfaz), visible también desde arriba
+        const mjtNum r = view.top ? 0.55 : 0.38;
+        const float ring[4] = {0.96f, 0.97f, 0.99f, 0.9f}, hole[4] = {0.17f, 0.19f, 0.23f, 1.f};
         if (mjvGeom* gm = add()) {
-            const mjtNum r = view.top ? 0.12 : 0.05;
-            const mjtNum size[3] = {r, r, r}, pos[3] = {anchor_x[view.selected], anchor_y[view.selected], anchor_z[view.selected] + 0.15};
-            const float rgba[4] = {1.f, 0.95f, 0.3f, 1.f};
-            mjv_initGeom(gm, mjGEOM_SPHERE, size, pos, eye, rgba);
-            gm->category = mjCAT_DECOR;
+            const mjtNum size[3] = {r, 0.002, 0}, pos[3] = {anchor_x[view.selected], anchor_y[view.selected], 0.004};
+            mjv_initGeom(gm, mjGEOM_CYLINDER, size, pos, eye, ring); gm->category = mjCAT_DECOR;
+        }
+        if (mjvGeom* gm = add()) {
+            const mjtNum size[3] = {r * 0.86, 0.002, 0}, pos[3] = {anchor_x[view.selected], anchor_y[view.selected], 0.006};
+            mjv_initGeom(gm, mjGEOM_CYLINDER, size, pos, eye, hole); gm->category = mjCAT_DECOR;
         }
     }
 }

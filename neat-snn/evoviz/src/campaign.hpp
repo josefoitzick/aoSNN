@@ -2,6 +2,7 @@
 //   <campaña>/<env>/<cond>/s<semilla>/{config.txt, gen.csv, test.csv, ops.csv, best_genome.txt, checkpoint.txt, ckpt/gen_NNNNN.txt}
 // Sin dependencias gráficas: se compila y prueba en cualquier máquina (tests/).
 #pragma once
+#include <atomic>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -11,14 +12,15 @@
 namespace evoviz {
 
 struct GenRow  { int gen = 0; double best_fit = 0, mean_fit = 0, best_ever = 0; int n_species = 0, best_neurons = 0, best_conns = 0; double mean_neurons = 0, mean_conns = 0; };
+struct PopRow  { int gen = 0, n = 0; double fmin = 0, p10 = 0, p25 = 0, p50 = 0, p75 = 0, p90 = 0, fmax = 0; int neurons_p50 = 0, neurons_max = 0, conns_p50 = 0, conns_max = 0, species = 0; };
 struct TestRow { int gen = 0; double best_fit = 0, probe_gen_best = 0, best_ever_fit = 0, probe_best_ever = 0; };
 
-// Grupos de condiciones con color y orden fijos (los mismos que render/render_mj.py)
-struct Group { std::string cond, label; float rgb[3]; };
-const std::vector<Group>& groups();
-int groupIndex(const std::string& cond);          // índice en groups(); desconocido -> último + 1 (gris)
-const Group& groupOf(const std::string& cond);
-const Group& groupAt(int idx);                   // por índice de groupIndex(); fuera de rango -> gris
+// Estilo de un brazo (condición): etiqueta legible, familia de método y color. El color sigue a la familia (8 tonos fijos,
+// validados para fondo oscuro) y la variante dentro de la familia cambia la claridad y el marcador: es función sólo del
+// nombre del brazo, nunca de qué otros brazos hay en pantalla.
+struct ArmStyle { std::string label, family; int fam = 0, variant = 0, order = 0; float rgb[3] = {0.55f, 0.57f, 0.6f}; bool reference = false; };
+ArmStyle armStyle(const std::string& cond);
+int armOrder(const std::string& cond);            // orden estable para listas y pistas (referencias primero)
 
 // Unidades del entorno: fitness / div = valor en `unit`
 struct Units { double div = 1.0; std::string unit; std::string name; };
@@ -33,6 +35,9 @@ struct Run {
     std::vector<TestRow> tests;                   // test.csv (curva reservada): puede faltar
     std::vector<std::string> op_names;            // ops.csv
     std::vector<std::vector<float>> op_probs;     // [índice de gen][op], alineado con gens
+    std::vector<std::vector<float>> op_applied, op_improved;   // hijos creados por el operador y cuántos mejoraron al padre
+    std::vector<PopRow> pop;                      // pop.csv (percentiles de la población; sólo en paquetes livianos)
+    std::filesystem::path assets;                 // <campaña>/_assets (calibración que usó la corrida), si existe
     std::vector<int> ckpt_gens;                   // generaciones con ckpt/gen_NNNNN.txt (+ checkpoint.txt)
     bool finished = false;                        // best_genome.txt existe
     double exam = 0; bool has_exam = false;       // generalization.txt: test_mean
@@ -60,7 +65,8 @@ struct Campaign {
     std::vector<int> gensOf(const std::vector<const Run*>& rs) const;
 };
 
-Campaign loadCampaign(const std::filesystem::path& dir);
+// `progress` (opcional) se va llenando con las corridas leídas, para mostrar avance desde otro hilo.
+Campaign loadCampaign(const std::filesystem::path& dir, std::atomic<int>* progress = nullptr);
 
 // Genomas de una corrida en una generación: GenBest = mejor de la población guardada (o best_genome.txt en la última
 // generación si no hay checkpoint), BestEver = mejor histórico del checkpoint, Population = los `top` mejores.

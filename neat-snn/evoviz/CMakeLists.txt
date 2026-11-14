@@ -1,7 +1,7 @@
 # evoviz: visor de la evolución (se añade desde neat-snn/CMakeLists.txt con -DNEAT_BUILD_EVOVIZ=ON).
 # Núcleo sin OpenGL (campaña, repetición, escena, video): se compila en cualquier máquina y tiene pruebas sin pantalla.
 # GUI (GLFW + ImGui + ImPlot): -DEVOVIZ_GUI=ON (por defecto); necesita libglfw3-dev y los clones de evoviz/external/ (setup_ubuntu.sh).
-add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp)
+add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp src/proc.cpp src/library.cpp)
 target_include_directories(evoviz_core PUBLIC src)
 target_link_libraries(evoviz_core PUBLIC neat)
 target_compile_definitions(evoviz_core PUBLIC EVOVIZ_ROOT="${CMAKE_SOURCE_DIR}")
@@ -10,6 +10,9 @@ add_executable(evoviz_readckpt tests/read_ckpt.cpp)
 target_link_libraries(evoviz_readckpt PRIVATE evoviz_core)
 add_executable(evoviz_replay tests/replay_test.cpp)
 target_link_libraries(evoviz_replay PRIVATE evoviz_core)
+# Biblioteca (catálogo, descargas por SSH) sin pantalla
+add_executable(evoviz_lib tests/library_test.cpp)
+target_link_libraries(evoviz_lib PRIVATE evoviz_core)
 # Diagnóstico en texto, sin pantalla (sirve en el cluster): por qué falla o funciona cada campeón
 add_executable(evoviz_diag src/diag_main.cpp)
 target_link_libraries(evoviz_diag PRIVATE evoviz_core)

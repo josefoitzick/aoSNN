@@ -71,6 +71,22 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 14:30 — APP `evoviz` 2.0: CENTRO DE MANDO CON BIBLIOTECA Y CONEXIÓN INTEGRADAS (pedido del autor: "que no tengamos que hacer
+comandos", "interfaz a nivel de grandes empresas de robótica", "información para entender cómo van las cosas y posibles fallos"; trabajo
+autónomo con "confío en ti"; README en `neat-snn/evoviz/`, capturas en `neat-snn/evoviz/docs/` y en https://claude.ai/artifact/VASzUpPrPeGHsneTGyCdug).** (1) **Datos**: `evoviz/tools/evoviz_pack.py`
+(Python estándar; `scan` = catálogo incremental de todas las carpetas de `runs_cluster/` con estados, exámenes, curvas, Optuna desde
+`study.db` y estado de la máquina; `pack` = paquete liviano por campaña con los 5 mejores genomas por punto de control, `pop.csv` y la
+calibración usada) + `catalog_rules.json` (**para que una campaña nueva salga con nombre y fase: agregar una regla ahí**). En mullo ya
+existe `neat-snn/evoviz_data/` (no versionado). (2) **Conexión**: la app sube el empaquetador y lo ejecuta por `ssh`, descarga con
+`rsync` (avance, cancelación, errores en castellano); biblioteca local en `~/.local/share/evoviz`; nunca guarda contraseñas.
+(3) **Pantallas**: Biblioteca, Estudio (puntaje por brazo con IC como `f1_metodos.py`, curvas, dispersión por semilla, lectura
+automática; variantes para Optuna y para grillas de una condición), Visor (rehecho: escena oscura con grilla, rótulos propios, línea de
+tiempo, pestañas Curvas / Operadores / Robot / Red / Diagnóstico / Exportar), Estado (carga, tmux o SLURM, en curso, detenidas) y
+Máquinas. Relee las máquinas cada 10 min y avisa cuando algo termina o se detiene. (4) **Probado** sin pantalla en mullo
+(`evoviz_shot`, `evoviz_lib`) y con un `ssh` simulado; **falta estrenar en el notebook**: `git pull`, `bash evoviz/setup_ubuntu.sh`,
+`./build/evoviz/evoviz`, Máquinas → nombre de red y usuario de mullo y xi → Probar conexión → Actualizar. Nada de esto tocó los binarios
+congelados ni lo que corre. Pendiente: lo que el autor vea mal al estrenarla (`docs/notes/evoviz-roadmap.md`).
+
 **2026-11-14 11:10 — xi: PALANCAS RONDA 1 CORRIENDO (arrays 1322843 `F1_palancas_r1a`, batch, semillas 201–207, 64 a la vez; 1322844
 `F1_palancas_r1b`, GPU, semillas 208–210, 24 a la vez; fin ~domingo 08:00).** xi sólo tiene 128 + 48 núcleos útiles: xicpu03 y xigpu02
 están en la reserva `hpc` hasta 2027-11-11, y no acepta `--partition=batch,GPU`. **Las corridas largas `F1_largas` se cancelaron**
@@ -83,7 +99,7 @@ memoria) × péndulo/Hopper/Walker × semillas 201–210, 300 gens, caso 1 = 570
 64–88 a la vez). Humo de los 19 brazos OK en mullo. Hallazgo que la motiva (ops.csv de la prueba de métodos): recpm y frrmab_c5 no
 adaptan (son 1/11), aucmab/faucmab apuestan todo a un operador por generación, y ningún AOS favorece a `perturb_w`: el crédito por
 "mejoró al padre" premia operadores seguros. **El crédito por valor extremo ya existía (`--extreme`, pm/ap/mw): brazos extra `mw_ext` y `pm_ext`
-(`TAG=r1c PART=batch MAXCONC=16 ARMS="mw_ext pm_ext" bash scripts_xi_f1_palancas.sh`, 60 corridas), por lanzar en xi tras el pull.** Tabla en xi: `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv`.
+(`TAG=r1c PART=batch MAXCONC=16 ARMS="mw_ext pm_ext" bash scripts_xi_f1_palancas.sh`, 60 corridas); **lanzado en xi 11:09, array 1322933**; meta total de la ronda 630 corridas).** Tabla en xi: `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv`.
 
 **2026-11-14 10:50 — PLAN DEL AUTOR PARA EL MARTES 17 (14:00): (1) cerrar los dos casos base (caso 1 = 1/11 listo; caso 2 = Optuna de
 tasas, corriendo); (2) prueba de métodos AOS sin Optuna EN LOS DOS CASOS; (3) después, explorar a mano palancas de los AOS que se vean
