@@ -80,6 +80,11 @@ mueve). **En el notebook el repositorio está en `~/Escritorio/aoSNN/aoSNN`** (n
 acento azul-violeta con degradado en la marca y las barras, Plus Jakarta Sans, rótulos sin mayúsculas, **Biblioteca como grilla de
 tarjetas con miniatura** (curvas reales del estudio, distintivo "En curso", avance) y barra lateral "Corriendo ahora"; un clic abre las
 carpetas del estudio debajo, doble clic va al resumen. Probado sin pantalla en mullo (`evoviz_shot`); falta verlo en el notebook.
+**17:00, segunda vuelta del aspecto (pedido: "azul y verde", "como la interfaz de la Crew Dragon", letra más grande, "que se noten las
+articulaciones que controla la SNN"):** fondo casi negro con paneles de línea fina, marca azul + verde (`ACCENT`, `MINT`), tipografía
+Barlow ~2 puntos más grande, cabecera de la Biblioteca con anillos de avance de lo que corre, y en la escena una rótula clara con eje
+verde en cada articulación con motor (casilla "articulaciones"). El autor no quiso usar skills de diseño por ahora; ofrecí maqueta web
+previa si pide otro cambio grande de aspecto.
 
 **2026-11-14 14:30 — APP `evoviz` 2.0: CENTRO DE MANDO CON BIBLIOTECA Y CONEXIÓN INTEGRADAS (pedido del autor: "que no tengamos que hacer
 comandos", "interfaz a nivel de grandes empresas de robótica", "información para entender cómo van las cosas y posibles fallos"; trabajo

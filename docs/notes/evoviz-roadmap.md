@@ -67,9 +67,12 @@ cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso 
 
 - `evoviz/` pasó a la raíz del repositorio (se compila desde `neat-snn/`; binarios en `neat-snn/build/evoviz/`).
 - Pedido del autor: azul con tintes de morado, parecido a twitch.tv, más amigable y menos "diseño de IA generativa". Hecho:
-  superficies planas sin bordes, acento azul-violeta, Plus Jakarta Sans, rótulos sin mayúsculas, Biblioteca como grilla de
+  superficies planas sin bordes, rótulos sin mayúsculas, Biblioteca como grilla de
   tarjetas con miniatura (curvas reales) y barra lateral "Corriendo ahora". Cámara que sigue al mejor robot y calidad de la
   escena ajustable (Baja / Media / Alta) por el retardo en el notebook (Iris Xe).
+- Segunda vuelta el mismo día: el autor pidió azul y verde, referencia Crew Dragon, letra más grande y articulaciones
+  visibles. Hecho: fondo casi negro con paneles de línea fina, Barlow, anillos de avance en la cabecera de la Biblioteca,
+  rótulas con eje verde en las articulaciones con motor. Idea pendiente: iluminar la rótula según la orden del motor.
 - Pendiente de su respuesta: si con calidad Media o Baja ya no hay retardo; qué más ve mal. En el panel izquierdo del Visor,
   "La cámara sigue a" y "Calidad de la escena" subieron (bajo Semillas); "Vista" queda al final y a 980 px hay que desplazar.
 

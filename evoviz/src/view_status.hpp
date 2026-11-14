@@ -3,7 +3,7 @@
 #include "view_study.hpp"
 
 static void gauge(const char* id, const std::string& label, const std::string& value, const std::string& sub, float frac, unsigned col, float w) {
-    ui::beginCard(id, ImVec2(w, ui::px(92)), ui::BG3, 12, ImGuiWindowFlags_NoScrollbar);
+    ui::beginCard(id, ImVec2(w, ui::px(108)), ui::BG3, 12, ImGuiWindowFlags_NoScrollbar);
     ui::caption(label); ui::text(ui::F.h2, ui::TEXT, value);
     if (frac >= 0) ui::progressBar(frac, w - ui::px(24), ui::px(4), col, ui::BG1);
     ui::text(ui::F.small, ui::TEXT3, ui::ellipsize(ui::F.small, sub, w - ui::px(24)));

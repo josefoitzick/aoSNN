@@ -1,8 +1,8 @@
 Tipografías de la interfaz de evoviz (todas de licencia libre; se versionan para que la app se vea igual en cualquier equipo):
 
-PlusJakartaSans-Regular / Medium /      Plus Jakarta Sans (texto de toda la interfaz), Tokotype, SIL Open Font License 1.1
-  SemiBold / Bold.ttf                   https://github.com/tokotype/PlusJakartaSans
-Inter-Regular / Medium / SemiBold.ttf   (signos que Plus Jakarta Sans no trae, y respaldo) Inter 4.1, Rasmus Andersson, SIL Open Font License 1.1 (Inter-LICENSE.txt)
+Barlow-Regular / Medium /               Barlow (texto de toda la interfaz), Jeremy Tribby, SIL Open Font License 1.1
+  SemiBold / Bold.ttf                   https://github.com/jpt/barlow
+Inter-Regular / Medium / SemiBold.ttf   (signos que Barlow no trae, y respaldo) Inter 4.1, Rasmus Andersson, SIL Open Font License 1.1 (Inter-LICENSE.txt)
                                         https://github.com/rsms/inter
 JetBrainsMono-Regular.ttf               JetBrains Mono, SIL Open Font License 1.1
                                         https://github.com/JetBrains/JetBrainsMono

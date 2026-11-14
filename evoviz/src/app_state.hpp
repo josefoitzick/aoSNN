@@ -174,7 +174,7 @@ struct App {
     std::vector<Trajectory> trajs; std::vector<const Trajectory*> order;
     std::shared_ptr<LoadJob> job; bool dirty = true;
     Scene scene; std::string scene_err;
-    double t = 0, hold = 1.0, max_seconds = 0; float speed = 1.f; bool playing = true, carousel = false, tint = true, labels = true;
+    double t = 0, hold = 1.0, max_seconds = 0; float speed = 1.f; bool playing = true, carousel = false, tint = true, labels = true, joints = true;
     float lane_override = 0;
     bool heldout = true; int ops_run = 0, robot = 0, ops_mode = 0;
     VideoWriter vw; bool recording = false; char out_path[256] = "evoviz.mp4"; int fps = 30; std::vector<unsigned char> pixels; bool want_png = false;

@@ -20,19 +20,19 @@ inline ImVec4 hex4(unsigned v, float a = 1.f) { return ImVec4(((v >> 16) & 255) 
 inline ImU32 rgbf(const float* c, float a = 1.f) { return IM_COL32(static_cast<int>(c[0] * 255), static_cast<int>(c[1] * 255), static_cast<int>(c[2] * 255), static_cast<int>(a * 255)); }
 inline ImVec4 rgb4(const float* c, float a = 1.f) { return ImVec4(c[0], c[1], c[2], a); }
 
-// Neutros casi puros con un punto de violeta (como las plataformas de video): superficies planas, de menor a mayor elevación,
-// que se distinguen por el relleno y no por bordes. Acento azul con tinte morado; VIOLET acompaña (marca, "en curso", realces).
-const unsigned BG0 = 0x0e0e11, BG1 = 0x18181c, BG2 = 0x1f1f25, BG3 = 0x2a2a32, BG4 = 0x383842;
-const unsigned LINE = 0x2b2b33, LINE2 = 0x45454f;
-const unsigned TEXT = 0xf1f1f5, TEXT2 = 0xb5b5c4, TEXT3 = 0x85859a, TEXT4 = 0x565664;
-const unsigned ACCENT = 0x5b76ff, ACCENT_HI = 0x93a2ff, ACCENT_LO = 0x262d63, ACCENT_DOWN = 0x4a62e0;
-const unsigned VIOLET = 0x9a6cff, VIOLET_HI = 0xc4a8ff, VIOLET_LO = 0x34265c;
+// Estilo de cabina (referencia: la interfaz de la Crew Dragon): fondo casi negro con un punto de azul, paneles delimitados
+// por una línea fina en vez de rellenos pesados, mucho aire. Dos colores de marca: azul (ACCENT) y verde (MINT).
+const unsigned BG0 = 0x05070b, BG1 = 0x0b0f16, BG2 = 0x10151e, BG3 = 0x18202c, BG4 = 0x232e3e;
+const unsigned LINE = 0x1b2635, LINE2 = 0x30405a;
+const unsigned TEXT = 0xf0f5fa, TEXT2 = 0xa9b7c9, TEXT3 = 0x70819a, TEXT4 = 0x46546a;
+const unsigned ACCENT = 0x2a8cff, ACCENT_HI = 0x7fbcff, ACCENT_LO = 0x0f2a4d, ACCENT_DOWN = 0x1c72dc;
+const unsigned MINT = 0x2fdc9b, MINT_HI = 0x9af2cf, MINT_LO = 0x0e3a2c;
 // Estado (fijos; siempre con icono y texto, nunca sólo color)
-const unsigned GOOD = 0x0ca30c, WARN = 0xfab219, SERIOUS = 0xec835a, CRIT = 0xd03b3b;
-const unsigned GOOD_BG = 0x14291c, WARN_BG = 0x352b12, CRIT_BG = 0x381a1c, INFO_BG = 0x232a58;
+const unsigned GOOD = 0x2fc46f, WARN = 0xfab219, SERIOUS = 0xec835a, CRIT = 0xd03b3b;
+const unsigned GOOD_BG = 0x0f2a1d, WARN_BG = 0x33290f, CRIT_BG = 0x361719, INFO_BG = 0x0f2a4d;
 
-// Rectángulo redondeado con degradado horizontal (azul -> violeta por defecto): la firma de color de la app
-inline void gradRect(ImDrawList* dl, ImVec2 a, ImVec2 b, float rounding, unsigned c0 = 0x5b76ff, unsigned c1 = 0x9a6cff, float alpha = 1.f, bool diagonal = false) {
+// Rectángulo redondeado con degradado horizontal (azul -> verde por defecto): la firma de color de la app
+inline void gradRect(ImDrawList* dl, ImVec2 a, ImVec2 b, float rounding, unsigned c0 = 0x2a8cff, unsigned c1 = 0x2fdc9b, float alpha = 1.f, bool diagonal = false) {
     const int v0 = dl->VtxBuffer.Size; dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, static_cast<int>(alpha * 255)), rounding); const int v1 = dl->VtxBuffer.Size;
     ImGui::ShadeVertsLinearColorGradientKeepAlpha(dl, v0, v1, a, diagonal ? b : ImVec2(b.x, a.y), hex(c0), hex(c1));
 }
@@ -82,14 +82,15 @@ inline void loadFonts(const std::string& dir, float scale) {
     auto exists = [](const std::string& f) { FILE* t = std::fopen(f.c_str(), "rb"); if (t) std::fclose(t); return t != nullptr; };
     const std::string inter = dir + "/Inter-Regular.ttf", mono = dir + "/JetBrainsMono-Regular.ttf", fa = dir + "/fa-solid-900.ttf";
     if (!exists(inter)) { ImFont* d = io.Fonts->AddFontDefault(); F = Fonts{d, d, d, d, d, d, d, d, d, d, d, d}; return; }
-    // Plus Jakarta Sans para todo el texto (redonda y amable); Inter cubre los signos que no trae (flechas, griegas) y es el
-    // respaldo si faltan sus archivos
-    const bool pj = exists(dir + "/PlusJakartaSans-Regular.ttf");
-    const std::string reg = pj ? dir + "/PlusJakartaSans-Regular.ttf" : inter, med = pj ? dir + "/PlusJakartaSans-Medium.ttf" : dir + "/Inter-Medium.ttf",
-                      semi = pj ? dir + "/PlusJakartaSans-SemiBold.ttf" : dir + "/Inter-SemiBold.ttf", bold = pj ? dir + "/PlusJakartaSans-Bold.ttf" : semi;
+    // Barlow para todo el texto (grotesca tipo DIN, como la de las cabinas); Inter cubre los signos que no trae (flechas,
+    // griegas) y es el respaldo si faltan sus archivos
+    const bool pj = exists(dir + "/Barlow-Regular.ttf");
+    const std::string reg = pj ? dir + "/Barlow-Regular.ttf" : inter, med = pj ? dir + "/Barlow-Medium.ttf" : dir + "/Inter-Medium.ttf",
+                      semi = pj ? dir + "/Barlow-SemiBold.ttf" : dir + "/Inter-SemiBold.ttf", bold = pj ? dir + "/Barlow-Bold.ttf" : semi;
+    const float k = pj ? 1.f : 0.9f;      // Inter es más ancha: si es el respaldo, un poco más chica
     auto add = [&](const std::string& file, float size, bool icons, float icon_size = 0.f) {
         ImFontConfig cfg; cfg.OversampleH = 2; cfg.OversampleV = 2; cfg.PixelSnapH = false;
-        ImFont* f = io.Fonts->AddFontFromFileTTF(file.c_str(), px(size), &cfg, textRanges());
+        ImFont* f = io.Fonts->AddFontFromFileTTF(file.c_str(), px(size * (file == mono ? 1.f : k)), &cfg, textRanges());
         if (pj && file != mono) { ImFontConfig fb; fb.MergeMode = true; fb.OversampleH = 2; fb.OversampleV = 2; io.Fonts->AddFontFromFileTTF(inter.c_str(), px(size), &fb, textRanges()); }
         if (icons) {
             ImFontConfig ic; ic.MergeMode = true; ic.PixelSnapH = true; ic.GlyphMinAdvanceX = px(icon_size > 0 ? icon_size : size) + 2; ic.GlyphOffset = ImVec2(0, px(0.5f));
@@ -97,9 +98,9 @@ inline void loadFonts(const std::string& dir, float scale) {
         }
         return f ? f : io.Fonts->AddFontDefault();
     };
-    F.body = add(reg, 15, true); F.bodyM = add(semi, 15, true); F.small = add(med, 13, true); F.smallM = add(semi, 13, true);
-    F.tiny = add(semi, 11.5f, true); F.h3 = add(bold, 16.5f, true); F.h2 = add(bold, 20, true); F.h1 = add(bold, 27, false); F.kpi = add(bold, 29, false);
-    F.mono = add(mono, 13.5f, false); F.monoS = add(mono, 12, false); F.iconL = add(reg, 34, true, 34);
+    F.body = add(reg, 17.5f, true); F.bodyM = add(semi, 17.5f, true); F.small = add(med, 15.5f, true); F.smallM = add(semi, 15.5f, true);
+    F.tiny = add(semi, 13.5f, true); F.h3 = add(semi, 19.5f, true); F.h2 = add(semi, 24, true); F.h1 = add(semi, 34, false); F.kpi = add(semi, 34, false);
+    F.mono = add(mono, 14.5f, false); F.monoS = add(mono, 13, false); F.iconL = add(reg, 34, true, 34);
     io.FontDefault = F.body;
 }
 
@@ -112,7 +113,7 @@ inline void applyStyle() {
     st.AntiAliasedLines = true; st.AntiAliasedFill = true; st.WindowMenuButtonPosition = ImGuiDir_None;
     ImVec4* c = st.Colors;
     c[ImGuiCol_Text] = hex4(TEXT); c[ImGuiCol_TextDisabled] = hex4(TEXT3); c[ImGuiCol_WindowBg] = hex4(BG1); c[ImGuiCol_ChildBg] = hex4(0, 0); c[ImGuiCol_PopupBg] = hex4(BG2);
-    c[ImGuiCol_Border] = hex4(LINE); c[ImGuiCol_BorderShadow] = hex4(0, 0); c[ImGuiCol_FrameBg] = hex4(BG3); c[ImGuiCol_FrameBgHovered] = hex4(BG4); c[ImGuiCol_FrameBgActive] = hex4(BG4);
+    c[ImGuiCol_Border] = hex4(LINE); c[ImGuiCol_BorderShadow] = hex4(0, 0); c[ImGuiCol_FrameBg] = hex4(BG2); c[ImGuiCol_FrameBgHovered] = hex4(BG4); c[ImGuiCol_FrameBgActive] = hex4(BG4);
     c[ImGuiCol_TitleBg] = hex4(BG1); c[ImGuiCol_TitleBgActive] = hex4(BG1); c[ImGuiCol_TitleBgCollapsed] = hex4(BG1); c[ImGuiCol_MenuBarBg] = hex4(BG1);
     c[ImGuiCol_ScrollbarBg] = hex4(0, 0); c[ImGuiCol_ScrollbarGrab] = hex4(BG4); c[ImGuiCol_ScrollbarGrabHovered] = hex4(LINE2); c[ImGuiCol_ScrollbarGrabActive] = hex4(TEXT3);
     c[ImGuiCol_CheckMark] = hex4(ACCENT_HI); c[ImGuiCol_SliderGrab] = hex4(ACCENT); c[ImGuiCol_SliderGrabActive] = hex4(ACCENT_HI);
@@ -172,19 +173,19 @@ enum BtnStyle { BtnSecondary = 0, BtnPrimary = 1, BtnGhost = 2, BtnDanger = 3 };
 
 // Botón con icono opcional. Devuelve true al hacer clic.
 inline bool button(const char* id, const std::string& label, int style = BtnSecondary, const char* icon = nullptr, float width = 0.f, bool enabled = true, float height = 0.f) {
-    ImFont* f = F.smallM; const float h = height > 0 ? height : px(32);
+    ImFont* f = F.smallM; const float h = height > 0 ? height : px(34);
     const std::string txt = icon ? std::string(icon) + (label.empty() ? "" : "  " + label) : label;
-    const ImVec2 ts = textSize(f, txt); const float w = width > 0 ? width : ts.x + px(label.empty() ? 16 : 24);
+    const ImVec2 ts = textSize(f, txt); const float w = std::max(width, ts.x + px(label.empty() ? 16 : 24));
     const ImVec2 p = ImGui::GetCursorScreenPos();
     ImGui::InvisibleButton(id, ImVec2(w, h));
     const bool hov = enabled && ImGui::IsItemHovered(), act = enabled && ImGui::IsItemActive(), clicked = enabled && ImGui::IsItemClicked();
     if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     ImDrawList* dl = ImGui::GetWindowDrawList();
     unsigned bg = BG3, fg = TEXT, border = LINE2; float bga = 1.f;
-    if (style == BtnPrimary) { bg = act ? ACCENT_DOWN : hov ? 0x6f87ff : ACCENT; fg = 0xffffff; border = bg; }
+    if (style == BtnPrimary) { bg = act ? ACCENT_DOWN : hov ? 0x4a9dff : ACCENT; fg = 0xffffff; border = bg; }
     else if (style == BtnGhost) { bg = hov ? BG3 : BG0; bga = hov ? 1.f : 0.f; border = 0; fg = hov ? TEXT : TEXT2; }
     else if (style == BtnDanger) { bg = hov ? 0x4a1f20 : BG3; fg = hov ? 0xffb3b0 : TEXT2; border = hov ? CRIT : 0; }
-    else { bg = act ? LINE2 : hov ? BG4 : BG3; border = 0; }
+    else { bg = act ? BG4 : hov ? BG3 : BG1; border = hov ? ACCENT : LINE2; }
     if (!enabled) { fg = TEXT4; if (style == BtnPrimary) { bg = BG3; border = 0; } }
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg, bga), px(8));
     if (border && style != BtnPrimary && style != BtnGhost) dl->AddRect(p, ImVec2(p.x + w, p.y + h), hex(border), px(8));
@@ -210,30 +211,44 @@ inline bool iconButton(const char* id, const char* icon, const std::string& tip 
 inline void chip(const std::string& txt, unsigned fg = TEXT2, unsigned bg = BG3, const char* icon = nullptr, unsigned icon_col = 0) {
     ImFont* f = F.tiny; const std::string ic = icon ? std::string(icon) : "";
     const ImVec2 ts = textSize(f, txt); const float iw = icon ? textSize(F.small, ic).x + px(5) : 0.f;
-    const float h = px(22), w = ts.x + iw + px(18);
+    const float h = px(24), w = ts.x + iw + px(18);
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), h * 0.5f);
     if (icon) drawText(dl, F.small, ImVec2(p.x + px(9), p.y + (h - textSize(F.small, ic).y) * 0.5f), hex(icon_col ? icon_col : fg), ic);
     drawText(dl, f, ImVec2(p.x + px(9) + iw, p.y + (h - ts.y) * 0.5f), hex(fg), txt);
     ImGui::Dummy(ImVec2(w, h));
 }
-inline void chipGood(const std::string& t) { chip(t, 0x9fe39f, GOOD_BG, ICON_FA_CIRCLE_CHECK, GOOD); }
+inline void chipGood(const std::string& t) { chip(t, 0xa6efc6, GOOD_BG, ICON_FA_CIRCLE_CHECK, GOOD); }
 inline void chipWarn(const std::string& t) { chip(t, 0xf6d98f, WARN_BG, ICON_FA_TRIANGLE_EXCLAMATION, WARN); }
 inline void chipCrit(const std::string& t) { chip(t, 0xf2a9a6, CRIT_BG, ICON_FA_CIRCLE_XMARK, CRIT); }
-inline void chipInfo(const std::string& t, const char* icon = nullptr) { chip(t, 0xc9d0ff, INFO_BG, icon, ACCENT_HI); }
-inline void chipLive(const std::string& t) { chip(t, 0xffffff, VIOLET, ICON_FA_CIRCLE, 0xffffff); }
+inline void chipInfo(const std::string& t, const char* icon = nullptr) { chip(t, 0xbcdcff, INFO_BG, icon, ACCENT_HI); }
+inline void chipLive(const std::string& t) { chip(t, 0xffffff, ACCENT, ICON_FA_CIRCLE, 0xffffff); }
 
 inline void progressBar(float frac, float w, float h, unsigned col = ACCENT, unsigned bg = BG4) {
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), h * 0.5f);
     frac = std::max(0.f, std::min(1.f, frac));
-    if (frac > 0) { const ImVec2 q(p.x + std::max(h, w * frac), p.y + h); if (col == ACCENT) gradRect(dl, p, q, h * 0.5f, ACCENT, VIOLET); else dl->AddRectFilled(p, q, hex(col), h * 0.5f); }
+    if (frac > 0) { const ImVec2 q(p.x + std::max(h, w * frac), p.y + h); if (col == ACCENT) gradRect(dl, p, q, h * 0.5f, ACCENT, MINT); else dl->AddRectFilled(p, q, hex(col), h * 0.5f); }
     ImGui::Dummy(ImVec2(w, h));
 }
 inline void drawProgress(ImDrawList* dl, ImVec2 p, float frac, float w, float h, unsigned col = ACCENT, unsigned bg = BG4) {
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), h * 0.5f);
     frac = std::max(0.f, std::min(1.f, frac));
-    if (frac > 0) { const ImVec2 q(p.x + std::max(h, w * frac), p.y + h); if (col == ACCENT) gradRect(dl, p, q, h * 0.5f, ACCENT, VIOLET); else dl->AddRectFilled(p, q, hex(col), h * 0.5f); }
+    if (frac > 0) { const ImVec2 q(p.x + std::max(h, w * frac), p.y + h); if (col == ACCENT) gradRect(dl, p, q, h * 0.5f, ACCENT, MINT); else dl->AddRectFilled(p, q, hex(col), h * 0.5f); }
+}
+
+// Anillo de avance (arco de azul a verde sobre un aro tenue), con el porcentaje al centro
+inline void drawRing(ImDrawList* dl, ImVec2 c, float r, float frac, float thick, const std::string& center = "", ImFont* f = nullptr, unsigned c0 = ACCENT, unsigned c1 = MINT) {
+    const float PI = 3.14159265f; frac = std::max(0.f, std::min(1.f, frac));
+    dl->PathArcTo(c, r, 0.f, 2 * PI, 64); dl->PathStroke(hex(LINE2), ImDrawFlags_Closed, thick * 0.55f);
+    const int seg = std::max(2, static_cast<int>(64 * frac));
+    for (int i = 0; i < seg && frac > 0; i++) {
+        const float t0 = static_cast<float>(i) / seg, t1 = static_cast<float>(i + 1) / seg, a0 = -PI / 2 + 2 * PI * frac * t0, a1 = -PI / 2 + 2 * PI * frac * t1 + 0.02f;
+        auto mixc = [&](int sh) { const float x = static_cast<float>((c0 >> sh) & 255), y = static_cast<float>((c1 >> sh) & 255); return static_cast<unsigned>(x + (y - x) * t0 * frac + 0.5f) << sh; };
+        dl->PathArcTo(c, r, a0, a1, 4); dl->PathStroke(hex(mixc(16) | mixc(8) | mixc(0)), 0, thick);
+    }
+    if (frac > 0) { const float a = -PI / 2 + 2 * PI * frac; dl->AddCircleFilled(ImVec2(c.x + r * std::cos(a), c.y + r * std::sin(a)), thick * 0.5f, hex(frac >= 1.f ? c1 : 0xffffff), 12); }
+    if (!center.empty() && f) drawTextCentered(dl, f, c, hex(TEXT), center);
 }
 
 // Indicador de actividad (arco que gira)
@@ -244,11 +259,12 @@ inline void drawSpinner(ImDrawList* dl, ImVec2 c, float r, unsigned col = ACCENT
 
 // Control segmentado (opciones excluyentes en una fila)
 inline bool segmented(const char* id, const char* const* items, int n, int* cur, float width = 0.f) {
-    ImFont* f = F.smallM; const float h = px(30); float total = 0; std::vector<float> ws(n);
+    ImFont* f = F.smallM; const float h = px(32); float total = 0; std::vector<float> ws(n);
     for (int i = 0; i < n; i++) { ws[i] = textSize(f, items[i]).x + px(22); total += ws[i]; }
+    if (width > 0 && total > width) f = F.small;
     if (width > 0) { for (int i = 0; i < n; i++) ws[i] *= width / total; total = width; }
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p, ImVec2(p.x + total, p.y + h), hex(BG3), h * 0.5f);
+    dl->AddRectFilled(p, ImVec2(p.x + total, p.y + h), hex(BG1), h * 0.5f); dl->AddRect(p, ImVec2(p.x + total, p.y + h), hex(LINE2), h * 0.5f);
     bool changed = false; float x = p.x;
     ImGui::PushID(id);
     for (int i = 0; i < n; i++) {
@@ -269,7 +285,7 @@ inline bool segmented(const char* id, const char* const* items, int n, int* cur,
 
 // Tarjeta: superficie elevada con borde. Entre beginCard y endCard va contenido normal de ImGui.
 inline bool beginCard(const char* id, ImVec2 size, unsigned bg = BG2, float pad = 16.f, ImGuiWindowFlags flags = 0) {
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, hex(bg)); ImGui::PushStyleColor(ImGuiCol_Border, hex(0, 0));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, hex(bg == BG2 ? BG1 : bg)); ImGui::PushStyleColor(ImGuiCol_Border, hex(LINE));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(px(pad), px(pad - 2)));
     const bool open = ImGui::BeginChild(id, size, true, ImGuiWindowFlags_AlwaysUseWindowPadding | flags);
     return open;

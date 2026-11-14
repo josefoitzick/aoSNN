@@ -48,7 +48,7 @@ static std::string restyleXml(std::string xml) {
     }
     const std::string assets =
         "<asset>"
-        "<texture name=\"evz_sky\" type=\"skybox\" builtin=\"gradient\" rgb1=\"0.30 0.36 0.46\" rgb2=\"0.10 0.12 0.15\" width=\"256\" height=\"1536\"/>"
+        "<texture name=\"evz_sky\" type=\"skybox\" builtin=\"gradient\" rgb1=\"0.07 0.13 0.22\" rgb2=\"0.012 0.016 0.026\" width=\"256\" height=\"1536\"/>"
         "<texture name=\"evz_grid\" type=\"2d\" builtin=\"flat\" rgb1=\"0.12 0.13 0.16\" width=\"512\" height=\"512\"/>"
         "<material name=\"evz_floor\" texture=\"evz_grid\" texrepeat=\"1 1\" reflectance=\"0.10\" specular=\"0.15\" shininess=\"0.2\"/>"
         "</asset>";
@@ -63,11 +63,11 @@ static void paintGrid(mjModel* m, int tex) {
     const int cell = w / 2;                                   // la textura cubre 2 m x 2 m: celdas de 1 m
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
         const bool odd = ((x / cell) + (y / cell)) % 2;
-        float c[3] = {odd ? 0.165f : 0.190f, odd ? 0.185f : 0.212f, odd ? 0.225f : 0.255f};
+        float c[3] = {odd ? 0.060f : 0.072f, odd ? 0.078f : 0.092f, odd ? 0.110f : 0.128f};
         const int dx = std::min(x % cell, cell - x % cell), dy = std::min(y % cell, cell - y % cell);
         const float d = static_cast<float>(std::min(dx, dy));
         const float t = d < 1.f ? 1.f : d < 3.f ? (3.f - d) / 2.f : 0.f;      // línea de ~1.5 cm con borde suave
-        const float line[3] = {0.36f, 0.41f, 0.50f};
+        const float line[3] = {0.16f, 0.40f, 0.72f};
         for (int k = 0; k < 3 && k < nc; k++) px[(static_cast<size_t>(y) * w + x) * nc + k] = static_cast<mjtByte>(255.f * (c[k] * (1 - t) + line[k] * t));
     }
 }
@@ -92,7 +92,7 @@ bool Scene::load(const std::string& root, const std::string& model, int n_robots
         if (!m) { err = std::string("mj_loadXML: ") + e; return false; }
         xml = model;
         for (int i = 0; i < 3; i++) { m->vis.headlight.ambient[i] = 0.48f; m->vis.headlight.diffuse[i] = 0.58f; m->vis.headlight.specular[i] = 0.10f; }
-        const float haze[4] = {0.17f, 0.20f, 0.26f, 1.f};
+        const float haze[4] = {0.030f, 0.045f, 0.075f, 1.f};
         for (int i = 0; i < 4; i++) m->vis.rgba.haze[i] = haze[i];
         m->vis.quality.shadowsize = quality >= 2 ? 4096 : 2048;
         const int grid = mj_name2id(m, mjOBJ_TEXTURE, "evz_grid"), floor_mat = mj_name2id(m, mjOBJ_MATERIAL, "evz_floor");
@@ -109,7 +109,7 @@ bool Scene::load(const std::string& root, const std::string& model, int n_robots
                 }
                 if (model == "inverted_double_pendulum.xml" || model == "inverted_pendulum.xml") m->geom_pos[3 * g + 2] = -0.13;   // el piso de la librería queda 3 m abajo
             } else if (m->geom_bodyid[g] == 0) {
-                m->geom_matid[g] = -1; rgba[0] = 0.30f; rgba[1] = 0.33f; rgba[2] = 0.38f; rgba[3] = 1.f;      // riel y otros fijos
+                m->geom_matid[g] = -1; rgba[0] = 0.22f; rgba[1] = 0.27f; rgba[2] = 0.34f; rgba[3] = 1.f;      // riel y otros fijos
             } else {
                 m->geom_matid[g] = -1; rgba[0] = 0.80f; rgba[1] = 0.82f; rgba[2] = 0.86f; rgba[3] = 1.f;      // cuerpo del robot: liso, lo tiñe el brazo
             }
@@ -233,9 +233,40 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
         }
     }
 
-    // Decoración: marcas de distancia, estelas y marcador del robot elegido (geoms sueltos, categoría decorativa)
     const mjtNum eye[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
     auto add = [&]() -> mjvGeom* { return scn.ngeom < scn.maxgeom ? &scn.geoms[scn.ngeom++] : nullptr; };
+    // Articulaciones: una rótula clara con su eje en cada articulación que mueve la red (las que tienen motor); las pasivas
+    // (los ejes del péndulo) van más chicas y grises. Así se ve dónde actúa la SNN.
+    if (view.joints) {
+        std::vector<char> driven(m->njnt, 0);
+        for (int a = 0; a < m->nu; a++) if (m->actuator_trntype[a] == mjTRN_JOINT && m->actuator_trnid[2 * a] >= 0) driven[m->actuator_trnid[2 * a]] = 1;
+        for (size_t i = 0; i < n; i++) {
+            const float alpha = trs[i]->has_tint ? trs[i]->tint[3] : ended[i] ? 0.5f : 1.f;
+            for (int j = 0; j < m->njnt; j++) {
+                if (m->jnt_type[j] != mjJNT_HINGE) continue;
+                const int body = m->jnt_bodyid[j];
+                if (!driven[j] && m->body_parentid[body] == 0) continue;          // ejes del cuerpo raíz: no son articulaciones del robot
+                double r = 0.04;                                                  // grosor del eslabón que cuelga de la articulación
+                for (int g = 0; g < m->ngeom; g++) if (m->geom_bodyid[g] == body && (m->geom_type[g] == mjGEOM_CAPSULE || m->geom_type[g] == mjGEOM_CYLINDER || m->geom_type[g] == mjGEOM_SPHERE)) { r = m->geom_size[3 * g]; break; }
+                const mjtNum* an = datas[i]->xanchor + 3 * j; const mjtNum* ax = datas[i]->xaxis + 3 * j;
+                const mjtNum pos[3] = {an[0], an[1] + lanes_y[i], an[2]};
+                const float core[4] = {driven[j] ? 0.96f : 0.50f, driven[j] ? 0.98f : 0.54f, driven[j] ? 1.00f : 0.60f, alpha};
+                const float pin[4] = {driven[j] ? 0.18f : 0.20f, driven[j] ? 0.86f : 0.24f, driven[j] ? 0.61f : 0.30f, alpha};      // verde de la interfaz
+                if (mjvGeom* gm = add()) {
+                    const mjtNum size[3] = {r * (driven[j] ? 1.22 : 1.1), 0, 0};
+                    mjv_initGeom(gm, mjGEOM_SPHERE, size, pos, eye, core); gm->category = mjCAT_DECOR; gm->emission = driven[j] ? 0.35f : 0.f; gm->specular = 0.5f; gm->shininess = 0.8f;
+                }
+                if (driven[j]) if (mjvGeom* gm = add()) {
+                    const double L = r * 1.7;
+                    const mjtNum from[3] = {pos[0] - ax[0] * L, pos[1] - ax[1] * L, pos[2] - ax[2] * L}, to[3] = {pos[0] + ax[0] * L, pos[1] + ax[1] * L, pos[2] + ax[2] * L};
+                    mjv_initGeom(gm, mjGEOM_CYLINDER, nullptr, nullptr, nullptr, pin); mjv_connector(gm, mjGEOM_CYLINDER, r * 0.6, from, to);
+                    gm->category = mjCAT_DECOR; gm->emission = 0.45f;
+                }
+            }
+        }
+    }
+
+    // Decoración: marcas de distancia, estelas y marcador del robot elegido (geoms sueltos, categoría decorativa)
     mark_x.clear(); mark_y = ymin - 0.6;
     const bool loco = locomotion(xml);
     if (view.marks && loco) {
@@ -279,7 +310,7 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
     if (sel_ok && n > 1) {
         // robot elegido: aro en el piso (azul de la interfaz), visible también desde arriba
         const mjtNum r = view.top ? 0.55 : 0.38;
-        const float ring[4] = {0.96f, 0.97f, 0.99f, 0.9f}, hole[4] = {0.17f, 0.19f, 0.23f, 1.f};
+        const float ring[4] = {0.96f, 0.97f, 0.99f, 0.9f}, hole[4] = {0.07f, 0.09f, 0.125f, 1.f};
         if (mjvGeom* gm = add()) {
             const mjtNum size[3] = {r, 0.002, 0}, pos[3] = {anchor_x[view.selected], anchor_y[view.selected], 0.004};
             mjv_initGeom(gm, mjGEOM_CYLINDER, size, pos, eye, ring); gm->category = mjCAT_DECOR;

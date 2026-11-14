@@ -13,7 +13,7 @@ struct CardScope {
     }
     float inner() const { return w - 2 * pad; }
     float x0() const { return p0.x + pad; }
-    void end(unsigned bg = ui::BG2, unsigned border = 0, float gap = 12.f) {
+    void end(unsigned bg = ui::BG1, unsigned border = ui::LINE, float gap = 12.f) {
         ImGui::EndGroup(); const float y1 = ImGui::GetItemRectMax().y + pad;
         dl->ChannelsSetCurrent(0);
         dl->AddRectFilled(p0, ImVec2(p0.x + w, y1), ui::hex(bg), ui::px(12)); if (border) dl->AddRect(p0, ImVec2(p0.x + w, y1), ui::hex(border), ui::px(12), 0, 1.5f);
@@ -62,8 +62,8 @@ static void stateChip(int done, int expected, int running, int stalled) {
 }
 
 // Etiqueta pequeña dibujada en una posición dada; devuelve su ancho
-static float drawPill(ImDrawList* dl, ImVec2 p, const std::string& txt, unsigned fg = 0xd9c9ff, unsigned bg = ui::VIOLET_LO) {
-    const ImVec2 ts = ui::textSize(ui::F.tiny, txt); const float w = ts.x + ui::px(14), h = ui::px(18);
+static float drawPill(ImDrawList* dl, ImVec2 p, const std::string& txt, unsigned fg = ui::MINT_HI, unsigned bg = ui::MINT_LO) {
+    const ImVec2 ts = ui::textSize(ui::F.tiny, txt); const float w = ts.x + ui::px(14), h = ui::px(20);
     dl->AddRectFilled(ImVec2(p.x, p.y - h * 0.5f), ImVec2(p.x + w, p.y + h * 0.5f), ui::hex(bg), h * 0.5f);
     ui::drawText(dl, ui::F.tiny, ImVec2(p.x + ui::px(7), p.y - ts.y * 0.5f), ui::hex(fg), txt);
     return w;
@@ -195,7 +195,7 @@ static void studyCard(App& a, const Catalog& c, const StudyInfo& s, const StudyT
         ImGui::SetCursorScreenPos(ImVec2(x0, ImGui::GetCursorScreenPos().y + ui::px(4)));
         if (ui::button("more", open ? "Mostrar menos" : ui::fmt("Ver las %zu carpetas", n), ui::BtnGhost, open ? ICON_FA_CHEVRON_DOWN : ICON_FA_CHEVRON_RIGHT)) { if (open) a.expanded.erase(key); else a.expanded.insert(key); }
     }
-    card.end(detail ? ui::BG1 : ui::BG2, detail ? ui::ACCENT : 0);
+    card.end(ui::BG1, detail ? ui::ACCENT : ui::LINE);
     ImGui::PopID();
 }
 
@@ -206,11 +206,11 @@ static unsigned mixCol(unsigned a, unsigned b, float t) {
     return ch(16) | ch(8) | ch(0);
 }
 // Color e icono de un estudio según su fase (identidad de la tarjeta; no es un color de estado)
-static unsigned phaseTint(const StudyInfo& s) { return s.phase.rfind("Fase 1", 0) == 0 ? ui::ACCENT : s.phase.rfind("Fase 0", 0) == 0 ? ui::VIOLET : 0x7a7a92; }
+static unsigned phaseTint(const StudyInfo& s) { return s.phase.rfind("Fase 1", 0) == 0 ? ui::ACCENT : s.phase.rfind("Fase 0", 0) == 0 ? ui::MINT : 0x6f8098; }
 static const char* studyIcon(const StudyInfo& s) { return s.kind == "optuna" ? ICON_FA_FLASK : s.phase.rfind("Fase 1", 0) == 0 ? ICON_FA_DNA : s.phase.rfind("Fase 0", 0) == 0 ? ICON_FA_BRAIN : ICON_FA_DATABASE; }
 
 // Etiqueta redondeada en una posición dada (esquina superior izquierda); devuelve su ancho
-static float tagPill(ImDrawList* dl, ImVec2 p, const std::string& txt, unsigned fg = ui::TEXT2, unsigned bg = ui::BG3, float bga = 1.f, float h_ = 20.f) {
+static float tagPill(ImDrawList* dl, ImVec2 p, const std::string& txt, unsigned fg = ui::TEXT2, unsigned bg = ui::BG3, float bga = 1.f, float h_ = 22.f) {
     const ImVec2 ts = ui::textSize(ui::F.tiny, txt); const float h = ui::px(h_), w = ts.x + ui::px(16);
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ui::hex(bg, bga), h * 0.5f);
     ui::drawText(dl, ui::F.tiny, ImVec2(p.x + ui::px(8), p.y + (h - ts.y) * 0.5f), ui::hex(fg), txt);
@@ -220,9 +220,10 @@ static float tagPill(ImDrawList* dl, ImVec2 p, const std::string& txt, unsigned 
 // Miniatura: las curvas de aprendizaje reales del estudio (una línea por brazo) o, en Optuna, las pruebas y el mejor valor
 static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, const StudyInfo& s, const StudyTotals& t, unsigned tint) {
     const float r = ui::px(10);
-    dl->AddRectFilled(p, ImVec2(p.x + sz.x, p.y + sz.y), ui::hex(mixCol(ui::BG2, tint, 0.20f)), r);
-    for (int k = 1; k < 4; k++) dl->AddLine(ImVec2(p.x + ui::px(12), p.y + sz.y * k / 4), ImVec2(p.x + sz.x - ui::px(12), p.y + sz.y * k / 4), ui::hex(0xffffff, 0.045f));
-    const float x0 = p.x + ui::px(16), x1 = p.x + sz.x - ui::px(16), y0 = p.y + ui::px(38), y1 = p.y + sz.y - ui::px(40);
+    ui::gradRect(dl, p, ImVec2(p.x + sz.x, p.y + sz.y), r, mixCol(ui::BG1, tint, 0.05f), mixCol(ui::BG1, tint, 0.30f), 1.f, true);
+    dl->AddRect(p, ImVec2(p.x + sz.x, p.y + sz.y), ui::hex(mixCol(ui::LINE, tint, 0.35f)), r);
+    for (int k = 1; k < 4; k++) dl->AddLine(ImVec2(p.x + ui::px(12), p.y + sz.y * k / 4), ImVec2(p.x + sz.x - ui::px(12), p.y + sz.y * k / 4), ui::hex(0xffffff, 0.04f));
+    const float x0 = p.x + ui::px(16), x1 = p.x + sz.x - ui::px(16), y0 = p.y + ui::px(42), y1 = p.y + sz.y - ui::px(44);
     std::string what; bool drawn = false;
     // carpeta con más brazos con curva
     const FolderInfo* best = nullptr; const std::map<std::string, Cell>* cells = nullptr; size_t nbest = 0;
@@ -241,7 +242,7 @@ static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, co
                 const Cell& ce = cells->at(*o.second); const ArmStyle st = armStyle(*o.second); std::vector<ImVec2> pts;
                 for (size_t k = 0; k < ce.curve_g.size(); k++) if (std::isfinite(ce.curve_mean[k]))
                     pts.push_back(ImVec2(x0 + (x1 - x0) * static_cast<float>(ce.curve_g[k] / gmax), y1 - (y1 - y0) * static_cast<float>((ce.curve_mean[k] - lo) / (hi - lo))));
-                if (pts.size() >= 2) { dl->AddPolyline(pts.data(), static_cast<int>(pts.size()), ui::rgbf(st.rgb, order.size() > 6 ? 0.85f : 1.f), 0, ui::px(st.reference ? 2.4f : 1.8f)); dl->AddCircleFilled(pts.back(), ui::px(st.reference ? 3.2f : 2.6f), ui::rgbf(st.rgb)); }
+                if (pts.size() >= 2) { dl->AddPolyline(pts.data(), static_cast<int>(pts.size()), ui::rgbf(st.rgb, 0.13f), 0, ui::px(6)); dl->AddPolyline(pts.data(), static_cast<int>(pts.size()), ui::rgbf(st.rgb, order.size() > 6 ? 0.85f : 1.f), 0, ui::px(st.reference ? 2.4f : 1.8f)); dl->AddCircleFilled(pts.back(), ui::px(st.reference ? 3.2f : 2.6f), ui::rgbf(st.rgb)); }
             }
             drawn = true; if (s.folders.size() > 1) what = joinRobots(best->robots);
         }
@@ -257,7 +258,7 @@ static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, co
             run = std::max(run, tr.value); const float yb = y1 - (y1 - y0) * static_cast<float>((run - lo) / (hi - lo));
             if (!line.empty()) line.push_back(ImVec2(x, line.back().y)); line.push_back(ImVec2(x, yb));
         }
-        if (line.size() >= 2) dl->AddPolyline(line.data(), static_cast<int>(line.size()), ui::hex(ui::VIOLET_HI), 0, ui::px(2.2f));
+        if (line.size() >= 2) dl->AddPolyline(line.data(), static_cast<int>(line.size()), ui::hex(ui::MINT_HI), 0, ui::px(2.2f));
         std::string robot = o.name.substr(o.name.rfind('_') == std::string::npos ? 0 : o.name.rfind('_') + 1);
         drawn = true; if (s.optuna.size() > 1) what = robotName(robot);
         break;
@@ -267,24 +268,24 @@ static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, co
     const ImVec2 b(p.x + ui::px(10), p.y + ui::px(10));
     if (t.running > 0) {
         const float pulse = 0.55f + 0.45f * std::sin(static_cast<float>(ImGui::GetTime()) * 3.2f);
-        const ImVec2 ts = ui::textSize(ui::F.tiny, "En curso"); const float h = ui::px(22), w = ts.x + ui::px(30);
-        dl->AddRectFilled(b, ImVec2(b.x + w, b.y + h), ui::hex(ui::VIOLET), ui::px(6));
+        const ImVec2 ts = ui::textSize(ui::F.tiny, "En curso"); const float h = ui::px(24), w = ts.x + ui::px(30);
+        dl->AddRectFilled(b, ImVec2(b.x + w, b.y + h), ui::hex(ui::ACCENT), h * 0.5f);
         dl->AddCircleFilled(ImVec2(b.x + ui::px(12), b.y + h * 0.5f), ui::px(3.5f), ui::hex(0xffffff, pulse));
         ui::drawText(dl, ui::F.tiny, ImVec2(b.x + ui::px(21), b.y + (h - ts.y) * 0.5f), ui::hex(0xffffff), "En curso");
-    } else if (t.expected > 0 && t.done >= t.expected) tagPill(dl, b, ICON_FA_CHECK "  Completa", 0xb9efb9, 0x000000, 0.55f, 22);
-    else if (t.stalled > 0 || (t.expected > 0 && t.done < t.expected)) tagPill(dl, b, ICON_FA_TRIANGLE_EXCLAMATION "  Incompleta", 0xf6d98f, 0x000000, 0.55f, 22);
+    } else if (t.expected > 0 && t.done >= t.expected) tagPill(dl, b, ICON_FA_CHECK "  Completa", ui::MINT_HI, 0x000000, 0.6f, 24);
+    else if (t.stalled > 0 || (t.expected > 0 && t.done < t.expected)) tagPill(dl, b, ICON_FA_TRIANGLE_EXCLAMATION "  Incompleta", 0xf6d98f, 0x000000, 0.6f, 24);
     // cuánto hay (abajo a la izquierda) y de qué robot son las curvas (abajo a la derecha)
-    const bool opt = s.kind == "optuna"; const float yb = p.y + sz.y - ui::px(30);
+    const bool opt = s.kind == "optuna"; const float yb = p.y + sz.y - ui::px(33);
     tagPill(dl, ImVec2(p.x + ui::px(10), yb), t.expected > 0 ? ui::fmt("%d / %d %s", t.done, t.expected, opt ? "pruebas" : "corridas") : ui::fmt("%d corridas", t.done), ui::TEXT, 0x000000, 0.55f);
     if (!what.empty()) { const float w = ui::textSize(ui::F.tiny, what).x + ui::px(16); tagPill(dl, ImVec2(p.x + sz.x - ui::px(10) - w, yb), what, ui::TEXT2, 0x000000, 0.55f); }
     if (t.running > 0 && t.expected > 0) {      // avance, como la barra de un video a medio ver
         const float fr = std::min(1.f, static_cast<float>(t.done) / t.expected), y = p.y + sz.y - ui::px(4);
         dl->AddRectFilled(ImVec2(p.x + r, y), ImVec2(p.x + sz.x - r, y + ui::px(4)), ui::hex(0x000000, 0.45f));
-        dl->AddRectFilled(ImVec2(p.x + r, y), ImVec2(p.x + r + (sz.x - 2 * r) * fr, y + ui::px(4)), ui::hex(ui::VIOLET_HI));
+        ui::gradRect(dl, ImVec2(p.x + r, y), ImVec2(p.x + r + std::max(ui::px(4), (sz.x - 2 * r) * fr), y + ui::px(4)), ui::px(2));
     }
 }
 
-static const float GRID_INFO_H = 82.f;
+static const float GRID_INFO_H = 96.f;
 // Tarjeta de un estudio en la grilla: miniatura + título + etiquetas. Clic = abrir su detalle debajo; doble clic = resumen.
 static void gridCard(App& a, const Catalog& c, const StudyInfo& s, const StudyTotals& t, float w) {
     const std::string key = c.machine + "/" + s.id;
@@ -300,16 +301,16 @@ static void gridCard(App& a, const Catalog& c, const StudyInfo& s, const StudyTo
     if (lift > 0) dl->AddRectFilled(ImVec2(p.x, p.y + ui::px(6)), ImVec2(p.x + tz.x, p.y + ui::px(6) + tz.y), ui::hex(sel ? ui::ACCENT : tint), ui::px(10));
     studyThumb(dl, tp, tz, c, s, t, tint);
     // identidad: círculo con icono, título y dónde está
-    const float y = p.y + th + ui::px(10), ar = ui::px(18), tx = p.x + 2 * ar + ui::px(10), tw = w - 2 * ar - ui::px(14);
-    dl->AddCircleFilled(ImVec2(p.x + ar, y + ar), ar, ui::hex(mixCol(ui::BG3, tint, 0.55f)), 32);
-    ui::drawTextCentered(dl, ui::F.small, ImVec2(p.x + ar, y + ar), ui::hex(0xffffff), studyIcon(s));
-    ui::drawText(dl, ui::F.bodyM, ImVec2(tx, y - ui::px(2)), ui::hex(hov || sel ? ui::ACCENT_HI : ui::TEXT), ui::ellipsize(ui::F.bodyM, s.title, tw));
+    const float y = p.y + th + ui::px(12), ar = ui::px(20), tx = p.x + 2 * ar + ui::px(10), tw = w - 2 * ar - ui::px(14);
+    dl->AddCircleFilled(ImVec2(p.x + ar, y + ar), ar, ui::hex(mixCol(ui::BG1, tint, 0.22f)), 32); dl->AddCircle(ImVec2(p.x + ar, y + ar), ar, ui::hex(tint, 0.8f), 32, ui::px(1.4f));
+    ui::drawTextCentered(dl, ui::F.small, ImVec2(p.x + ar, y + ar), ui::hex(mixCol(tint, 0xffffff, 0.45f)), studyIcon(s));
+    ui::drawText(dl, ui::F.bodyM, ImVec2(tx, y - ui::px(3)), ui::hex(hov || sel ? ui::ACCENT_HI : ui::TEXT), ui::ellipsize(ui::F.bodyM, s.title, tw));
     std::string sub = c.machine; if (t.last > 0) sub += "  ·  " + humanAgo(nowUnix() - t.last);
-    ui::drawText(dl, ui::F.small, ImVec2(tx, y + ui::px(18)), ui::hex(ui::TEXT2), ui::ellipsize(ui::F.small, sub, tw));
+    ui::drawText(dl, ui::F.small, ImVec2(tx, y + ui::px(21)), ui::hex(ui::TEXT2), ui::ellipsize(ui::F.small, sub, tw));
     // etiquetas
-    float x = tx; const float ty = y + ui::px(42), xmax = p.x + w;
+    float x = tx; const float ty = y + ui::px(48), xmax = p.x + w;
     auto tag = [&](const std::string& txt, unsigned fg = ui::TEXT2, unsigned bg = ui::BG3) { const float tw_ = ui::textSize(ui::F.tiny, txt).x + ui::px(16); if (x + tw_ > xmax) return; x += tagPill(dl, ImVec2(x, ty), txt, fg, bg) + ui::px(5); };
-    if (t.local > 0) tag(t.local >= t.folders ? ICON_FA_CHECK "  En este equipo" : ui::fmt("%d de %d en este equipo", t.local, t.folders), 0xb9efb9, ui::GOOD_BG);
+    if (t.local > 0) tag(t.local >= t.folders ? ICON_FA_CHECK "  En este equipo" : ui::fmt("%d de %d en este equipo", t.local, t.folders), ui::MINT_HI, ui::MINT_LO);
     for (auto& r : t.robots) tag(robotName(r));
     if (t.conds.size() > 1) tag(ui::fmt("%zu brazos", t.conds.size()));
     if (s.kind == "optuna") tag("Optuna");
@@ -319,8 +320,8 @@ static void gridCard(App& a, const Catalog& c, const StudyInfo& s, const StudyTo
     ImGui::PopID();
 }
 
-// Fila de algo que está corriendo ahora, en la barra lateral (como un canal en directo)
-static void liveRow(App& a, const std::string& machine, const std::string& study_id, const std::string& title, const std::string& sub, float frac, const std::string& line, int stalled, unsigned tint) {
+// Fila de algo que está corriendo ahora (lista compacta)
+[[maybe_unused]] static void liveRow(App& a, const std::string& machine, const std::string& study_id, const std::string& title, const std::string& sub, float frac, const std::string& line, int stalled, unsigned tint) {
     ImGui::PushID((machine + title).c_str());
     const ImVec2 p = ImGui::GetCursorScreenPos(); const float w = ImGui::GetContentRegionAvail().x, h = ui::px(46); ImDrawList* dl = ImGui::GetWindowDrawList();
     ImGui::InvisibleButton("live", ImVec2(w, h));
@@ -334,19 +335,20 @@ static void liveRow(App& a, const std::string& machine, const std::string& study
     ui::drawText(dl, ui::F.smallM, ImVec2(tx, cy - ui::px(16)), ui::hex(ui::TEXT), ui::ellipsize(ui::F.smallM, title, tw));
     ui::drawText(dl, ui::F.small, ImVec2(tx, cy + ui::px(1)), ui::hex(stalled ? ui::WARN : ui::TEXT3), ui::ellipsize(ui::F.small, sub, tw + pw + ui::px(16)));
     const float pulse = 0.55f + 0.45f * std::sin(static_cast<float>(ImGui::GetTime()) * 3.2f);
-    dl->AddCircleFilled(ImVec2(p.x + w - pw - ui::px(10), cy - ui::px(8)), ui::px(3.5f), ui::hex(ui::VIOLET, pulse));
+    dl->AddCircleFilled(ImVec2(p.x + w - pw - ui::px(10), cy - ui::px(8)), ui::px(3.5f), ui::hex(ui::MINT, pulse));
     ui::drawTextRight(dl, ui::F.small, ImVec2(p.x + w, cy - ui::px(16)), ui::hex(ui::TEXT2), pc);
     ui::tooltip(title + "\n" + line + (stalled ? ui::fmt("\n%d corridas detenidas", stalled) : std::string()) + "\n" + machine);
     ImGui::PopID();
 }
 
 static void viewHome(App& a, ImVec2 pos, ImVec2 size) {
-    const float side = ui::px(264);
+    const float side = ui::px(250);
     // lo que corre ahora, en todas las máquinas
     struct Act { std::string machine, study, title, sub, line; float frac; int stalled; unsigned tint; };
-    std::vector<Act> acts; int n_studies = 0;
+    std::vector<Act> acts; int n_studies = 0; long n_done = 0;
     for (auto& kv : a.lib.catalogs) {
         const Catalog& c = kv.second; n_studies += static_cast<int>(c.studies.size());
+        for (auto& f : c.folders) n_done += f.n_done;
         for (auto& f : c.folders) if (f.n_running > 0) {
             const StudyInfo* s = c.study(f.study);
             acts.push_back({c.machine, f.study, f.name, f.eta_s > 0 ? "termina en " + humanDuration(f.eta_s) : ui::fmt("%d corriendo", f.n_running),
@@ -366,13 +368,7 @@ static void viewHome(App& a, ImVec2 pos, ImVec2 size) {
     ImGui::SetNextItemWidth(-1); ImGui::InputTextWithHint("##q", ICON_FA_MAGNIFYING_GLASS "  Buscar", a.search, sizeof a.search);
     ImGui::PopStyleVar(2);
     ui::vspace(8);
-    { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::caption("Corriendo ahora");
-      if (!acts.empty()) ui::drawTextRight(ImGui::GetWindowDrawList(), ui::F.small, ImVec2(p.x + ImGui::GetContentRegionAvail().x, p.y), ui::hex(ui::TEXT3), std::to_string(acts.size())); }
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, ui::px(2)));
-    if (acts.empty()) ui::text(ui::F.small, ui::TEXT3, "Nada en curso en este momento.");
-    for (auto& x : acts) liveRow(a, x.machine, x.study, x.title, x.sub, x.frac, x.line, x.stalled, x.tint);
-    ImGui::PopStyleVar();
-    ui::vspace(12); ui::caption("Fases");
+    ui::caption("Fases");
     std::vector<std::pair<std::string, int>> phases; int total = 0;
     for (auto& kv : a.lib.catalogs) for (auto& s : kv.second.studies) {
         total++; bool found = false;
@@ -380,7 +376,7 @@ static void viewHome(App& a, ImVec2 pos, ImVec2 size) {
         if (!found) phases.push_back({s.phase, 1});
     }
     auto phaseRow = [&](const std::string& label, const std::string& value, int count) {
-        const ImVec2 p = ImGui::GetCursorScreenPos(); const float w = ImGui::GetContentRegionAvail().x, h = ui::px(34); ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 p = ImGui::GetCursorScreenPos(); const float w = ImGui::GetContentRegionAvail().x, h = ui::px(38); ImDrawList* dl = ImGui::GetWindowDrawList();
         ImGui::InvisibleButton(label.c_str(), ImVec2(w, h));
         const bool sel = a.f_phase == value, hov = ImGui::IsItemHovered();
         if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -397,7 +393,7 @@ static void viewHome(App& a, ImVec2 pos, ImVec2 size) {
     static const char* states[] = {"Todo", "En curso", "Descargado"};
     ui::segmented("st", states, 3, &a.f_state, side - 2 * ImGui::GetStyle().WindowPadding.x);
     ui::vspace(12);
-    ui::text(ui::F.small, ui::TEXT3, ICON_FA_HARD_DRIVE "  " + humanBytes(a.lib.localBytes()) + " descargados en este equipo");
+    ui::text(ui::F.small, ui::TEXT3, ICON_FA_HARD_DRIVE "  " + humanBytes(a.lib.localBytes()) + " descargados");
     ImGui::End(); ImGui::PopStyleColor();
 
     // ---- contenido
@@ -421,10 +417,36 @@ static void viewHome(App& a, ImVec2 pos, ImVec2 size) {
             if (last && last->state.load() == Job::Failed) { ui::banner(m.name + ": " + friendlyError(last->error()), 2); ui::vspace(2); }
         }
     } else {
-        ui::text(ui::F.h1, ui::TEXT, "Biblioteca");
-        ui::text(ui::F.body, ui::TEXT2, ui::fmt("%d estudios", n_studies) + (acts.empty() ? std::string(" · nada corriendo ahora") : ui::fmt(" · %zu corriendo ahora", acts.size())) + ". Haz clic en una tarjeta para ver sus carpetas.");
-        ui::vspace(10);
-        const float gap = ui::px(20); const int cols = std::max(1, static_cast<int>((W + gap) / (ui::px(300) + gap))); const float cw = std::floor((W - gap * (cols - 1)) / cols), ch = std::floor(cw * 0.5f) + ui::px(GRID_INFO_H);
+        {   // cabecera: resumen a la izquierda y, a la derecha, un anillo de avance por cada cosa que corre ahora
+            ImDrawList* dl = ImGui::GetWindowDrawList(); const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = ui::px(188);
+            dl->AddRectFilled(p, ImVec2(p.x + W, p.y + h), ui::hex(ui::BG1), ui::px(16)); dl->AddRect(p, ImVec2(p.x + W, p.y + h), ui::hex(ui::LINE), ui::px(16));
+            ui::gradRect(dl, ImVec2(p.x + ui::px(28), p.y), ImVec2(p.x + ui::px(150), p.y + ui::px(3)), ui::px(2));
+            ui::drawText(dl, ui::F.h1, ImVec2(p.x + ui::px(28), p.y + ui::px(22)), ui::hex(ui::TEXT), "Biblioteca");
+            ui::drawText(dl, ui::F.small, ImVec2(p.x + ui::px(28), p.y + ui::px(66)), ui::hex(ui::TEXT3), "Haz clic en una tarjeta para ver sus carpetas; doble clic para sus resultados.");
+            auto stat = [&](float x, const std::string& v, const std::string& l) { ui::drawText(dl, ui::F.h2, ImVec2(x, p.y + ui::px(108)), ui::hex(ui::TEXT), v); ui::drawText(dl, ui::F.small, ImVec2(x, p.y + ui::px(140)), ui::hex(ui::TEXT3), l); };
+            stat(p.x + ui::px(28), std::to_string(n_studies), "estudios"); stat(p.x + ui::px(140), std::to_string(n_done), "corridas terminadas"); stat(p.x + ui::px(320), humanBytes(a.lib.localBytes()), "en este equipo");
+            const float cell = ui::px(158); const int nr = std::min(static_cast<int>(acts.size()), std::max(0, static_cast<int>((W - ui::px(520)) / cell)));
+            if (acts.empty()) ui::drawTextRight(dl, ui::F.body, ImVec2(p.x + W - ui::px(28), p.y + h * 0.5f - ui::px(10)), ui::hex(ui::TEXT3), "Nada corriendo en este momento");
+            else {
+                const float xr = p.x + W - nr * cell - ui::px(14);
+                dl->AddLine(ImVec2(xr - ui::px(8), p.y + ui::px(22)), ImVec2(xr - ui::px(8), p.y + h - ui::px(22)), ui::hex(ui::LINE));
+                ui::drawText(dl, ui::F.tiny, ImVec2(xr + ui::px(10), p.y + ui::px(12)), ui::hex(ui::MINT), ui::fmt(ICON_FA_CIRCLE "  %zu corriendo ahora", acts.size()));
+                for (int k = 0; k < nr; k++) {
+                    const Act& x = acts[k]; const ImVec2 c(xr + k * cell + cell * 0.5f, p.y + ui::px(82));
+                    ImGui::SetCursorScreenPos(ImVec2(xr + k * cell, p.y + ui::px(30))); ImGui::PushID(k); ImGui::InvisibleButton("ring", ImVec2(cell, h - ui::px(36))); ImGui::PopID();
+                    const bool hov = ImGui::IsItemHovered(); if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+                    if (ImGui::IsItemClicked()) a.openStudy(x.machine, x.study);
+                    ui::tooltip(x.title + "\n" + x.line + (x.stalled ? ui::fmt("\n%d corridas detenidas", x.stalled) : std::string()) + "\n" + x.machine);
+                    if (hov) dl->AddCircleFilled(c, ui::px(46), ui::hex(ui::ACCENT, 0.08f), 48);
+                    ui::drawRing(dl, c, ui::px(36), x.frac, ui::px(5), ui::fmt("%d%%", static_cast<int>(x.frac * 100 + 0.5f)), ui::F.h3);
+                    std::string nm = x.title; if (nm.rfind("F1_", 0) == 0) nm = nm.substr(3);
+                    ui::drawTextCentered(dl, ui::F.smallM, ImVec2(c.x, p.y + ui::px(138)), ui::hex(hov ? ui::ACCENT_HI : ui::TEXT), ui::ellipsize(ui::F.smallM, nm, cell - ui::px(12)));
+                    ui::drawTextCentered(dl, ui::F.tiny, ImVec2(c.x, p.y + ui::px(160)), ui::hex(x.stalled ? ui::WARN : ui::TEXT3), ui::ellipsize(ui::F.tiny, x.sub, cell - ui::px(8)));
+                }
+            }
+            ImGui::SetCursorScreenPos(p); ImGui::Dummy(ImVec2(W, h)); ui::vspace(14);
+        }
+        const float gap = ui::px(20); const int cols = std::max(1, static_cast<int>((W + gap) / (ui::px(310) + gap))); const float cw = std::floor((W - gap * (cols - 1)) / cols), ch = std::floor(cw * 0.5f) + ui::px(GRID_INFO_H);
         struct Item { const Catalog* c; const StudyInfo* s; StudyTotals t; };
         std::vector<std::string> phase_order;
         for (auto& kv : a.lib.catalogs) for (auto& s : kv.second.studies) if (std::find(phase_order.begin(), phase_order.end(), s.phase) == phase_order.end()) phase_order.push_back(s.phase);

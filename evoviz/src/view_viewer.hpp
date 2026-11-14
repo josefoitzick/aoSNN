@@ -71,7 +71,7 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
     {   // brazos
         const ImVec2 p = ImGui::GetCursorScreenPos(); ui::caption("Brazos");
         if (C.conds.size() > 2) {
-            ImGui::SetCursorScreenPos(ImVec2(p.x + w - ui::px(150), p.y - ui::px(6)));
+            ImGui::SetCursorScreenPos(ImVec2(p.x + w - ui::px(176), p.y - ui::px(6)));
             if (ui::button("all", "todos", ui::BtnGhost, nullptr, ui::px(50), true, ui::px(22))) { a.cond_on.assign(C.conds.size(), 1); a.refreshGens(); a.dirty = true; }
             ImGui::SameLine(0, 0); if (ui::button("refs", "ref.", ui::BtnGhost, nullptr, ui::px(40), true, ui::px(22))) { for (size_t i = 0; i < C.conds.size(); i++) a.cond_on[i] = armStyle(C.conds[i]).reference; a.refreshGens(); a.dirty = true; }
             ImGui::SameLine(0, 0); if (ui::button("none", "ninguno", ui::BtnGhost, nullptr, ui::px(60), true, ui::px(22))) { a.cond_on.assign(C.conds.size(), 0); a.refreshGens(); a.dirty = true; }
@@ -134,6 +134,7 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
         ui::vspace(2); ui::caption("Vista");
         ImGui::Checkbox("etiquetas", &a.labels); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("estelas", &a.trails);
         ImGui::Checkbox("marcas (m)", &a.marks); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("color por brazo", &a.tint);
+        ImGui::Checkbox("articulaciones que mueve la red", &a.joints);
         ImGui::Checkbox("vista cenital (T)", &a.top_view);
         ImGui::SetNextItemWidth(w); ImGui::SliderFloat("##lane", &a.lane_override, 0.f, 6.f, a.lane_override > 0 ? "separación entre pistas %.1f m" : "separación entre pistas automática");
     }
@@ -660,7 +661,7 @@ static bool drawScene(App& a, const Layout& L) {
     if (a.order.empty() || !a.scene.hasContext()) return false;
     const double total = a.totalDuration();
     a.scene.setQuality(a.quality);
-    SceneView view; view.top = a.top_view; view.trails = a.trails; view.marks = a.marks; view.follow = a.cam_mode == 2; view.focus = a.cam_mode == 1 ? a.bestRobot() : -1;
+    SceneView view; view.top = a.top_view; view.trails = a.trails; view.marks = a.marks; view.joints = a.joints; view.follow = a.cam_mode == 2; view.focus = a.cam_mode == 1 ? a.bestRobot() : -1;
     view.selected = a.robot; view.lane_override = a.lane_override; view.aspect = static_cast<double>(L.vw) / L.vh;
     a.scene.frame(a.order, std::min(a.t, total), a.tint, view);
     a.scene.render(L.vx, L.vy, L.vw, L.vh);

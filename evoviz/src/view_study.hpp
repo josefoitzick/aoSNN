@@ -476,11 +476,11 @@ static void viewStudy(App& a, ImVec2 pos, ImVec2 size) {
     if (T.cols.empty() || T.rows.empty()) { ui::emptyState(ICON_FA_FLASK, "Sin corridas", "Este estudio todavía no tiene corridas con datos.", 60); ImGui::End(); ImGui::PopStyleVar(); ImGui::PopStyleColor(); return; }
     // ---- cifras
     {
-        const float gap = ui::px(12), tw = (W - gap * 4) / 5, th = ui::px(104);
+        const float gap = ui::px(12), tw = (W - gap * 4) / 5, th = ui::px(118);
         auto tile = [&](const char* id, const std::string& label, const std::string& value, const std::string& sub, unsigned col = ui::TEXT, float bar = -1.f) {
             ui::beginCard(id, ImVec2(tw, th), ui::BG2, 14, ImGuiWindowFlags_NoScrollbar);
             ui::kpi(label, value, sub, col);
-            if (bar >= 0) { ImGui::SetCursorPosY(th - ui::px(16)); ui::progressBar(bar, tw - ui::px(28), ui::px(4), t.running ? ui::ACCENT : ui::GOOD); }
+            if (bar >= 0) { ImGui::SetCursorPosY(th - ui::px(13)); ui::progressBar(bar, tw - ui::px(28), ui::px(4), t.running ? ui::ACCENT : ui::GOOD); }
             ui::endCard();
         };
         tile("k1", "Corridas", ui::fmt("%d / %d", t.done, t.expected), t.running ? ui::fmt("%d corriendo", t.running) : t.stalled ? ui::fmt("%d detenidas", t.stalled) : "todas terminadas", ui::TEXT, t.expected ? static_cast<float>(t.done) / t.expected : 0.f);

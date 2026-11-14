@@ -338,7 +338,7 @@ static void startWorker(const std::shared_ptr<JobQueues>& qs, const std::string&
 }
 
 // Sube el empaquetador y sus reglas a la máquina (así no depende de qué versión del repositorio tenga allá)
-static bool pushTool(Job& job, const Machine& m, const std::string& home, const std::string& app_root, float p0, float p1) {
+static bool pushTool(Job& job, const Machine& m, const std::string& home, const std::string& /*app_root*/, float p0, float p1) {
     auto ssh = sshBase(home, m);
     auto a = ssh; a.push_back(m.dest()); a.push_back("mkdir -p " + m.root + "/evoviz_data/.tool");
     if (!runStep(job, "conectando con " + m.name, a, "", p0, (p0 + p1) / 2)) return false;

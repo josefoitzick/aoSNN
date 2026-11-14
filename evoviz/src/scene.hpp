@@ -18,6 +18,7 @@ struct SceneView {
     bool top = false;        // vista cenital (útil en Ant: se ve el desvío lateral)
     bool trails = false;     // estela del recorrido de cada robot
     bool marks = false;      // líneas de distancia en el piso
+    bool joints = true;      // rótulas en las articulaciones que mueve la red
     bool follow = false;     // la cámara sigue al robot elegido
     int  focus = -1;         // robot al que sigue la cámara en x sin cambiar el encuadre de las pistas (p. ej. el mejor)
     int  selected = -1;      // robot elegido (índice en trs): lleva un marcador encima

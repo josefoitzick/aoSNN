@@ -70,7 +70,7 @@ static void topBar(App& a, const Layout& L) {
     dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(0x000000, 0.6f));
     // marca: bloque con degradado azul -> violeta y tres neuronas conectadas
     { const float x = ui::px(16), sz = ui::px(30); const ImVec2 b0(x, cy - sz * 0.5f), b1(x + sz, cy + sz * 0.5f);
-      ui::gradRect(dl, b0, b1, ui::px(9), ui::ACCENT, ui::VIOLET, 1.f, true);
+      ui::gradRect(dl, b0, b1, ui::px(9), ui::ACCENT, ui::MINT, 1.f, true);
       const ImVec2 n1(x + sz * 0.30f, cy), n2(x + sz * 0.68f, cy - sz * 0.22f), n3(x + sz * 0.68f, cy + sz * 0.22f);
       dl->AddLine(n1, n2, ui::hex(0xffffff, 0.85f), ui::px(1.6f)); dl->AddLine(n1, n3, ui::hex(0xffffff, 0.85f), ui::px(1.6f));
       dl->AddCircleFilled(n1, ui::px(3.6f), ui::hex(0xffffff)); dl->AddCircleFilled(n2, ui::px(2.8f), ui::hex(0xffffff)); dl->AddCircleFilled(n3, ui::px(2.8f), ui::hex(0xffffff));

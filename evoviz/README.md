@@ -53,7 +53,7 @@ La app nunca pide ni guarda contraseñas: usa el `ssh` del notebook, así que si
 - **Biblioteca**: una tarjeta por estudio, agrupadas por fase. La miniatura son sus curvas de aprendizaje reales (una línea
   por brazo; en Optuna, las pruebas y el mejor valor), con el estado ("En curso", "Completa", "Incompleta") y el avance.
   Un clic abre debajo las carpetas del estudio (avance, peso, Descargar / Ver robots); doble clic va al resumen. A la
-  izquierda: búsqueda, lo que está corriendo ahora (con su fin estimado) y los filtros por fase y estado.
+  Arriba, un anillo de avance por cada cosa que corre ahora (con su fin estimado); a la izquierda, búsqueda y filtros.
 - **Estudio** (no necesita descargar nada): puntaje por brazo = media entre robots de (examen del brazo / examen de la
   referencia) con IC 95 % por remuestreo de semillas, igual que `analysis/f1_metodos.py`; curva reservada por robot;
   un punto por semilla (dispersión, A12, p de Mann-Whitney); "Lectura" con lo que hay que mirar (brazos bajo la referencia,
@@ -136,14 +136,16 @@ src/campaign.*     modelo de una campaña                            src/view_ho
 src/replay.*       episodios con la red real                        src/view_study.hpp  Estudio y Optuna
 src/diag.*         telemetría → alertas                             src/view_status.hpp Estado y Máquinas
 src/scene.*        escena MuJoCo multi-robot                        src/view_viewer.hpp Visor
-assets/fonts/      Plus Jakarta Sans, Inter, JetBrains Mono, FA     tools/              empaquetador y reglas
+assets/fonts/      Barlow, Inter, JetBrains Mono, Font Awesome      tools/              empaquetador y reglas
 ```
 
 ## Aspecto
 
-Tema oscuro de superficies planas (sin bordes), acento azul con tinte violeta (`ui_theme.hpp`: `ACCENT`, `VIOLET` y el
-degradado `gradRect` de la marca y las barras de avance), tipografía Plus Jakarta Sans, rótulos en texto normal (no en
-mayúsculas) y controles redondeados. Los colores de estado (verde, ámbar, rojo) y la paleta de los brazos no cambian.
+Estilo de cabina (referencia del autor: la interfaz de la Crew Dragon): fondo casi negro, paneles delimitados por una línea
+fina, anillos de avance. Dos colores de marca, azul y verde (`ui_theme.hpp`: `ACCENT`, `MINT`, y el degradado `gradRect` /
+`drawRing`); tipografía Barlow; rótulos en texto normal (no en mayúsculas). Los colores de los brazos no cambian.
+En el Visor, cada articulación que mueve la red lleva una rótula clara con su eje en verde (las pasivas, como los ejes del
+péndulo, van chicas y grises); se apagan con la casilla "articulaciones".
 
 ## Herramientas sin pantalla (desde `neat-snn/`)
 
