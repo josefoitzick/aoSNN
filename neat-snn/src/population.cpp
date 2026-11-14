@@ -67,6 +67,10 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     }
     if (cfg.aos_prior == "uniform" && cfg.selector != "static") probs.assign(ops.size(), 1.0 / ops.size());
     else if (cfg.aos_prior != "static" && cfg.aos_prior != "uniform") throw std::runtime_error("--prior debe ser static | uniform");
+    // Los bandidos publicados (frrmab, aucmab, faucmab, dyts) no tienen distribución inicial: si el caso fija tasas (--probs),
+    // su primera generación se sortea con ellas y desde la segunda decide el método (docs/metodologia-aos.md).
+    if (!cfg.static_probs.empty() && (cfg.selector == "frrmab" || cfg.selector == "aucmab" || cfg.selector == "faucmab" || cfg.selector == "dyts"))
+        case_probs = probs;
     AosParams prm;
     prm.window = cfg.aos_window; prm.p_min = cfg.aos_pmin; prm.beta = cfg.aos_beta;
     prm.ucb_c = cfg.aos_ucb_c; prm.extreme = cfg.aos_extreme; prm.init_static = cfg.aos_init_static;
@@ -450,7 +454,14 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
 void Population::applyOperator(Genome& child) {
     MutationContext ctx{child, rng, tracker, cfg};
     for (int t = 0; t < cfg.max_operator_tries; t++) {
-        int k = selector->select(rng, child.ctx);
+        int k;
+        if (generation <= 1 && !case_probs.empty()) {
+            std::discrete_distribution<int> d(case_probs.begin(), case_probs.end());
+            k = d(rng);
+            selector->forced(k);
+        } else {
+            k = selector->select(rng, child.ctx);
+        }
         if (ops[k].op->apply(ctx)) { child.op = k; return; }
         selector->failed(k);
     }

@@ -57,7 +57,10 @@ de NEAT sin cambios. Una búsqueda por robot con el mismo procedimiento (decisi�
 - Muestreador TPE de Optuna (multivariado, `constant_liar` para pruebas en paralelo), **100 pruebas por robot** (decisión del autor el
   13 nov, antes de lanzar; el borrador decía 150): pruebas 0 y 1 fijas (tasas por defecto y 1/11), 18 al azar, 80 guiadas.
 - **Poda** (añadida el 13 nov antes de lanzar): cada 50 generaciones desde la 100 se informa la media reservada de las 3 semillas; desde
-  la prueba 21, una prueba se corta si queda en el 25 % inferior de las anteriores en esa misma generación (`PercentilePruner`). Las
+  la prueba 21, una prueba se corta si queda en el 25 % inferior de las anteriores en esa misma generación (`PercentilePruner` con
+  percentil 75, que en Optuna significa "se conserva el 75 % superior"; el primer lanzamiento de Ant llevaba 25 por error, lo que habría
+  cortado el 75 %: se detectó en la prueba corta del péndulo antes de que la poda actuara, y la búsqueda de Ant se relanzó desde cero a
+  los 25 minutos; el estudio descartado quedó en `runs_cluster/_F1_optuna_ant_descartado_poda`). Las
   pruebas podadas cuentan dentro de las 100. Riesgo conocido: una configuración de arranque lento puede ser cortada; por eso el umbral
   es el cuartil inferior y no la mediana.
 - Las pruebas corren en paralelo, así que la secuencia exacta no es reproducible bit a bit; se guarda el estudio completo
@@ -148,6 +151,75 @@ en los tres robots. Pasa al paso 3 el AOS de mayor puntaje; si el segundo queda 
 los dos. Se reportan los 11 brazos, también los que no superan a `uniform`. Con 10 semillas este paso **ordena métodos, no prueba
 ganancias**: la afirmación de la tesis sale de la campaña final.
 
+**Resultado (2026-11-14 05:48; 330/330 corridas, 0 fallos; `analysis/f1_metodos.py`, datos en `neat-snn/results/f1_metodos_mullo.csv`).**
+Examen medio (n 10) y puntaje con IC 95 % por remuestreo de semillas:
+
+| brazo | puntaje | IC 95 % | péndulo (s) | Hopper (m) | Walker (m) |
+|---|---|---|---|---|---|
+| `recpm` | 1.064 | [0.93, 1.23] | 32.3 | 12.2 | 12.2 |
+| `default` | 1.039 | [0.92, 1.20] | 33.8 | 13.0 | 10.5 |
+| `frrmab_c1` | 1.030 | [0.92, 1.18] | 31.8 | 13.0 | 10.8 |
+| `pm` | 1.021 | [0.91, 1.18] | 31.7 | 13.3 | 10.3 |
+| `uniform` | 1.000 | — | 32.7 | 13.3 | 9.5 |
+| `mw_rank_lin` | 0.999 | [0.90, 1.15] | 32.4 | 12.2 | 10.3 |
+| `frrmab_c5` | 0.937 | [0.81, 1.10] | 29.9 | 12.4 | 9.1 |
+| `ap` | 0.934 | [0.81, 1.09] | 31.6 | 11.3 | 9.3 |
+| `faucmab` | 0.814 | [0.69, 0.97] | 21.0 | 11.3 | 8.9 |
+| `aucmab` | 0.803 | [0.67, 0.96] | 25.4 | 9.7 | 8.5 |
+| `dyts` | 0.790 | [0.66, 0.94] | 20.4 | 10.0 | 9.4 |
+
+- **Regla aplicada:** mayor puntaje entre los AOS = `recpm`; segundo = `frrmab_c1`, a 0.033 pero con IC que se cruzan (diferencia por
+  réplica [−0.08, +0.14]) → **pasan los dos al paso 3**.
+- **Lectura honesta:** ningún AOS tiene el IC entero sobre 1.0: con 10 semillas y 300 generaciones **ninguno se distingue de 1/11**.
+  El puntaje de `recpm` viene casi todo de Walker (×1.28; péndulo ×0.99, Hopper ×0.92) y en la prueba sintética `recpm` queda casi
+  uniforme: su ventaja puede ser ruido de Walker. Los tres bandidos agresivos (`dyts`, `aucmab`, `faucmab`) sí quedan **bajo** 1/11
+  (IC entero bajo 1.0; en el péndulo pierden 22–38 %). `mw_rank_lin` empata con 1/11. La curva reservada da el mismo orden
+  (`recpm` 1.08, `default` 1.06, `mw_rank_lin` 1.03, `frrmab_c1` 1.02).
+- **Paso 3 lanzado encadenado** (`neat-snn/scripts_mullo_f1_optuna_aos.sh`, tmux `F1_optuna_aos`): Optuna de `recpm` parte al terminar
+  los estudios de tasas de péndulo y Hopper, el de `frrmab` al terminar el de Walker (para no pasar el tope de hebras); 60 pruebas, 4 a
+  la vez. Binario de la campaña final congelado: `build/neat_snn_F1c` (md5 en `runs_cluster/F1_PROVENANCE.txt`).
+
+**Cambio de plan (autor, 2026-11-14 10:45):** el Optuna de los AOS **se cancela** (la sesión `F1_optuna_aos` se cerró antes de partir;
+el §7 queda como diseño, sin ejecutar). Plan para la reunión del martes 17: cerrar los dos casos base, tener la prueba de métodos sin
+Optuna **en los dos casos** (§5b) y después explorar a mano las palancas de los AOS que se vean mejor.
+
+## 5b. Prueba de los métodos en el caso 2 (escrito el 2026-11-14, antes de tener las tasas de Optuna)
+
+Igual que el §5 (mismos 9 AOS, misma configuración, 3 robots baratos, semillas 201–210, 300 generaciones, mullo), con dos diferencias:
+el punto de partida son **las tasas de Optuna del robot** (`data/rates/<robot>_optuna.txt`) y la referencia es el brazo `optuna` (esas
+tasas fijas). `pm`, `ap`, `mw_rank_lin` y `recpm` parten de esa distribución (`--prior static --probs`); `frrmab`, `aucmab`, `faucmab` y
+`dyts` sortean con ella su primera generación (verificado: con tasas 0.30/0.10/0.15/… la generación 1 aplica 45/15/23/… de 150).
+Binario `build/neat_snn_F1c`. Lanzador `neat-snn/scripts_mullo_f1_metodos2.sh <robot>`: cada robot espera a que termine su Optuna de
+tasas y usa las hebras que libera; carpetas `runs_cluster/F1_metodos2_<robot>/<env>/<brazo>/`. Puntaje = examen medio / examen medio de
+`optuna`, promediado en los tres robots. Lectura: igual que el §5, **ordena métodos, no prueba ganancias** (10 semillas). Aviso: las
+tasas de Optuna se eligieron con las semillas 201–203, que están dentro de las 201–210 de esta prueba, así que el brazo `optuna` parte
+con una ventaja de selección pequeña; la comparación limpia queda para la campaña final (semillas 101–140).
+
+## 5c. Exploración de palancas de los AOS, ronda 1, en xi (exploratorio; escrito el 2026-11-14, antes de lanzar)
+
+**Motivo** (uso de operadores en la prueba del §5, `ops.csv`, generaciones 50–300): `recpm` y `frrmab_c5` no adaptan (entropía
+normalizada del reparto por generación 0.98–0.99: son 1/11 en la práctica); `mw_rank_lin`, `pm`, `frrmab_c1`, `ap`, `dyts` concentran con
+moderación (0.57–0.97), sobre todo en `i_offset` y `add_conn`; `aucmab` y `faucmab` apuestan casi todo a un operador por generación
+(0.16–0.17) y pierden ~20 %. Ningún AOS favorece a `perturb_w` (50 % en las tasas por defecto): el crédito "el hijo mejoró al padre"
+premia operadores seguros y castiga a los de saltos raros y grandes.
+
+**Palancas:** (1) crédito (qué se premia), (2) agresividad (cuánto se concentra), (3) memoria (ventana).
+**Diseño:** cada brazo cambia una sola cosa respecto del §5; caso 1 (desde 1/11), péndulo/Hopper/Walker, semillas 201–210, 300
+generaciones, binario `neat_snn_F1s`, todo en xi (se repiten allí las cuatro bases y `uniform` para comparar dentro de la máquina).
+Lanzador `neat-snn/scripts_xi_f1_palancas.sh`; carpetas `runs_cluster/F1_palancas_<robot>/`; 19 brazos × 30 = 570 corridas.
+
+| método | brazos (base primero) |
+|---|---|
+| `mw` | `mw_base` (rank, linaje 3, eta 1, piso 0.05); `mw_eta05`, `mw_eta2`; `mw_pmin02`; `mw_raw` (crédito por mejora cruda); `mw_nolin` (sin linaje) |
+| `frrmab` | `frrmab_base` (C 1, W 300); `frrmab_c03`, `frrmab_c3`; `frrmab_w150`, `frrmab_w600` |
+| `pm` | `pm_base` (piso 0.02); `pm_pmin005`, `pm_pmin05`; `pm_rank` (crédito por rango) |
+| `recpm` | `recpm_base` (gamma 0.46, piso 0.02); `recpm_g08`; `recpm_pmin005` |
+| referencia | `uniform` |
+
+**Lectura:** `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv` (puntaje contra `uniform` de xi).
+Es exploración con 10 semillas: sirve para elegir qué mover en la ronda 2, no para afirmar ganancias. **Ronda 2 prevista:** crédito
+por valor extremo (premiar el mejor salto reciente del operador en vez del promedio; Fialho et al.), por programar.
+
 ## 6. Corridas largas en xi (exploratorio; escrito el 2026-11-13, antes de lanzar)
 
 **Pregunta:** ¿la brecha entre AOS y tasas fijas se abre tarde (como en las campañas antiguas, 600–1500 generaciones) o a 300 ya se ve
@@ -157,3 +229,30 @@ todo? No decide nada del camino de mullo; es análisis de convergencia. **Diseñ
 `runs_cluster/F1_largas_<robot>/`. `mw_rank_lin` y `dyts` se eligieron antes de ver la prueba de métodos (el propio y el que mejor
 siguió el cambio en la prueba sintética): si el método que gane el §5 es otro, se añade como quinto brazo. **Lectura:** curva reservada
 por brazo cada 50 generaciones y brecha AOS − `uniform` a 300, 600, 1000 y 1500, con IC por remuestreo. Con 20 semillas es descriptivo.
+
+## 7. Fase 1, paso 3 — Optuna del método ganador (escrito el 2026-11-13, antes de ver la prueba de métodos)
+
+**Qué se afina:** sólo los parámetros propios del AOS que pase el §5. NEAT y el fenotipo, congelados. El AOS parte de 1/11.
+**Una configuración para todos los robots**: el objetivo de una prueba es la media, entre péndulo, Hopper y Walker2d, de la curva
+reservada final (media de las semillas 201–203) dividida por la del brazo `uniform` de la prueba de métodos en ese robot (1.0 = igual
+que 1/11). **Ant queda fuera del afinado**: en la campaña final es el robot que mide si la configuración se transfiere.
+Script `neat-snn/analysis/optuna_aos.py <método> --gens 300`: **60 pruebas** (los métodos tienen 1–5 parámetros), prueba 0 = la
+configuración del §5, TPE multivariado con 12 pruebas iniciales, poda del cuartil inferior desde la prueba 13.
+
+| método | parámetros y rangos |
+|---|---|
+| `pm` | p_min 0.005–0.08 (log), ventana 50–1500 (log), crédito raw/rank |
+| `ap` | los de `pm` + beta 0.05–0.9 |
+| `mw` | eta 0.25–4 (log), p_min 0.005–0.08, ventana 50–1500, crédito raw/rank, linaje 0/3 |
+| `frrmab` | C 0.05–10 (log), D 0.3–1, W 75–1500 (log) |
+| `aucmab`, `faucmab` | C 0.01–10 (log), D 0.3–1, W 75–1500 (log) |
+| `dyts` | tope C 20–3000 (log) |
+| `recpm` | gamma 0.05–0.95, p_min 0.005–0.08 |
+
+**Validación:** el valor del estudio es optimista (3 semillas, selección sobre ruido). La configuración elegida se mide en la campaña
+final (§8, por escribir) con semillas 101–140; si un parámetro termina en el borde del espacio se anota y no se amplía.
+
+**Caso 2 (arranque desde las tasas de Optuna):** `pm`, `ap`, `mw` y `recpm` parten de esa distribución (`--probs`, `--prior static`);
+`frrmab`, `aucmab`, `faucmab` y `dyts` no tienen distribución inicial, así que **su primera generación se sortea con las tasas del
+caso** y desde la segunda decide el método (programado el 13 nov en `Population::applyOperator`; sin `--probs` el comportamiento es
+idéntico bit a bit al del binario `neat_snn_F1s`). El binario de la campaña final se congela con este cambio (`neat_snn_F1c`).

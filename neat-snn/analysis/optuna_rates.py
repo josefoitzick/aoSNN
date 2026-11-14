@@ -10,7 +10,7 @@ NEAT clásico (`--selector static --probs ...`) con el fenotipo congelado (fenot
             al mejor de la última generación). NO usa el examen de 100 episodios (queda guardado, sólo como registro).
   muestreo  TPE (semilla 2026, multivariado, constant_liar para pruebas en paralelo); pruebas 0 y 1 fijas: tasas por defecto y 1/11.
   poda      cada 50 generaciones desde la 100 se informa la media reservada; desde la prueba 21 una prueba se corta si queda en el
-            25 % inferior de las anteriores en esa misma generación (PercentilePruner). --no-prune la desactiva.
+            25 % inferior de las anteriores en esa misma generación (PercentilePruner con percentil 75: conserva el 75 % superior). --no-prune la desactiva.
 Reanudable: el estudio vive en <root>/F1_optuna_<robot>/study.db y cada corrida salta si ya tiene best_genome.txt.
 Al terminar escribe data/rates/<robot>_optuna.txt (11 tasas separadas por coma) y results/optuna_<robot>.csv (todas las pruebas).
 """
@@ -128,7 +128,7 @@ def main():
     except KeyError:
         n_prev = 0
     sampler = optuna.samplers.TPESampler(seed=2026 + n_prev, constant_liar=True, multivariate=True, n_startup_trials=20)
-    pruner = optuna.pruners.PercentilePruner(25.0, n_startup_trials=a.prune_after, n_warmup_steps=0, n_min_trials=min(10, a.prune_after))
+    pruner = optuna.pruners.PercentilePruner(75.0, n_startup_trials=a.prune_after, n_warmup_steps=0, n_min_trials=min(10, a.prune_after))
     study = optuna.create_study(study_name=f"rates_{a.robot}_g{a.gens}", storage=storage, direction="maximize", sampler=sampler, pruner=pruner, load_if_exists=True)
     ST = optuna.trial.TrialState
     if not study.trials:

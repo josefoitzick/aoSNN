@@ -24,6 +24,8 @@ public:
     //   failed()  -> el operador elegido no se pudo aplicar al hijo (se reintenta con otro)
     virtual void observe(int /*op*/, double /*child_fit*/, double /*parent_fit*/) {}
     virtual void failed(int /*op*/) {}
+    // El operador de este hijo lo eligió la población (primera generación sorteada con las tasas del caso), no select().
+    virtual void forced(int /*op*/) {}
     virtual void endGeneration() {}
     virtual std::vector<double> probabilities() const = 0;
     // Versión con contexto (AOS con estado). Por defecto ignora el contexto.
@@ -153,6 +155,7 @@ public:
     int select(Rng& rng) override;
     void observe(int op, double child_fit, double parent_fit) override;
     void failed(int op) override;
+    void forced(int op) override { pending[op]++; gen_pulls[op]++; }
     void endGeneration() override;
     std::vector<double> probabilities() const override { return probs; }
     void save(std::ostream& os) const override;
@@ -219,6 +222,7 @@ public:
     int select(Rng& rng) override;
     void observe(int op, double child_fit, double parent_fit) override { update(op, child_fit > parent_fit ? 1.0 : 0.0); }
     void failed(int op) override { update(op, 0.0); }
+    void forced(int op) override { gen_pulls[op]++; }
     void endGeneration() override;
     std::vector<double> probabilities() const override { return probs; }
     void save(std::ostream& os) const override;

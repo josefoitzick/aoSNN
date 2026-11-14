@@ -33,6 +33,7 @@ private:
     InnovationTracker                  tracker;
     std::vector<OperatorEntry>         ops;
     std::unique_ptr<OperatorSelector>  selector;
+    std::vector<double> case_probs;        // tasas del caso (--probs): primera generación de los AOS sin distribución inicial
     std::unique_ptr<Environment>       env;
 
     std::vector<Genome>  genomes;

@@ -71,6 +71,57 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 11:00 — PALANCAS DE LOS AOS, RONDA 1, LISTA PARA xi ("hazlo" del autor; §5c de `docs/metodologia-aos.md`).**
+`scripts_xi_f1_palancas.sh`: 19 brazos (uniform + bases y variantes de mw, frrmab, pm, recpm; una palanca por brazo: agresividad, crédito,
+memoria) × péndulo/Hopper/Walker × semillas 201–210, 300 gens, caso 1 = 570 corridas (`runs_cluster/F1_palancas_<robot>/`; ~20 h con
+64–88 a la vez). Humo de los 19 brazos OK en mullo. Hallazgo que la motiva (ops.csv de la prueba de métodos): recpm y frrmab_c5 no
+adaptan (son 1/11), aucmab/faucmab apuestan todo a un operador por generación, y ningún AOS favorece a `perturb_w`: el crédito por
+"mejoró al padre" premia operadores seguros. **Pendiente mío: programar el crédito por valor extremo (mejor salto reciente) para la
+ronda 2.** Tabla en xi: `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv`.
+
+**2026-11-14 10:50 — PLAN DEL AUTOR PARA EL MARTES 17 (14:00): (1) cerrar los dos casos base (caso 1 = 1/11 listo; caso 2 = Optuna de
+tasas, corriendo); (2) prueba de métodos AOS sin Optuna EN LOS DOS CASOS; (3) después, explorar a mano palancas de los AOS que se vean
+mejor. SIN Optuna de AOS** (sesión `F1_optuna_aos` cancelada antes de partir; no proponerlo de nuevo antes de la reunión). Encadenado
+en mullo: tmux `F1_metodos2_{idp,hopper,walker}` (`scripts_mullo_f1_metodos2.sh`, §5b de la metodología): cada uno espera
+`data/rates/<robot>_optuna.txt` y corre 10 brazos (optuna + 9 AOS partiendo de esas tasas) × semillas 201–210, binario `neat_snn_F1c`;
+avance `ls runs_cluster/F1_metodos2_*/*/*/s*/best_genome.txt | wc -l` (meta 300). Optuna de tasas a las 10:38: péndulo 34/100 (fin
+~20:00), Hopper 21 (dom ~04:00), Walker 16 (dom ~12:00), Ant 34 + 4 podadas (dom ~09:00); mejores hasta ahora (reservada, 3 semillas):
+péndulo y Ant = tasas por defecto (43.5 s, 70 m), Hopper 14.1 m (defecto 13.1), Walker 11.9 m (defecto 10.8). Tabla del caso 2:
+`python3 analysis/f1_metodos.py --prefix F1_metodos2 --ref optuna`. xi (10:40): corridas largas 5/240, topes reales 64 y 24 (no 80/48),
+libres 128 de batch + 48 de GPU: disponibles para la exploración de palancas. Lección: el autor quiere pocas opciones y el orden
+natural (cerrar una etapa antes de abrir la siguiente); no adelantar etapas por plazo sin preguntarle en una línea.
+
+**2026-11-14 06:00 — PRUEBA DE MÉTODOS TERMINADA (330/330, 0 fallos; `docs/metodologia-aos.md` §5, `analysis/f1_metodos.py`,
+`results/f1_metodos_mullo.csv`).** Puntaje (examen / examen de 1/11, media de péndulo, Hopper y Walker; 10 semillas, 300 gens):
+recpm 1.06 [0.93, 1.23], default 1.04, frrmab_c1 1.03, pm 1.02, **uniform 1.00**, mw_rank_lin 1.00, frrmab_c5 0.94, ap 0.93, faucmab
+0.81, aucmab 0.80, dyts 0.79. **Ningún AOS se distingue de 1/11**; dyts, aucmab y faucmab quedan bajo 1/11 (IC entero bajo 1). Por la
+regla escrita pasan **recpm y frrmab_c1** (IC que se cruzan); ojo: recpm es casi uniforme y su puntaje viene de Walker (×1.28).
+**Corriendo en mullo (391 núcleos nuestros, en el tope):** Optuna de tasas de Ant (19/100 a las 05:48, ~37 h en total sin poda; la
+mejor es la prueba 0 = tasas por defecto, 1406 vs ≤ 1166 del resto), Optuna de tasas de péndulo / Hopper / Walker (partió 05:48,
+~16 h), y tmux `F1_optuna_aos` (`scripts_mullo_f1_optuna_aos.sh`): Optuna de recpm espera a que terminen péndulo y Hopper, el de
+frrmab a Walker (60 pruebas, par 4; logs `logs/F1_optunaaos_{recpm,frrmab}.out`). `analysis/optuna_aos.py` probado (humo, péndulo).
+Binario de la campaña final congelado: `build/neat_snn_F1c`. **Para decidir con el autor:** (1) mover el Optuna de los AOS a xi para
+ganar ~1 día (96 núcleos de batch libres; referencia = brazo uniform de `F1_largas` a g300); (2) §8 (campaña final) por escribir y
+aprobar: brazos 1/11, tasas Optuna, recpm y frrmab desde cada caso (6 brazos × 40 semillas × 4 robots); (3) **poda verificada 06:40**: la primera prueba
+podada de Ant (prueba 28, 484 a g100) está en el cuartil inferior de las 20 completas (corte 546); las de 623–739 siguen.
+
+**2026-11-13 23:10 — NOCHE: TODO ENCADENADO, SIN DECISIONES PENDIENTES.** (a) **Podador corregido**: `PercentilePruner(25)` conservaba
+sólo el 25 % superior; ahora 75 (corta el 25 % inferior); Optuna de Ant **relanzado desde cero a las 22:55** (tmux `F1_optuna_ant`; el
+estudio de 25 min quedó en `runs_cluster/_F1_optuna_ant_descartado_poda`). (b) tmux `F1_optuna_baratos`
+(`scripts_mullo_f1_optuna_baratos.sh`): espera a que termine `F1_metodos` y lanza Optuna de tasas de péndulo (4 a la vez), Hopper (8) y
+Walker (14), 100 pruebas, logs `logs/F1_optuna_{idp,hopper,walker}.out` (~16 h desde que partan). **Sábado en la mañana:** (1) tabla de
+los 11 brazos de `F1_metodos` (examen; regla §5) y elección del método; (2) escribir `analysis/optuna_aos.py` y lanzarlo para el
+ganador; (3) programar el arranque desde las tasas del caso para los bandidos; (4) revisar xi con el autor (`F1_largas`); (5) confirmar
+con las primeras pruebas podadas que el podador corta el cuartil inferior. Ojo al matar procesos: `pkill -f` con un patrón que aparezca
+en la misma línea de comandos mata la propia shell (pasó dos veces); usar `/proc/<pid>/cmdline` desde un script.
+
+**2026-11-13 22:45 — xi: CORRIDAS LARGAS LANZADAS por el autor** (`scripts_xi_f1_largas.sh` con `MAXCONC_BATCH=80 MAXCONC_GPU=48`; xi con
+todos sus núcleos libres: 256 batch + 96 GPU; quedan 96 de batch para explorar AOS con estado): uniform, default, mw_rank_lin, dyts ×
+péndulo/Hopper/Walker × semillas 201–220, 1500 gens (§6 de `docs/metodologia-aos.md`; ~40 h). Avance en xi:
+`ls runs_cluster/F1_largas_*/*/*/s*/best_genome.txt | wc -l` (meta 240). **Idea anotada para el final (con las 3 fases completas)**:
+edición razonada de pesos por un modelo de lenguaje, `docs/notes/weight-space-programming.md`. Pendiente mío: proponer 2–3 definiciones
+de estado para AOS con estado (empezar por Q-learning tabular; DDQN/PPO requieren plan propio).
+
 **2026-11-13 22:26 — LANZADOS EN MULLO (el autor: 100 pruebas de Optuna, confía en las configuraciones; meta: AOS sin estado abordado
 para la reunión del martes 17 a las 14:00; recursos: ~400 hebras en mullo, xi de reserva).** (1) tmux `F1_metodos`
 (`scripts_mullo_f1_metodos.sh`, §5 de la metodología): 11 brazos (uniform, default, pm, ap, mw_rank_lin, frrmab_c5, frrmab_c1, aucmab,
