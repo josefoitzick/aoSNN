@@ -49,7 +49,7 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
     ImGui::Begin("##vleft", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
     const Campaign& C = a.C(); const float w = ImGui::GetContentRegionAvail().x;
     ImGui::PushFont(ui::F.small);
-    ui::caption("CAMPAÑA");
+    ui::caption("Campaña");
     if (a.camps->size() > 1) {
         ImGui::SetNextItemWidth(-1);
         if (ImGui::BeginCombo("##camp", C.name.c_str())) {
@@ -69,7 +69,7 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
 
     ui::vspace(4);
     {   // brazos
-        const ImVec2 p = ImGui::GetCursorScreenPos(); ui::caption("BRAZOS");
+        const ImVec2 p = ImGui::GetCursorScreenPos(); ui::caption("Brazos");
         if (C.conds.size() > 2) {
             ImGui::SetCursorScreenPos(ImVec2(p.x + w - ui::px(150), p.y - ui::px(6)));
             if (ui::button("all", "todos", ui::BtnGhost, nullptr, ui::px(50), true, ui::px(22))) { a.cond_on.assign(C.conds.size(), 1); a.refreshGens(); a.dirty = true; }
@@ -87,7 +87,7 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
     }
     ui::vspace(4);
     {   // semillas
-        ui::caption("SEMILLAS");
+        ui::caption("Semillas");
         if (ImGui::Checkbox(ui::fmt("todas (%zu)", all_seeds.size()).c_str(), &a.all_seeds)) { a.refreshGens(); a.dirty = true; }
         if (!a.all_seeds) {
             ImDrawList* dl = ImGui::GetWindowDrawList(); const int perrow = 6; const float cw = (w - ui::px(4) * (perrow - 1)) / perrow, ch = ui::px(24);
@@ -107,31 +107,34 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
         }
     }
     ui::vspace(4);
+    {   // cámara y calidad (arriba: es lo que más se toca)
+        ui::caption("La cámara sigue a (F)");
+        static const char* cams[] = {"Grupo", "El mejor", "Elegido"}; ui::segmented("cam", cams, 3, &a.cam_mode, w);
+        ui::vspace(2); ui::caption("Calidad de la escena");
+        static const char* quals[] = {"Baja", "Media", "Alta"};
+        if (ui::segmented("qual", quals, 3, &a.quality, w)) { a.lib.prefs["quality"] = std::to_string(a.quality); a.lib.saveSettings(); }
+        ui::text(ui::F.small, ui::TEXT3, a.quality == 0 ? "Sin sombras ni reflejos: la más fluida." : a.quality == 1 ? "Con sombras, sin reflejos." : "Sombras finas y reflejos en el piso.");
+    }
+    ui::vspace(4);
     {   // qué robot
-        ui::caption("ROBOT DE CADA CORRIDA");
+        ui::caption("Robot de cada corrida");
         static const char* whos[] = {"Mejor de la gen.", "Histórico", "Top k"}; int who = static_cast<int>(a.who);
         if (ui::segmented("who", whos, 3, &who, w)) { a.who = static_cast<Who>(who); a.dirty = true; }
         if (a.who == Who::Population) { ImGui::SetNextItemWidth(w); if (ImGui::SliderInt("##k", &a.top, 1, 5, "los %d mejores de la población")) {} if (ImGui::IsItemDeactivatedAfterEdit()) a.dirty = true; }
-        ui::vspace(2); ui::caption("EPISODIO QUE SE MUESTRA");
+        ui::vspace(2); ui::caption("Episodio que se muestra");
         static const char* eps[] = {"Mediano (honesto)", "El mejor"}; int pb = a.pick_best ? 1 : 0;
         if (ui::segmented("ep", eps, 2, &pb, w)) { a.pick_best = pb == 1; a.dirty = true; }
         ImGui::SetNextItemWidth(w); ImGui::SliderInt("##cand", &a.candidates, 1, 25, "entre %d episodios nuevos"); if (ImGui::IsItemDeactivatedAfterEdit()) a.dirty = true;
     }
     ui::vspace(4);
     {   // carrera y vista
-        ui::caption("CARRERA DE GENERACIONES");
+        ui::caption("Carrera de generaciones");
         if (ImGui::Checkbox("fantasmas de generaciones anteriores", &a.race)) a.dirty = true;
         if (a.race) { ImGui::SetNextItemWidth(w); ImGui::SliderInt("##race", &a.race_n, 2, 8, "%d generaciones por corrida"); if (ImGui::IsItemDeactivatedAfterEdit()) a.dirty = true; }
-        ui::vspace(2); ui::caption("VISTA");
+        ui::vspace(2); ui::caption("Vista");
         ImGui::Checkbox("etiquetas", &a.labels); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("estelas", &a.trails);
         ImGui::Checkbox("marcas (m)", &a.marks); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("color por brazo", &a.tint);
         ImGui::Checkbox("vista cenital (T)", &a.top_view);
-        ui::vspace(2); ui::caption("LA CÁMARA SIGUE A (F)");
-        static const char* cams[] = {"Grupo", "El mejor", "Elegido"}; ui::segmented("cam", cams, 3, &a.cam_mode, w);
-        ui::vspace(2); ui::caption("CALIDAD DE LA ESCENA");
-        static const char* quals[] = {"Baja", "Media", "Alta"};
-        if (ui::segmented("qual", quals, 3, &a.quality, w)) { a.lib.prefs["quality"] = std::to_string(a.quality); a.lib.saveSettings(); }
-        ui::text(ui::F.small, ui::TEXT3, a.quality == 0 ? "Sin sombras ni reflejos: la más fluida." : a.quality == 1 ? "Con sombras, sin reflejos." : "Sombras finas y reflejos en el piso.");
         ImGui::SetNextItemWidth(w); ImGui::SliderFloat("##lane", &a.lane_override, 0.f, 6.f, a.lane_override > 0 ? "separación entre pistas %.1f m" : "separación entre pistas automática");
     }
     // pie: cuántos robots y simular
@@ -248,7 +251,7 @@ static void tabCurves(App& a) {
         }
         ImGui::PopFont();
     }
-    ui::vspace(4); ui::caption("TAMAÑO DEL MEJOR GENOMA (NEURONAS, MEDIA ENTRE SEMILLAS)");
+    ui::vspace(4); ui::caption("Tamaño del mejor genoma (neuronas, media entre semillas)");
     if (ui::beginPlot("##size", ImVec2(-1, ui::px(150)), ImPlotFlags_NoLegend)) {
         ImPlot::SetupAxes("generación", nullptr, ImPlotAxisFlags_AutoFit, ImPlotAxisFlags_AutoFit);
         for (size_t ci = 0; ci < C.conds.size(); ci++) {
@@ -282,7 +285,7 @@ static void tabOperators(App& a) {
     const int bins = static_cast<int>(std::min<size_t>(60, ng)); std::vector<double> heat(nop * bins, 0.0); std::vector<int> cnt(bins, 0); double vmax = 0.2;
     for (size_t gi = 0; gi < ng; gi++) { const int b = static_cast<int>(gi * bins / ng); cnt[b]++; for (size_t op = 0; op < nop; op++) heat[op * bins + b] += r->op_probs[gi][op]; }
     for (size_t op = 0; op < nop; op++) for (int b = 0; b < bins; b++) { double& v = heat[op * bins + b]; if (cnt[b]) v /= cnt[b]; vmax = std::max(vmax, v); }
-    ui::caption("PROBABILIDAD DE CADA OPERADOR POR GENERACIÓN");
+    ui::caption("Probabilidad de cada operador por generación");
     std::vector<double> tick; std::vector<const char*> lab; for (size_t i = 0; i < nop; i++) { tick.push_back(nop - i - 0.5); lab.push_back(r->op_names[i].c_str()); }
     ImPlot::PushColormap(g_cmap_seq);
     if (ui::beginPlot("##heat", ImVec2(w - ui::px(56), ui::px(22) * nop + ui::px(46)), ImPlotFlags_NoLegend)) {
@@ -302,9 +305,9 @@ static void tabOperators(App& a) {
     double pmax = 0.05, smax = 0.05, ent = 0, tot = 0;
     for (size_t op = 0; op < nop; op++) { if (k) prob[op] /= k; pmax = std::max(pmax, prob[op]); if (app[op] > 0) smax = std::max(smax, imp[op] / app[op]); tot += prob[op]; }
     for (size_t op = 0; op < nop; op++) if (prob[op] > 0 && tot > 0) ent -= prob[op] / tot * std::log(prob[op] / tot);
-    ui::vspace(2); ui::caption(ui::fmt("GENERACIONES %d A %d: USO Y ÉXITO", g0, std::min(g1, r->lastGen())));
+    ui::vspace(2); ui::caption(ui::fmt("Generaciones %d a %d: uso y éxito", g0, std::min(g1, r->lastGen())));
     ImDrawList* dl = ImGui::GetWindowDrawList(); const float rowh = ui::px(21), nw = ui::px(100), bw = (w - nw - ui::px(150)) / 2;
-    { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw, p.y), ui::hex(ui::TEXT3), "PROBABILIDAD"); ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw + bw + ui::px(62), p.y), ui::hex(ui::TEXT3), "HIJOS QUE MEJORAN AL PADRE"); ImGui::Dummy(ImVec2(w, ui::px(16))); }
+    { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw, p.y), ui::hex(ui::TEXT3), "Probabilidad"); ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw + bw + ui::px(62), p.y), ui::hex(ui::TEXT3), "Hijos que mejoran al padre"); ImGui::Dummy(ImVec2(w, ui::px(16))); }
     for (size_t op = 0; op < nop; op++) {
         const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::Dummy(ImVec2(w, rowh)); const float cy = p.y + rowh * 0.5f;
         ui::drawText(dl, ui::F.monoS, ImVec2(p.x, cy - ui::F.monoS->FontSize * 0.5f), ui::hex(ui::TEXT2), r->op_names[op]);
@@ -344,7 +347,7 @@ static void tabRobot(App& a) {
         const double h = tr->model == "ant.xml" ? (q.size() > 2 ? q[2] : 0) : (q.size() > 1 ? q[1] : 0);
         ui::vspace(2);
         const bool pend = tr->model == "inverted_double_pendulum.xml";
-        const char* labs[4] = {pend ? "CARRO X" : "AVANCE", pend ? "TIEMPO" : "VELOCIDAD", pend ? "ÁNGULO 1" : "ALTURA", pend ? "ÁNGULO 2" : "LATERAL"};
+        const char* labs[4] = {pend ? "Carro X" : "Avance", pend ? "Tiempo" : "Velocidad", pend ? "Ángulo 1" : "Altura", pend ? "Ángulo 2" : "Lateral"};
         const std::string vals[4] = {ui::fmt("%.2f m", x), pend ? ui::fmt("%.1f s", tnow) : ui::fmt("%.2f m/s", tnow > 0.2 ? (x - xp) / 0.2 : 0.0),
                                      pend ? ui::fmt("%+.2f rad", q.size() > 1 ? q[1] : 0.0) : ui::fmt("%.2f m", h), pend ? ui::fmt("%+.2f rad", q.size() > 2 ? q[2] : 0.0) : ui::fmt("%.2f m", y)};
         const ImVec2 p = ImGui::GetCursorScreenPos(); const float cw = w / 4;
@@ -354,11 +357,11 @@ static void tabRobot(App& a) {
     }
     const int ns = static_cast<int>(tel->z[k].size()), per_var = ns > 0 ? std::max(1, tel->n_inputs / ns) : 1;
     auto snames = sensorNames(tr->model, ns);
-    ui::vspace(2); ui::caption("SENSORES: LO QUE ENTRA A LA RED");
+    ui::vspace(2); ui::caption("Sensores: lo que entra a la red");
     {
         const float rowh = ui::px(19), nw = ui::px(104), vw = ui::px(64), zw = ui::px(48), sw = ui::px(34), bw = w - nw - vw - zw - sw - ui::px(18);
-        { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + nw + vw, p.y), ui::hex(ui::TEXT3), "VALOR"); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + nw + vw + zw, p.y), ui::hex(ui::TEXT3), "Z");
-          ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw + vw + zw + ui::px(10), p.y), ui::hex(ui::TEXT3), "NORMALIZADO [−1, 1]"); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + w - ui::px(6), p.y), ui::hex(ui::TEXT3), "DISP."); ImGui::Dummy(ImVec2(w, ui::px(15))); }
+        { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + nw + vw, p.y), ui::hex(ui::TEXT3), "Valor"); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + nw + vw + zw, p.y), ui::hex(ui::TEXT3), "Z");
+          ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw + vw + zw + ui::px(10), p.y), ui::hex(ui::TEXT3), "Normalizado [−1, 1]"); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + w - ui::px(6), p.y), ui::hex(ui::TEXT3), "Disp."); ImGui::Dummy(ImVec2(w, ui::px(15))); }
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
         ImGui::BeginChild("sens", ImVec2(w, std::min(rowh * ns, ui::px(250))), false);
         ImDrawList* d2 = ImGui::GetWindowDrawList();
@@ -387,10 +390,10 @@ static void tabRobot(App& a) {
         ui::endPlot();
     }
     const int nm = tel->n_outputs / 2; auto mnames = motorNames(tr->model, nm);
-    ui::vspace(2); ui::caption("MOTORES: LO QUE SALE DE LA RED");
+    ui::vspace(2); ui::caption("Motores: lo que sale de la red");
     {
         const float rowh = ui::px(19), nw = ui::px(104), vw = ui::px(52), ow = ui::px(92), bw = w - nw - vw - ow - ui::px(18);
-        { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + nw + vw, p.y), ui::hex(ui::TEXT3), "ACCIÓN"); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + w, p.y), ui::hex(ui::TEXT3), "SALIDA +  /  −"); ImGui::Dummy(ImVec2(w, ui::px(15))); }
+        { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + nw + vw, p.y), ui::hex(ui::TEXT3), "Acción"); ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + w, p.y), ui::hex(ui::TEXT3), "Salida +  /  −"); ImGui::Dummy(ImVec2(w, ui::px(15))); }
         for (int j = 0; j < nm; j++) {
             const double pp = tel->rates[k][2 * j], n = tel->rates[k][2 * j + 1], act = pp - n; const ImVec2 p = ImGui::GetCursorScreenPos(); const float cy = p.y + rowh * 0.5f;
             ImGui::Dummy(ImVec2(w, rowh));
@@ -457,7 +460,7 @@ static void tabNetwork(App& a) {
     int s_in = 0, s_out = 0, s_hid = 0;
     for (int i = 0; i < tel->n_neurons; i++) { int c = tel->counts[k][i]; (i < tel->n_inputs ? s_in : i < tel->n_inputs + tel->n_outputs ? s_out : s_hid) += c; }
     ui::text(ui::F.small, ui::TEXT2, ui::fmt("%d conexiones activas de %zu  ·  disparos en esta decisión: entradas %d, ocultas %d, salidas %d", tr->genome.numEnabled(), tr->genome.connections.size(), s_in, s_hid, s_out));
-    ui::vspace(2); ui::caption("DISPAROS EN EL TIEMPO (UNA FILA POR NEURONA)");
+    ui::vspace(2); ui::caption("Disparos en el tiempo (una fila por neurona)");
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x); ImGui::PushFont(ui::F.small); ImGui::SliderFloat("##rwin", &a.raster_win, 0.f, 10.f, a.raster_win > 0 ? "ventana de %.1f s" : "todo el episodio"); ImGui::PopFont();
     const double tnow = std::min(a.t, tr->duration()), t0 = a.raster_win > 0 ? std::max(0.0, tnow - a.raster_win) : 0.0, t1 = a.raster_win > 0 ? std::max(tnow, static_cast<double>(a.raster_win)) : tr->duration();
     if (ui::beginPlot("##raster", ImVec2(-1, ui::px(270)))) {
@@ -491,12 +494,12 @@ static void tabDiag(App& a) {
     ui::vspace(2);
     {   // cifras de la red
         ImDrawList* dl = ImGui::GetWindowDrawList(); const ImVec2 p = ImGui::GetCursorScreenPos(); const float cw = w / 4;
-        const char* labs[4] = {"OCULTAS", "MUDAS", "SIN CAMINO ÚTIL", "TASA MEDIA"};
+        const char* labs[4] = {"Ocultas", "Mudas", "Sin camino útil", "Tasa media"};
         const std::string vals[4] = {std::to_string(d.n_hidden), std::to_string(d.hidden_silent), std::to_string(d.hidden_useless), ui::fmt("%.1f Hz", d.mean_rate_hz)};
         for (int i = 0; i < 4; i++) { ui::drawText(dl, ui::F.tiny, ImVec2(p.x + cw * i, p.y), ui::hex(ui::TEXT3), labs[i]); ui::drawText(dl, ui::F.mono, ImVec2(p.x + cw * i, p.y + ui::px(15)), ui::hex(ui::TEXT), vals[i]); }
         ImGui::Dummy(ImVec2(w, ui::px(38)));
     }
-    ui::caption("ALERTAS DE ESTE ROBOT");
+    ui::caption("Alertas de este robot");
     if (d.alerts.empty()) ui::banner("Sin alertas: sensores, motores y red se comportan como se espera.", 3);
     for (auto& al : d.alerts) { ui::banner(al.text, al.level >= 2 ? 2 : al.level == 1 ? 1 : 0); ui::vspace(1); }
     ImGui::PushFont(ui::F.small);
@@ -527,7 +530,7 @@ static void tabDiag(App& a) {
         }
     }
     ImGui::PopStyleColor(3);
-    ui::vspace(4); ui::caption("TODOS LOS ROBOTS EN ESCENA");
+    ui::vspace(4); ui::caption("Todos los robots en escena");
     if (ImGui::BeginTable("dall", 4, ImGuiTableFlags_ScrollY | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingStretchProp, ImVec2(0, std::max(ui::px(120), ImGui::GetContentRegionAvail().y - ui::px(4))))) {
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableSetupColumn("Robot", ImGuiTableColumnFlags_WidthStretch, 2.3f); ImGui::TableSetupColumn(u.unit.empty() ? "Fitness" : u.unit.c_str(), ImGuiTableColumnFlags_WidthStretch, 0.8f);
@@ -550,8 +553,8 @@ static void tabExport(App& a, const Layout& L) {
     const float w = ImGui::GetContentRegionAvail().x;
     ui::vspace(4); ui::sectionTitle("Video de la escena");
     ui::textWrapped(ui::F.small, ui::TEXT2, "Graba lo que se ve en la escena (con etiquetas y leyenda, sin los paneles) desde el inicio del episodio hasta que termina el más largo. Necesita ffmpeg instalado.");
-    ui::vspace(2); ui::caption("ARCHIVO"); ImGui::SetNextItemWidth(w); ImGui::InputText("##out", a.out_path, sizeof a.out_path);
-    ui::caption("CUADROS POR SEGUNDO"); ImGui::SetNextItemWidth(w); ImGui::SliderInt("##fps", &a.fps, 24, 60);
+    ui::vspace(2); ui::caption("Archivo"); ImGui::SetNextItemWidth(w); ImGui::InputText("##out", a.out_path, sizeof a.out_path);
+    ui::caption("Cuadros por segundo"); ImGui::SetNextItemWidth(w); ImGui::SliderInt("##fps", &a.fps, 24, 60);
     ui::vspace(4);
     if (!a.recording) {
         if (ui::button("rec", "Grabar mp4", ui::BtnPrimary, ICON_FA_VIDEO, ui::px(150), !a.order.empty(), ui::px(34))) {
@@ -644,8 +647,8 @@ static void viewerTimeline(App& a, ImVec2 pos, ImVec2 size) {
     const float cx = gx(a.gens[a.gen_idx]);
     dl->AddLine(ImVec2(cx, ctop - ui::px(2)), ImVec2(cx, base), ui::hex(ui::ACCENT_HI, 0.55f), 1.f);
     dl->AddCircleFilled(ImVec2(cx, base), ui::px(6), ui::hex(ui::ACCENT_HI), 20); dl->AddCircle(ImVec2(cx, base), ui::px(6), ui::hex(ui::BG1), 20, 2.f);
-    ui::drawText(dl, ui::F.tiny, ImVec2(x0, tp.y - ui::px(1)), ui::hex(ui::TEXT3), ui::fmt("GENERACIÓN %d  ·  %d DE %d GUARDADAS", a.gens[a.gen_idx], a.gen_idx + 1, n));
-    if (!curves.empty()) ui::drawTextRight(dl, ui::F.tiny, ImVec2(x1, tp.y - ui::px(1)), ui::hex(ui::TEXT3), "CURVA RESERVADA MEDIA DE CADA BRAZO");
+    ui::drawText(dl, ui::F.tiny, ImVec2(x0, tp.y - ui::px(1)), ui::hex(ui::TEXT3), ui::fmt("Generación %d  ·  %d de %d guardadas", a.gens[a.gen_idx], a.gen_idx + 1, n));
+    if (!curves.empty()) ui::drawTextRight(dl, ui::F.tiny, ImVec2(x1, tp.y - ui::px(1)), ui::hex(ui::TEXT3), "Curva reservada media de cada brazo");
     if (ImGui::IsItemClicked() && hover_i >= 0 && hover_i != a.gen_idx) { a.gen_idx = hover_i; a.requestLoad(); }
     ImGui::End(); ImGui::PopStyleVar();
 }
@@ -750,7 +753,7 @@ static void viewViewer(App& a, const Layout& L, bool scene_drawn) {
         // sin campaña: paneles vacíos a los lados para mantener el marco
         ImGui::SetNextWindowPos(ImVec2(0, y0)); ImGui::SetNextWindowSize(ImVec2(L.left, h));
         ImGui::Begin("##vleft", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-        ui::caption("CAMPAÑA"); ui::text(ui::F.small, ui::TEXT3, a.camp_load ? "leyendo…" : "ninguna abierta");
+        ui::caption("Campaña"); ui::text(ui::F.small, ui::TEXT3, a.camp_load ? "leyendo…" : "ninguna abierta");
         if (!a.camp_load) { ui::vspace(8); if (ui::button("lib", "Ir a la Biblioteca", ui::BtnPrimary, ICON_FA_LAYER_GROUP, ImGui::GetContentRegionAvail().x, true, ui::px(32))) a.view = View::Home; }
         ImGui::End();
         ImGui::SetNextWindowPos(ImVec2(L.ww - L.right, y0)); ImGui::SetNextWindowSize(ImVec2(L.right, h));

@@ -342,7 +342,7 @@ static bool pushTool(Job& job, const Machine& m, const std::string& home, const 
     auto ssh = sshBase(home, m);
     auto a = ssh; a.push_back(m.dest()); a.push_back("mkdir -p " + m.root + "/evoviz_data/.tool");
     if (!runStep(job, "conectando con " + m.name, a, "", p0, (p0 + p1) / 2)) return false;
-    std::vector<std::string> r = {"rsync", "-az", "-e", joinArgs(ssh), app_root + "/evoviz/tools/evoviz_pack.py", app_root + "/evoviz/tools/catalog_rules.json",
+    std::vector<std::string> r = {"rsync", "-az", "-e", joinArgs(ssh), std::string(EVOVIZ_DIR) + "/tools/evoviz_pack.py", std::string(EVOVIZ_DIR) + "/tools/catalog_rules.json",
                                   m.dest() + ":" + m.root + "/evoviz_data/.tool/"};
     return runStep(job, "preparando " + m.name, r, "", (p0 + p1) / 2, p1);
 }
@@ -382,7 +382,7 @@ std::shared_ptr<Job> Library::refresh(const std::string& mname) {
         std::vector<std::string> out;
         if (m.kind == "local") {
             const std::string r = expandHome(m.root);
-            if (!runStep(j, "leyendo campañas", {m.python, root + "/evoviz/tools/evoviz_pack.py", "scan", "--runs", m.runs_dir, "--out", "evoviz_data", "--machine", m.name}, r, 0.05f, 1.f, &out)) return;
+            if (!runStep(j, "leyendo campañas", {m.python, std::string(EVOVIZ_DIR) + "/tools/evoviz_pack.py", "scan", "--runs", m.runs_dir, "--out", "evoviz_data", "--machine", m.name}, r, 0.05f, 1.f, &out)) return;
         } else {
             if (!pushTool(j, m, h, root, 0.02f, 0.2f)) return;
             auto a = sshBase(h, m); a.push_back(m.dest());
@@ -408,7 +408,7 @@ std::shared_ptr<Job> Library::download(const std::string& mname, const std::vect
         std::vector<std::string> out; std::string list;
         for (auto& f : folders) list += " " + shellQuote(f);
         if (m.kind == "local") {
-            std::vector<std::string> a = {m.python, root + "/evoviz/tools/evoviz_pack.py", "pack", "--runs", m.runs_dir, "--out", "evoviz_data"};
+            std::vector<std::string> a = {m.python, std::string(EVOVIZ_DIR) + "/tools/evoviz_pack.py", "pack", "--runs", m.runs_dir, "--out", "evoviz_data"};
             a.insert(a.end(), folders.begin(), folders.end());
             if (!runStep(j, "preparando", a, expandHome(m.root), 0.02f, 1.f, &out)) return;
         } else {

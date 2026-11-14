@@ -14,11 +14,11 @@
 #endif
 #include "view_viewer.hpp"
 
-static const char* EVOVIZ_VERSION = "2.0";
+static const char* EVOVIZ_VERSION = "2.1";
 
 // Fuentes, estilo y mapas de color; `scale` = ajuste del usuario × escala de la pantalla
 static void setupUI(App& a, float display_scale) {
-    ui::loadFonts(a.root + "/evoviz/assets/fonts", std::max(0.6f, a.lib.ui_scale * display_scale));
+    ui::loadFonts(std::string(EVOVIZ_DIR) + "/assets/fonts", std::max(0.6f, a.lib.ui_scale * display_scale));
     ui::applyStyle(); ensureColormaps();
     ImGui::GetIO().IniFilename = nullptr;
 }
@@ -67,31 +67,31 @@ static void topBar(App& a, const Layout& L) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
     ImGui::Begin("##top", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar);
     ImDrawList* dl = ImGui::GetWindowDrawList(); const float h = L.top, cy = h * 0.5f;
-    dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(ui::LINE));
-    // marca: tres neuronas conectadas
-    { const float x = ui::px(20); const ImVec2 n1(x, cy), n2(x + ui::px(13), cy - ui::px(8)), n3(x + ui::px(13), cy + ui::px(8));
-      dl->AddLine(n1, n2, ui::hex(ui::ACCENT, 0.7f), 1.6f); dl->AddLine(n1, n3, ui::hex(ui::ACCENT, 0.7f), 1.6f); dl->AddLine(n2, n3, ui::hex(ui::ACCENT, 0.35f), 1.6f);
-      dl->AddCircleFilled(n1, ui::px(4.5f), ui::hex(ui::ACCENT_HI)); dl->AddCircleFilled(n2, ui::px(3.5f), ui::hex(ui::TEXT)); dl->AddCircleFilled(n3, ui::px(3.5f), ui::hex(ui::TEXT));
-      ui::drawText(dl, ui::F.h3, ImVec2(x + ui::px(26), cy - ui::F.h3->FontSize * 0.5f), ui::hex(ui::TEXT), "evoviz"); }
-    // navegación
-    struct Nav { View v; const char* icon; const char* label; };
-    static const Nav navs[] = {{View::Home, ICON_FA_LAYER_GROUP, "Biblioteca"}, {View::Study, ICON_FA_CHART_LINE, "Estudio"}, {View::Viewer, ICON_FA_ROBOT, "Visor"},
-                               {View::Status, ICON_FA_GAUGE_HIGH, "Estado"}, {View::Settings, ICON_FA_SERVER, "Máquinas"}};
-    float x = ui::px(132);
+    dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(0x000000, 0.6f));
+    // marca: bloque con degradado azul -> violeta y tres neuronas conectadas
+    { const float x = ui::px(16), sz = ui::px(30); const ImVec2 b0(x, cy - sz * 0.5f), b1(x + sz, cy + sz * 0.5f);
+      ui::gradRect(dl, b0, b1, ui::px(9), ui::ACCENT, ui::VIOLET, 1.f, true);
+      const ImVec2 n1(x + sz * 0.30f, cy), n2(x + sz * 0.68f, cy - sz * 0.22f), n3(x + sz * 0.68f, cy + sz * 0.22f);
+      dl->AddLine(n1, n2, ui::hex(0xffffff, 0.85f), ui::px(1.6f)); dl->AddLine(n1, n3, ui::hex(0xffffff, 0.85f), ui::px(1.6f));
+      dl->AddCircleFilled(n1, ui::px(3.6f), ui::hex(0xffffff)); dl->AddCircleFilled(n2, ui::px(2.8f), ui::hex(0xffffff)); dl->AddCircleFilled(n3, ui::px(2.8f), ui::hex(0xffffff));
+      ui::drawText(dl, ui::F.h2, ImVec2(x + sz + ui::px(10), cy - ui::F.h2->FontSize * 0.5f - ui::px(1)), ui::hex(ui::TEXT), "evoviz"); }
+    // navegación: texto en negrita; la pantalla actual va en el color del acento y subrayada
+    struct Nav { View v; const char* label; };
+    static const Nav navs[] = {{View::Home, "Biblioteca"}, {View::Study, "Estudio"}, {View::Viewer, "Visor"}, {View::Status, "Estado"}, {View::Settings, "Máquinas"}};
+    float x = ui::px(150);
     for (auto& n : navs) {
-        const std::string txt = std::string(n.icon) + "  " + n.label; const ImVec2 ts = ui::textSize(ui::F.bodyM, txt); const float w = ts.x + ui::px(28);
+        const std::string txt = n.label; const ImVec2 ts = ui::textSize(ui::F.h3, txt); const float w = ts.x + ui::px(26);
         ImGui::SetCursorScreenPos(ImVec2(x, 0)); ImGui::InvisibleButton(n.label, ImVec2(w, h));
         const bool hov = ImGui::IsItemHovered(), sel = a.view == n.v;
         if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         if (ImGui::IsItemClicked()) a.view = n.v;
-        if (hov && !sel) dl->AddRectFilled(ImVec2(x + ui::px(4), ui::px(9)), ImVec2(x + w - ui::px(4), h - ui::px(9)), ui::hex(ui::BG3), ui::px(7));
-        ui::drawText(dl, ui::F.bodyM, ImVec2(x + ui::px(14), cy - ts.y * 0.5f), ui::hex(sel ? ui::TEXT : hov ? ui::TEXT : ui::TEXT2), txt);
-        if (sel) dl->AddRectFilled(ImVec2(x + ui::px(12), h - ui::px(3)), ImVec2(x + w - ui::px(12), h), ui::hex(ui::ACCENT), ui::px(2));
-        x += w + ui::px(2);
+        ui::drawText(dl, ui::F.h3, ImVec2(x + ui::px(13), cy - ts.y * 0.5f), ui::hex(sel ? ui::ACCENT_HI : hov ? ui::ACCENT_HI : ui::TEXT), txt);
+        if (sel) dl->AddRectFilled(ImVec2(x + ui::px(13), h - ui::px(3)), ImVec2(x + w - ui::px(13), h), ui::hex(ui::ACCENT_HI), ui::px(2));
+        x += w + ui::px(4);
     }
     // a la derecha: máquinas y actualizar
     float rx = L.ww - ui::px(16);
-    const bool busy = a.lib.busy(); const float bw = ui::px(124);
+    const bool busy = a.lib.busy(); const float bw = ui::px(128);
     rx -= bw; ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(16)));
     if (ui::button("refresh", busy ? "Trabajando" : "Actualizar", busy ? ui::BtnSecondary : ui::BtnPrimary, busy ? nullptr : ICON_FA_ARROWS_ROTATE, bw, !busy, ui::px(32))) a.lib.refreshAll();
     if (busy) ui::drawSpinner(dl, ImVec2(rx + ui::px(16), cy), ui::px(6));

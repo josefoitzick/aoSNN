@@ -15,8 +15,8 @@ static void statusRow(ImDrawList* dl, float x0, float w, const std::string& name
     ImGui::Dummy(ImVec2(w, h));
     dl->AddLine(ImVec2(x0, p.y), ImVec2(x0 + w, p.y), ui::hex(ui::LINE));
     const float nw = w * 0.40f;
-    ui::drawText(dl, ui::F.monoS, ImVec2(x0, cy - ui::F.monoS->FontSize * 0.5f), ui::hex(ui::TEXT), ui::ellipsize(ui::F.monoS, name, nw - ui::px(10)));
-    ui::drawTextRight(dl, ui::F.monoS, ImVec2(x0 + nw + ui::px(58), cy - ui::F.monoS->FontSize * 0.5f), ui::hex(ui::TEXT2), mid);
+    ui::drawText(dl, ui::F.smallM, ImVec2(x0, cy - ui::F.smallM->FontSize * 0.5f), ui::hex(ui::TEXT), ui::ellipsize(ui::F.smallM, name, nw - ui::px(10)));
+    ui::drawTextRight(dl, ui::F.small, ImVec2(x0 + nw + ui::px(58), cy - ui::F.small->FontSize * 0.5f), ui::hex(ui::TEXT2), mid);
     if (frac >= 0) ui::drawProgress(dl, ImVec2(x0 + nw + ui::px(68), cy - ui::px(3)), frac, ui::px(90), ui::px(6), bar, ui::BG1);
     ui::drawTextRight(dl, ui::F.small, ImVec2(x0 + w, cy - ui::F.small->FontSize * 0.5f), ui::hex(right_col), ui::ellipsize(ui::F.small, right, w - nw - ui::px(175)));
 }
@@ -31,16 +31,16 @@ static void machinePanel(App& a, const Machine& m, float w, float h) {
     const ImVec2 hp = ImGui::GetCursorScreenPos();
     ui::text(ui::F.h2, ui::TEXT, m.name);
     ImGui::SameLine(0, ui::px(10)); ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::px(3));
-    ui::chip(m.kind == "local" ? "ESTE EQUIPO" : m.dest(), ui::TEXT2, ui::BG3, m.kind == "local" ? ICON_FA_HARD_DRIVE : ICON_FA_SERVER);
+    ui::chip(m.kind == "local" ? "Este equipo" : m.dest(), ui::TEXT2, ui::BG3, m.kind == "local" ? ICON_FA_HARD_DRIVE : ICON_FA_SERVER);
     ImGui::SetCursorScreenPos(ImVec2(hp.x + iw - ui::px(118), hp.y - ui::px(2)));
     if (ui::button("upd", "Actualizar", ui::BtnSecondary, ICON_FA_ARROWS_ROTATE, ui::px(118), !job, ui::px(30))) a.lib.refresh(m.name);
     ImGui::SetCursorScreenPos(ImVec2(hp.x, hp.y + ui::px(34)));
     // estado de la conexión: último trabajo de esta máquina
     std::shared_ptr<Job> last; for (auto& j : a.lib.jobs) if (j->machine == m.name && j->finished() && j->kind != "remove") last = j;
-    if (job) { ui::chipInfo(job->state.load() == Job::Queued ? "EN COLA" : "TRABAJANDO", ICON_FA_ARROWS_ROTATE); ImGui::SameLine(0, ui::px(8)); ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::px(2)); ui::text(ui::F.small, ui::TEXT2, job->step()); }
-    else if (last && last->state.load() == Job::Failed) { ui::chipCrit("SIN CONEXIÓN"); }
-    else if (c && c->ok) { const double age = nowUnix() - c->generated; if (age < 20 * 60) ui::chipGood("AL DÍA"); else ui::chipWarn("DESACTUALIZADO"); ImGui::SameLine(0, ui::px(8)); ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::px(2)); ui::text(ui::F.small, ui::TEXT3, "leído " + humanAgo(age)); }
-    else ui::chip("SIN LEER", ui::TEXT2, ui::BG3, ICON_FA_CIRCLE_INFO);
+    if (job) { ui::chipInfo(job->state.load() == Job::Queued ? "En cola" : "Trabajando", ICON_FA_ARROWS_ROTATE); ImGui::SameLine(0, ui::px(8)); ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::px(2)); ui::text(ui::F.small, ui::TEXT2, job->step()); }
+    else if (last && last->state.load() == Job::Failed) { ui::chipCrit("Sin conexión"); }
+    else if (c && c->ok) { const double age = nowUnix() - c->generated; if (age < 20 * 60) ui::chipGood("Al día"); else ui::chipWarn("Desactualizado"); ImGui::SameLine(0, ui::px(8)); ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ui::px(2)); ui::text(ui::F.small, ui::TEXT3, "leído " + humanAgo(age)); }
+    else ui::chip("Sin leer", ui::TEXT2, ui::BG3, ICON_FA_CIRCLE_INFO);
     if (last && last->state.load() == Job::Failed && !job) { ui::vspace(4); ui::banner(friendlyError(last->error()), 2); }
     if (!c || !c->ok) {
         ui::vspace(8);
@@ -52,11 +52,11 @@ static void machinePanel(App& a, const Machine& m, float w, float h) {
     // indicadores
     const float gap = ui::px(10), gw = (iw - 2 * gap) / 3;
     const double load = st.load.empty() ? 0.0 : st.load[0];
-    gauge("g1", "CARGA", ui::fmt("%.0f", load), ui::fmt("de %d núcleos lógicos", st.ncpu), st.ncpu ? static_cast<float>(load / st.ncpu) : 0.f, load > st.ncpu ? ui::WARN : ui::ACCENT, gw); ImGui::SameLine(0, gap);
-    gauge("g2", "NUESTRAS HEBRAS", ui::fmt("%d", st.threads), ui::fmt("%d procesos neat_snn", st.procs), st.ncpu ? static_cast<float>(st.threads) / st.ncpu : 0.f, ui::ACCENT, gw); ImGui::SameLine(0, gap);
-    gauge("g3", "DISCO LIBRE", humanBytes(st.disk_free), "de " + humanBytes(st.disk_total), st.disk_total > 0 ? static_cast<float>(1.0 - st.disk_free / st.disk_total) : 0.f, st.disk_total > 0 && st.disk_free / st.disk_total < 0.1 ? ui::WARN : ui::ACCENT, gw);
+    gauge("g1", "Carga", ui::fmt("%.0f", load), ui::fmt("de %d núcleos lógicos", st.ncpu), st.ncpu ? static_cast<float>(load / st.ncpu) : 0.f, load > st.ncpu ? ui::WARN : ui::ACCENT, gw); ImGui::SameLine(0, gap);
+    gauge("g2", "Nuestras hebras", ui::fmt("%d", st.threads), ui::fmt("%d procesos neat_snn", st.procs), st.ncpu ? static_cast<float>(st.threads) / st.ncpu : 0.f, ui::ACCENT, gw); ImGui::SameLine(0, gap);
+    gauge("g3", "Disco libre", humanBytes(st.disk_free), "de " + humanBytes(st.disk_total), st.disk_total > 0 ? static_cast<float>(1.0 - st.disk_free / st.disk_total) : 0.f, st.disk_total > 0 && st.disk_free / st.disk_total < 0.1 ? ui::WARN : ui::ACCENT, gw);
     // trabajos del planificador
-    ui::vspace(8); ui::caption(st.has_slurm ? "COLA SLURM" : "SESIONES TMUX");
+    ui::vspace(8); ui::caption(st.has_slurm ? "Cola SLURM" : "Sesiones tmux");
     if (st.has_slurm) {
         if (st.slurm.empty()) ui::text(ui::F.small, ui::TEXT3, "Sin trabajos en la cola.");
         for (auto& s : st.slurm) statusRow(dl, x0, iw, s.name, ui::fmt("%d", s.running), -1.f, 0, s.pending ? ui::fmt("%d corriendo · %d en espera (%s) · %s", s.running, s.pending, s.reason.c_str(), s.partition.c_str()) : ui::fmt("%d corriendo · %s", s.running, s.partition.c_str()));
@@ -66,7 +66,7 @@ static void machinePanel(App& a, const Machine& m, float w, float h) {
         for (auto& s : st.tmux) { const float cw = ui::textSize(ui::F.tiny, s).x + ui::px(40); if (x > 0 && x + cw < maxw) ImGui::SameLine(0, ui::px(6)); else x = 0; ui::chip(s, ui::TEXT2, ui::BG3, ICON_FA_TERMINAL); x += cw + ui::px(6); }
     }
     // en curso
-    ui::vspace(8); ui::caption("EN CURSO");
+    ui::vspace(8); ui::caption("En curso");
     int n_act = 0;
     for (auto& f : c->folders) if (f.n_running > 0) {
         n_act++;
@@ -85,7 +85,7 @@ static void machinePanel(App& a, const Machine& m, float w, float h) {
     for (auto& f : c->folders) if (f.n_stalled > 0 && nowUnix() - f.last_activity < 7 * 86400.0) stalled.push_back(&f);
     std::sort(stalled.begin(), stalled.end(), [](const FolderInfo* x, const FolderInfo* y) { return x->last_activity > y->last_activity; });
     if (!stalled.empty()) {
-        ui::vspace(8); ui::caption("DETENIDAS EN LOS ÚLTIMOS 7 DÍAS");
+        ui::vspace(8); ui::caption("Detenidas en los últimos 7 días");
         for (size_t i = 0; i < stalled.size() && i < 8; i++) { const FolderInfo& f = *stalled[i];
             statusRow(dl, x0, iw, f.name, ui::fmt("%d/%d", f.n_done, f.expected), static_cast<float>(f.progress), ui::WARN, ui::fmt("%d sin terminar · última escritura %s", f.n_stalled, humanAgo(nowUnix() - f.last_activity).c_str()), ui::WARN); }
         if (stalled.size() > 8) ui::text(ui::F.small, ui::TEXT3, ui::fmt("y %zu carpetas más", stalled.size() - 8));
@@ -95,7 +95,7 @@ static void machinePanel(App& a, const Machine& m, float w, float h) {
     for (auto& f : c->folders) if (f.n_running == 0 && f.complete() && nowUnix() - f.last_activity < 2 * 86400.0) recent.push_back(&f);
     std::sort(recent.begin(), recent.end(), [](const FolderInfo* x, const FolderInfo* y) { return x->last_activity > y->last_activity; });
     if (!recent.empty()) {
-        ui::vspace(8); ui::caption("TERMINADAS EN LAS ÚLTIMAS 48 H");
+        ui::vspace(8); ui::caption("Terminadas en las últimas 48 h");
         for (size_t i = 0; i < recent.size() && i < 8; i++) { const FolderInfo& f = *recent[i]; statusRow(dl, x0, iw, f.name, ui::fmt("%d/%d", f.n_done, f.expected), 1.f, ui::GOOD, "terminó " + humanAgo(nowUnix() - f.last_activity)); }
     }
     ui::endCard(); ImGui::PopID();
@@ -138,7 +138,7 @@ static void viewSettings(App& a, ImVec2 pos, ImVec2 size, bool& rebuild_fonts) {
     const float W = std::min(ImGui::GetContentRegionAvail().x - ui::px(4), ui::px(1240)), gap = ui::px(14), lw = ui::px(300), rw = W - lw - gap, H = ui::px(640);
     // ---- lista
     ui::beginCard("list", ImVec2(lw, H), ui::BG2, 14);
-    ui::caption("MÁQUINAS"); ui::vspace(2);
+    ui::caption("Máquinas"); ui::vspace(2);
     a.set_machine = std::max(0, std::min(a.set_machine, static_cast<int>(a.lib.machines.size()) - 1));
     for (size_t i = 0; i < a.lib.machines.size(); i++) {
         const Machine& m = a.lib.machines[i]; ImDrawList* dl = ImGui::GetWindowDrawList(); const ImVec2 p = ImGui::GetCursorScreenPos(); const float w = ImGui::GetContentRegionAvail().x, h = ui::px(50);
@@ -153,16 +153,16 @@ static void viewSettings(App& a, ImVec2 pos, ImVec2 size, bool& rebuild_fonts) {
     if (ui::button("add", "Agregar máquina", ui::BtnSecondary, ICON_FA_PLUS, ImGui::GetContentRegionAvail().x, true, ui::px(32))) {
         Machine m; m.name = "nueva"; m.host = "nombre-o-alias"; a.lib.machines.push_back(m); a.set_machine = static_cast<int>(a.lib.machines.size()) - 1; a.e_loaded = -1;
     }
-    ui::vspace(14); ui::caption("VIGILANCIA"); ui::vspace(2);
+    ui::vspace(14); ui::caption("Vigilancia"); ui::vspace(2);
     { bool au = a.autoRefresh(); ImGui::PushFont(ui::F.small);
       if (ImGui::Checkbox("leer las máquinas cada 10 min", &au)) { a.lib.prefs["auto_refresh"] = au ? "1" : "0"; a.lib.saveSettings(); }
       ImGui::PopFont(); ui::textWrapped(ui::F.small, ui::TEXT3, "Con la app abierta, avisa cuando una campaña termina o se detiene."); }
-    ui::vspace(10); ui::caption("APARIENCIA"); ui::vspace(2);
+    ui::vspace(10); ui::caption("Apariencia"); ui::vspace(2);
     ui::text(ui::F.small, ui::TEXT2, "Tamaño de la interfaz");
     float sc = a.lib.ui_scale; ImGui::SetNextItemWidth(-1);
     if (ImGui::SliderFloat("##scale", &sc, 0.8f, 1.6f, "%.2f×")) a.lib.ui_scale = sc;
     if (ImGui::IsItemDeactivatedAfterEdit()) { a.lib.saveSettings(); rebuild_fonts = true; }
-    ui::vspace(10); ui::caption("DATOS EN ESTE EQUIPO"); ui::vspace(2);
+    ui::vspace(10); ui::caption("Datos en este equipo"); ui::vspace(2);
     ui::textWrapped(ui::F.monoS, ui::TEXT2, a.lib.home);
     ui::text(ui::F.small, ui::TEXT3, "Descargas: " + humanBytes(a.lib.localBytes()));
     ui::endCard();
@@ -188,20 +188,20 @@ static void viewSettings(App& a, ImVec2 pos, ImVec2 size, bool& rebuild_fonts) {
     };
     auto endRow = [&]() { const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + row_h)); ImGui::Dummy(ImVec2(fw, 0)); };
     static const char* kinds[] = {"Otra máquina (SSH)", "Carpeta de este equipo"};
-    ui::caption("TIPO"); ui::segmented("kind", kinds, 2, &a.e_kind); ui::vspace(6);
-    field(0, "NOMBRE EN LA APP", "##name", a.e_name, sizeof a.e_name, half);
-    if (a.e_kind == 0) field(1, "MÁQUINA (nombre, IP o alias de ~/.ssh/config)", "##host", a.e_host, sizeof a.e_host, half, "mullo.ejemplo.cl");
+    ui::caption("Tipo"); ui::segmented("kind", kinds, 2, &a.e_kind); ui::vspace(6);
+    field(0, "Nombre en la app", "##name", a.e_name, sizeof a.e_name, half);
+    if (a.e_kind == 0) field(1, "Máquina (nombre, IP o alias de ~/.ssh/config)", "##host", a.e_host, sizeof a.e_host, half, "mullo.ejemplo.cl");
     endRow();
     if (a.e_kind == 0) {
-        field(0, "USUARIO (vacío = el de ~/.ssh/config)", "##user", a.e_user, sizeof a.e_user, half);
+        field(0, "Usuario (vacío = el de ~/.ssh/config)", "##user", a.e_user, sizeof a.e_user, half);
         { const ImVec2 p = ImGui::GetCursorScreenPos(); const float x = p.x + half + ui::px(12);
-          ui::drawText(ImGui::GetWindowDrawList(), ui::F.tiny, ImVec2(x, p.y), ui::hex(ui::TEXT3), "PUERTO (0 = el de siempre)");
+          ui::drawText(ImGui::GetWindowDrawList(), ui::F.tiny, ImVec2(x, p.y), ui::hex(ui::TEXT3), "Puerto (0 = el de siempre)");
           ImGui::SetCursorScreenPos(ImVec2(x, p.y + ui::px(18))); ImGui::SetNextItemWidth(half); ImGui::InputInt("##port", &a.e_port, 0); ImGui::SetCursorScreenPos(p); }
         endRow();
     }
-    field(0, "CARPETA neat-snn DEL PROYECTO EN ESA MÁQUINA", "##root", a.e_root, sizeof a.e_root, fw, "~/aoSNN/neat-snn"); endRow();
-    field(0, "CARPETA DE CORRIDAS (dentro de la anterior)", "##runs", a.e_runs, sizeof a.e_runs, half, "runs_cluster");
-    field(1, "PYTHON", "##py", a.e_py, sizeof a.e_py, half, "python3"); endRow();
+    field(0, "Carpeta neat-snn del proyecto en esa máquina", "##root", a.e_root, sizeof a.e_root, fw, "~/aoSNN/neat-snn"); endRow();
+    field(0, "Carpeta de corridas (dentro de la anterior)", "##runs", a.e_runs, sizeof a.e_runs, half, "runs_cluster");
+    field(1, "Python", "##py", a.e_py, sizeof a.e_py, half, "python3"); endRow();
     ui::vspace(8);
     auto apply = [&]() {
         const std::string old = m.name;

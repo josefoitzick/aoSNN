@@ -119,8 +119,8 @@ if(NEAT_BUILD_VIZ)
   target_link_libraries(neat_viz PRIVATE neat raylib CLI11::CLI11)
 endif()
 
-# evoviz: visor de la evolución (MuJoCo + GLFW + ImGui); ver evoviz/README.md. El núcleo sin GL se compila siempre que se active.
+# evoviz: visor de la evolución (MuJoCo + GLFW + ImGui); vive en ../evoviz (raíz del repositorio), ver su README.md. El núcleo sin GL se compila siempre que se active.
 option(NEAT_BUILD_EVOVIZ "Compilar evoviz" OFF)
 if(NEAT_BUILD_EVOVIZ)
-  add_subdirectory(evoviz)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../evoviz evoviz)   # los binarios siguen quedando en build/evoviz/
 endif()

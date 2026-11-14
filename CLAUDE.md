@@ -71,9 +71,19 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 16:00 — `evoviz` MOVIDA A LA RAÍZ DEL REPOSITORIO (`evoviz/`, pedido del autor: "es un componente por sí solo") Y ASPECTO
+NUEVO (2.1; pedido: "azul con tintes de morado", "como twitch.tv", "más amigable, menos diseño de IA generativa").** (1) `git mv
+neat-snn/evoviz evoviz`; se sigue compilando desde `neat-snn/` (`add_subdirectory(../evoviz evoviz)`: usa la biblioteca `neat`), los
+binarios siguen en `neat-snn/build/evoviz/`; `EVOVIZ_DIR` (tipografías, herramientas) separado de `EVOVIZ_ROOT` (neat-snn); los clones
+de imgui / implot van en `evoviz/external/` (si quedaron en `neat-snn/evoviz/external/`, CMake los usa desde ahí y `setup_ubuntu.sh` los
+mueve). **En el notebook el repositorio está en `~/Escritorio/aoSNN/aoSNN`** (no `~/aoSNN`). (2) Aspecto: superficies planas sin bordes,
+acento azul-violeta con degradado en la marca y las barras, Plus Jakarta Sans, rótulos sin mayúsculas, **Biblioteca como grilla de
+tarjetas con miniatura** (curvas reales del estudio, distintivo "En curso", avance) y barra lateral "Corriendo ahora"; un clic abre las
+carpetas del estudio debajo, doble clic va al resumen. Probado sin pantalla en mullo (`evoviz_shot`); falta verlo en el notebook.
+
 **2026-11-14 14:30 — APP `evoviz` 2.0: CENTRO DE MANDO CON BIBLIOTECA Y CONEXIÓN INTEGRADAS (pedido del autor: "que no tengamos que hacer
 comandos", "interfaz a nivel de grandes empresas de robótica", "información para entender cómo van las cosas y posibles fallos"; trabajo
-autónomo con "confío en ti"; README en `neat-snn/evoviz/`, capturas en `neat-snn/evoviz/docs/` y en https://claude.ai/artifact/VASzUpPrPeGHsneTGyCdug).** (1) **Datos**: `evoviz/tools/evoviz_pack.py`
+autónomo con "confío en ti"; README en `evoviz/`, capturas en `evoviz/docs/` y en https://claude.ai/artifact/VASzUpPrPeGHsneTGyCdug).** (1) **Datos**: `evoviz/tools/evoviz_pack.py`
 (Python estándar; `scan` = catálogo incremental de todas las carpetas de `runs_cluster/` con estados, exámenes, curvas, Optuna desde
 `study.db` y estado de la máquina; `pack` = paquete liviano por campaña con los 5 mejores genomas por punto de control, `pop.csv` y la
 calibración usada) + `catalog_rules.json` (**para que una campaña nueva salga con nombre y fase: agregar una regla ahí**). En mullo ya

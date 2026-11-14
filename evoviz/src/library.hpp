@@ -110,7 +110,7 @@ struct JobQueues;   // colas por máquina (compartidas con los hilos de trabajo)
 class Library {
 public:
     Library();
-    // `app_root` = carpeta neat-snn de este equipo (herramientas en evoviz/tools, modelos en data/mujoco)
+    // `app_root` = carpeta neat-snn de este equipo (modelos en data/mujoco; las herramientas salen de EVOVIZ_DIR/tools)
     void init(const std::string& app_root);
     std::string home, app_root;
     std::vector<Machine> machines;

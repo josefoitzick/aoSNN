@@ -122,9 +122,9 @@ static void scoreTable(App& a, const Catalog& c, const StudyTable& T, float w) {
     auto fx = [&](double v) { return xf + ui::px(8) + static_cast<float>((v - lo) / (hi - lo)) * (c_for - ui::px(16)); };
     // cabecera
     ImVec2 p = ImGui::GetCursorScreenPos();
-    ui::drawText(dl, ui::F.tiny, ImVec2(x0 + c_tog, p.y + ui::px(4)), ui::hex(ui::TEXT3), "BRAZO");
-    ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 + c_tog + c_arm + c_sc - ui::px(22), p.y + ui::px(4)), ui::hex(ui::TEXT3), "PUNTAJE");
-    ui::drawText(dl, ui::F.tiny, ImVec2(xf + ui::px(8), p.y + ui::px(4)), ui::hex(ui::TEXT3), "× REFERENCIA, IC 95 %");
+    ui::drawText(dl, ui::F.tiny, ImVec2(x0 + c_tog, p.y + ui::px(4)), ui::hex(ui::TEXT3), "Brazo");
+    ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 + c_tog + c_arm + c_sc - ui::px(22), p.y + ui::px(4)), ui::hex(ui::TEXT3), "Puntaje");
+    ui::drawText(dl, ui::F.tiny, ImVec2(xf + ui::px(8), p.y + ui::px(4)), ui::hex(ui::TEXT3), "× referencia, IC 95 %");
     for (size_t k = 0; k < ncol; k++) ui::drawTextRight(dl, ui::F.tiny, ImVec2(xc + c_col * (k + 1) - ui::px(8), p.y + ui::px(4)), ui::hex(ui::TEXT3), ui::ellipsize(ui::F.tiny, T.cols[k].label, c_col - ui::px(12)));
     ImGui::Dummy(ImVec2(w, ui::px(22)));
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));       // filas pegadas: el alto total se calcula
@@ -357,7 +357,7 @@ static void optunaCard(const OptunaInfo& o, float w) {
     ui::text(ui::F.h3, ui::TEXT, robotName(robot)); ImGui::SameLine(0, ui::px(10)); ui::text(ui::F.monoS, ui::TEXT3, o.name);
     const int running = o.count("RUNNING");
     ImGui::SetCursorScreenPos(ImVec2(x0, ImGui::GetCursorScreenPos().y));
-    if (running) ui::chipInfo(ui::fmt("EN CURSO  %d/%d", o.done, o.target), ICON_FA_PERSON_RUNNING); else if (o.done >= o.target) ui::chipGood(ui::fmt("TERMINADO  %d/%d", o.done, o.target)); else ui::chipWarn(ui::fmt("DETENIDO  %d/%d", o.done, o.target));
+    if (running) ui::chipInfo(ui::fmt("En curso  %d/%d", o.done, o.target), ICON_FA_PERSON_RUNNING); else if (o.done >= o.target) ui::chipGood(ui::fmt("Terminado  %d/%d", o.done, o.target)); else ui::chipWarn(ui::fmt("Detenido  %d/%d", o.done, o.target));
     ImGui::SameLine(0, ui::px(6)); ui::chip(ui::fmt("%d completas", o.count("COMPLETE")));
     if (o.count("PRUNED")) { ImGui::SameLine(0, ui::px(6)); ui::chip(ui::fmt("%d podadas", o.count("PRUNED"))); }
     if (o.count("FAIL")) { ImGui::SameLine(0, ui::px(6)); ui::chipCrit(ui::fmt("%d fallidas", o.count("FAIL"))); }
@@ -420,7 +420,7 @@ static void optunaCard(const OptunaInfo& o, float w) {
             dl->AddRectFilled(ImVec2(xb0, p.y + ui::px(3)), ImVec2(xb0 + bar_w * static_cast<float>(d / mx), p.y + ui::px(8)), ui::hex(ui::TEXT4), ui::px(2));
             dl->AddRectFilled(ImVec2(xb0, p.y + ui::px(10)), ImVec2(xb0 + bar_w * static_cast<float>(b / mx), p.y + ui::px(15)), ui::hex(ui::ACCENT), ui::px(2));
             ui::drawTextRight(dl, ui::F.monoS, ImVec2(p.x + rw, p.y + ui::px(2)), ui::hex(ui::TEXT), ui::fmt("%.3f", b));
-            if (b <= 0.0051) ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + rw - ui::px(50), p.y + ui::px(4)), ui::hex(ui::WARN), ICON_FA_TRIANGLE_EXCLAMATION " PISO");
+            if (b <= 0.0051) ui::drawTextRight(dl, ui::F.tiny, ImVec2(p.x + rw - ui::px(50), p.y + ui::px(4)), ui::hex(ui::WARN), ICON_FA_TRIANGLE_EXCLAMATION " Piso");
         }
         ui::vspace(2);
         const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::Dummy(ImVec2(rw, ui::px(16)));
@@ -483,21 +483,21 @@ static void viewStudy(App& a, ImVec2 pos, ImVec2 size) {
             if (bar >= 0) { ImGui::SetCursorPosY(th - ui::px(16)); ui::progressBar(bar, tw - ui::px(28), ui::px(4), t.running ? ui::ACCENT : ui::GOOD); }
             ui::endCard();
         };
-        tile("k1", "CORRIDAS", ui::fmt("%d / %d", t.done, t.expected), t.running ? ui::fmt("%d corriendo", t.running) : t.stalled ? ui::fmt("%d detenidas", t.stalled) : "todas terminadas", ui::TEXT, t.expected ? static_cast<float>(t.done) / t.expected : 0.f);
+        tile("k1", "Corridas", ui::fmt("%d / %d", t.done, t.expected), t.running ? ui::fmt("%d corriendo", t.running) : t.stalled ? ui::fmt("%d detenidas", t.stalled) : "todas terminadas", ui::TEXT, t.expected ? static_cast<float>(t.done) / t.expected : 0.f);
         ImGui::SameLine(0, gap);
         int seeds = 0, gens = 0; for (int i : s->folders) { seeds = std::max<int>(seeds, static_cast<int>(c->folders[i].seeds.size())); gens = std::max(gens, c->folders[i].gens); }
-        tile("k2", "DISEÑO", ui::fmt("%zu × %d", t.conds.size(), seeds), ui::fmt("brazos × semillas · %d generaciones", gens)); ImGui::SameLine(0, gap);
+        tile("k2", "Diseño", ui::fmt("%zu × %d", t.conds.size(), seeds), ui::fmt("brazos × semillas · %d generaciones", gens)); ImGui::SameLine(0, gap);
         if (T.arms_mode && T.best >= 0) {
             const ArmRow& b = T.rows[T.best];
-            tile("k3", "MEJOR BRAZO", ui::fmt("×%.2f", b.score), ui::ellipsize(ui::F.small, b.st.label + ui::fmt("  ·  IC [%.2f, %.2f]", b.ci.lo, b.ci.hi), tw - ui::px(30))); ImGui::SameLine(0, gap);
-            tile("k4", "SOBRE LA REFERENCIA", ui::fmt("%d de %zu", T.above, T.rows.size() - 1), "brazos con el IC entero sobre 1.0", T.above ? 0x7fd97f : ui::TEXT); ImGui::SameLine(0, gap);
-            tile("k5", "BAJO LA REFERENCIA", ui::fmt("%d de %zu", T.below, T.rows.size() - 1), "brazos con el IC entero bajo 1.0", T.below ? 0xf0908c : ui::TEXT);
+            tile("k3", "Mejor brazo", ui::fmt("×%.2f", b.score), ui::ellipsize(ui::F.small, b.st.label + ui::fmt("  ·  IC [%.2f, %.2f]", b.ci.lo, b.ci.hi), tw - ui::px(30))); ImGui::SameLine(0, gap);
+            tile("k4", "Sobre la referencia", ui::fmt("%d de %zu", T.above, T.rows.size() - 1), "brazos con el IC entero sobre 1.0", T.above ? 0x7fd97f : ui::TEXT); ImGui::SameLine(0, gap);
+            tile("k5", "Bajo la referencia", ui::fmt("%d de %zu", T.below, T.rows.size() - 1), "brazos con el IC entero bajo 1.0", T.below ? 0xf0908c : ui::TEXT);
         } else {
             double best = -1e300; std::string who;
             for (auto& r : T.rows) for (size_t k = 0; k < r.mean.size(); k++) if (std::isfinite(r.mean[k]) && r.mean[k] / T.cols[k].units.div > best) { best = r.mean[k] / T.cols[k].units.div; who = T.cols[k].label; }
-            tile("k3", "ROBOTS", ui::fmt("%zu", t.robots.size()), ui::ellipsize(ui::F.small, joinRobots(std::vector<std::string>(t.robots.begin(), t.robots.end())), tw - ui::px(30))); ImGui::SameLine(0, gap);
-            tile("k4", "CARPETAS", ui::fmt("%zu", s->folders.size()), "variantes de configuración"); ImGui::SameLine(0, gap);
-            tile("k5", "EN ESTE EQUIPO", ui::fmt("%d de %zu", t.local, s->folders.size()), t.local ? humanBytes(t.local_bytes) + " descargados" : "nada descargado");
+            tile("k3", "Robots", ui::fmt("%zu", t.robots.size()), ui::ellipsize(ui::F.small, joinRobots(std::vector<std::string>(t.robots.begin(), t.robots.end())), tw - ui::px(30))); ImGui::SameLine(0, gap);
+            tile("k4", "Carpetas", ui::fmt("%zu", s->folders.size()), "variantes de configuración"); ImGui::SameLine(0, gap);
+            tile("k5", "En este equipo", ui::fmt("%d de %zu", t.local, s->folders.size()), t.local ? humanBytes(t.local_bytes) + " descargados" : "nada descargado");
         }
     }
     ui::vspace(6);

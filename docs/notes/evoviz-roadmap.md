@@ -8,7 +8,7 @@ metadata:
 # evoviz: hoja de ruta (2026-11-09)
 
 Objetivo que fijó el autor: **ver las cosas importantes para darse cuenta de por qué algo falla**. La app es primero una
-herramienta de diagnóstico y después material para la defensa y el video del paper. Detalle de uso en `neat-snn/evoviz/README.md`.
+herramienta de diagnóstico y después material para la defensa y el video del paper. Detalle de uso en `evoviz/README.md`.
 
 ## Hecho (2026-11-09)
 
@@ -25,7 +25,7 @@ Pedirle el viernes 13 nov la lista concreta de lo que vio mal y anotarla aquí a
 
 Pedido del autor: que el visualizador funcione "bien y no por medio de comandos raros desde el cluster a mi PC", con datos y
 conexión dentro de la app, e interfaz "a nivel de grandes empresas de robótica" que dé información para entender cómo van las
-cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso y arquitectura: `neat-snn/evoviz/README.md`.
+cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso y arquitectura: `evoviz/README.md`.
 
 - **Sistema de datos**: `evoviz/tools/evoviz_pack.py` (catálogo incremental de todas las campañas + paquete liviano por
   campaña: 2.3 GB → 96 MB en la prueba de métodos de Walker) y `catalog_rules.json` (nombres legibles, fase, referencia,
@@ -39,7 +39,7 @@ cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso 
   reservada, pestañas Curvas (con percentiles de la población), Operadores (mapa por generación + éxito de cada operador),
   Robot, Red, Diagnóstico, Exportar; clic en un robot para elegirlo.
 - **Vigilancia**: relee las máquinas cada 10 min y avisa cuando una campaña termina o se detiene.
-- Probado sin pantalla en mullo con `evoviz_shot` (capturas en `neat-snn/evoviz/docs/`) y con un sustituto local de ssh
+- Probado sin pantalla en mullo con `evoviz_shot` (capturas en `evoviz/docs/`) y con un sustituto local de ssh
   (actualizar, descargar y abrir). La versión con ventana pasa la comprobación de sintaxis con `-Wall -Wextra`.
   **Falta estrenarla en el notebook** (conexión SSH real, HiDPI, ratón): pedirle al autor qué ve mal y anotarlo aquí.
 
@@ -62,6 +62,16 @@ cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso 
    para ganar; evaluar al campeón ya evolucionado en piso raro mide robustez, no al AOS.
 7. Para la defensa: modo director (video con cortes y títulos), humano contra bandido (mover las tasas a mano), evolución en
    directo del péndulo, olimpiadas de campeones en terrenos no vistos.
+
+## 2026-11-14 (tarde): carpeta propia y aspecto nuevo (2.1)
+
+- `evoviz/` pasó a la raíz del repositorio (se compila desde `neat-snn/`; binarios en `neat-snn/build/evoviz/`).
+- Pedido del autor: azul con tintes de morado, parecido a twitch.tv, más amigable y menos "diseño de IA generativa". Hecho:
+  superficies planas sin bordes, acento azul-violeta, Plus Jakarta Sans, rótulos sin mayúsculas, Biblioteca como grilla de
+  tarjetas con miniatura (curvas reales) y barra lateral "Corriendo ahora". Cámara que sigue al mejor robot y calidad de la
+  escena ajustable (Baja / Media / Alta) por el retardo en el notebook (Iris Xe).
+- Pendiente de su respuesta: si con calidad Media o Baja ya no hay retardo; qué más ve mal. En el panel izquierdo del Visor,
+  "La cámara sigue a" y "Calidad de la escena" subieron (bajo Semillas); "Vista" queda al final y a 980 px hay que desplazar.
 
 ## Descartado por ahora
 

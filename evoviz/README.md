@@ -7,6 +7,9 @@ App de escritorio (C++17, MuJoCo + GLFW + Dear ImGui + ImPlot) para seguir las c
 - **por qué falla o funciona un robot**: lo simula con su red real (SNN de Izhikevich) en MuJoCo real y muestra sensores,
   motores, red, disparos y alertas.
 
+Vive en su propia carpeta en la raíz del repositorio (`evoviz/`) y se compila desde `neat-snn/` (usa su biblioteca `neat`: la
+misma red y los mismos entornos que el binario de las campañas); los ejecutables quedan en `neat-snn/build/evoviz/`.
+
 La app se conecta sola a las máquinas por SSH, arma allá un paquete liviano de la campaña que elijas y lo descarga.
 Capturas (sacadas sin pantalla en mullo): `evoviz/docs/`.
 
@@ -19,8 +22,8 @@ Capturas (sacadas sin pantalla en mullo): `evoviz/docs/`.
 
 ```bash
 cd aoSNN && git pull
-cd neat-snn && bash evoviz/setup_ubuntu.sh     # instala lo que falte y compila (la primera vez tarda unos minutos)
-./build/evoviz/evoviz
+bash evoviz/setup_ubuntu.sh                    # instala lo que falte y compila (la primera vez tarda unos minutos)
+cd neat-snn && ./build/evoviz/evoviz
 ```
 
 Si ya estaba compilado de antes: `cmake --build build -j8 --target evoviz` y abrir.
@@ -47,8 +50,10 @@ La app nunca pide ni guarda contraseñas: usa el `ssh` del notebook, así que si
 
 ## Las pantallas
 
-- **Biblioteca**: todas las campañas de todas las máquinas, agrupadas por fase y estudio (nombres legibles; la carpeta real
-  va al lado). Filtros por fase, estado y texto. Cada carpeta: avance, estado, peso y botón Descargar / Ver robots.
+- **Biblioteca**: una tarjeta por estudio, agrupadas por fase. La miniatura son sus curvas de aprendizaje reales (una línea
+  por brazo; en Optuna, las pruebas y el mejor valor), con el estado ("En curso", "Completa", "Incompleta") y el avance.
+  Un clic abre debajo las carpetas del estudio (avance, peso, Descargar / Ver robots); doble clic va al resumen. A la
+  izquierda: búsqueda, lo que está corriendo ahora (con su fin estimado) y los filtros por fase y estado.
 - **Estudio** (no necesita descargar nada): puntaje por brazo = media entre robots de (examen del brazo / examen de la
   referencia) con IC 95 % por remuestreo de semillas, igual que `analysis/f1_metodos.py`; curva reservada por robot;
   un punto por semilla (dispersión, A12, p de Mann-Whitney); "Lectura" con lo que hay que mirar (brazos bajo la referencia,
@@ -131,17 +136,23 @@ src/campaign.*     modelo de una campaña                            src/view_ho
 src/replay.*       episodios con la red real                        src/view_study.hpp  Estudio y Optuna
 src/diag.*         telemetría → alertas                             src/view_status.hpp Estado y Máquinas
 src/scene.*        escena MuJoCo multi-robot                        src/view_viewer.hpp Visor
-assets/fonts/      Inter, JetBrains Mono, Font Awesome (libres)     tools/              empaquetador y reglas
+assets/fonts/      Plus Jakarta Sans, Inter, JetBrains Mono, FA     tools/              empaquetador y reglas
 ```
 
-## Herramientas sin pantalla
+## Aspecto
+
+Tema oscuro de superficies planas (sin bordes), acento azul con tinte violeta (`ui_theme.hpp`: `ACCENT`, `VIOLET` y el
+degradado `gradRect` de la marca y las barras de avance), tipografía Plus Jakarta Sans, rótulos en texto normal (no en
+mayúsculas) y controles redondeados. Los colores de estado (verde, ámbar, rojo) y la paleta de los brazos no cambian.
+
+## Herramientas sin pantalla (desde `neat-snn/`)
 
 ```bash
 cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF -DEVOVIZ_SHOT=ON && cmake --build build -j8 --target evoviz_diag evoviz_lib evoviz_shot
 ./build/evoviz/evoviz_diag runs_cluster/F1_metodos_walker --seed 201 --full      # diagnóstico en texto (sirve en xi)
 ./build/evoviz/evoviz_lib status | refresh <máquina> | download <máquina> <carpeta>...   # la biblioteca por consola
 ./build/evoviz/evoviz_shot <salida> --shots home,study:mullo/f1_metodos,status,viewer:robot --open mullo/F1_metodos_walker
-python3 evoviz/tools/evoviz_pack.py scan --runs runs_cluster --out evoviz_data   # el catálogo a mano
+python3 ../evoviz/tools/evoviz_pack.py scan --runs runs_cluster --out evoviz_data   # el catálogo a mano (desde neat-snn/)
 ```
 
 `evoviz_shot` dibuja la app completa con EGL sobre pbuffer y guarda PPM: así se revisa la interfaz en un servidor.

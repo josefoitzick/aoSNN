@@ -9,6 +9,7 @@
 #include <vector>
 #include <imgui.h>
 #include <implot.h>
+#include <imgui_internal.h>   // ShadeVertsLinearColorGradientKeepAlpha (degradados en formas redondeadas)
 #include "IconsFontAwesome6.h"
 
 namespace ui {
@@ -19,14 +20,22 @@ inline ImVec4 hex4(unsigned v, float a = 1.f) { return ImVec4(((v >> 16) & 255) 
 inline ImU32 rgbf(const float* c, float a = 1.f) { return IM_COL32(static_cast<int>(c[0] * 255), static_cast<int>(c[1] * 255), static_cast<int>(c[2] * 255), static_cast<int>(a * 255)); }
 inline ImVec4 rgb4(const float* c, float a = 1.f) { return ImVec4(c[0], c[1], c[2], a); }
 
-// Neutros fríos (leve sesgo hacia el azul del acento); superficies de menor a mayor elevación
-const unsigned BG0 = 0x0c0e12, BG1 = 0x12151a, BG2 = 0x181c23, BG3 = 0x20252e, BG4 = 0x2a303b;
-const unsigned LINE = 0x242932, LINE2 = 0x343b47;
-const unsigned TEXT = 0xe7e9ee, TEXT2 = 0xa6adb9, TEXT3 = 0x6f7786, TEXT4 = 0x4a515d;
-const unsigned ACCENT = 0x3987e5, ACCENT_HI = 0x5b9cec, ACCENT_LO = 0x1a3050;
+// Neutros casi puros con un punto de violeta (como las plataformas de video): superficies planas, de menor a mayor elevación,
+// que se distinguen por el relleno y no por bordes. Acento azul con tinte morado; VIOLET acompaña (marca, "en curso", realces).
+const unsigned BG0 = 0x0e0e11, BG1 = 0x18181c, BG2 = 0x1f1f25, BG3 = 0x2a2a32, BG4 = 0x383842;
+const unsigned LINE = 0x2b2b33, LINE2 = 0x45454f;
+const unsigned TEXT = 0xf1f1f5, TEXT2 = 0xb5b5c4, TEXT3 = 0x85859a, TEXT4 = 0x565664;
+const unsigned ACCENT = 0x5b76ff, ACCENT_HI = 0x93a2ff, ACCENT_LO = 0x262d63, ACCENT_DOWN = 0x4a62e0;
+const unsigned VIOLET = 0x9a6cff, VIOLET_HI = 0xc4a8ff, VIOLET_LO = 0x34265c;
 // Estado (fijos; siempre con icono y texto, nunca sólo color)
 const unsigned GOOD = 0x0ca30c, WARN = 0xfab219, SERIOUS = 0xec835a, CRIT = 0xd03b3b;
-const unsigned GOOD_BG = 0x10281a, WARN_BG = 0x33290f, CRIT_BG = 0x351819, INFO_BG = 0x152641;
+const unsigned GOOD_BG = 0x14291c, WARN_BG = 0x352b12, CRIT_BG = 0x381a1c, INFO_BG = 0x232a58;
+
+// Rectángulo redondeado con degradado horizontal (azul -> violeta por defecto): la firma de color de la app
+inline void gradRect(ImDrawList* dl, ImVec2 a, ImVec2 b, float rounding, unsigned c0 = 0x5b76ff, unsigned c1 = 0x9a6cff, float alpha = 1.f, bool diagonal = false) {
+    const int v0 = dl->VtxBuffer.Size; dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, static_cast<int>(alpha * 255)), rounding); const int v1 = dl->VtxBuffer.Size;
+    ImGui::ShadeVertsLinearColorGradientKeepAlpha(dl, v0, v1, a, diagonal ? b : ImVec2(b.x, a.y), hex(c0), hex(c1));
+}
 
 // ---------------------------------------------------------------- tipografía
 struct Fonts {
@@ -70,30 +79,34 @@ inline const ImWchar* iconRanges() {
 // Si faltan los archivos queda la fuente por defecto de ImGui: la app funciona igual, sólo se ve peor.
 inline void loadFonts(const std::string& dir, float scale) {
     S = scale; ImGuiIO& io = ImGui::GetIO(); io.Fonts->Clear();
-    const std::string reg = dir + "/Inter-Regular.ttf", med = dir + "/Inter-Medium.ttf", semi = dir + "/Inter-SemiBold.ttf",
-                      mono = dir + "/JetBrainsMono-Regular.ttf", fa = dir + "/fa-solid-900.ttf";
-    FILE* t = std::fopen(reg.c_str(), "rb");
-    if (!t) { ImFont* d = io.Fonts->AddFontDefault(); F = Fonts{d, d, d, d, d, d, d, d, d, d, d, d}; return; }
-    std::fclose(t);
+    auto exists = [](const std::string& f) { FILE* t = std::fopen(f.c_str(), "rb"); if (t) std::fclose(t); return t != nullptr; };
+    const std::string inter = dir + "/Inter-Regular.ttf", mono = dir + "/JetBrainsMono-Regular.ttf", fa = dir + "/fa-solid-900.ttf";
+    if (!exists(inter)) { ImFont* d = io.Fonts->AddFontDefault(); F = Fonts{d, d, d, d, d, d, d, d, d, d, d, d}; return; }
+    // Plus Jakarta Sans para todo el texto (redonda y amable); Inter cubre los signos que no trae (flechas, griegas) y es el
+    // respaldo si faltan sus archivos
+    const bool pj = exists(dir + "/PlusJakartaSans-Regular.ttf");
+    const std::string reg = pj ? dir + "/PlusJakartaSans-Regular.ttf" : inter, med = pj ? dir + "/PlusJakartaSans-Medium.ttf" : dir + "/Inter-Medium.ttf",
+                      semi = pj ? dir + "/PlusJakartaSans-SemiBold.ttf" : dir + "/Inter-SemiBold.ttf", bold = pj ? dir + "/PlusJakartaSans-Bold.ttf" : semi;
     auto add = [&](const std::string& file, float size, bool icons, float icon_size = 0.f) {
         ImFontConfig cfg; cfg.OversampleH = 2; cfg.OversampleV = 2; cfg.PixelSnapH = false;
         ImFont* f = io.Fonts->AddFontFromFileTTF(file.c_str(), px(size), &cfg, textRanges());
+        if (pj && file != mono) { ImFontConfig fb; fb.MergeMode = true; fb.OversampleH = 2; fb.OversampleV = 2; io.Fonts->AddFontFromFileTTF(inter.c_str(), px(size), &fb, textRanges()); }
         if (icons) {
             ImFontConfig ic; ic.MergeMode = true; ic.PixelSnapH = true; ic.GlyphMinAdvanceX = px(icon_size > 0 ? icon_size : size) + 2; ic.GlyphOffset = ImVec2(0, px(0.5f));
             io.Fonts->AddFontFromFileTTF(fa.c_str(), px((icon_size > 0 ? icon_size : size) * 0.92f), &ic, iconRanges());
         }
         return f ? f : io.Fonts->AddFontDefault();
     };
-    F.body = add(reg, 15, true); F.bodyM = add(med, 15, true); F.small = add(reg, 13, true); F.smallM = add(med, 13, true);
-    F.tiny = add(med, 11.5f, true); F.h3 = add(semi, 16, true); F.h2 = add(semi, 19, true); F.h1 = add(semi, 25, false); F.kpi = add(semi, 29, false);
+    F.body = add(reg, 15, true); F.bodyM = add(semi, 15, true); F.small = add(med, 13, true); F.smallM = add(semi, 13, true);
+    F.tiny = add(semi, 11.5f, true); F.h3 = add(bold, 16.5f, true); F.h2 = add(bold, 20, true); F.h1 = add(bold, 27, false); F.kpi = add(bold, 29, false);
     F.mono = add(mono, 13.5f, false); F.monoS = add(mono, 12, false); F.iconL = add(reg, 34, true, 34);
     io.FontDefault = F.body;
 }
 
 inline void applyStyle() {
     ImGuiStyle& st = ImGui::GetStyle(); st = ImGuiStyle();
-    st.WindowRounding = 0; st.ChildRounding = px(8); st.FrameRounding = px(6); st.PopupRounding = px(8); st.GrabRounding = px(5); st.TabRounding = px(6); st.ScrollbarRounding = px(6);
-    st.WindowPadding = ImVec2(px(16), px(14)); st.FramePadding = ImVec2(px(10), px(6)); st.ItemSpacing = ImVec2(px(8), px(8)); st.ItemInnerSpacing = ImVec2(px(6), px(4));
+    st.WindowRounding = 0; st.ChildRounding = px(12); st.FrameRounding = px(8); st.PopupRounding = px(10); st.GrabRounding = px(8); st.TabRounding = px(8); st.ScrollbarRounding = px(6);
+    st.WindowPadding = ImVec2(px(16), px(14)); st.FramePadding = ImVec2(px(11), px(7)); st.ItemSpacing = ImVec2(px(8), px(8)); st.ItemInnerSpacing = ImVec2(px(6), px(4));
     st.CellPadding = ImVec2(px(8), px(5)); st.ScrollbarSize = px(11); st.GrabMinSize = px(10); st.WindowBorderSize = 0; st.ChildBorderSize = 1; st.FrameBorderSize = 0;
     st.PopupBorderSize = 1; st.TabBorderSize = 0; st.IndentSpacing = px(16); st.SeparatorTextBorderSize = 1; st.SeparatorTextPadding = ImVec2(0, px(4));
     st.AntiAliasedLines = true; st.AntiAliasedFill = true; st.WindowMenuButtonPosition = ImGuiDir_None;
@@ -104,12 +117,12 @@ inline void applyStyle() {
     c[ImGuiCol_ScrollbarBg] = hex4(0, 0); c[ImGuiCol_ScrollbarGrab] = hex4(BG4); c[ImGuiCol_ScrollbarGrabHovered] = hex4(LINE2); c[ImGuiCol_ScrollbarGrabActive] = hex4(TEXT3);
     c[ImGuiCol_CheckMark] = hex4(ACCENT_HI); c[ImGuiCol_SliderGrab] = hex4(ACCENT); c[ImGuiCol_SliderGrabActive] = hex4(ACCENT_HI);
     c[ImGuiCol_Button] = hex4(BG3); c[ImGuiCol_ButtonHovered] = hex4(BG4); c[ImGuiCol_ButtonActive] = hex4(LINE2);
-    c[ImGuiCol_Header] = hex4(ACCENT_LO); c[ImGuiCol_HeaderHovered] = hex4(BG3); c[ImGuiCol_HeaderActive] = hex4(BG4);
+    c[ImGuiCol_Header] = hex4(ACCENT, 0.28f); c[ImGuiCol_HeaderHovered] = hex4(BG3); c[ImGuiCol_HeaderActive] = hex4(BG4);
     c[ImGuiCol_Separator] = hex4(LINE); c[ImGuiCol_SeparatorHovered] = hex4(LINE2); c[ImGuiCol_SeparatorActive] = hex4(ACCENT);
     c[ImGuiCol_ResizeGrip] = hex4(0, 0); c[ImGuiCol_ResizeGripHovered] = hex4(LINE2); c[ImGuiCol_ResizeGripActive] = hex4(ACCENT);
     c[ImGuiCol_Tab] = hex4(0, 0); c[ImGuiCol_TabHovered] = hex4(BG3); c[ImGuiCol_TabActive] = hex4(BG3); c[ImGuiCol_TabUnfocused] = hex4(0, 0); c[ImGuiCol_TabUnfocusedActive] = hex4(BG3);
-    c[ImGuiCol_PlotLines] = hex4(ACCENT); c[ImGuiCol_PlotHistogram] = hex4(ACCENT); c[ImGuiCol_TableHeaderBg] = hex4(BG1); c[ImGuiCol_TableBorderStrong] = hex4(LINE);
-    c[ImGuiCol_TableBorderLight] = hex4(LINE); c[ImGuiCol_TableRowBg] = hex4(0, 0); c[ImGuiCol_TableRowBgAlt] = hex4(0xffffff, 0.018f);
+    c[ImGuiCol_PlotLines] = hex4(ACCENT); c[ImGuiCol_PlotHistogram] = hex4(ACCENT); c[ImGuiCol_TableHeaderBg] = hex4(BG1); c[ImGuiCol_TableBorderStrong] = hex4(0, 0);
+    c[ImGuiCol_TableBorderLight] = hex4(LINE); c[ImGuiCol_TableRowBg] = hex4(0, 0); c[ImGuiCol_TableRowBgAlt] = hex4(0xffffff, 0.022f);
     c[ImGuiCol_TextSelectedBg] = hex4(ACCENT, 0.35f); c[ImGuiCol_NavHighlight] = hex4(ACCENT); c[ImGuiCol_ModalWindowDimBg] = hex4(0, 0.6f);
     ImPlotStyle& ps = ImPlot::GetStyle(); ps = ImPlotStyle();
     ps.LineWeight = 2.f * S; ps.MarkerSize = 4.f * S; ps.MarkerWeight = 1.5f; ps.FillAlpha = 1.f; ps.PlotBorderSize = 0; ps.MinorAlpha = 0.f;
@@ -143,8 +156,8 @@ inline std::string ellipsize(ImFont* f, const std::string& s, float w) {
 // Línea de texto en el flujo de ImGui con fuente y color dados
 inline void text(ImFont* f, unsigned col, const std::string& s) { ImGui::PushFont(f); ImGui::PushStyleColor(ImGuiCol_Text, hex(col)); ImGui::TextUnformatted(s.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
 inline void textWrapped(ImFont* f, unsigned col, const std::string& s) { ImGui::PushFont(f); ImGui::PushStyleColor(ImGuiCol_Text, hex(col)); ImGui::TextWrapped("%s", s.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
-// Rótulo pequeño en mayúsculas (encabezado de grupo)
-inline void caption(const std::string& s) { std::string u = s; ImGui::PushFont(F.tiny); ImGui::PushStyleColor(ImGuiCol_Text, hex(TEXT3)); ImGui::TextUnformatted(u.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
+// Rótulo de grupo (encabezado pequeño, en negrita)
+inline void caption(const std::string& s) { ImGui::PushFont(F.smallM); ImGui::PushStyleColor(ImGuiCol_Text, hex(TEXT2)); ImGui::TextUnformatted(s.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
 inline void vspace(float h) { ImGui::Dummy(ImVec2(0, px(h))); }
 
 inline void tooltip(const std::string& s) {
@@ -159,7 +172,7 @@ enum BtnStyle { BtnSecondary = 0, BtnPrimary = 1, BtnGhost = 2, BtnDanger = 3 };
 
 // Botón con icono opcional. Devuelve true al hacer clic.
 inline bool button(const char* id, const std::string& label, int style = BtnSecondary, const char* icon = nullptr, float width = 0.f, bool enabled = true, float height = 0.f) {
-    ImFont* f = F.smallM; const float h = height > 0 ? height : px(30);
+    ImFont* f = F.smallM; const float h = height > 0 ? height : px(32);
     const std::string txt = icon ? std::string(icon) + (label.empty() ? "" : "  " + label) : label;
     const ImVec2 ts = textSize(f, txt); const float w = width > 0 ? width : ts.x + px(label.empty() ? 16 : 24);
     const ImVec2 p = ImGui::GetCursorScreenPos();
@@ -168,13 +181,13 @@ inline bool button(const char* id, const std::string& label, int style = BtnSeco
     if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     ImDrawList* dl = ImGui::GetWindowDrawList();
     unsigned bg = BG3, fg = TEXT, border = LINE2; float bga = 1.f;
-    if (style == BtnPrimary) { bg = act ? 0x2f72c4 : hov ? ACCENT_HI : ACCENT; fg = 0xffffff; border = bg; }
+    if (style == BtnPrimary) { bg = act ? ACCENT_DOWN : hov ? 0x6f87ff : ACCENT; fg = 0xffffff; border = bg; }
     else if (style == BtnGhost) { bg = hov ? BG3 : BG0; bga = hov ? 1.f : 0.f; border = 0; fg = hov ? TEXT : TEXT2; }
-    else if (style == BtnDanger) { bg = hov ? 0x4a1f20 : BG3; fg = hov ? 0xffb3b0 : TEXT2; border = hov ? CRIT : LINE2; }
-    else { bg = act ? LINE2 : hov ? BG4 : BG3; }
-    if (!enabled) { fg = TEXT4; if (style == BtnPrimary) { bg = BG3; border = LINE; } }
-    dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg, bga), px(6));
-    if (style != BtnPrimary && style != BtnGhost) dl->AddRect(p, ImVec2(p.x + w, p.y + h), hex(border), px(6));
+    else if (style == BtnDanger) { bg = hov ? 0x4a1f20 : BG3; fg = hov ? 0xffb3b0 : TEXT2; border = hov ? CRIT : 0; }
+    else { bg = act ? LINE2 : hov ? BG4 : BG3; border = 0; }
+    if (!enabled) { fg = TEXT4; if (style == BtnPrimary) { bg = BG3; border = 0; } }
+    dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg, bga), px(8));
+    if (border && style != BtnPrimary && style != BtnGhost) dl->AddRect(p, ImVec2(p.x + w, p.y + h), hex(border), px(8));
     drawText(dl, f, ImVec2(p.x + (w - ts.x) * 0.5f, p.y + (h - ts.y) * 0.5f), hex(fg), txt);
     return clicked;
 }
@@ -186,8 +199,8 @@ inline bool iconButton(const char* id, const char* icon, const std::string& tip 
     const bool hov = enabled && ImGui::IsItemHovered(), clicked = enabled && ImGui::IsItemClicked();
     if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    if (active) dl->AddRectFilled(p, ImVec2(p.x + s, p.y + s), hex(ACCENT_LO), px(6));
-    else if (hov) dl->AddRectFilled(p, ImVec2(p.x + s, p.y + s), hex(BG4), px(6));
+    if (active) dl->AddRectFilled(p, ImVec2(p.x + s, p.y + s), hex(ACCENT_LO), px(8));
+    else if (hov) dl->AddRectFilled(p, ImVec2(p.x + s, p.y + s), hex(BG4), px(8));
     drawTextCentered(dl, F.body, ImVec2(p.x + s * 0.5f, p.y + s * 0.5f), hex(!enabled ? TEXT4 : active ? ACCENT_HI : hov ? TEXT : TEXT2), icon);
     if (!tip.empty()) tooltip(tip);
     return clicked;
@@ -197,29 +210,30 @@ inline bool iconButton(const char* id, const char* icon, const std::string& tip 
 inline void chip(const std::string& txt, unsigned fg = TEXT2, unsigned bg = BG3, const char* icon = nullptr, unsigned icon_col = 0) {
     ImFont* f = F.tiny; const std::string ic = icon ? std::string(icon) : "";
     const ImVec2 ts = textSize(f, txt); const float iw = icon ? textSize(F.small, ic).x + px(5) : 0.f;
-    const float h = px(20), w = ts.x + iw + px(16);
+    const float h = px(22), w = ts.x + iw + px(18);
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), h * 0.5f);
-    if (icon) drawText(dl, F.small, ImVec2(p.x + px(8), p.y + (h - textSize(F.small, ic).y) * 0.5f), hex(icon_col ? icon_col : fg), ic);
-    drawText(dl, f, ImVec2(p.x + px(8) + iw, p.y + (h - ts.y) * 0.5f), hex(fg), txt);
+    if (icon) drawText(dl, F.small, ImVec2(p.x + px(9), p.y + (h - textSize(F.small, ic).y) * 0.5f), hex(icon_col ? icon_col : fg), ic);
+    drawText(dl, f, ImVec2(p.x + px(9) + iw, p.y + (h - ts.y) * 0.5f), hex(fg), txt);
     ImGui::Dummy(ImVec2(w, h));
 }
 inline void chipGood(const std::string& t) { chip(t, 0x9fe39f, GOOD_BG, ICON_FA_CIRCLE_CHECK, GOOD); }
 inline void chipWarn(const std::string& t) { chip(t, 0xf6d98f, WARN_BG, ICON_FA_TRIANGLE_EXCLAMATION, WARN); }
 inline void chipCrit(const std::string& t) { chip(t, 0xf2a9a6, CRIT_BG, ICON_FA_CIRCLE_XMARK, CRIT); }
-inline void chipInfo(const std::string& t, const char* icon = nullptr) { chip(t, 0xa9cdf8, INFO_BG, icon, ACCENT_HI); }
+inline void chipInfo(const std::string& t, const char* icon = nullptr) { chip(t, 0xc9d0ff, INFO_BG, icon, ACCENT_HI); }
+inline void chipLive(const std::string& t) { chip(t, 0xffffff, VIOLET, ICON_FA_CIRCLE, 0xffffff); }
 
 inline void progressBar(float frac, float w, float h, unsigned col = ACCENT, unsigned bg = BG4) {
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), h * 0.5f);
     frac = std::max(0.f, std::min(1.f, frac));
-    if (frac > 0) dl->AddRectFilled(p, ImVec2(p.x + std::max(h, w * frac), p.y + h), hex(col), h * 0.5f);
+    if (frac > 0) { const ImVec2 q(p.x + std::max(h, w * frac), p.y + h); if (col == ACCENT) gradRect(dl, p, q, h * 0.5f, ACCENT, VIOLET); else dl->AddRectFilled(p, q, hex(col), h * 0.5f); }
     ImGui::Dummy(ImVec2(w, h));
 }
 inline void drawProgress(ImDrawList* dl, ImVec2 p, float frac, float w, float h, unsigned col = ACCENT, unsigned bg = BG4) {
     dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), h * 0.5f);
     frac = std::max(0.f, std::min(1.f, frac));
-    if (frac > 0) dl->AddRectFilled(p, ImVec2(p.x + std::max(h, w * frac), p.y + h), hex(col), h * 0.5f);
+    if (frac > 0) { const ImVec2 q(p.x + std::max(h, w * frac), p.y + h); if (col == ACCENT) gradRect(dl, p, q, h * 0.5f, ACCENT, VIOLET); else dl->AddRectFilled(p, q, hex(col), h * 0.5f); }
 }
 
 // Indicador de actividad (arco que gira)
@@ -230,11 +244,11 @@ inline void drawSpinner(ImDrawList* dl, ImVec2 c, float r, unsigned col = ACCENT
 
 // Control segmentado (opciones excluyentes en una fila)
 inline bool segmented(const char* id, const char* const* items, int n, int* cur, float width = 0.f) {
-    ImFont* f = F.smallM; const float h = px(28); float total = 0; std::vector<float> ws(n);
+    ImFont* f = F.smallM; const float h = px(30); float total = 0; std::vector<float> ws(n);
     for (int i = 0; i < n; i++) { ws[i] = textSize(f, items[i]).x + px(22); total += ws[i]; }
     if (width > 0) { for (int i = 0; i < n; i++) ws[i] *= width / total; total = width; }
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p, ImVec2(p.x + total, p.y + h), hex(BG3), px(7));
+    dl->AddRectFilled(p, ImVec2(p.x + total, p.y + h), hex(BG3), h * 0.5f);
     bool changed = false; float x = p.x;
     ImGui::PushID(id);
     for (int i = 0; i < n; i++) {
@@ -243,9 +257,9 @@ inline bool segmented(const char* id, const char* const* items, int n, int* cur,
         const bool hov = ImGui::IsItemHovered();
         if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         if (ImGui::IsItemClicked() && *cur != i) { *cur = i; changed = true; }
-        if (*cur == i) dl->AddRectFilled(ImVec2(x + px(2), p.y + px(2)), ImVec2(x + ws[i] - px(2), p.y + h - px(2)), hex(BG1), px(5));
+        if (*cur == i) dl->AddRectFilled(ImVec2(x + px(2), p.y + px(2)), ImVec2(x + ws[i] - px(2), p.y + h - px(2)), hex(ACCENT), h * 0.5f);
         const ImVec2 ts = textSize(f, items[i]);
-        drawText(dl, f, ImVec2(x + (ws[i] - ts.x) * 0.5f, p.y + (h - ts.y) * 0.5f), hex(*cur == i ? TEXT : hov ? TEXT : TEXT2), items[i]);
+        drawText(dl, f, ImVec2(x + (ws[i] - ts.x) * 0.5f, p.y + (h - ts.y) * 0.5f), hex(*cur == i ? 0xffffff : hov ? TEXT : TEXT2), items[i]);
         x += ws[i];
     }
     ImGui::PopID();
@@ -255,7 +269,7 @@ inline bool segmented(const char* id, const char* const* items, int n, int* cur,
 
 // Tarjeta: superficie elevada con borde. Entre beginCard y endCard va contenido normal de ImGui.
 inline bool beginCard(const char* id, ImVec2 size, unsigned bg = BG2, float pad = 16.f, ImGuiWindowFlags flags = 0) {
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, hex(bg)); ImGui::PushStyleColor(ImGuiCol_Border, hex(LINE));
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, hex(bg)); ImGui::PushStyleColor(ImGuiCol_Border, hex(0, 0));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(px(pad), px(pad - 2)));
     const bool open = ImGui::BeginChild(id, size, true, ImGuiWindowFlags_AlwaysUseWindowPadding | flags);
     return open;
@@ -300,7 +314,7 @@ inline void banner(const std::string& msg, int level = 0) {   // 0 info, 1 aviso
     const ImVec2 ts = ImGui::CalcTextSize(msg.c_str(), nullptr, false, w - 2 * pad - iw);
     const ImVec2 p = ImGui::GetCursorScreenPos(); ImDrawList* dl = ImGui::GetWindowDrawList();
     const float h = ts.y + 2 * px(9);
-    dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), px(7));
+    dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), hex(bg), px(10));
     drawText(dl, F.small, ImVec2(p.x + pad, p.y + px(9)), hex(ic), icon);
     ImGui::SetCursorScreenPos(ImVec2(p.x + pad + iw, p.y + px(9)));
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + w - 2 * pad - iw); ImGui::PushStyleColor(ImGuiCol_Text, hex(TEXT)); ImGui::TextUnformatted(msg.c_str()); ImGui::PopStyleColor(); ImGui::PopTextWrapPos();

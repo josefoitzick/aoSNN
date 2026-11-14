@@ -44,7 +44,7 @@ MUJOCO_LOG.TXT
 # videos y trazas de neat-snn/render (se regeneran con render/make_videos.sh)
 neat-snn/render/traces/
 neat-snn/render/videos/
-neat-snn/evoviz/external/
+evoviz/external/
 
 # Artículos con derechos de editorial (se leen localmente, no se versionan)
 docs/papers/

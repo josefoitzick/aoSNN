@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
         else if (s == "--robot") robot = std::atoi(next().c_str()); else if (s == "--study") study = next(); else if (s == "--open") open = split(next(), ',');
         else if (s == "--size") { std::string z = next(); std::sscanf(z.c_str(), "%dx%d", &W, &H); } else if (s == "--scale") scale = static_cast<float>(std::atof(next().c_str()));
         else if (s == "--phase") phase = next(); else if (s == "--env") want_env = next(); else if (s == "--race") a.race = true; else if (s == "--top") a.top_view = true;
-        else if (s == "--refresh") refresh = true; else if (s == "--root") a.root = next(); else dirs.push_back(s);
+        else if (s == "--refresh") refresh = true; else if (s == "--sel") a.home_sel = next(); else if (s == "--root") a.root = next(); else dirs.push_back(s);
     }
     a.lib.init(a.root); a.lib.ui_scale = scale;
     if (!makeGL(W, H)) return 1;

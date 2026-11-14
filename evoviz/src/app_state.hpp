@@ -154,7 +154,7 @@ struct App {
         seen = std::move(cur);
     }
     // --- biblioteca
-    char search[96] = ""; std::string f_phase; int f_state = 0; std::set<std::string> expanded;
+    char search[96] = ""; std::string f_phase; int f_state = 0; std::set<std::string> expanded; std::string home_sel;   // home_sel = estudio abierto en la Biblioteca ("máquina/id")
     // --- estudio abierto
     std::string st_machine, st_id; int st_metric = 0, st_col = 0, st_tab = 0; std::string st_ref; std::set<std::string> st_shown; bool st_shown_init = false; int st_optuna = 0;
     void openStudy(const std::string& m, const std::string& id) { st_machine = m; st_id = id; st_col = 0; st_ref.clear(); st_shown.clear(); st_shown_init = false; st_tab = 0; st_optuna = 0; view = View::Study; }

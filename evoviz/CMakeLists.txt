@@ -1,10 +1,11 @@
-# evoviz: visor de la evolución (se añade desde neat-snn/CMakeLists.txt con -DNEAT_BUILD_EVOVIZ=ON).
+# evoviz: visor de la evolución (carpeta propia en la raíz del repositorio; se compila desde neat-snn/CMakeLists.txt con -DNEAT_BUILD_EVOVIZ=ON, porque usa su biblioteca `neat`).
 # Núcleo sin OpenGL (campaña, repetición, escena, video): se compila en cualquier máquina y tiene pruebas sin pantalla.
 # GUI (GLFW + ImGui + ImPlot): -DEVOVIZ_GUI=ON (por defecto); necesita libglfw3-dev y los clones de evoviz/external/ (setup_ubuntu.sh).
 add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp src/proc.cpp src/library.cpp)
 target_include_directories(evoviz_core PUBLIC src)
 target_link_libraries(evoviz_core PUBLIC neat)
-target_compile_definitions(evoviz_core PUBLIC EVOVIZ_ROOT="${CMAKE_SOURCE_DIR}")
+# EVOVIZ_ROOT = carpeta neat-snn (modelos, calibraciones, runs_cluster); EVOVIZ_DIR = esta carpeta (tipografías, herramientas)
+target_compile_definitions(evoviz_core PUBLIC EVOVIZ_ROOT="${CMAKE_SOURCE_DIR}" EVOVIZ_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 add_executable(evoviz_readckpt tests/read_ckpt.cpp)
 target_link_libraries(evoviz_readckpt PRIVATE evoviz_core)
@@ -17,8 +18,13 @@ target_link_libraries(evoviz_lib PRIVATE evoviz_core)
 add_executable(evoviz_diag src/diag_main.cpp)
 target_link_libraries(evoviz_diag PRIVATE evoviz_core)
 
-set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/imgui")
-set(IMPLOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/implot")
+set(EVOVIZ_EXT "${CMAKE_CURRENT_SOURCE_DIR}/external")
+# evoviz estaba antes en neat-snn/evoviz: si los clones de imgui e implot siguen allí (no se versionan), se usan desde ahí
+if(NOT EXISTS "${EVOVIZ_EXT}/imgui/imgui.h" AND EXISTS "${CMAKE_SOURCE_DIR}/evoviz/external/imgui/imgui.h")
+  set(EVOVIZ_EXT "${CMAKE_SOURCE_DIR}/evoviz/external")
+endif()
+set(IMGUI_DIR "${EVOVIZ_EXT}/imgui")
+set(IMPLOT_DIR "${EVOVIZ_EXT}/implot")
 
 # Capturas de la ventana completa sin pantalla (servidores con Mesa): contexto EGL sobre pbuffer, sin GLFW ni cabeceras GL.
 #   cmake -S . -B build -DNEAT_BUILD_EVOVIZ=ON -DEVOVIZ_GUI=OFF -DEVOVIZ_SHOT=ON   (necesita los clones de imgui e implot)
