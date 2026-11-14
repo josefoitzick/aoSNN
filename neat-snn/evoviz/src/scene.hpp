@@ -19,6 +19,7 @@ struct SceneView {
     bool trails = false;     // estela del recorrido de cada robot
     bool marks = false;      // líneas de distancia en el piso
     bool follow = false;     // la cámara sigue al robot elegido
+    int  focus = -1;         // robot al que sigue la cámara en x sin cambiar el encuadre de las pistas (p. ej. el mejor)
     int  selected = -1;      // robot elegido (índice en trs): lleva un marcador encima
     double lane_override = 0.0;
     double aspect = 1.6;     // ancho / alto del viewport (para encuadrar la vista cenital)
@@ -29,6 +30,9 @@ public:
     ~Scene() { freeAll(); }
     // (Re)carga el modelo si cambia y reserva n datos. `root` = carpeta neat-snn (data/mujoco/<model>). Devuelve false con error.
     bool load(const std::string& root, const std::string& model, int n_robots, std::string& err);
+    // Calidad de la escena: 0 baja (sin sombras ni reflejos), 1 media (sombras), 2 alta (sombras finas y reflejos en el piso)
+    void setQuality(int q);
+    int quality = 1;
     void makeContext();                  // tras crear la ventana GL (o al cambiar de modelo)
     bool hasContext() const { return ctx_ok; }
     const std::string& model() const { return xml; }

@@ -94,7 +94,7 @@ bool Scene::load(const std::string& root, const std::string& model, int n_robots
         for (int i = 0; i < 3; i++) { m->vis.headlight.ambient[i] = 0.48f; m->vis.headlight.diffuse[i] = 0.58f; m->vis.headlight.specular[i] = 0.10f; }
         const float haze[4] = {0.17f, 0.20f, 0.26f, 1.f};
         for (int i = 0; i < 4; i++) m->vis.rgba.haze[i] = haze[i];
-        m->vis.quality.shadowsize = 4096;
+        m->vis.quality.shadowsize = quality >= 2 ? 4096 : 2048;
         const int grid = mj_name2id(m, mjOBJ_TEXTURE, "evz_grid"), floor_mat = mj_name2id(m, mjOBJ_MATERIAL, "evz_floor");
         if (grid >= 0) paintGrid(m, grid);
         for (int g = 0; g < m->ngeom; g++) {
@@ -124,6 +124,14 @@ bool Scene::load(const std::string& root, const std::string& model, int n_robots
     }
     while (static_cast<int>(datas.size()) < n_robots) datas.push_back(mj_makeData(m));
     return true;
+}
+
+void Scene::setQuality(int q) {
+    q = std::max(0, std::min(2, q));
+    if (q == quality) return;
+    const bool remake = (q >= 2) != (quality >= 2);      // cambia el tamaño del mapa de sombras
+    quality = q;
+    if (m) { m->vis.quality.shadowsize = q >= 2 ? 4096 : 2048; if (remake && ctx_ok) makeContext(); }
 }
 
 void Scene::makeContext() {
@@ -189,6 +197,10 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
         if (view.follow && sel_ok) { target_x = anchor_x[view.selected]; ty = anchor_y[view.selected]; target_dist = cp.dist0 * 2.0 * user_zoom; }
     } else if (view.follow && sel_ok) {
         target_x = anchor_x[view.selected]; ty = anchor_y[view.selected]; target_dist = cp.dist0 * 1.3 * user_zoom; elev = cp.elev; fovy = 45.0;
+    } else if (view.focus >= 0 && view.focus < static_cast<int>(n)) {
+        // sigue a un robot a lo largo de la pista con todas las pistas a la vista: los rezagados quedan atrás
+        target_x = anchor_x[view.focus];
+        target_dist = ((n_lanes > 1 || shared ? 1.5 : 1.0) * cp.dist0 + 1.3 * span) * user_zoom;
     }
     if (!cam_init) { cx = target_x; cdist = target_dist; cz = ty; cam_init = true; }
     const double k = 0.08;
@@ -201,6 +213,7 @@ void Scene::frame(const std::vector<const Trajectory*>& trs, double t, bool tint
     m->vis.global.fovy = static_cast<float>(fovy);
 
     // Geometría: robot 0 con todo (piso incluido), el resto sólo lo dinámico; luego desplazar y teñir cada pista
+    scn.flags[mjRND_SHADOW] = quality >= 1; scn.flags[mjRND_REFLECTION] = quality >= 2; scn.flags[mjRND_HAZE] = quality >= 1;
     mjv_updateScene(m, datas[0], &opt, &pert, &cam, mjCAT_ALL, &scn);
     std::vector<int> start(n + 1); start[0] = 0; start[1] = scn.ngeom;
     for (size_t i = 1; i < n; i++) { mjv_addGeoms(m, datas[i], &opt, &pert, mjCAT_DYNAMIC, &scn); start[i + 1] = scn.ngeom; }

@@ -183,7 +183,7 @@ static void handleInput(App& a, const Layout& L) {
         if (ImGui::IsKeyPressed(ImGuiKey_Minus) || ImGui::IsKeyPressed(ImGuiKey_KeypadSubtract)) a.speed = std::max(0.25f, a.speed / 2.f);
         if (ImGui::IsKeyPressed(ImGuiKey_C)) a.carousel = !a.carousel;
         if (ImGui::IsKeyPressed(ImGuiKey_T)) a.top_view = !a.top_view;
-        if (ImGui::IsKeyPressed(ImGuiKey_F)) a.follow = !a.follow;
+        if (ImGui::IsKeyPressed(ImGuiKey_F)) a.cam_mode = (a.cam_mode + 1) % 3;
         if (!a.order.empty() && ImGui::IsKeyPressed(ImGuiKey_RightBracket)) a.robot = (a.robot + 1) % static_cast<int>(a.order.size());
         if (!a.order.empty() && ImGui::IsKeyPressed(ImGuiKey_LeftBracket)) a.robot = (a.robot + static_cast<int>(a.order.size()) - 1) % static_cast<int>(a.order.size());
     }
@@ -235,9 +235,10 @@ int main(int argc, char** argv) {
     App a; std::vector<std::string> dirs; std::string want_env;
     if (!parseArgs(a, argc, argv, dirs, want_env)) return 1;
     a.lib.init(a.root);
+    { auto it = a.lib.prefs.find("quality"); if (it != a.lib.prefs.end()) a.quality = std::max(0, std::min(2, std::atoi(it->second.c_str()))); }
 
     if (!glfwInit()) { std::fprintf(stderr, "glfwInit falló\n"); return 1; }
-    glfwWindowHint(GLFW_SAMPLES, 4);
+    glfwWindowHint(GLFW_SAMPLES, a.quality >= 2 ? 4 : a.quality == 1 ? 2 : 0);     // suavizado de bordes según la calidad (se aplica al abrir)
     int win_w = 1680, win_h = 980;
     if (GLFWmonitor* mon = glfwGetPrimaryMonitor()) {     // ventana a la medida de la pantalla
         int mx, my, mw = 0, mh = 0; float sx = 1.f, sy = 1.f; glfwGetMonitorWorkarea(mon, &mx, &my, &mw, &mh); glfwGetMonitorContentScale(mon, &sx, &sy);

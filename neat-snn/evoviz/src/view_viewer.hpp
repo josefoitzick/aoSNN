@@ -125,7 +125,13 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
         ui::vspace(2); ui::caption("VISTA");
         ImGui::Checkbox("etiquetas", &a.labels); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("estelas", &a.trails);
         ImGui::Checkbox("marcas (m)", &a.marks); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("color por brazo", &a.tint);
-        ImGui::Checkbox("cenital (T)", &a.top_view); ImGui::SameLine(w * 0.5f); ImGui::Checkbox("seguir (F)", &a.follow);
+        ImGui::Checkbox("vista cenital (T)", &a.top_view);
+        ui::vspace(2); ui::caption("LA CÁMARA SIGUE A (F)");
+        static const char* cams[] = {"Grupo", "El mejor", "Elegido"}; ui::segmented("cam", cams, 3, &a.cam_mode, w);
+        ui::vspace(2); ui::caption("CALIDAD DE LA ESCENA");
+        static const char* quals[] = {"Baja", "Media", "Alta"};
+        if (ui::segmented("qual", quals, 3, &a.quality, w)) { a.lib.prefs["quality"] = std::to_string(a.quality); a.lib.saveSettings(); }
+        ui::text(ui::F.small, ui::TEXT3, a.quality == 0 ? "Sin sombras ni reflejos: la más fluida." : a.quality == 1 ? "Con sombras, sin reflejos." : "Sombras finas y reflejos en el piso.");
         ImGui::SetNextItemWidth(w); ImGui::SliderFloat("##lane", &a.lane_override, 0.f, 6.f, a.lane_override > 0 ? "separación entre pistas %.1f m" : "separación entre pistas automática");
     }
     // pie: cuántos robots y simular
@@ -650,7 +656,8 @@ static void viewerTimeline(App& a, ImVec2 pos, ImVec2 size) {
 static bool drawScene(App& a, const Layout& L) {
     if (a.order.empty() || !a.scene.hasContext()) return false;
     const double total = a.totalDuration();
-    SceneView view; view.top = a.top_view; view.trails = a.trails; view.marks = a.marks; view.follow = a.follow;
+    a.scene.setQuality(a.quality);
+    SceneView view; view.top = a.top_view; view.trails = a.trails; view.marks = a.marks; view.follow = a.cam_mode == 2; view.focus = a.cam_mode == 1 ? a.bestRobot() : -1;
     view.selected = a.robot; view.lane_override = a.lane_override; view.aspect = static_cast<double>(L.vw) / L.vh;
     a.scene.frame(a.order, std::min(a.t, total), a.tint, view);
     a.scene.render(L.vx, L.vy, L.vw, L.vh);

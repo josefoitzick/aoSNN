@@ -186,6 +186,9 @@ struct App {
     float raster_win = 2.f; int sensor_sel = 0;
     int insp_tab = 0, force_tab = -1;
     bool show_view_opts = false;
+    int cam_mode = 1;        // cámara: 0 sigue al grupo, 1 sigue al mejor robot en escena, 2 sigue al elegido
+    int quality = 1;         // calidad de la escena (0 baja, 1 media, 2 alta)
+    int bestRobot() const { int b = -1; for (size_t i = 0; i < order.size(); i++) if (b < 0 || order[i]->fitness > order[b]->fitness) b = static_cast<int>(i); return b; }
 
     bool hasCamps() const { return !camps->empty(); }
     const Trajectory* current() const { return order.empty() ? nullptr : order[std::max(0, std::min(robot, static_cast<int>(order.size()) - 1))]; }
