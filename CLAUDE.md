@@ -71,13 +71,19 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 11:10 — xi: PALANCAS RONDA 1 CORRIENDO (arrays 1322843 `F1_palancas_r1a`, batch, semillas 201–207, 64 a la vez; 1322844
+`F1_palancas_r1b`, GPU, semillas 208–210, 24 a la vez; fin ~domingo 08:00).** xi sólo tiene 128 + 48 núcleos útiles: xicpu03 y xigpu02
+están en la reserva `hpc` hasta 2027-11-11, y no acepta `--partition=batch,GPU`. **Las corridas largas `F1_largas` se cancelaron**
+(decisión del autor; 5/240 terminadas; reanudables desde su punto de control): **relanzar el domingo cuando terminen las palancas**
+con `bash scripts_xi_f1_largas.sh` (sus topes por defecto, 64 y 24, ya llenan la máquina).
+
 **2026-11-14 11:00 — PALANCAS DE LOS AOS, RONDA 1, LISTA PARA xi ("hazlo" del autor; §5c de `docs/metodologia-aos.md`).**
 `scripts_xi_f1_palancas.sh`: 19 brazos (uniform + bases y variantes de mw, frrmab, pm, recpm; una palanca por brazo: agresividad, crédito,
 memoria) × péndulo/Hopper/Walker × semillas 201–210, 300 gens, caso 1 = 570 corridas (`runs_cluster/F1_palancas_<robot>/`; ~20 h con
 64–88 a la vez). Humo de los 19 brazos OK en mullo. Hallazgo que la motiva (ops.csv de la prueba de métodos): recpm y frrmab_c5 no
 adaptan (son 1/11), aucmab/faucmab apuestan todo a un operador por generación, y ningún AOS favorece a `perturb_w`: el crédito por
-"mejoró al padre" premia operadores seguros. **Pendiente mío: programar el crédito por valor extremo (mejor salto reciente) para la
-ronda 2.** Tabla en xi: `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv`.
+"mejoró al padre" premia operadores seguros. **El crédito por valor extremo ya existía (`--extreme`, pm/ap/mw): brazos extra `mw_ext` y `pm_ext`
+(`TAG=r1c PART=batch MAXCONC=16 ARMS="mw_ext pm_ext" bash scripts_xi_f1_palancas.sh`, 60 corridas), por lanzar en xi tras el pull.** Tabla en xi: `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv`.
 
 **2026-11-14 10:50 — PLAN DEL AUTOR PARA EL MARTES 17 (14:00): (1) cerrar los dos casos base (caso 1 = 1/11 listo; caso 2 = Optuna de
 tasas, corriendo); (2) prueba de métodos AOS sin Optuna EN LOS DOS CASOS; (3) después, explorar a mano palancas de los AOS que se vean

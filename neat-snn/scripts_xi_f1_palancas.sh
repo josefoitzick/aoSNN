@@ -3,6 +3,7 @@
 # Cada brazo cambia UNA cosa respecto de la configuración de la prueba de métodos (§5); se repiten en xi las cuatro bases y 1/11
 # para comparar dentro de la misma máquina. Caso 1 (todos desde 1/11), péndulo/Hopper/Walker, semillas 201–210, 300 generaciones,
 # fenotipo congelado, binario neat_snn_F1s. Relanzar = reanudar.
+# Brazos extra (no están en la lista por defecto): mw_ext, pm_ext (crédito por valor extremo), p. ej. TAG=r1c ARMS="mw_ext pm_ext".
 #   bash scripts_xi_f1_palancas.sh        DRY=1 sólo cuenta    MAXCONC=64    PART=batch,GPU    ARMS="..."    TAG=r1
 set -euo pipefail
 ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"
@@ -34,6 +35,8 @@ arm_flags() {
     recpm_base)    echo "$RP --recpm-gamma 0.46 --pmin 0.02" ;;
     recpm_g08)     echo "$RP --recpm-gamma 0.8 --pmin 0.02" ;;
     recpm_pmin005) echo "$RP --recpm-gamma 0.46 --pmin 0.005" ;;
+    mw_ext)        echo "$MW --credit raw --lineage 3 --extreme" ;;          # crédito por valor extremo: mejor salto de la ventana
+    pm_ext)        echo "$PM --pmin 0.02 --aos-window 300 --extreme" ;;
     *) echo "brazo desconocido: $1" >&2; exit 1 ;;
   esac
 }

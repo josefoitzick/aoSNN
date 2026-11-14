@@ -217,8 +217,11 @@ Lanzador `neat-snn/scripts_xi_f1_palancas.sh`; carpetas `runs_cluster/F1_palanca
 | referencia | `uniform` |
 
 **Lectura:** `python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv` (puntaje contra `uniform` de xi).
-Es exploración con 10 semillas: sirve para elegir qué mover en la ronda 2, no para afirmar ganancias. **Ronda 2 prevista:** crédito
-por valor extremo (premiar el mejor salto reciente del operador en vez del promedio; Fialho et al.), por programar.
+Es exploración con 10 semillas: sirve para elegir qué mover en la ronda 2, no para afirmar ganancias. **Añadido el 14 nov 11:10 (antes de ver datos):** el crédito por valor extremo (premiar el mejor
+salto de la ventana en vez del promedio; Fialho et al.) ya existía en el binario (`--extreme`, para pm/ap/mw): entra en esta misma
+ronda como dos brazos extra, `mw_ext` (crédito crudo, linaje 3, extremo; se compara con `mw_raw`) y `pm_ext` (se compara con
+`pm_base`), 60 corridas más (`TAG=r1c ARMS="mw_ext pm_ext"`). Con crédito por rango el extremo no tiene sentido (el máximo de la
+ventana vale casi siempre ~1), por eso va con crédito crudo.
 
 ## 6. Corridas largas en xi (exploratorio; escrito el 2026-11-13, antes de lanzar)
 
