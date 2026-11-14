@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Exporta la grilla P0 de ESTA máquina a un CSV chico (una fila por corrida terminada) para juntar xi y mullo.
 
-  python3 analysis/p0_export.py <maquina> [--root runs_cluster] [--out results/p0_runs_<maquina>.csv]
+  python3 analysis/p0_export.py <maquina> [--root runs_cluster] [--out results/p0_runs_<maquina>.csv] [--prefix P0]
+  --prefix P0v2 exporta la repetición con calibración v2 (carpetas P0v2_*; salida por defecto results/p0v2_runs_<maquina>.csv)
 Columnas: machine,robot,encoder,decoder,gain,seed,exam,heldout,train,neurons,conns
   exam    = test_mean de generalization.txt (100 episodios nuevos al final; fitness crudo, medida primaria)
   heldout = probe_gen_best de la última fila de test.csv;  train = best_fit de la última generación (gen.csv)
@@ -27,10 +28,11 @@ def main():
         sys.exit(__doc__)
     machine = sys.argv[1]
     root = arg("--root", "runs_cluster")
-    out = arg("--out", f"results/p0_runs_{machine}.csv")
-    pat = re.compile(r"^P0_(idp|hopper|walker|ant)_(current|poisson|population)_(count|trace20|trace50|membrane|latency)_g(\d+)$")
+    prefix = arg("--prefix", "P0")
+    out = arg("--out", f"results/{prefix.lower()}_runs_{machine}.csv")
+    pat = re.compile(r"^" + re.escape(prefix) + r"_(idp|hopper|walker|ant)_(current|poisson|population)_(count|trace20|trace50|membrane|latency)_g(\d+)$")
     rows = []
-    for d in sorted(glob.glob(f"{root}/P0_*")):
+    for d in sorted(glob.glob(f"{root}/{prefix}_*")):
         m = pat.match(os.path.basename(d))
         if not m:
             continue

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Verificación de punto fijo de la calibración (docs/metodologia-fenotipo.md §4.4), paso 2.
 
-  python3 analysis/p0_fixedpoint.py [--top 10] [--thr 0.25] [--write]
+  python3 analysis/p0_fixedpoint.py --pick mjidp:40,mjhopper_h0:28,mjwalker_h0:57,mjant_h0:14 [--top 10] [--thr 0.25] [--write]
+
+--pick env:ganancia elige la celda de cada entorno (obligatorio si hay volcados de varias ganancias del mismo entorno).
 
 Lee los volcados de scripts_p0_fixedpoint.sh (data/obsnorm/fp/<env>_<enc>_<lector>_g<g>__<maquina>_s<semilla>_e<examen>.txt),
 por entorno toma los `top` campeones de mayor examen (si una semilla está en dos máquinas vale xi), suma sus "n suma suma2"
@@ -30,12 +32,20 @@ def stats(rows):
 
 def main():
     top, thr = int(arg("--top", "10")), float(arg("--thr", "0.25"))
-    pat = re.compile(r"^(?P<env>mj[a-z_0-9]+?)_(current|poisson|population)_(count|trace20|trace50|membrane|latency)_g(\d+)__(?P<mach>[a-z0-9]+)_s(?P<seed>\d+)_e(?P<exam>-?[0-9.]+)\.txt$")
-    by_env = {}
+    pat = re.compile(r"^(?P<env>mj[a-z_0-9]+?)_(current|poisson|population)_(count|trace20|trace50|membrane|latency)_g(?P<gain>\d+)__(?P<mach>[a-z0-9]+)_s(?P<seed>\d+)_e(?P<exam>-?[0-9.]+)\.txt$")
+    pick = dict((kv.split(":")[0], int(kv.split(":")[1])) for kv in arg("--pick", "").split(",") if ":" in kv)
+    by_env, gains = {}, {}
     for f in glob.glob("data/obsnorm/fp/*.txt"):
         m = pat.match(os.path.basename(f))
-        if m:
-            by_env.setdefault(m["env"], {}).setdefault(int(m["seed"]), []).append((m["mach"] != "xi", float(m["exam"]), f))
+        if not m:
+            continue
+        gains.setdefault(m["env"], set()).add(int(m["gain"]))
+        if m["env"] in pick and int(m["gain"]) != pick[m["env"]]:
+            continue
+        by_env.setdefault(m["env"], {}).setdefault(int(m["seed"]), []).append((m["mach"] != "xi", float(m["exam"]), f))
+    amb = [e for e, g in gains.items() if len(g) > 1 and e not in pick]
+    if amb:
+        sys.exit("hay volcados de varias ganancias; elegir con --pick: " + ", ".join(f"{e} {sorted(gains[e])}" for e in amb))
     if not by_env:
         sys.exit("sin volcados en data/obsnorm/fp/")
     verdict = {}

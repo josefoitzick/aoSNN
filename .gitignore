@@ -45,3 +45,6 @@ MUJOCO_LOG.TXT
 neat-snn/render/traces/
 neat-snn/render/videos/
 neat-snn/evoviz/external/
+
+# Artículos con derechos de editorial (se leen localmente, no se versionan)
+docs/papers/

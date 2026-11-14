@@ -19,6 +19,11 @@ public:
     virtual std::string name() const = 0;
     virtual int  select(Rng& rng) = 0;
     virtual void reward(int /*op*/, double /*credit*/) {}
+    // Información cruda para los métodos publicados que definen su propio crédito (FRRMAB, F-AUC-MAB, DYTS):
+    //   observe() -> fitness del hijo y de su padre tras evaluar al hijo creado con `op`
+    //   failed()  -> el operador elegido no se pudo aplicar al hijo (se reintenta con otro)
+    virtual void observe(int /*op*/, double /*child_fit*/, double /*parent_fit*/) {}
+    virtual void failed(int /*op*/) {}
     virtual void endGeneration() {}
     virtual std::vector<double> probabilities() const = 0;
     // Versión con contexto (AOS con estado). Por defecto ignora el contexto.
@@ -61,6 +66,8 @@ struct AosParams {
     double ucb_c    = 1.0;    // exploración UCB
     bool   extreme  = false;  // crédito: false = media de la ventana, true = máximo (Fialho)
     bool   init_static = true;// PM/AP arrancan en la distribución estática del baseline
+    double decay    = 1.0;    // D: decaimiento por rango (FRRMAB, F-AUC-MAB)
+    double ts_cap   = 100.0;  // C de DYTS: tope de alfa + beta (memoria del muestreo de Thompson)
 };
 
 // Base con ventana deslizante de recompensas por operador y estimador de calidad.
@@ -120,6 +127,104 @@ public:
     void load(std::istream& is) override;
 };
 
+// ---- Métodos publicados con crédito propio --------------------------------
+// Adaptación común al esquema generacional (los originales son de estado estable: un hijo se evalúa antes de elegir el
+// operador del siguiente): las selecciones de la generación en curso aún sin evaluar cuentan como jugadas en el término
+// de exploración, y un operador que no se pudo aplicar entra a la ventana como una aplicación de valor 0.
+
+// Bandido UCB sobre una ventana deslizante GLOBAL de las últimas W aplicaciones (op, valor).
+class SlidingBanditSelector : public OperatorSelector {
+protected:
+    int n;
+    AosParams prm;
+    std::deque<std::pair<int, double>> win;    // últimas W aplicaciones evaluadas
+    std::vector<int> pending;                  // selecciones de esta generación aún sin evaluar
+    std::vector<int> gen_pulls;                // selecciones de esta generación (para el log)
+    std::vector<double> probs;                 // frecuencia de selección de la última generación
+    double scale = 0.0;                        // mayor |fitness| visto (piso del denominador de FIR)
+    bool random_when_unplayed = true;          // FRRMAB (Alg. 2): si algún operador no está en la ventana, se elige uno al azar
+                                               // de todo el portafolio; false = UCB clásico (se juega primero un operador sin jugadas)
+    void push(int op, double v);
+    virtual double value(double child_fit, double parent_fit) = 0;   // lo que se guarda en la ventana
+    virtual double nullValue() const { return 0.0; }                 // valor de una aplicación sin recompensa
+    virtual std::vector<double> credit() const = 0;                  // crédito por operador, en [0, 1]
+public:
+    SlidingBanditSelector(int n_ops, AosParams p);
+    int select(Rng& rng) override;
+    void observe(int op, double child_fit, double parent_fit) override;
+    void failed(int op) override;
+    void endGeneration() override;
+    std::vector<double> probabilities() const override { return probs; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
+// FRRMAB (Li, Fialho, Kwong, Zhang, IEEE TEVC 2014): valor = tasa de mejora de fitness (FIR); crédito = suma de FIR por
+// operador en la ventana, ordenada por rango, con decaimiento D^rango y normalizada (fitness-rate-rank).
+class FRRMABSelector : public SlidingBanditSelector {
+    double value(double child_fit, double parent_fit) override;
+    std::vector<double> credit() const override;
+public:
+    using SlidingBanditSelector::SlidingBanditSelector;
+    std::string name() const override { return "frrmab"; }
+};
+
+// AUC-Bandit y F-AUC-Bandit (Fialho, Schoenauer, Sebag, GECCO 2010): la ventana se ordena y la posición r recibe el peso
+// D^r (W - r); el crédito de un operador es el área bajo su curva tipo ROC (vertical si la posición es suya, horizontal si
+// es de otro, diagonal en los empates), normalizada para que los créditos sumen 1. AUC-B ordena por la mejora de fitness;
+// F-AUC-B ordena por el fitness del hijo si superó al padre y da recompensa nula si no (sólo comparaciones).
+class AUCMABSelector : public SlidingBanditSelector {
+    bool by_fitness;
+    double value(double child_fit, double parent_fit) override;
+    double nullValue() const override { return -1e300; }
+    std::vector<double> credit() const override;
+public:
+    AUCMABSelector(int n_ops, AosParams p, bool fitness_based) : SlidingBanditSelector(n_ops, p), by_fitness(fitness_based) { random_when_unplayed = false; }
+    std::string name() const override { return by_fitness ? "faucmab" : "aucmab"; }
+};
+
+// RecPM-AOS (Sharma, López-Ibáñez, Kazakov, PPSN 2018): recompensa inmediata = fracción de la población que son hijos del
+// operador que superaron a su padre; recompensa acumulada r <- r' + 0.5 r; calidad por la ecuación de Bellman
+// Q = (I - gamma P)^-1 R con P_kj = p_k + p_j, normalizada con softmax; probabilidades por Probability Matching con p_min.
+class RecPMSelector : public OperatorSelector {
+    int n;
+    AosParams prm;
+    double gamma;
+    std::vector<double> probs, acc;       // probabilidades y recompensa acumulada
+    std::vector<int> surv;                // hijos de la generación que superaron a su padre, por operador
+    int born = 0;                         // hijos evaluados en la generación
+public:
+    RecPMSelector(int n_ops, AosParams p, const std::vector<double>& init, double gamma_);
+    std::string name() const override { return "recpm"; }
+    int select(Rng& rng) override;
+    void observe(int op, double child_fit, double parent_fit) override { born++; if (child_fit > parent_fit) surv[op]++; }
+    void endGeneration() override;
+    std::vector<double> probabilities() const override { return probs; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
+// DYTS (Sun y Li, PPSN 2020): muestreo de Thompson dinámico. Recompensa binaria (el hijo supera al padre); Beta(alfa, beta)
+// por operador, con tope C: al llegar a alfa + beta >= C las cuentas se reescalan por C/(C+1) (olvido geométrico).
+class DYTSSelector : public OperatorSelector {
+    int n;
+    AosParams prm;
+    std::vector<double> alpha, beta;
+    std::vector<int> gen_pulls;
+    std::vector<double> probs;
+    void update(int op, double r);
+public:
+    DYTSSelector(int n_ops, AosParams p);
+    std::string name() const override { return "dyts"; }
+    int select(Rng& rng) override;
+    void observe(int op, double child_fit, double parent_fit) override { update(op, child_fit > parent_fit ? 1.0 : 0.0); }
+    void failed(int op) override { update(op, 0.0); }
+    void endGeneration() override;
+    std::vector<double> probabilities() const override { return probs; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
 // AOS con estado (bandido contextual): un selector `mw` independiente por contexto
 // (p.ej. cubeta de rango del padre). Cada contexto arranca en el prior estático y
 // sólo se aparta de él con evidencia propia. probabilities() = media ponderada por
@@ -145,6 +250,6 @@ public:
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,
                                                const std::vector<double>& static_probs,
-                                               const AosParams& prm, double eta = 1.0, int n_ctx = 1);
+                                               const AosParams& prm, double eta = 1.0, int n_ctx = 1, double gamma = 0.46);
 
 } // namespace neat

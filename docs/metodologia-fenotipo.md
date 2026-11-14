@@ -156,3 +156,64 @@ las tareas pendientes de las semillas 16–20 (D3) se cancelaron enteros los dos
 entre codificadores cruzada con la máquina.** Mitigación fijada de antemano: la regla E1 (descarte de codificadores) se evalúa y se
 reporta también sólo con el bloque de semillas 1–10, que es íntegramente de xi para los tres codificadores; si el veredicto de E1
 difiere entre ese bloque y el total, manda el bloque de xi. La elección de lector y de ganancia usa sólo `current` y no depende de D4.
+
+**D5 (2026-11-13, escrita antes de lanzar): la repetición con la calibración v2 incluye las dos ganancias vecinas.** La verificación de
+punto fijo (§4.4) falló en los 4 robots, así que se recalibró una vez (v2: 10 campeones de mayor examen de la celda elegida de cada
+robot, `data/obsnorm/<env>_v2.txt`) y se repite la configuración elegida (`current` + `trace50`), 20 semillas, todo en mullo. El
+preregistro pedía repetir sólo la ganancia elegida; se añaden la ganancia anterior y la siguiente de la escalera (péndulo 28/40/57,
+Hopper 20/28/40, Walker 28/40/57, Ant 10/14/20) porque la v2 cambia la escala de las entradas (en Walker la sd de 10 de 17 variables
+cambia entre −80 % y +40 %) y la mejor ganancia puede correrse un escalón. **Regla fijada de antemano: la ganancia final de cada robot
+es la de mayor examen medio entre las tres con la calibración v2** (el mismo criterio del §6, restringido a la vecindad); si la mejor
+cae en el extremo de las tres, se anota y NO se sigue buscando (máximo una iteración). Codificador y lector no se reabren. Los números
+de referencia de la fase 0 son los de esta repetición. Lanzador: `neat-snn/scripts_mullo_p0_v2.sh` (carpetas `P0v2_*`).
+
+## 12. Resultado y configuración congelada (2026-11-13)
+
+**Decisión de la grilla** (10 060 corridas; `analysis/p0_decision.py` sobre `results/p0_runs_xi.csv` y `results/p0_runs_mullo.csv`):
+codificador `current` + lector `trace50`, puntaje 0.966 (IC 95 % [0.93, 1.00]); segunda `current` + count 0.637 (diferencia pareada
+[+0.28, +0.38]): sin empate. E1 se cumple con todos los datos y con el bloque de xi solo (D4). Ningún óptimo en el borde de la escalera.
+
+**Verificación de punto fijo**: falló en los 4 robots (variables con cambio de sd > 25 %: péndulo 3, Hopper 2, Walker 10, Ant 6) →
+calibración v2 y repetición de la configuración elegida con las tres ganancias vecinas (D5), 240 corridas en mullo, 0 fallos
+(`results/p0v2_runs_mullo.csv`; exportar con `analysis/p0_export.py mullo --prefix P0v2`).
+
+Examen (100 episodios nuevos; media de 20 semillas, IC 95 % por remuestreo de semillas):
+
+| robot | ganancia | examen | IC 95 % | cv | mín–máx | elegida |
+|---|---|---|---|---|---|---|
+| péndulo | 28 | 27.9 s | [24.6, 31.1] | 0.27 | 13.5–36.5 | **sí** |
+| péndulo | 40 | 27.7 s | [24.2, 30.9] | 0.28 | 12.8–37.4 | |
+| péndulo | 57 | 23.4 s | [17.2, 29.1] | 0.59 | 3.8–43.2 | |
+| Hopper | 20 | 9.6 m | [8.3, 10.9] | 0.31 | 2.5–13.7 | |
+| Hopper | 28 | 10.2 m | [8.9, 11.3] | 0.27 | 4.2–14.3 | |
+| Hopper | 40 | 10.9 m | [9.6, 12.1] | 0.27 | 2.1–15.0 | **sí** (extremo) |
+| Walker2d | 28 | 8.3 m | [7.3, 9.2] | 0.28 | 3.1–11.9 | |
+| Walker2d | 40 | 8.8 m | [7.5, 10.1] | 0.34 | 3.1–14.7 | |
+| Walker2d | 57 | 9.5 m | [8.2, 10.7] | 0.31 | 2.4–13.3 | **sí** (extremo) |
+| Ant | 10 | 44.6 m | [40.7, 48.6] | 0.21 | 26.5–65.6 | |
+| Ant | 14 | 47.1 m | [43.9, 49.8] | 0.15 | 24.2–58.7 | **sí** |
+| Ant | 20 | 46.7 m | [43.9, 49.3] | 0.14 | 34.5–57.1 | |
+
+Lectura honesta:
+- **Dentro de cada robot las tres ganancias no se distinguen estadísticamente** (diferencia pareada de la elegida con sus vecinas:
+  todos los IC 95 % incluyen el cero). La ganancia se elige por la regla escrita en D5 (mayor examen medio), no porque sea
+  significativamente mejor; el fenotipo es poco sensible a un escalón de ganancia en esta vecindad.
+- **En Hopper y Walker2d la elegida es la más alta de las tres.** Según D5 se anota y no se sigue buscando.
+- **La calibración v2 no mejoró a la v1 salvo en el péndulo** (a igual ganancia, v1 → v2: péndulo 24.0 → 27.7 s; Hopper 12.1 → 10.2 m;
+  Walker2d 9.4 → 8.8 m; Ant 49.0 → 47.1 m). Las cifras v1 mezclan xi y mullo y las v2 son sólo de mullo; las diferencias de Walker2d y
+  Ant están dentro del IC, la de Hopper queda en el límite. Los números de referencia son los de v2 (D5), que es la calibración
+  consistente con la configuración elegida; no se itera más (máximo una iteración, §4.4).
+- Con v2 el costo del lector único desaparece en el péndulo (27.9 s frente a 27.8 s del lector de membrana con v1).
+
+**Configuración congelada** (`neat-snn/fenotipo_congelado.sh`; función `fenotipo <robot>` devuelve los flags):
+
+| robot | entorno | ventana | ganancia | calibración |
+|---|---|---|---|---|
+| péndulo doble | `mjidp` | 50 ms | 28 | `data/obsnorm/mjidp_v2.txt` |
+| Hopper | `mjhopper_h0` | 8 ms | 40 | `data/obsnorm/mjhopper_h0_v2.txt` |
+| Walker2d | `mjwalker_h0` | 8 ms | 57 | `data/obsnorm/mjwalker_h0_v2.txt` |
+| Ant | `mjant_h0` | 50 ms | 14 | `data/obsnorm/mjant_h0_v2.txt` |
+
+Común: codificador de corriente, lector de traza τ 50 ms, normalización k = 2, observación completa, techo de 512 ocultas, población 150,
+4 episodios nuevos por generación, examen de 100 episodios. Código de la grilla: commit `608fa1e`. **Fase 0 cerrada.** Las fases
+siguientes usan semillas 101–140, todos los brazos en la misma máquina y `--keep-checkpoints`.

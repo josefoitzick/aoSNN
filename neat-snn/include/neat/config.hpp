@@ -101,6 +101,9 @@ struct Config {
     double aos_beta            = 0.3;
     double aos_ucb_c           = 1.0;
     double aos_eta             = 1.0;    // sensibilidad del selector multiplicativo (mw)
+    double aos_decay           = 1.0;    // D: decaimiento por rango (frrmab, faucmab)
+    double aos_ts_cap          = 100.0;  // C de dyts: tope de alfa + beta
+    double aos_recpm_gamma     = 0.46;   // descuento de la ecuación de Bellman (recpm)
     bool   aos_extreme         = false;  // crédito por valor extremo en vez de media
     bool   aos_init_static     = true;   // PM/AP arrancan en la distribución estática
     std::string aos_prior      = "static"; // prior del AOS (mw/mwctx/pm/ap/ucb): static = tasas del portafolio (histórico);

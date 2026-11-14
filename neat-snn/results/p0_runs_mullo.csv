@@ -1413,6 +1413,7 @@ mullo,walker,population,latency,5,11,144.612,138.044,183.75,105,1043
 mullo,walker,population,latency,5,12,115.172,155.54,206.445,99,1038
 mullo,walker,population,latency,5,13,141.676,146.195,171.777,101,1039
 mullo,walker,population,latency,5,14,159.826,153.302,192.284,101,1038
+mullo,walker,population,latency,5,15,139.493,127.823,182.258,100,1039
 mullo,walker,population,latency,5,16,160.216,143.047,177.851,109,1053
 mullo,walker,population,latency,5,17,126.851,148.406,185.518,105,1051
 mullo,walker,population,latency,5,18,169.125,123.384,204.308,100,1044
@@ -1422,6 +1423,7 @@ mullo,walker,population,latency,7,11,151.93,148.945,169.024,104,1049
 mullo,walker,population,latency,7,12,285.889,260.084,387,102,1044
 mullo,walker,population,latency,7,13,155.424,152.694,185.108,103,1042
 mullo,walker,population,latency,7,14,128.985,163.53,170.26,101,1031
+mullo,walker,population,latency,7,15,113.746,131.687,158.213,102,1038
 mullo,walker,population,latency,7,16,126.174,143.649,170.416,106,1054
 mullo,walker,population,latency,7,17,159.481,167.371,238.04,101,1043
 mullo,walker,population,latency,7,18,169.365,140.978,266.852,108,1058
@@ -1431,6 +1433,7 @@ mullo,walker,population,latency,10,11,150.194,116.775,177.408,101,1038
 mullo,walker,population,latency,10,12,186.534,156.409,223.691,103,1047
 mullo,walker,population,latency,10,13,185.028,113.054,215.108,103,1047
 mullo,walker,population,latency,10,14,175.875,193.749,283.684,110,1058
+mullo,walker,population,latency,10,15,154.096,129.903,182.167,100,1040
 mullo,walker,population,latency,10,16,174.497,193.406,216.202,101,1038
 mullo,walker,population,latency,10,17,198.77,204.881,283.347,105,1055
 mullo,walker,population,latency,10,18,149.624,112.948,189.587,100,1037
@@ -1440,6 +1443,7 @@ mullo,walker,population,latency,14,11,168.129,117.971,195.038,101,1041
 mullo,walker,population,latency,14,12,165.298,119.933,151.94,107,1060
 mullo,walker,population,latency,14,13,282.193,360.562,394.355,103,1054
 mullo,walker,population,latency,14,14,152.516,136.106,213.329,102,1037
+mullo,walker,population,latency,14,15,220.974,215.087,322.601,107,1054
 mullo,walker,population,latency,14,16,248.742,326.927,316.212,102,1046
 mullo,walker,population,latency,14,17,224.827,228.176,347.597,106,1060
 mullo,walker,population,latency,14,18,136.02,113.262,170.261,101,1045
@@ -1449,6 +1453,7 @@ mullo,walker,population,latency,20,11,147.937,161.193,164.517,105,1046
 mullo,walker,population,latency,20,12,178.96,117.612,216.425,100,1045
 mullo,walker,population,latency,20,13,199.624,143.861,206.38,100,1032
 mullo,walker,population,latency,20,14,239.823,238.435,301.459,107,1057
+mullo,walker,population,latency,20,15,152.405,199.377,231.319,105,1050
 mullo,walker,population,latency,20,16,216.331,194.802,299.54,101,1044
 mullo,walker,population,latency,20,17,121.081,126.743,199.78,106,1053
 mullo,walker,population,latency,20,18,154.223,165.327,187.571,102,1043
@@ -1458,6 +1463,7 @@ mullo,walker,population,latency,28,11,171.018,238.765,280.915,103,1044
 mullo,walker,population,latency,28,12,238.827,249.638,303.595,107,1052
 mullo,walker,population,latency,28,13,271.705,250.878,277.973,107,1052
 mullo,walker,population,latency,28,14,376.976,299.785,402.989,103,1044
+mullo,walker,population,latency,28,15,282.558,299.141,263.287,103,1044
 mullo,walker,population,latency,28,16,140.596,170.066,241.506,99,1043
 mullo,walker,population,latency,28,17,166.33,248.883,275.24,108,1062
 mullo,walker,population,latency,28,18,137.477,172.618,165.392,108,1060
@@ -1467,6 +1473,7 @@ mullo,walker,population,latency,40,11,286.631,252.836,365.582,103,1041
 mullo,walker,population,latency,40,12,200.935,245.109,265.13,107,1052
 mullo,walker,population,latency,40,13,173.88,240.247,248.601,99,1029
 mullo,walker,population,latency,40,14,218.331,172.958,234.106,99,1036
+mullo,walker,population,latency,40,15,280.365,278.971,436.56,110,1065
 mullo,walker,population,latency,40,16,237.845,204.967,267.651,103,1048
 mullo,walker,population,latency,40,17,120.713,137.949,169.649,108,1060
 mullo,walker,population,latency,40,18,204.665,173.711,222.637,107,1061
@@ -1476,6 +1483,7 @@ mullo,walker,population,latency,57,11,109.174,131.371,183.266,101,1042
 mullo,walker,population,latency,57,12,331.553,345.125,408.538,103,1050
 mullo,walker,population,latency,57,13,232.378,210.028,241.663,107,1053
 mullo,walker,population,latency,57,14,316.336,318.858,361.545,101,1039
+mullo,walker,population,latency,57,15,177.636,132.73,271.802,100,1035
 mullo,walker,population,latency,57,16,201.009,287.636,271.916,107,1060
 mullo,walker,population,latency,57,17,130.723,144.514,148.443,101,1044
 mullo,walker,population,latency,57,18,589.252,398.25,639.442,106,1058
@@ -1485,6 +1493,7 @@ mullo,walker,population,latency,80,11,66.7755,135.313,133.342,101,1039
 mullo,walker,population,latency,80,12,124.696,95.8744,146.633,98,1040
 mullo,walker,population,latency,80,13,218.146,215.215,228.981,104,1048
 mullo,walker,population,latency,80,14,108.12,119.786,154.259,108,1059
+mullo,walker,population,latency,80,15,148.631,152.247,159.626,102,1044
 mullo,walker,population,latency,80,16,176.321,220.234,244.939,106,1055
 mullo,walker,population,latency,80,17,144.107,142.291,167.173,100,1039
 mullo,walker,population,latency,80,18,193.413,156.129,231.685,100,1033
@@ -1494,6 +1503,7 @@ mullo,walker,population,latency,113,11,109.477,91.5149,128.535,106,1061
 mullo,walker,population,latency,113,12,195.009,194.144,253.334,106,1055
 mullo,walker,population,latency,113,13,187.446,88.6969,162.238,104,1047
 mullo,walker,population,latency,113,14,268.855,241.097,277.359,102,1047
+mullo,walker,population,latency,113,15,111.624,131.451,155.453,101,1038
 mullo,walker,population,latency,113,16,90.2269,151.299,203.392,104,1048
 mullo,walker,population,latency,113,17,223.303,223.85,251.222,105,1048
 mullo,walker,population,latency,113,18,105.506,68.1263,131.558,99,1031
@@ -1503,6 +1513,7 @@ mullo,walker,population,membrane,5,11,131.394,131.111,132.46,104,1051
 mullo,walker,population,membrane,5,12,131.423,120.765,135.748,103,1049
 mullo,walker,population,membrane,5,13,131.298,130.503,132.81,100,1032
 mullo,walker,population,membrane,5,14,130.902,130.989,135.373,106,1047
+mullo,walker,population,membrane,5,15,128.306,131.599,132.94,107,1052
 mullo,walker,population,membrane,5,16,128.803,118.832,131.87,101,1049
 mullo,walker,population,membrane,5,17,131.866,132.73,134.218,100,1037
 mullo,walker,population,membrane,5,18,132.237,130.692,133.009,104,1051
@@ -1512,6 +1523,7 @@ mullo,walker,population,membrane,7,11,133.613,134.924,136.972,101,1038
 mullo,walker,population,membrane,7,12,119.544,131.81,133.852,102,1037
 mullo,walker,population,membrane,7,13,128.937,108.201,132.095,102,1043
 mullo,walker,population,membrane,7,14,127.3,132.416,133.161,103,1047
+mullo,walker,population,membrane,7,15,130.849,129.818,132.485,106,1046
 mullo,walker,population,membrane,7,16,132.768,133.999,134.486,100,1043
 mullo,walker,population,membrane,7,17,131.579,132.611,133.515,103,1044
 mullo,walker,population,membrane,7,18,130.3,132.427,133.915,102,1054
@@ -1521,6 +1533,7 @@ mullo,walker,population,membrane,10,11,130.058,132.161,132.918,103,1042
 mullo,walker,population,membrane,10,12,132.16,131.727,132.999,106,1046
 mullo,walker,population,membrane,10,13,126.354,119.162,132.686,104,1052
 mullo,walker,population,membrane,10,14,131.126,130.216,131.466,102,1049
+mullo,walker,population,membrane,10,15,127.97,131.591,133.699,102,1033
 mullo,walker,population,membrane,10,16,128.837,132.595,133.8,98,1032
 mullo,walker,population,membrane,10,17,131.037,120.882,132.54,105,1059
 mullo,walker,population,membrane,10,18,133.001,133.475,136.509,108,1055
@@ -1530,6 +1543,7 @@ mullo,walker,population,membrane,14,11,134.096,130.485,135.563,106,1050
 mullo,walker,population,membrane,14,12,128.207,132.492,132.9,109,1062
 mullo,walker,population,membrane,14,13,152.783,154.928,162.956,100,1037
 mullo,walker,population,membrane,14,14,123.265,119.639,132.14,102,1042
+mullo,walker,population,membrane,14,15,128.963,131.943,133.297,101,1039
 mullo,walker,population,membrane,14,16,134.358,127.931,143.382,105,1046
 mullo,walker,population,membrane,14,17,115.008,131.556,132.394,104,1041
 mullo,walker,population,membrane,14,18,127.332,107.773,132.264,107,1059
@@ -1539,6 +1553,7 @@ mullo,walker,population,membrane,20,11,143.902,145.833,145.649,104,1045
 mullo,walker,population,membrane,20,12,119.53,130.488,132.018,100,1037
 mullo,walker,population,membrane,20,13,130.912,131.446,136.457,111,1064
 mullo,walker,population,membrane,20,14,133.449,122.447,135.251,104,1062
+mullo,walker,population,membrane,20,15,135.908,138.774,140.707,100,1049
 mullo,walker,population,membrane,20,16,127.508,131.208,132.304,102,1039
 mullo,walker,population,membrane,20,17,123.331,135.059,135.504,99,1033
 mullo,walker,population,membrane,20,18,134.269,136.583,139.333,104,1049
@@ -1548,6 +1563,7 @@ mullo,walker,population,membrane,28,11,108.228,122.505,135.81,100,1038
 mullo,walker,population,membrane,28,12,148.316,139.736,149.369,102,1045
 mullo,walker,population,membrane,28,13,132.226,108.554,132.83,103,1051
 mullo,walker,population,membrane,28,14,150.673,159.093,167.311,104,1049
+mullo,walker,population,membrane,28,15,149.369,152.716,156.692,102,1036
 mullo,walker,population,membrane,28,16,139.895,137.946,140.593,104,1046
 mullo,walker,population,membrane,28,17,142.491,132.119,146.925,107,1057
 mullo,walker,population,membrane,28,18,152.46,151.717,163.131,104,1046
@@ -1557,6 +1573,7 @@ mullo,walker,population,membrane,40,11,137.492,125.612,138.981,100,1042
 mullo,walker,population,membrane,40,12,139.399,141.624,147.412,100,1044
 mullo,walker,population,membrane,40,13,121.78,132.034,132.792,103,1051
 mullo,walker,population,membrane,40,14,107.254,118.758,132.268,103,1049
+mullo,walker,population,membrane,40,15,136.646,153.138,158.063,104,1049
 mullo,walker,population,membrane,40,16,139.782,155.637,219.646,107,1058
 mullo,walker,population,membrane,40,17,149.17,141.965,153.652,108,1061
 mullo,walker,population,membrane,40,18,118.017,134.18,139.691,105,1052
@@ -1566,6 +1583,7 @@ mullo,walker,population,membrane,57,11,138.329,180.897,180.006,104,1055
 mullo,walker,population,membrane,57,12,160.554,152.091,157.438,107,1051
 mullo,walker,population,membrane,57,13,128.778,104.771,132.257,103,1048
 mullo,walker,population,membrane,57,14,135.292,135.233,137.502,105,1048
+mullo,walker,population,membrane,57,15,145.633,146.268,150.468,104,1045
 mullo,walker,population,membrane,57,16,152.761,135.948,143.678,103,1052
 mullo,walker,population,membrane,57,17,159.705,159.017,195.5,104,1051
 mullo,walker,population,membrane,57,18,154.439,150.984,158.032,102,1047
@@ -1575,6 +1593,7 @@ mullo,walker,population,membrane,80,11,157.575,162.868,169.832,104,1051
 mullo,walker,population,membrane,80,12,136.35,124.307,142.458,102,1044
 mullo,walker,population,membrane,80,13,121.313,105.071,131.501,106,1047
 mullo,walker,population,membrane,80,14,162.261,174.845,193.182,105,1045
+mullo,walker,population,membrane,80,15,168.379,159.893,166.142,104,1052
 mullo,walker,population,membrane,80,16,139.471,146.417,147.373,108,1052
 mullo,walker,population,membrane,80,17,134.457,134.6,134.798,100,1041
 mullo,walker,population,membrane,80,18,146.254,142.623,145.069,103,1051
@@ -1584,6 +1603,7 @@ mullo,walker,population,membrane,113,11,144.754,125.87,138.534,103,1041
 mullo,walker,population,membrane,113,12,138.352,131.259,132.34,105,1056
 mullo,walker,population,membrane,113,13,137.133,133.564,143.779,103,1052
 mullo,walker,population,membrane,113,14,136.103,133.311,146.628,106,1050
+mullo,walker,population,membrane,113,15,147.06,143.97,152.257,110,1055
 mullo,walker,population,membrane,113,16,133.739,134.07,135.474,105,1061
 mullo,walker,population,membrane,113,17,143.484,146.228,149.212,102,1042
 mullo,walker,population,membrane,113,18,142.042,125.543,144.087,105,1059
@@ -1593,6 +1613,7 @@ mullo,walker,population,trace20,5,11,173.496,141.814,180.119,101,1047
 mullo,walker,population,trace20,5,12,152.192,153.929,214.294,107,1060
 mullo,walker,population,trace20,5,13,240.969,195.888,274.314,104,1050
 mullo,walker,population,trace20,5,14,147.045,139.279,163.946,104,1055
+mullo,walker,population,trace20,5,15,168.126,158.43,197.411,105,1044
 mullo,walker,population,trace20,5,16,144.428,163.486,210.288,105,1048
 mullo,walker,population,trace20,5,17,153.448,142.135,174.968,104,1052
 mullo,walker,population,trace20,5,18,114.428,161.961,183.605,105,1054
@@ -1602,6 +1623,7 @@ mullo,walker,population,trace20,7,11,170.049,158.208,180.033,103,1052
 mullo,walker,population,trace20,7,12,166.256,166.541,182.056,106,1055
 mullo,walker,population,trace20,7,13,159.179,171.209,179.705,99,1039
 mullo,walker,population,trace20,7,14,139.827,222.453,239.34,101,1039
+mullo,walker,population,trace20,7,15,179.784,178.372,196.308,102,1041
 mullo,walker,population,trace20,7,16,163.674,151.801,159.801,99,1041
 mullo,walker,population,trace20,7,17,158.267,254.732,261.47,105,1045
 mullo,walker,population,trace20,7,18,136.059,163.057,182.151,109,1067
@@ -1611,6 +1633,7 @@ mullo,walker,population,trace20,10,11,283.767,259.622,424.626,107,1050
 mullo,walker,population,trace20,10,12,191.861,188.456,296.737,104,1059
 mullo,walker,population,trace20,10,13,170.995,174.741,208.074,98,1030
 mullo,walker,population,trace20,10,14,227.226,257.855,257.468,104,1044
+mullo,walker,population,trace20,10,15,112.08,168.338,178.069,107,1044
 mullo,walker,population,trace20,10,16,218.282,214.913,263.029,101,1044
 mullo,walker,population,trace20,10,17,168.969,181.811,193.825,108,1056
 mullo,walker,population,trace20,10,18,194.12,132.276,190.391,102,1036
@@ -1620,6 +1643,7 @@ mullo,walker,population,trace20,14,11,718.005,768.758,980.432,107,1058
 mullo,walker,population,trace20,14,12,333.927,345.016,713.78,101,1035
 mullo,walker,population,trace20,14,13,543.03,621.4,822.861,104,1048
 mullo,walker,population,trace20,14,14,605.926,762.251,923.249,106,1057
+mullo,walker,population,trace20,14,15,166.947,137.937,180.973,104,1048
 mullo,walker,population,trace20,14,16,260.113,277.637,282.621,105,1048
 mullo,walker,population,trace20,14,17,257.696,267.171,266.657,103,1042
 mullo,walker,population,trace20,14,18,227.909,225.959,227.346,102,1049
@@ -1629,6 +1653,7 @@ mullo,walker,population,trace20,20,11,1096.74,1088.88,1297.83,105,1055
 mullo,walker,population,trace20,20,12,431.638,464.51,659.083,109,1056
 mullo,walker,population,trace20,20,13,751.186,687.196,1376.1,101,1040
 mullo,walker,population,trace20,20,14,718.782,593.282,783.879,98,1030
+mullo,walker,population,trace20,20,15,746.076,769.102,939.973,104,1061
 mullo,walker,population,trace20,20,16,697.333,556.268,736.756,101,1043
 mullo,walker,population,trace20,20,17,586.496,602.457,652.103,109,1065
 mullo,walker,population,trace20,20,18,298.553,310.494,344.574,106,1059
@@ -1638,6 +1663,7 @@ mullo,walker,population,trace20,28,11,878.074,633.974,952.929,106,1049
 mullo,walker,population,trace20,28,12,595.718,597.706,760.765,99,1029
 mullo,walker,population,trace20,28,13,848.015,782.196,822.809,101,1038
 mullo,walker,population,trace20,28,14,661.168,546.642,794.103,102,1050
+mullo,walker,population,trace20,28,15,767.48,905.482,988.948,101,1053
 mullo,walker,population,trace20,28,16,753.596,763.298,917.521,106,1058
 mullo,walker,population,trace20,28,17,967.349,1006.6,1045.96,100,1038
 mullo,walker,population,trace20,28,18,1021.48,1124.52,1225.34,108,1065
@@ -1647,6 +1673,7 @@ mullo,walker,population,trace20,40,11,253.859,271.499,282.836,104,1060
 mullo,walker,population,trace20,40,12,509.919,592.631,546.094,108,1052
 mullo,walker,population,trace20,40,13,292.633,284.075,339.52,103,1044
 mullo,walker,population,trace20,40,14,422.117,501.587,512.569,108,1056
+mullo,walker,population,trace20,40,15,913.175,850.964,1105.69,102,1041
 mullo,walker,population,trace20,40,16,761.604,870.997,987.558,101,1039
 mullo,walker,population,trace20,40,17,517.3,452.627,777.891,106,1058
 mullo,walker,population,trace20,40,18,948.795,862.358,988.827,105,1050
@@ -1656,6 +1683,7 @@ mullo,walker,population,trace20,57,11,590.364,604.862,504.734,104,1046
 mullo,walker,population,trace20,57,12,413.941,401.435,576.132,107,1060
 mullo,walker,population,trace20,57,13,430.849,330.06,377.964,102,1048
 mullo,walker,population,trace20,57,14,193.025,190.509,226.643,101,1046
+mullo,walker,population,trace20,57,15,468.091,454.263,514.747,103,1055
 mullo,walker,population,trace20,57,16,290.974,273.938,334.03,105,1057
 mullo,walker,population,trace20,57,17,429.029,302.565,512.904,104,1058
 mullo,walker,population,trace20,57,18,201.777,324.428,389.324,105,1052
@@ -1665,6 +1693,7 @@ mullo,walker,population,trace20,80,11,279.454,314.294,324.547,102,1053
 mullo,walker,population,trace20,80,12,216.34,107.281,256.036,104,1047
 mullo,walker,population,trace20,80,13,-23.6591,148.636,166.804,104,1053
 mullo,walker,population,trace20,80,14,261.587,285.583,389.262,101,1039
+mullo,walker,population,trace20,80,15,258.304,259.31,261.406,108,1053
 mullo,walker,population,trace20,80,16,110.278,203.497,269.359,106,1047
 mullo,walker,population,trace20,80,17,141.682,97.7471,138.726,102,1048
 mullo,walker,population,trace20,80,18,254.875,251.293,282.214,103,1047
@@ -1674,6 +1703,7 @@ mullo,walker,population,trace20,113,11,243.831,219.825,252.154,100,1045
 mullo,walker,population,trace20,113,12,125.412,119.288,134.828,103,1041
 mullo,walker,population,trace20,113,13,225.933,252.195,272.155,109,1061
 mullo,walker,population,trace20,113,14,265.074,239.396,249.598,100,1039
+mullo,walker,population,trace20,113,15,268.176,216.312,268.364,100,1038
 mullo,walker,population,trace20,113,16,283.318,242.596,320.864,104,1050
 mullo,walker,population,trace20,113,17,216.697,213.436,241.662,103,1040
 mullo,walker,population,trace20,113,18,240.825,246.371,310.185,105,1048
@@ -1683,6 +1713,7 @@ mullo,walker,population,trace50,5,11,176.766,189.239,206.143,106,1048
 mullo,walker,population,trace50,5,12,132.315,143.122,158.938,104,1056
 mullo,walker,population,trace50,5,13,142.777,145.032,166.315,101,1045
 mullo,walker,population,trace50,5,14,118.318,146.713,178.413,107,1054
+mullo,walker,population,trace50,5,15,162.405,206.077,225.97,98,1040
 mullo,walker,population,trace50,5,16,140.329,152.356,160.305,100,1038
 mullo,walker,population,trace50,5,17,150.906,138.445,163.498,101,1039
 mullo,walker,population,trace50,5,18,134.696,123.545,171.141,101,1037
@@ -1692,6 +1723,7 @@ mullo,walker,population,trace50,7,11,226.668,245.964,262.648,112,1065
 mullo,walker,population,trace50,7,12,157.524,151.771,183.983,105,1057
 mullo,walker,population,trace50,7,13,149.659,140.215,153.554,104,1055
 mullo,walker,population,trace50,7,14,87.5614,133.937,137.151,108,1062
+mullo,walker,population,trace50,7,15,155.425,141.767,165.21,102,1039
 mullo,walker,population,trace50,7,16,154.102,174.653,213.308,99,1040
 mullo,walker,population,trace50,7,17,203.287,142.221,210.63,102,1048
 mullo,walker,population,trace50,7,18,171.101,167.195,185.826,101,1047
@@ -1701,6 +1733,7 @@ mullo,walker,population,trace50,10,11,259.082,248.665,288.355,102,1043
 mullo,walker,population,trace50,10,12,155.117,174.74,179.14,105,1050
 mullo,walker,population,trace50,10,13,188.532,183.582,247.446,110,1061
 mullo,walker,population,trace50,10,14,237.371,272.035,276.655,99,1037
+mullo,walker,population,trace50,10,15,163.201,220.698,204.548,100,1041
 mullo,walker,population,trace50,10,16,617.535,468.507,745.732,107,1050
 mullo,walker,population,trace50,10,17,185.379,161.827,174.282,104,1053
 mullo,walker,population,trace50,10,18,154.053,156.472,215.518,108,1058
@@ -1710,6 +1743,7 @@ mullo,walker,population,trace50,14,11,854.03,771.601,858.001,106,1053
 mullo,walker,population,trace50,14,12,124.628,148.077,278.795,106,1053
 mullo,walker,population,trace50,14,13,250.015,244.195,279.269,101,1045
 mullo,walker,population,trace50,14,14,202.565,153.933,183.378,102,1045
+mullo,walker,population,trace50,14,15,383.083,500.106,494.25,100,1037
 mullo,walker,population,trace50,14,16,560.694,717.857,704.731,105,1049
 mullo,walker,population,trace50,14,17,233.637,242.952,249.834,106,1055
 mullo,walker,population,trace50,14,18,776.525,578.885,747.279,102,1045
@@ -1719,6 +1753,7 @@ mullo,walker,population,trace50,20,11,749.473,921.179,1066.06,104,1061
 mullo,walker,population,trace50,20,12,669.576,902.747,980.964,104,1047
 mullo,walker,population,trace50,20,13,652.905,878.681,1039.11,107,1056
 mullo,walker,population,trace50,20,14,799.995,748.724,867.785,104,1051
+mullo,walker,population,trace50,20,15,607.493,558.67,734.119,110,1058
 mullo,walker,population,trace50,20,16,1430.54,1181.09,1629.74,109,1062
 mullo,walker,population,trace50,20,17,181.272,262.786,268.647,104,1059
 mullo,walker,population,trace50,20,18,1389.79,1202.11,1511.81,109,1047
@@ -1728,6 +1763,7 @@ mullo,walker,population,trace50,28,11,589.132,485.705,570.701,101,1038
 mullo,walker,population,trace50,28,12,744.19,678.484,957.977,100,1038
 mullo,walker,population,trace50,28,13,822.841,629.487,957.078,105,1053
 mullo,walker,population,trace50,28,14,1256.4,1307.45,1814.59,100,1046
+mullo,walker,population,trace50,28,15,428.512,418.796,610.381,104,1047
 mullo,walker,population,trace50,28,16,605.667,577.236,755.227,104,1044
 mullo,walker,population,trace50,28,17,805.111,895.315,934.143,102,1045
 mullo,walker,population,trace50,28,18,417.108,339.004,396.613,102,1041
@@ -1737,6 +1773,7 @@ mullo,walker,population,trace50,40,11,1242.95,1225.66,1252.99,102,1039
 mullo,walker,population,trace50,40,12,1274.56,1062.98,1345.4,106,1050
 mullo,walker,population,trace50,40,13,935.592,967.877,1009.84,103,1057
 mullo,walker,population,trace50,40,14,1163.95,1140.21,1167.33,108,1059
+mullo,walker,population,trace50,40,15,353.533,466.47,544.296,105,1039
 mullo,walker,population,trace50,40,16,926.12,1003.38,1030.4,107,1071
 mullo,walker,population,trace50,40,17,177.823,253.96,275.706,106,1056
 mullo,walker,population,trace50,40,18,598.097,561.154,747.588,106,1045
@@ -1746,6 +1783,7 @@ mullo,walker,population,trace50,57,11,297.691,297.826,324.698,104,1052
 mullo,walker,population,trace50,57,12,306.044,308.315,319.419,103,1056
 mullo,walker,population,trace50,57,13,310.323,287.922,286.848,103,1042
 mullo,walker,population,trace50,57,14,680.096,451.341,539.525,109,1059
+mullo,walker,population,trace50,57,15,612.599,441.849,547.122,110,1067
 mullo,walker,population,trace50,57,16,405.027,403.451,420.041,104,1055
 mullo,walker,population,trace50,57,17,1184.21,829.368,1067.16,101,1047
 mullo,walker,population,trace50,57,18,607.981,638.913,682.358,102,1045
@@ -1755,6 +1793,7 @@ mullo,walker,population,trace50,80,11,221.329,216.727,241.886,100,1042
 mullo,walker,population,trace50,80,12,538.254,412.601,557.459,102,1046
 mullo,walker,population,trace50,80,13,246.862,229.24,254.114,101,1031
 mullo,walker,population,trace50,80,14,400.946,374.922,448.968,106,1050
+mullo,walker,population,trace50,80,15,266.914,269.444,261.379,104,1051
 mullo,walker,population,trace50,80,16,333.144,317.528,378.093,110,1067
 mullo,walker,population,trace50,80,17,253.006,287.306,283.214,108,1055
 mullo,walker,population,trace50,80,18,637.085,329.686,386.032,101,1038
@@ -1764,6 +1803,7 @@ mullo,walker,population,trace50,113,11,272.018,272.85,274.096,106,1057
 mullo,walker,population,trace50,113,12,278.981,276.805,285.085,101,1043
 mullo,walker,population,trace50,113,13,252.079,251.565,260.76,103,1042
 mullo,walker,population,trace50,113,14,284.358,278.066,308.395,106,1054
+mullo,walker,population,trace50,113,15,313.531,316.176,324.494,106,1060
 mullo,walker,population,trace50,113,16,134.928,206.675,208.72,108,1057
 mullo,walker,population,trace50,113,17,276.339,295.62,313,112,1071
 mullo,walker,population,trace50,113,18,287.107,280.319,327.412,105,1044

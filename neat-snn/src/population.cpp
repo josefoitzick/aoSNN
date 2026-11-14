@@ -70,7 +70,8 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     AosParams prm;
     prm.window = cfg.aos_window; prm.p_min = cfg.aos_pmin; prm.beta = cfg.aos_beta;
     prm.ucb_c = cfg.aos_ucb_c; prm.extreme = cfg.aos_extreme; prm.init_static = cfg.aos_init_static;
-    selector = makeSelector(cfg.selector, probs, prm, cfg.aos_eta, static_cast<int>(cfg.ctx_edges.size()) + 1);
+    prm.decay = cfg.aos_decay; prm.ts_cap = cfg.aos_ts_cap;
+    selector = makeSelector(cfg.selector, probs, prm, cfg.aos_eta, static_cast<int>(cfg.ctx_edges.size()) + 1, cfg.aos_recpm_gamma);
     if (cfg.selector == "mwctx" && cfg.ctx_edges.empty())
         throw std::runtime_error("--selector mwctx necesita --ctx con al menos un cuantil (p.ej. --ctx 0.5,0.9)");
     if (cfg.threads > 0) omp_set_num_threads(cfg.threads);
@@ -95,6 +96,9 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
          << "\nwindow_ms=" << cfg.window_ms << "\ni_max=" << cfg.i_max << "\nmax_spikes=" << cfg.max_spikes << "\ndecode=" << cfg.decode << "\ndecode_tau=" << cfg.decode_tau << "\nsize_penalty=" << cfg.size_penalty << "\nobs_norm=" << (cfg.obs_norm_file.empty() ? "none" : cfg.obs_norm_file) << "\nobs_norm_k=" << cfg.obs_norm_k
          << "\nsplit_inputs=" << cfg.split_inputs << "\nencoder=" << cfg.encoder << "\npop_n=" << cfg.pop_n << "\nneuron_types=" << cfg.neuron_types.size()
          << "\naos_prior=" << cfg.aos_prior << "\ncheckpoint_every=" << cfg.checkpoint_every
+         << "\ncredit=" << cfg.credit << "\ncredit_nox=" << cfg.credit_nox << "\nlineage_depth=" << cfg.lineage_depth << "\nlineage_gamma=" << cfg.lineage_gamma
+         << "\naos_window=" << cfg.aos_window << "\naos_pmin=" << cfg.aos_pmin << "\naos_beta=" << cfg.aos_beta << "\naos_ucb_c=" << cfg.aos_ucb_c << "\naos_eta=" << cfg.aos_eta
+         << "\naos_extreme=" << cfg.aos_extreme << "\naos_decay=" << cfg.aos_decay << "\naos_ts_cap=" << cfg.aos_ts_cap << "\naos_recpm_gamma=" << cfg.aos_recpm_gamma << "\ncrossover_prob=" << cfg.crossover_prob
          << "\nthreads=" << omp_get_max_threads() << "\n";
     meta << "operators=";
     for (size_t i = 0; i < ops.size(); i++) meta << ops[i].op->name() << ":" << ops[i].static_prob << (i + 1 < ops.size() ? "," : "\n");
@@ -204,6 +208,7 @@ void Population::assignCredit() {
         if (g.op < 0 || (cfg.credit_nox && g.from_crossover)) continue;
         double delta = credit[i];
         selector->reward(g.op, delta, g.ctx);
+        selector->observe(g.op, g.fitness, g.parent_fitness);
 
         // Crédito diferido: la mejora también acredita (descontada) a los
         // operadores que crearon a los ancestros directos (vía parent_a).
@@ -447,6 +452,7 @@ void Population::applyOperator(Genome& child) {
     for (int t = 0; t < cfg.max_operator_tries; t++) {
         int k = selector->select(rng, child.ctx);
         if (ops[k].op->apply(ctx)) { child.op = k; return; }
+        selector->failed(k);
     }
     child.op = -1;
 }

@@ -77,6 +77,9 @@ target_compile_definitions(neat PRIVATE NEAT_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 set(CMAKE_BUILD_RPATH "${MUJOCO_DIR}/lib")   # el binario encuentra libmujoco.so sin LD_LIBRARY_PATH
 
 add_executable(neat_snn src/main.cpp)
+# Auditoría de los selectores AOS sobre un bandido sintético
+add_executable(test_selectors tests/test_selectors.cpp)
+target_link_libraries(test_selectors PRIVATE neat)
 target_link_libraries(neat_snn PRIVATE neat CLI11::CLI11)
 
 # Validación de la física de LunarLander contra Gymnasium (trazas en tests/data/, ver tools_lunar_dump_trace.py)

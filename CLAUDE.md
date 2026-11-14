@@ -71,6 +71,81 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-13 22:26 — LANZADOS EN MULLO (el autor: 100 pruebas de Optuna, confía en las configuraciones; meta: AOS sin estado abordado
+para la reunión del martes 17 a las 14:00; recursos: ~400 hebras en mullo, xi de reserva).** (1) tmux `F1_metodos`
+(`scripts_mullo_f1_metodos.sh`, §5 de la metodología): 11 brazos (uniform, default, pm, ap, mw_rank_lin, frrmab_c5, frrmab_c1, aucmab,
+faucmab, dyts, recpm) × péndulo/Hopper/Walker × semillas 201–210, 300 gens, desde 1/11, 80 a la vez × 2 hebras; avance
+`ls runs_cluster/F1_metodos_*/*/*/s*/best_genome.txt | wc -l` (meta 330; ~6 h). (2) tmux `F1_optuna_ant`: `analysis/optuna_rates.py ant
+--gens 300 --trials 100 --par 10 --threads 8` (240 hebras; log `logs/F1_optuna_ant.out`; estudio `runs_cluster/F1_optuna_ant/study.db`;
+~1.5 días; **reanudar = mismo comando**). Optuna ahora con **poda** (PercentilePruner 25 %, desde la prueba 21, informes cada 50 gens
+desde la 100). Binario de la fase 1: `build/neat_snn_F1s` (md5 en `runs_cluster/F1_PROVENANCE.txt`). **Siguiente (orden):** al terminar
+`F1_metodos` → tabla de los 11 brazos y elección del método (regla §5) + Optuna de tasas de péndulo, Hopper y Walker (100 pruebas, en
+las 160 hebras que libera) → Optuna del AOS ganador (script por escribir: `analysis/optuna_aos.py`) → campaña final en los 3 baratos
+(semillas 101–140; 4 brazos) → domingo: campaña final de Ant. Para el caso 2 falta programar cómo parten de las tasas de Optuna los
+bandidos (primera generación sorteada con las tasas del caso).
+
+**2026-11-13 21:10 — PILOTO CERRADO: PRESUPUESTO G = 300 GENERACIONES (40/40, 0 fallos; `docs/metodologia-aos.md` §2).** Curva reservada
+150 → 300 → 450: péndulo 23.5 → 35.8 → 31.8 s, Hopper 11.8 → 13.2 → 13.3 m. Rige para Optuna y toda la fase 1 (Walker y Ant lo heredan
+sin piloto). **AOS sin estado programados y verificados contra los artículos** (PDF en `docs/papers/`, sin versionar): `frrmab`,
+`aucmab`, `faucmab`, `dyts`, `recpm` (+ `pm`, `ap`, `mw`); flags `--decay`, `--ts-cap`, `--recpm-gamma`; `config.txt` ahora registra
+crédito y parámetros AOS; prueba sintética `build/test_selectors` (frrmab con C = 5 del artículo casi no aprende; faucmab con D = 1 no
+sigue cambios; recpm queda casi uniforme); static/uniform/mw_rank_lin idénticos bit a bit; `build/neat_snn_F1` es el binario del piloto
+(sin los selectores nuevos: **congelar uno nuevo antes de la fase 1**). **Camino acordado con el autor (simple):** (1) casos base: 1/11
+y Optuna de tasas por robot; (2) probar los 8 AOS sin Optuna, en los 3 robots baratos, 10 semillas, desde 1/11, cada uno con 1–2
+configuraciones que pasen la prueba sintética (tabla a aprobar por el autor antes de lanzar); (3) Optuna sólo para el ganador;
+(4) campaña final con semillas 101–140. La primera generación de todo AOS se sortea con las tasas del caso. **Pendiente de decisión
+del autor: número de pruebas de Optuna de tasas (él acostumbra 30; opciones 50 / 100 / 150; a 300 gens con 160 hebras: 50 pruebas =
+baratos ~8 h + Ant ~1 día; 150 = ~1 día + 3.5 días). No lanzar Optuna hasta que lo diga.** Recursos: sólo mullo, tope 160 hebras.
+
+**2026-11-13 20:20 — PLAN DE CASOS BASE Y FASE 1 APROBADO; PILOTO DE PRESUPUESTO CORRIENDO EN MULLO (`docs/metodologia-aos.md`).**
+Estructura del profesor: **caso 1 = operadores a 1/11; caso 2 = tasas afinadas con Optuna (sólo tasas, una búsqueda por robot)**; las
+tasas por defecto quedan como referencia. **Fase 1 = AOS sin estado, fase 2 = AOS con estado.** El autor pidió AOS del estado del arte,
+no sólo los ya programados: candidatos PM, AP, **FRRMAB** (Li 2014), **F-AUC-MAB** (Fialho 2010), **DYTS** (Sun y Li 2020), **RecPM-AOS**
+(Sharma 2018) y nuestro `mw_rank_lin`; referencias: revisión de Pei et al. (sin estado / con estado) y marco unificado de Sharma,
+López-Ibáñez y Kazakov (afinan cada método con irace → nosotros: cada AOS afinado con Optuna con el mismo presupuesto que el caso 2, una
+configuración por método para los 4 robots; cada AOS se mide partiendo de 1/11 y de Optuna). **Leer los 4 artículos originales antes de
+programar los selectores.** Paso 0 (tmux `F1_piloto`, `scripts_mullo_f1_piloto.sh`): NEAT clásico, péndulo y Hopper, semillas 201–220,
+600 gens, binario `build/neat_snn_F1` → regla escrita: presupuesto G = el más corto de 150/300/600 con ganancia < 5 % en las 150 gens
+siguientes, en los dos robots. Paso 1 listo y probado: `analysis/optuna_rates.py <robot> --gens G` (Optuna 5.0 instalado en
+`~/neat-venv`; 150 pruebas × 3 semillas, objetivo = curva reservada; salida `data/rates/<robot>_optuna.txt`); validación con semillas
+221–240. Semillas finales 101–140. Auditoría pendiente de `selector.cpp`: la ventana se mide en recompensas por operador (los operadores
+raros casi no renuevan) y el defecto difiere (50 en `selector.hpp`, 300 en el flag). Plan: `~/.claude/plans/tidy-plotting-thunder.md`.
+
+**2026-11-13 20:00 — FASE 0 CERRADA: FENOTIPO CONGELADO (`neat-snn/fenotipo_congelado.sh`; `docs/metodologia-fenotipo.md` §12).**
+Repetición con calibración v2: 240/240, 0 fallos (`results/p0v2_runs_mullo.csv`). Examen, 20 semillas: **péndulo g28 27.9 s** (g40 27.7,
+g57 23.4), **Hopper g40 10.9 m** (g28 10.2, g20 9.6), **Walker g57 9.5 m** (g40 8.8, g28 8.3), **Ant g14 47.1 m** (g20 46.7, g10 44.6).
+Común: `--encoder current --decode trace --decode-tau 50`, calibración `data/obsnorm/<env>_v2.txt`, ventana de la librería. Honesto: las
+tres ganancias de cada robot no se distinguen (IC de la diferencia pareada incluyen el cero); Hopper y Walker eligen el extremo alto
+(anotado, sin más iteraciones: D5); v2 sólo mejora al péndulo (24.0 → 27.7 s a igual ganancia; Hopper 12.1 → 10.2, Walker 9.4 → 8.8,
+Ant 49.0 → 47.1). Dispersión de NEAT clásico: cv 0.27 / 0.27 / 0.31 / 0.15. Las carpetas `P0v2_*` tienen puntos de control cada 50 gens
+(sirven para la carrera de evoviz). **Pendiente acordado**: (1) reorganizar el repositorio (propuesta hecha, espera "hazlo"; etiqueta
+en git antes; verificar los 4 robots bit a bit); (2) **hecho 20:10**: cambio del autor del simulador aplicado en `snn-simulator/src/core/neuron.cpp` (no consultar el RNG si
+`noise == 0`); verificado en los 4 robots con el fenotipo congelado: campeón, examen, `ops.csv` y `gen.csv` (salvo `elapsed_s`) idénticos
+bit a bit; tiempo de CPU al evaluar campeones: péndulo −20 %, Ant −15 %, Hopper −6 %, Walker −4 % (no 1.8×: en Hopper y Walker manda la
+física con ventana de 8 ms). `build/neat_snn` ya lo incluye; `build/neat_snn_P0` (binario de la grilla) no se toca; (3) fase AOS sin estado: búsqueda sobre varios algoritmos (MW, AP, PM, UCB…) y sus hiperparámetros en los 4 robots.
+
+**2026-11-13 16:09 — REPETICIÓN CON CALIBRACIÓN v2 LANZADA EN MULLO (el autor: "haz lo que tú recomiendas" = con ganancias vecinas; D5 en
+la metodología, escrita antes de lanzar).** tmux `P0v2_ant` (60 corridas, 60 a la vez × 4 hebras) y `P0v2_cheap` (180 corridas, 30 a la vez ×
+2 hebras): `current` + `trace50`, 20 semillas, ganancias péndulo 28/40/57, Hopper 20/28/40, Walker 28/40/57, Ant 10/14/20, calibración
+`data/obsnorm/<env>_v2.txt`, `--keep-checkpoints` (sirven para la carrera de evoviz); carpetas `runs_cluster/P0v2_*`. Fin estimado ~20:00.
+**Regla: ganancia final = la de mayor examen medio entre las tres con v2; sin más iteraciones.** Al terminar: exportar, tabla final,
+congelar la configuración (codificador, lector, ganancia por robot, calibración v2) y cerrar la fase 0. Avance:
+`ls runs_cluster/P0v2_*/*/static/s*/best_genome.txt | wc -l` (meta 240). Grilla de mullo completa (Walker `_pp` 500/500; CSV reexportado).
+
+**2026-11-13 16:05 — FASE 0: DECISIÓN TOMADA Y VERIFICACIÓN DE PUNTO FIJO FALLIDA EN LOS 4 ROBOTS (falta la repetición con v2).**
+Grilla completa: xi 8254 corridas (`results/p0_runs_xi.csv`) + mullo 1806 (`results/p0_runs_mullo.csv`; quedan 2 de las 40 de Walker
+poblacional s15 relanzadas a las 15:36: la tanda `_pp` recibió SIGHUP el 12 nov ~06:00 con 40 sin partir). `analysis/p0_decision.py`:
+**ganadora `current` + `trace50`, puntaje 0.966, IC 95 % [0.93, 1.00]; segunda `current`+count 0.637 (diferencia pareada [+0.28, +0.38]):
+sin empate.** Ganancias (examen, n 20): **péndulo 40 (24.0 s; g28 23.8), Hopper 28 (12.1 m; g57 11.8), Walker 40 (9.4 m; g57 9.4),
+Ant 14 (49.0 m)**; ningún borde. Costo del lector único: péndulo −13.7 % (membrana da 27.8 s), los otros tres 0 %. **E1 se cumple** con todo
+(Poisson 0.12 / 0.82 / 0.77; poblacional 0.13 / 0.68 / 0.70) y sólo con semillas 1–10 de xi (0.11 / 0.75 / 0.73; 0.14 / 0.74 / 0.73: D4);
+rebanada en Ant (count, g7/10/14): current 45–47 m, Poisson 31–34, poblacional 16–29. Bloques por máquina: trace50 primero en Ant y Walker en
+ambos. **Punto fijo** (`analysis/p0_fixedpoint.py --pick mjidp:40,mjhopper_h0:28,mjwalker_h0:40,mjant_h0:14 --write`, top 10 de 20 campeones):
+supera 25 % en los 4 (péndulo 3 variables, máx. +103 %; Hopper 2, +363 %; Walker 10, −80 %; Ant 6, +858 %) → **calibración v2 escrita en
+`data/obsnorm/<env>_v2.txt`** y repetición de la configuración elegida lista en `scripts_mullo_p0_v2.sh` (carpetas `P0v2_*`, 20 semillas,
+todo mullo, con `--keep-checkpoints`; `MODE=strict` 80 corridas o `MODE=vecinas` 240 con la ganancia anterior y siguiente): **pendiente de
+visto bueno del autor**. xi: grilla terminada (Ant A 500/500), nada corriendo.
+
 **2026-11-11 21:32 — xi: EL `scancel` DE LAS SEMILLAS 16–20 CANCELÓ ENTEROS LOS ARRAYS DE WALKER POISSON Y POBLACIONAL (1319328, 1319330;
 aún no habían empezado: faltaban sus semillas 11–20).** Walker `current` (1319327) intacto: semillas 11–14 completas y la 15 terminando.
 Además **xi tiene reservados xicpu03 (128 núcleos) y xigpu02 (48)**: sólo quedan 128 en `batch` (xicpu02) + 48 en `GPU` (xigpu01) → por eso

@@ -144,6 +144,238 @@ void UCBSelector::endGeneration() {
     std::fill(pulls.begin(), pulls.end(), 0);
 }
 
+// ---------------------------------------------------------------- bandidos con ventana global (FRRMAB, F-AUC-MAB)
+
+SlidingBanditSelector::SlidingBanditSelector(int n_ops, AosParams p)
+    : n(n_ops), prm(p), pending(n_ops, 0), gen_pulls(n_ops, 0), probs(n_ops, 1.0 / n_ops) {}
+
+void SlidingBanditSelector::push(int op, double v) {
+    win.emplace_back(op, v);
+    while (static_cast<int>(win.size()) > prm.window) win.pop_front();
+}
+
+void SlidingBanditSelector::observe(int op, double child_fit, double parent_fit) {
+    scale = std::max({scale, std::fabs(child_fit), std::fabs(parent_fit)});
+    push(op, value(child_fit, parent_fit));
+}
+
+void SlidingBanditSelector::failed(int op) {
+    if (pending[op] > 0) pending[op]--;          // la jugada ya quedó registrada en la ventana, con valor 0
+    push(op, nullValue());
+}
+
+int SlidingBanditSelector::select(Rng& rng) {
+    std::vector<int> cnt(pending);
+    for (const auto& e : win) cnt[e.first]++;
+    std::vector<int> unplayed;
+    for (int i = 0; i < n; i++) if (cnt[i] == 0) unplayed.push_back(i);
+    int best = 0;
+    if (!unplayed.empty()) {
+        if (random_when_unplayed) {              // FRRMAB, Algoritmo 2: uno al azar de todo el portafolio
+            std::uniform_int_distribution<int> d(0, n - 1);
+            best = d(rng);
+        } else {                                 // UCB: primero un operador sin jugadas en la ventana
+            std::uniform_int_distribution<int> d(0, static_cast<int>(unplayed.size()) - 1);
+            best = unplayed[d(rng)];
+        }
+    } else {
+        const auto q = credit();
+        double total = 0; for (int c : cnt) total += c;
+        double best_v = -1e300;
+        for (int i = 0; i < n; i++) {
+            double v = q[i] + prm.ucb_c * std::sqrt(2.0 * std::log(total) / cnt[i]);
+            if (v > best_v) { best_v = v; best = i; }
+        }
+    }
+    pending[best]++; gen_pulls[best]++;
+    return best;
+}
+
+void SlidingBanditSelector::endGeneration() {
+    int tot = std::accumulate(gen_pulls.begin(), gen_pulls.end(), 0);
+    if (tot > 0) for (int i = 0; i < n; i++) probs[i] = static_cast<double>(gen_pulls[i]) / tot;
+    std::fill(gen_pulls.begin(), gen_pulls.end(), 0);
+    std::fill(pending.begin(), pending.end(), 0);   // todos los hijos de la generación ya fueron evaluados
+}
+
+void SlidingBanditSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "sliding " << n << " " << win.size() << " " << scale << "\n";
+    for (const auto& e : win) os << e.first << " " << e.second << "\n";
+    for (int i = 0; i < n; i++) os << probs[i] << (i + 1 < n ? " " : "\n");
+}
+
+void SlidingBanditSelector::load(std::istream& is) {
+    std::string tag; int m; size_t k;
+    is >> tag >> m >> k >> scale;
+    if (tag != "sliding" || m != n) throw std::runtime_error("checkpoint: estado del selector incompatible");
+    win.clear();
+    for (size_t j = 0; j < k; j++) { int op; double v; is >> op >> v; win.emplace_back(op, v); }
+    for (int i = 0; i < n; i++) is >> probs[i];
+}
+
+// FIR = (hijo - padre) / |padre| si mejora, 0 si no. El denominador tiene piso (1 % del mayor |fitness| visto) para que
+// un padre con fitness cercano a 0 no dispare la tasa (en el original el fitness es positivo y se minimiza).
+double FRRMABSelector::value(double child_fit, double parent_fit) {
+    if (child_fit <= parent_fit) return 0.0;
+    return (child_fit - parent_fit) / std::max({std::fabs(parent_fit), 0.01 * scale, 1e-12});
+}
+
+std::vector<double> FRRMABSelector::credit() const {
+    std::vector<double> reward(n, 0.0), frr(n, 0.0);
+    for (const auto& e : win) reward[e.first] += e.second;
+    std::vector<int> order(n);
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return reward[a] > reward[b]; });
+    double sum = 0;
+    for (int r = 0; r < n; r++) {                 // rango 1 = mayor recompensa
+        int i = order[r];
+        frr[i] = std::pow(prm.decay, r + 1) * reward[i];
+        sum += frr[i];
+    }
+    if (sum > 0) for (auto& x : frr) x /= sum;
+    return frr;
+}
+
+// AUC-B guarda la mejora; F-AUC-B guarda el fitness del hijo si superó al padre. La recompensa nula (sin mejora, o
+// operador no aplicable) se guarda como -infinito para que quede al final del orden y empatada entre sí.
+static const double AUC_NULL = -1e300;
+
+double AUCMABSelector::value(double child_fit, double parent_fit) {
+    if (child_fit <= parent_fit) return AUC_NULL;
+    return by_fitness ? child_fit : child_fit - parent_fit;
+}
+
+std::vector<double> AUCMABSelector::credit() const {
+    const int L = static_cast<int>(win.size());
+    std::vector<double> auc(n, 0.0);
+    if (L == 0) return auc;
+    auto val = [&](int k) { return win[k].second; };
+    std::vector<int> order(L);
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return val(a) > val(b); });
+    std::vector<double> w(L);
+    for (int r = 1; r <= L; r++) w[r - 1] = std::pow(prm.decay, r) * (L - r);      // posición r: D^r (W - r)
+    std::vector<double> y(n, 0.0);
+    std::vector<int> cnt(n);
+    for (int a = 0; a < L;) {                     // bloque de posiciones empatadas [a, b]
+        int b = a;
+        while (b + 1 < L && val(order[b + 1]) == val(order[a])) b++;
+        std::fill(cnt.begin(), cnt.end(), 0);
+        double gw = 0;
+        for (int r = a; r <= b; r++) { cnt[win[order[r]].first]++; gw += w[r]; }
+        const double d = gw / (b - a + 1);        // Alg. 1: en un empate cada posición vale el peso medio del bloque
+        for (int i = 0; i < n; i++) {
+            const double dy = cnt[i] * d, dx = (b - a + 1 - cnt[i]) * d;
+            auc[i] += y[i] * dx + 0.5 * dx * dy;  // rectángulo bajo la curva + triángulo del tramo diagonal
+            y[i] += dy;
+        }
+        a = b + 1;
+    }
+    double sum = std::accumulate(auc.begin(), auc.end(), 0.0);
+    if (sum > 0) for (auto& x : auc) x /= sum;    // los créditos suman 1
+    return auc;
+}
+
+// ---------------------------------------------------------------- RecPM-AOS
+
+RecPMSelector::RecPMSelector(int n_ops, AosParams p, const std::vector<double>& init, double gamma_)
+    : n(n_ops), prm(p), gamma(gamma_), probs(init), acc(n_ops, 0.0), surv(n_ops, 0) {
+    double s = std::accumulate(probs.begin(), probs.end(), 0.0);
+    for (auto& x : probs) x /= s;
+}
+
+int RecPMSelector::select(Rng& rng) {
+    std::discrete_distribution<int> d(probs.begin(), probs.end());
+    return d(rng);
+}
+
+void RecPMSelector::endGeneration() {
+    if (born == 0) return;
+    for (int i = 0; i < n; i++) acc[i] = static_cast<double>(surv[i]) / born + 0.5 * acc[i];   // Ec. 10
+    // Q = (I - gamma P)^-1 R, P_kj = p_k + p_j (eliminación gaussiana con pivoteo parcial; K es chico)
+    std::vector<std::vector<double>> A(n, std::vector<double>(n + 1));
+    for (int k = 0; k < n; k++) {
+        for (int j = 0; j < n; j++) A[k][j] = (k == j ? 1.0 : 0.0) - gamma * (probs[k] + probs[j]);
+        A[k][n] = acc[k];
+    }
+    bool ok = true;
+    for (int c = 0; c < n && ok; c++) {
+        int piv = c;
+        for (int r = c + 1; r < n; r++) if (std::fabs(A[r][c]) > std::fabs(A[piv][c])) piv = r;
+        if (std::fabs(A[piv][c]) < 1e-12) { ok = false; break; }
+        std::swap(A[c], A[piv]);
+        for (int r = 0; r < n; r++) {
+            if (r == c) continue;
+            const double f = A[r][c] / A[c][c];
+            for (int j = c; j <= n; j++) A[r][j] -= f * A[c][j];
+        }
+    }
+    std::vector<double> q(n);
+    for (int k = 0; k < n; k++) q[k] = ok ? A[k][n] / A[k][k] : acc[k];      // matriz singular: se usa R
+    const double qmax = *std::max_element(q.begin(), q.end());
+    double z = 0;
+    for (auto& x : q) { x = std::exp(x - qmax); z += x; }                    // softmax
+    for (int i = 0; i < n; i++) probs[i] = prm.p_min + (1.0 - n * prm.p_min) * q[i] / z;   // Ec. 4
+    std::fill(surv.begin(), surv.end(), 0);
+    born = 0;
+}
+
+void RecPMSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "recpm " << n << "\n";
+    for (int i = 0; i < n; i++) os << probs[i] << " " << acc[i] << "\n";
+}
+
+void RecPMSelector::load(std::istream& is) {
+    std::string tag; int m;
+    is >> tag >> m;
+    if (tag != "recpm" || m != n) throw std::runtime_error("checkpoint: estado del selector incompatible");
+    for (int i = 0; i < n; i++) is >> probs[i] >> acc[i];
+}
+
+// ---------------------------------------------------------------- DYTS
+
+DYTSSelector::DYTSSelector(int n_ops, AosParams p)
+    : n(n_ops), prm(p), alpha(n_ops, 1.0), beta(n_ops, 1.0), gen_pulls(n_ops, 0), probs(n_ops, 1.0 / n_ops) {}
+
+void DYTSSelector::update(int op, double r) {
+    const double C = prm.ts_cap;
+    if (alpha[op] + beta[op] < C) { alpha[op] += r; beta[op] += 1.0 - r; }
+    else { alpha[op] = (alpha[op] + r) * C / (C + 1.0); beta[op] = (beta[op] + 1.0 - r) * C / (C + 1.0); }
+}
+
+int DYTSSelector::select(Rng& rng) {
+    int best = 0; double best_v = -1.0;
+    for (int i = 0; i < n; i++) {                 // theta_i ~ Beta(alfa_i, beta_i) con dos gammas
+        std::gamma_distribution<double> ga(alpha[i], 1.0), gb(beta[i], 1.0);
+        double a = ga(rng), b = gb(rng);
+        double v = (a + b) > 0 ? a / (a + b) : 0.5;
+        if (v > best_v) { best_v = v; best = i; }
+    }
+    gen_pulls[best]++;
+    return best;
+}
+
+void DYTSSelector::endGeneration() {
+    int tot = std::accumulate(gen_pulls.begin(), gen_pulls.end(), 0);
+    if (tot > 0) for (int i = 0; i < n; i++) probs[i] = static_cast<double>(gen_pulls[i]) / tot;
+    std::fill(gen_pulls.begin(), gen_pulls.end(), 0);
+}
+
+void DYTSSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "dyts " << n << "\n";
+    for (int i = 0; i < n; i++) os << alpha[i] << " " << beta[i] << " " << probs[i] << "\n";
+}
+
+void DYTSSelector::load(std::istream& is) {
+    std::string tag; int m;
+    is >> tag >> m;
+    if (tag != "dyts" || m != n) throw std::runtime_error("checkpoint: estado del selector incompatible");
+    for (int i = 0; i < n; i++) is >> alpha[i] >> beta[i] >> probs[i];
+}
+
 // ---------------------------------------------------------------- contextual
 
 ContextualSelector::ContextualSelector(int n_ops, int n_ctx, AosParams p, const std::vector<double>& init, double eta)
@@ -224,7 +456,7 @@ void ContextualSelector::load(std::istream& is) {
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,
                                                const std::vector<double>& static_probs,
-                                               const AosParams& prm, double eta, int n_ctx) {
+                                               const AosParams& prm, double eta, int n_ctx, double gamma) {
     int n = static_cast<int>(static_probs.size());
     if (kind == "mwctx")   return std::make_unique<ContextualSelector>(n, std::max(1, n_ctx), prm, static_probs, eta);
     if (kind == "static")  return std::make_unique<StaticSelector>(static_probs);
@@ -233,6 +465,11 @@ std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,
     if (kind == "pm")      return std::make_unique<PMSelector>(n, prm, static_probs);
     if (kind == "ap")      return std::make_unique<APSelector>(n, prm, static_probs);
     if (kind == "ucb")     return std::make_unique<UCBSelector>(n, prm, static_probs);
+    if (kind == "frrmab")  return std::make_unique<FRRMABSelector>(n, prm);
+    if (kind == "faucmab") return std::make_unique<AUCMABSelector>(n, prm, true);
+    if (kind == "aucmab")  return std::make_unique<AUCMABSelector>(n, prm, false);
+    if (kind == "recpm")   return std::make_unique<RecPMSelector>(n, prm, static_probs, gamma);
+    if (kind == "dyts")    return std::make_unique<DYTSSelector>(n, prm);
     throw std::runtime_error("selector desconocido: " + kind);
 }
 
