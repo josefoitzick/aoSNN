@@ -161,6 +161,7 @@ static Catalog parseCatalog(const std::string& text, const std::string& machine)
         fi.seeds = intList(f["seeds"]); fi.ckpt_gens = intList(f["ckpt_gens"]); fi.gens = f["gens"].i(); fi.n_runs = f["n_runs"].i(); fi.n_done = f["n_done"].i();
         fi.n_running = f["n_running"].i(); fi.n_stalled = f["n_stalled"].i(); fi.expected = f["expected"].i(); fi.progress = f["progress"].num();
         fi.rate_h = f["rate_h"].num(); fi.eta_s = f["eta_s"].num(-1); fi.last_activity = f["last_activity"].num(); fi.est_bytes = f["est_bytes"].num();
+        fi.consolidated = f["final"].boolean();
         if (f["packed"].isObj()) { fi.packed = true; fi.packed_bytes = f["packed"]["bytes"].num(); fi.packed_at = f["packed"]["at"].num(); }
         for (auto& kv : f["pheno"].o) fi.pheno[kv.first] = kv.second.str();
         for (auto& ekv : f["cells"].o) for (auto& ckv : ekv.second.o) {
@@ -197,6 +198,7 @@ static Catalog parseCatalog(const std::string& text, const std::string& machine)
     };
     for (size_t i = 0; i < c.folders.size(); i++) c.studies[studyIndex(c.folders[i].study)].folders.push_back(static_cast<int>(i));
     for (size_t i = 0; i < c.optuna.size(); i++) c.studies[studyIndex(c.optuna[i].study)].optuna.push_back(static_cast<int>(i));
+    for (auto& st : c.studies) std::stable_partition(st.folders.begin(), st.folders.end(), [&](int i) { return c.folders[i].consolidated; });   // lo consolidado, primero
     std::stable_sort(c.studies.begin(), c.studies.end(), [](const StudyInfo& a, const StudyInfo& b) { return a.order < b.order; });
     const Json& st = j["status"]; MachineStatus& ms = c.status;
     ms.hostname = st["hostname"].str(); ms.user = st["user"].str(); ms.time = st["time"].num(); ms.ncpu = st["ncpu"].i(); ms.procs = st["procs"].i(); ms.threads = st["threads"].i();

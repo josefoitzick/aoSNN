@@ -1,5 +1,5 @@
 {
-  "_doc": "Reglas del catálogo de evoviz: la primera expresión regular que coincide con el nombre de la carpeta en runs_cluster/ decide a qué estudio pertenece. `ref` = brazo de referencia de la tabla de puntajes; `expected` = corridas esperadas por carpeta (para el avance). Lo que no coincide con ninguna regla cae en la fase Archivo, agrupado por prefijo.",
+  "_doc": "Reglas del catálogo de evoviz: la primera expresión regular que coincide con el nombre de la carpeta en runs_cluster/ decide a qué estudio pertenece. `ref` = brazo de referencia de la tabla de puntajes; `expected` = corridas esperadas por carpeta (para el avance); `final` = carpetas con la configuración consolidada del estudio (la app las marca). Lo que no coincide con ninguna regla cae en la fase Archivo, agrupado por prefijo.",
   "studies": [
     {"id": "f1_palancas", "match": "^F1_palancas_(idp|hopper|walker|ant)$", "phase": "Fase 1 · AOS sin estado",
      "title": "Palancas de los AOS · ronda 1", "ref": "uniform", "expected": 210,
@@ -21,6 +21,7 @@
      "desc": "NEAT clásico con el fenotipo congelado: de aquí salió el presupuesto de 300 generaciones."},
     {"id": "p0v2", "match": "^P0v2_", "phase": "Fase 0 · Fenotipo",
      "title": "Fenotipo congelado (calibración v2)", "ref": "static", "expected": 20,
+     "final": ["P0v2_idp_current_trace50_g28", "P0v2_hopper_current_trace50_g40", "P0v2_walker_current_trace50_g57", "P0v2_ant_current_trace50_g14"],
      "desc": "current + trace50 con la calibración v2 y tres ganancias vecinas por robot, 20 semillas, puntos de control cada 50 generaciones."},
     {"id": "p0_current", "match": "^P0_[a-z]+_current_", "phase": "Fase 0 · Fenotipo",
      "title": "Grilla P0 · codificador de corriente", "ref": "static",

@@ -469,6 +469,7 @@ def cmd_scan(a):
         if f is None:
             continue
         f["study"] = rule["id"] if rule else "archivo_" + re.split(r"[_\d]", name)[0].lower()
+        f["final"] = bool(rule and name in rule.get("final", []))
         man = os.path.join(out_dir, "campaigns", name, "manifest.json")
         try:
             with open(man) as fh:

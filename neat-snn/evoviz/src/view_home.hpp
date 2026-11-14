@@ -61,6 +61,15 @@ static void stateChip(int done, int expected, int running, int stalled) {
     else ui::chip(ui::fmt("%d corridas", done));
 }
 
+// Etiqueta pequeña dibujada en una posición dada; devuelve su ancho
+static float drawPill(ImDrawList* dl, ImVec2 p, const std::string& txt, unsigned fg = 0xa9cdf8, unsigned bg = ui::INFO_BG) {
+    const ImVec2 ts = ui::textSize(ui::F.tiny, txt); const float w = ts.x + ui::px(14), h = ui::px(18);
+    dl->AddRectFilled(ImVec2(p.x, p.y - h * 0.5f), ImVec2(p.x + w, p.y + h * 0.5f), ui::hex(bg), h * 0.5f);
+    ui::drawText(dl, ui::F.tiny, ImVec2(p.x + ui::px(7), p.y - ts.y * 0.5f), ui::hex(fg), txt);
+    return w;
+}
+static const char* CONSOLIDATED = ICON_FA_CHECK "  CONSOLIDADO";
+
 // Fila de una carpeta dentro de la tarjeta de su estudio
 static void folderRow(App& a, const Catalog& c, const FolderInfo& f, float x0, float w) {
     ImDrawList* dl = ImGui::GetWindowDrawList(); const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = ui::px(38);
@@ -72,7 +81,9 @@ static void folderRow(App& a, const Catalog& c, const FolderInfo& f, float x0, f
     const float cy = p.y + h * 0.5f;
     const std::string robots = joinRobots(f.robots);
     ui::drawText(dl, ui::F.bodyM, ImVec2(x0, cy - ui::F.bodyM->FontSize * 0.5f), ui::hex(ui::TEXT), ui::ellipsize(ui::F.bodyM, robots, ui::px(140)));
-    ui::drawText(dl, ui::F.monoS, ImVec2(x0 + ui::px(150), cy - ui::F.monoS->FontSize * 0.5f), ui::hex(ui::TEXT3), ui::ellipsize(ui::F.monoS, f.name, std::max(60.f, w - ui::px(770))));
+    { const std::string nm = ui::ellipsize(ui::F.monoS, f.name, std::max(60.f, w - ui::px(770) - (f.consolidated ? ui::px(120) : 0.f)));
+      ui::drawText(dl, ui::F.monoS, ImVec2(x0 + ui::px(150), cy - ui::F.monoS->FontSize * 0.5f), ui::hex(f.consolidated ? ui::TEXT2 : ui::TEXT3), nm);
+      if (f.consolidated) drawPill(dl, ImVec2(x0 + ui::px(160) + ui::textSize(ui::F.monoS, nm).x, cy), CONSOLIDATED); }
     // avance
     const float xb = x0 + w - ui::px(600);
     ui::drawTextRight(dl, ui::F.mono, ImVec2(xb - ui::px(10), cy - ui::F.mono->FontSize * 0.5f), ui::hex(ui::TEXT2), ui::fmt("%d/%d", f.n_done, f.expected));

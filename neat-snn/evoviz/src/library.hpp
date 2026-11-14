@@ -40,6 +40,7 @@ struct FolderInfo {
     std::vector<int> seeds, ckpt_gens;
     int gens = 0, n_runs = 0, n_done = 0, n_running = 0, n_stalled = 0, expected = 0;
     double progress = 0, rate_h = 0, eta_s = -1, last_activity = 0, est_bytes = 0;
+    bool consolidated = false;                                           // configuración consolidada del estudio (reglas del catálogo)
     bool packed = false; double packed_bytes = 0, packed_at = 0;        // paquete en la máquina de origen
     std::map<std::string, std::string> pheno;
     std::map<std::string, std::map<std::string, Cell>> cells;           // entorno -> brazo

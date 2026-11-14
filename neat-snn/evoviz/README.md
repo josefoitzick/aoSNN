@@ -115,7 +115,8 @@ clic elige un robot, doble clic vuelve a la cámara automática.
     observaciones que usó la corrida (`_assets/`). Prueba de métodos de Walker: 2.3 GB → 96 MB.
 - **Reglas del catálogo** `evoviz/tools/catalog_rules.json`: la primera expresión regular que coincide con el nombre de la
   carpeta decide el estudio (título, fase, brazo de referencia, corridas esperadas). **Para una campaña nueva basta agregar
-  una entrada**; lo que no coincide cae en "Archivo".
+  una entrada**; lo que no coincide cae en "Archivo". `final` lista las carpetas con la configuración consolidada del estudio:
+  la app las pone primero y las marca "CONSOLIDADO" (hoy, las cuatro del fenotipo congelado de la fase 0).
 - **Estados de una corrida**: terminada (`best_genome.txt`), corriendo (escribió hace menos de 45 min), detenida (el resto).
 - **Colores**: por familia de método (referencias azul, MW naranja, FRRMAB aqua, PM amarillo, RecPM magenta, AP verde,
   AUC-MAB violeta, DYTS rojo); las variantes de una familia cambian claridad y marcador (`armStyle` en `campaign.cpp`).

@@ -86,6 +86,8 @@ static const StudyTable& studyTable(App& a, const Catalog& c, const StudyInfo& s
         }
     }
     auto join = [](const std::vector<std::string>& v, size_t mx = 5) { std::string o; for (size_t i = 0; i < v.size() && i < mx; i++) o += (i ? ", " : "") + v[i]; if (v.size() > mx) o += ui::fmt(" y %zu más", v.size() - mx); return o; };
+    { std::vector<std::string> fin; for (int i : s.folders) if (c.folders[i].consolidated) fin.push_back(c.folders[i].name);
+      if (!fin.empty()) T.findings.push_back({3, "Configuración consolidada de este estudio (la que usan las fases siguientes): " + join(fin, 8) + "."}); }
     if (T.arms_mode) {
         if (!up.empty()) T.findings.push_back({3, ui::fmt("%zu brazo%s con el IC entero sobre la referencia: ", up.size(), up.size() == 1 ? "" : "s") + join(up) + "."});
         if (!down.empty()) T.findings.push_back({2, ui::fmt("%zu brazo%s con el IC entero bajo la referencia: ", down.size(), down.size() == 1 ? "" : "s") + join(down) + "."});
@@ -557,7 +559,9 @@ static void viewStudy(App& a, ImVec2 pos, ImVec2 size) {
             const bool hov = ImGui::IsItemHovered(), sel = static_cast<int>(k) == a.st_col; if (ImGui::IsItemClicked()) a.st_col = static_cast<int>(k);
             if (sel) dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowh), ui::hex(ui::ACCENT_LO), ui::px(5)); else if (hov) dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowh), ui::hex(ui::BG3), ui::px(5));
             const float cy = p.y + rowh * 0.5f, nw = w * 0.42f, bw = w - nw - ui::px(190);
-            ui::drawText(dl, ui::F.monoS, ImVec2(p.x + ui::px(8), cy - ui::F.monoS->FontSize * 0.5f), ui::hex(ui::TEXT), ui::ellipsize(ui::F.monoS, f.name, nw - ui::px(16)));
+            { const std::string nm = ui::ellipsize(ui::F.monoS, f.name, nw - ui::px(16) - (f.consolidated ? ui::px(118) : 0.f));
+              ui::drawText(dl, ui::F.monoS, ImVec2(p.x + ui::px(8), cy - ui::F.monoS->FontSize * 0.5f), ui::hex(ui::TEXT), nm);
+              if (f.consolidated) drawPill(dl, ImVec2(p.x + ui::px(18) + ui::textSize(ui::F.monoS, nm).x, cy), CONSOLIDATED); }
             const Cell* cell = f.cell(col.env, r->cond); std::vector<double> v = cell ? stats::finite(cellValues(*cell, a.st_metric)) : std::vector<double>();
             const double m = stats::mean(v), bst = best_of[col.units.name];
             if (std::isfinite(m) && bst > 0) {
