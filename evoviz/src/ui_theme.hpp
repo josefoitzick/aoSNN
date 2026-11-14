@@ -37,6 +37,41 @@ inline void gradRect(ImDrawList* dl, ImVec2 a, ImVec2 b, float rounding, unsigne
     ImGui::ShadeVertsLinearColorGradientKeepAlpha(dl, v0, v1, a, diagonal ? b : ImVec2(b.x, a.y), hex(c0), hex(c1));
 }
 
+// ---------------------------------------------------------------- icono de la app
+// El icono vive en assets/icon/ como RGBA crudo de 256 x 256 (lo genera el autor desde su diseño; ver assets/icon/README.txt).
+// Para dibujarlo sin llamadas propias a OpenGL se copia, ya reducido al tamaño exacto en pantalla, dentro del atlas de fuentes.
+inline bool loadRgba256(const std::string& file, std::vector<unsigned char>& out) {
+    out.assign(256 * 256 * 4, 0); FILE* f = std::fopen(file.c_str(), "rb"); if (!f) { out.clear(); return false; }
+    const size_t n = std::fread(out.data(), 1, out.size(), f); std::fclose(f);
+    if (n != out.size()) { out.clear(); return false; }
+    return true;
+}
+// Reducción por promedio de área con alfa premultiplicado (bordes limpios); src es de sn x sn, sale de n x n
+inline std::vector<unsigned char> resizeRgba(const std::vector<unsigned char>& src, int sn, int n) {
+    std::vector<unsigned char> out(static_cast<size_t>(n) * n * 4, 0); const double k = static_cast<double>(sn) / n;
+    for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+        double acc[4] = {0, 0, 0, 0}, wsum = 0; const double y0 = y * k, y1 = (y + 1) * k, x0 = x * k, x1 = (x + 1) * k;
+        for (int sy = static_cast<int>(y0); sy < sn && sy < y1; sy++) for (int sx = static_cast<int>(x0); sx < sn && sx < x1; sx++) {
+            const double w = (std::min<double>(sy + 1, y1) - std::max<double>(sy, y0)) * (std::min<double>(sx + 1, x1) - std::max<double>(sx, x0));
+            const unsigned char* p = &src[(static_cast<size_t>(sy) * sn + sx) * 4]; const double a = p[3] / 255.0;
+            acc[0] += w * a * p[0]; acc[1] += w * a * p[1]; acc[2] += w * a * p[2]; acc[3] += w * a; wsum += w;
+        }
+        unsigned char* q = &out[(static_cast<size_t>(y) * n + x) * 4];
+        if (acc[3] > 1e-9) for (int c = 0; c < 3; c++) q[c] = static_cast<unsigned char>(std::min(255.0, acc[c] / acc[3] + 0.5));
+        q[3] = static_cast<unsigned char>(std::min(255.0, 255.0 * acc[3] / std::max(1e-9, wsum) + 0.5));
+    }
+    return out;
+}
+struct Logo { bool ok = false; ImVec2 uv0, uv1; float size = 0; };
+inline Logo LOGO;
+// Dibuja el icono con su esquina superior izquierda en p (tamaño LOGO.size); devuelve false si no está cargado
+inline bool drawLogo(ImDrawList* dl, ImVec2 p) {
+    if (!LOGO.ok) return false;
+    p = ImVec2(std::floor(p.x), std::floor(p.y));
+    dl->AddImage(ImGui::GetIO().Fonts->TexID, p, ImVec2(p.x + LOGO.size, p.y + LOGO.size), LOGO.uv0, LOGO.uv1);
+    return true;
+}
+
 // ---------------------------------------------------------------- tipografía
 struct Fonts {
     ImFont *body = nullptr, *bodyM = nullptr, *small = nullptr, *smallM = nullptr, *tiny = nullptr, *h3 = nullptr, *h2 = nullptr, *h1 = nullptr,
@@ -102,6 +137,24 @@ inline void loadFonts(const std::string& dir, float scale) {
     F.tiny = add(semi, 13.5f, true); F.h3 = add(semi, 19.5f, true); F.h2 = add(semi, 24, true); F.h1 = add(semi, 34, false); F.kpi = add(semi, 34, false);
     F.mono = add(mono, 14.5f, false); F.monoS = add(mono, 13, false); F.iconL = add(reg, 34, true, 34);
     io.FontDefault = F.body;
+    // icono de la app dentro del atlas, al tamaño exacto de la barra superior
+    LOGO = Logo(); std::vector<unsigned char> master;
+    if (loadRgba256(dir + "/../icon/logo_256.rgba", master)) {
+        const int n = static_cast<int>(px(46)); const int id = io.Fonts->AddCustomRectRegular(n + 2, n + 2);
+        unsigned char* tex = nullptr; int tw = 0, th = 0; io.Fonts->GetTexDataAsRGBA32(&tex, &tw, &th);       // construye el atlas
+        const ImFontAtlasCustomRect* rc = id >= 0 ? io.Fonts->GetCustomRectByIndex(id) : nullptr;
+        if (tex && rc && rc->IsPacked()) {
+            const std::vector<unsigned char> img = resizeRgba(master, 256, n);
+            for (int y = 0; y < n + 2; y++) for (int x = 0; x < n + 2; x++) {
+                unsigned char* q = tex + (static_cast<size_t>(rc->Y + y) * tw + rc->X + x) * 4; const bool in = x >= 1 && y >= 1 && x <= n && y <= n;
+                const unsigned char* s = in ? &img[(static_cast<size_t>(y - 1) * n + (x - 1)) * 4] : nullptr;
+                q[0] = in ? s[0] : 0; q[1] = in ? s[1] : 0; q[2] = in ? s[2] : 0;
+                q[3] = in ? static_cast<unsigned char>(255.f * std::pow(s[3] / 255.f, 0.6f) + 0.5f) : 0;       // a este tamaño el trazo es de ~2 px: se refuerza
+            }
+            LOGO.ok = true; LOGO.size = static_cast<float>(n);
+            LOGO.uv0 = ImVec2((rc->X + 1.f) / tw, (rc->Y + 1.f) / th); LOGO.uv1 = ImVec2((rc->X + 1.f + n) / tw, (rc->Y + 1.f + n) / th);
+        }
+    }
 }
 
 inline void applyStyle() {

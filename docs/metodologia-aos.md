@@ -259,3 +259,39 @@ final (§8, por escribir) con semillas 101–140; si un parámetro termina en el
 `frrmab`, `aucmab`, `faucmab` y `dyts` no tienen distribución inicial, así que **su primera generación se sortea con las tasas del
 caso** y desde la segunda decide el método (programado el 13 nov en `Population::applyOperator`; sin `--probs` el comportamiento es
 idéntico bit a bit al del binario `neat_snn_F1s`). El binario de la campaña final se congela con este cambio (`neat_snn_F1c`).
+
+## 8. Plan vigente y regla para elegir el AOS sin estado (acordado con el autor el 2026-11-14, 17:00; escrito antes de abrir la fase 1)
+
+**Nombres de las fases según el autor** (rigen desde aquí; en las secciones anteriores el Optuna de tasas aparece dentro de la
+"fase 1"): **fase 0** = fenotipo congelado + los dos casos base en los 4 robots; **fase 1** = AOS sin estado; fase 2 = AOS con estado.
+
+**Orden** (una etapa se cierra antes de abrir la siguiente):
+
+1. Cerrar la fase 0: Optuna de tasas en los 4 robots (§3; mullo).
+2. En xi, correr los dos casos — 1/11 fijo y tasas de Optuna fijas — en los 4 robots, con puntos de control
+   (`--keep-checkpoints`), semillas 101–140. Estas corridas son la referencia contra la que se medirá todo AOS.
+3. Fase 1: explorar AOS sin estado, cuidando que cada método tenga una configuración buena o al menos decente (palancas a
+   mano, §5c; sin Optuna de AOS). Las pruebas de §5b y el Optuna del método ganador de §7 quedan detenidos: se retoman, si
+   corresponde, dentro de este paso.
+
+**Cómo se mide un AOS** (lo habitual en la literatura: Fialho et al. 2010, Li et al. 2014, Sharma et al. 2019):
+
+- Contra las dos referencias fijas, con el mismo presupuesto (población, generaciones) y las mismas semillas: en el caso 1 el AOS
+  parte de 1/11 y se compara con 1/11 fijo; en el caso 2 parte de las tasas de Optuna y se compara con esas tasas fijas.
+- Medida primaria: examen (100 episodios nuevos) del campeón, en unidades del robot. Puntaje de un AOS en un caso = media entre
+  robots de (examen del AOS / examen de la referencia del caso), con IC 95 % por remuestreo de semillas
+  (`analysis/f1_metodos.py`). Secundarias: curva reservada, A12, Wilcoxon pareado, tamaño de la red.
+- Implementación correcta, aparte del rendimiento: (a) prueba sintética (`build/test_selectors`: encuentra el mejor brazo y sigue
+  el cambio); (b) adaptación real en las corridas (`ops.csv`): las probabilidades no se quedan en 1/11 ni colapsan en un operador.
+
+**Regla de elección** (semillas 201–210; fijada antes de mirar los datos de la fase 1):
+
+- Candidatos: cada método con su mejor configuración entre las exploradas a mano.
+- Se descarta el método que no pasa (a) o (b), y el que queda con el IC entero bajo 1 en algún robot en cualquiera de los casos.
+- Entre los que quedan, se elige el de mayor promedio del puntaje de los dos casos. Si los IC del primero y el segundo se cruzan,
+  pasan los dos a la confirmación.
+
+**Confirmación** (semillas 101–140, 4 robots, misma máquina que las referencias): sólo el elegido (y el segundo, si pasó) contra
+los dos casos. Lo que salga ahí es lo que se reporta: ganancia, empate o pérdida, por robot y por caso, junto con el costo de cada
+alternativa (el caso 2 costó 100 pruebas × 3 semillas de Optuna por robot; el AOS, ninguna). Con 10 semillas no se distinguen 9
+métodos (en el caso 1 ninguno se separó de 1/11): la elección es sólo un filtro y la afirmación sale de la confirmación.

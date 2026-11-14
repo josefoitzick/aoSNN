@@ -16,5 +16,6 @@ if [ -d evoviz/external ] && [ ! -d ../evoviz/external ]; then mv evoviz/externa
 [ -d ../evoviz/external/implot ] || git clone --depth 1 --branch v0.16 https://github.com/epezent/implot ../evoviz/external/implot
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNEAT_BUILD_EVOVIZ=ON
 cmake --build build -j"$(nproc)" --target neat_snn evoviz evoviz_replay evoviz_diag evoviz_lib
+bash ../evoviz/install_desktop.sh     # icono y entrada en el menú de aplicaciones
 echo "listo (desde neat-snn/): ./build/evoviz/evoviz            (abre la Biblioteca; las máquinas se configuran dentro de la app)"
 echo "       ./build/evoviz/evoviz <carpeta>  (abre una carpeta de campaña local directo en el Visor)"

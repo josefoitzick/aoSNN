@@ -71,6 +71,25 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 16:45 — PLAN VIGENTE DEL AUTOR (reemplaza el orden de las entradas de más abajo):** (1) **cerrar la fase 0**: Optuna de
+tasas en los 4 robots (corre en mullo; baratos esta noche, Ant domingo de madrugada); (2) **mudarse a xi** y lanzar allí las corridas
+de **los dos casos (1/11 y tasas de Optuna) en los 4 robots**, con puntos de control para ver los robots en evoviz (lanzador por
+escribir; las tasas viajan por el repo: `data/rates/<robot>_optuna.txt`; semillas y número por acordar con el autor); (3) sólo
+después, **fase 1**: explorar AOS sin estado cuidando que cada uno tenga una configuración buena o al menos decente. **Detenido en
+mullo a las 16:40 por contradecir ese orden:** las tres esperas `F1_metodos2_{idp,hopper,walker}` (nada había partido; relanzar =
+`bash scripts_mullo_f1_metodos2.sh <robot> <n>`) y una espera huérfana de `optuna_aos.py recpm` de la sesión `F1_optuna_aos` del sábado
+05:55 (la sesión tmux se había cerrado pero el `nohup` seguía vivo e iba a lanzar el Optuna de recpm esta noche). **Lección: matar la
+sesión tmux no mata lo lanzado con `nohup`; revisar con `ps` después de cancelar.** En xi siguen las palancas ronda 1 (fase 1, caso 1;
+fin ~domingo 08:00) lanzadas antes de este plan. **Regla para elegir el AOS sin estado aprobada por el autor ("me sirve la
+regla") y escrita en `docs/metodologia-aos.md` §8**: elegir con semillas 201–210 (puntaje = examen del AOS / examen del caso fijo,
+promedio de los dos casos; fuera el que no adapta o queda bajo 1 en algún robot) y confirmar con 101–140 contra los dos casos; lo que
+se reporta es la confirmación. Pendiente de su respuesta: número de semillas de las corridas de los dos casos en xi (propuse 40).
+
+**2026-11-14 16:30 — NOMBRES DE LAS FASES SEGÚN EL AUTOR (usar éstos al hablar con él):** **fase 0** = fenotipo congelado **más** el caso 2
+(Optuna de las tasas de operadores) **en los 4 robots**; se cierra cuando existen las tasas de Optuna de los cuatro. **Fase 1** = AOS
+sin estado; en el caso 2 su punto de partida son las tasas que dejó el Optuna de la fase 0. Las notas anteriores llaman "fase 1" al
+Optuna de tasas: es la misma tarea con otro nombre.
+
 **2026-11-14 16:00 — `evoviz` MOVIDA A LA RAÍZ DEL REPOSITORIO (`evoviz/`, pedido del autor: "es un componente por sí solo") Y ASPECTO
 NUEVO (2.1; pedido: "azul con tintes de morado", "como twitch.tv", "más amigable, menos diseño de IA generativa").** (1) `git mv
 neat-snn/evoviz evoviz`; se sigue compilando desde `neat-snn/` (`add_subdirectory(../evoviz evoviz)`: usa la biblioteca `neat`), los
@@ -84,7 +103,11 @@ carpetas del estudio debajo, doble clic va al resumen. Probado sin pantalla en m
 articulaciones que controla la SNN"):** fondo casi negro con paneles de línea fina, marca azul + verde (`ACCENT`, `MINT`), tipografía
 Barlow ~2 puntos más grande, cabecera de la Biblioteca con anillos de avance de lo que corre, y en la escena una rótula clara con eje
 verde en cada articulación con motor (casilla "articulaciones"). El autor no quiso usar skills de diseño por ahora; ofrecí maqueta web
-previa si pide otro cambio grande de aspecto.
+previa si pide otro cambio grande de aspecto. **17:45, icono oficial** (dibujo del autor, dos hojas): `evoviz/assets/icon/`
+(PNG transparente recoloreado con el verde y el azul de la app + versión con fondo para el lanzador); en la barra superior (va dentro
+del atlas de fuentes, sin OpenGL propio), en la ventana (`glfwSetWindowIcon`) y en el dock de Ubuntu con `bash evoviz/install_desktop.sh`
+(crea `evoviz.desktop`, `StartupWMClass=evoviz`; la app se abre desde Actividades). El icono de ventana y del dock no se pudieron probar
+en mullo (sin pantalla).
 
 **2026-11-14 14:30 — APP `evoviz` 2.0: CENTRO DE MANDO CON BIBLIOTECA Y CONEXIÓN INTEGRADAS (pedido del autor: "que no tengamos que hacer
 comandos", "interfaz a nivel de grandes empresas de robótica", "información para entender cómo van las cosas y posibles fallos"; trabajo

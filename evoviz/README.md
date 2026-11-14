@@ -147,6 +147,10 @@ fina, anillos de avance. Dos colores de marca, azul y verde (`ui_theme.hpp`: `AC
 En el Visor, cada articulación que mueve la red lleva una rótula clara con su eje en verde (las pasivas, como los ejes del
 péndulo, van chicas y grises); se apagan con la casilla "articulaciones".
 
+**Icono**: `assets/icon/` (diseño del autor, con el verde y el azul de la app). Está en la barra superior, en la ventana y en
+el lanzador de Ubuntu: `bash evoviz/install_desktop.sh` (sin sudo; lo corre también `setup_ubuntu.sh`) crea
+`~/.local/share/applications/evoviz.desktop`, y desde entonces la app se abre desde Actividades y se puede anclar al dock.
+
 ## Herramientas sin pantalla (desde `neat-snn/`)
 
 ```bash

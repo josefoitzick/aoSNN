@@ -68,13 +68,10 @@ static void topBar(App& a, const Layout& L) {
     ImGui::Begin("##top", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar);
     ImDrawList* dl = ImGui::GetWindowDrawList(); const float h = L.top, cy = h * 0.5f;
     dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(0x000000, 0.6f));
-    // marca: bloque con degradado azul -> violeta y tres neuronas conectadas
-    { const float x = ui::px(16), sz = ui::px(30); const ImVec2 b0(x, cy - sz * 0.5f), b1(x + sz, cy + sz * 0.5f);
-      ui::gradRect(dl, b0, b1, ui::px(9), ui::ACCENT, ui::MINT, 1.f, true);
-      const ImVec2 n1(x + sz * 0.30f, cy), n2(x + sz * 0.68f, cy - sz * 0.22f), n3(x + sz * 0.68f, cy + sz * 0.22f);
-      dl->AddLine(n1, n2, ui::hex(0xffffff, 0.85f), ui::px(1.6f)); dl->AddLine(n1, n3, ui::hex(0xffffff, 0.85f), ui::px(1.6f));
-      dl->AddCircleFilled(n1, ui::px(3.6f), ui::hex(0xffffff)); dl->AddCircleFilled(n2, ui::px(2.8f), ui::hex(0xffffff)); dl->AddCircleFilled(n3, ui::px(2.8f), ui::hex(0xffffff));
-      ui::drawText(dl, ui::F.h2, ImVec2(x + sz + ui::px(10), cy - ui::F.h2->FontSize * 0.5f - ui::px(1)), ui::hex(ui::TEXT), "evoviz"); }
+    // marca: el icono de la app (assets/icon) y el nombre; si falta el archivo, un bloque con degradado
+    { const float x = ui::LOGO.ok ? ui::px(6) : ui::px(16), sz = ui::LOGO.ok ? ui::LOGO.size : ui::px(30);
+      if (!ui::drawLogo(dl, ImVec2(x, cy - sz * 0.5f))) ui::gradRect(dl, ImVec2(x, cy - sz * 0.5f), ImVec2(x + sz, cy + sz * 0.5f), ui::px(9), ui::ACCENT, ui::MINT, 1.f, true);
+      ui::drawText(dl, ui::F.h2, ImVec2(x + (ui::LOGO.ok ? sz * 0.96f : sz + ui::px(10)), cy - ui::F.h2->FontSize * 0.5f - ui::px(1)), ui::hex(ui::TEXT), "evoviz"); }
     // navegación: texto en negrita; la pantalla actual va en el color del acento y subrayada
     struct Nav { View v; const char* label; };
     static const Nav navs[] = {{View::Home, "Biblioteca"}, {View::Study, "Estudio"}, {View::Viewer, "Visor"}, {View::Status, "Estado"}, {View::Settings, "Máquinas"}};
@@ -239,6 +236,13 @@ int main(int argc, char** argv) {
 
     if (!glfwInit()) { std::fprintf(stderr, "glfwInit falló\n"); return 1; }
     glfwWindowHint(GLFW_SAMPLES, a.quality >= 2 ? 4 : a.quality == 1 ? 2 : 0);     // suavizado de bordes según la calidad (se aplica al abrir)
+#ifdef GLFW_X11_CLASS_NAME
+    // nombre de la aplicación para el escritorio: con él Ubuntu asocia la ventana a evoviz.desktop y muestra su icono en el dock
+    glfwWindowHintString(GLFW_X11_CLASS_NAME, "evoviz"); glfwWindowHintString(GLFW_X11_INSTANCE_NAME, "evoviz");
+#endif
+#ifdef GLFW_WAYLAND_APP_ID
+    glfwWindowHintString(GLFW_WAYLAND_APP_ID, "evoviz");
+#endif
     int win_w = 1680, win_h = 980;
     if (GLFWmonitor* mon = glfwGetPrimaryMonitor()) {     // ventana a la medida de la pantalla
         int mx, my, mw = 0, mh = 0; float sx = 1.f, sy = 1.f; glfwGetMonitorWorkarea(mon, &mx, &my, &mw, &mh); glfwGetMonitorContentScale(mon, &sx, &sy);
@@ -246,6 +250,14 @@ int main(int argc, char** argv) {
     }
     GLFWwindow* win = glfwCreateWindow(win_w, win_h, "evoviz", nullptr, nullptr);
     if (!win) { std::fprintf(stderr, "no se pudo crear la ventana\n"); return 1; }
+    {   // icono de la ventana (barra de título y cambio de ventanas en X11)
+        std::vector<unsigned char> master;
+        if (ui::loadRgba256(std::string(EVOVIZ_DIR) + "/assets/icon/icon_256.rgba", master)) {
+            std::vector<unsigned char> i128 = ui::resizeRgba(master, 256, 128), i48 = ui::resizeRgba(master, 256, 48);
+            GLFWimage imgs[3] = {{256, 256, master.data()}, {128, 128, i128.data()}, {48, 48, i48.data()}};
+            glfwSetWindowIcon(win, 3, imgs);
+        }
+    }
     glfwMakeContextCurrent(win); glfwSwapInterval(1);
     IMGUI_CHECKVERSION(); ImGui::CreateContext(); ImPlot::CreateContext();
     float xs = 1.f, ys = 1.f; glfwGetWindowContentScale(win, &xs, &ys);
