@@ -71,6 +71,19 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 23:15 — CIERRE DE LA FASE 0: OPTUNA DE TASAS LISTO EN 3 ROBOTS Y LANZADOR DE LOS DOS CASOS PARA xi.** Optuna (100 pruebas,
+3 semillas, curva reservada): **péndulo = tasas por defecto** (8132; ninguna prueba las supera, 1/11 4841; NEAT clásico al 87 % del tope),
+**Hopper prueba 54: 1994** (defecto 1633, 1/11 1612; +22 %), **Walker prueba 47: 1868** (defecto 1352, 1/11 1109; +38 %; casi apaga
+`perturb_w`, carga `del_conn` 0.38 y `toggle` 0.23); Ant en la prueba ~79, sigue ganando la de tasas por defecto. Tasas en
+`data/rates/<robot>_optuna.txt`, pruebas en `results/optuna_<robot>.csv`. **`scripts_xi_f0_casos.sh`** (decisión del autor: 40 semillas
+101–140, todo en xi, palancas se dejan terminar): caso1 y caso2 por el mismo camino (`--selector static --probs`; 1/11 = 0.090909 × 11),
+binario `neat_snn_F1s`, 300 gens, `--keep-checkpoints`, carpetas `runs_cluster/F0_casos_<robot>/<env>/caso{1,2}/s<semilla>`, procedencia
+`runs_cluster/F0_PROVENANCE_xi.txt`; regla nueva en `evoviz/tools/catalog_rules.json`. Probado en seco y con humo en mullo. **Esta noche
+el autor encola en xi péndulo, Hopper y Walker (240 corridas, `AFTER=1322843:1322933 bash scripts_xi_f0_casos.sh`); Ant el domingo en la
+mañana (`ROBOTS=ant TAG=ant ...`, 80 corridas × 4 hebras; definir reparto batch / GPU con `S0`/`S1` y `PART`).** xi no acepta
+`--partition=batch,GPU`. Dashboard propio de Optuna en mullo: tmux `optuna_dash`, puerto 8089 sólo local, copia de los estudios en
+`~/optuna_dash/fase0.db` (túnel: `ssh -N -L 8090:127.0.0.1:8089 mullo`); falta copiarle Ant cuando termine.
+
 **2026-11-14 16:45 — PLAN VIGENTE DEL AUTOR (reemplaza el orden de las entradas de más abajo):** (1) **cerrar la fase 0**: Optuna de
 tasas en los 4 robots (corre en mullo; baratos esta noche, Ant domingo de madrugada); (2) **mudarse a xi** y lanzar allí las corridas
 de **los dos casos (1/11 y tasas de Optuna) en los 4 robots**, con puntos de control para ver los robots en evoviz (lanzador por

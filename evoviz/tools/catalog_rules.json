@@ -1,6 +1,9 @@
 {
   "_doc": "Reglas del catálogo de evoviz: la primera expresión regular que coincide con el nombre de la carpeta en runs_cluster/ decide a qué estudio pertenece. `ref` = brazo de referencia de la tabla de puntajes; `expected` = corridas esperadas por carpeta (para el avance); `final` = carpetas con la configuración consolidada del estudio (la app las marca). Lo que no coincide con ninguna regla cae en la fase Archivo, agrupado por prefijo.",
   "studies": [
+    {"id": "f0_casos", "match": "^F0_casos_(idp|hopper|walker|ant)$", "phase": "Fase 0 · Casos base",
+     "title": "Los dos casos base · 1/11 y tasas de Optuna", "ref": "caso1", "expected": 80,
+     "desc": "Cierre de la fase 0: los 11 operadores a 1/11 (caso 1) y las tasas afinadas con Optuna (caso 2), mismo controlador y recursos. 300 generaciones, semillas 101–140, con puntos de control."},
     {"id": "f1_palancas", "match": "^F1_palancas_(idp|hopper|walker|ant)$", "phase": "Fase 1 · AOS sin estado",
      "title": "Palancas de los AOS · ronda 1", "ref": "uniform", "expected": 210,
      "desc": "Una palanca por brazo (agresividad, crédito, memoria) sobre mw, frrmab, pm y recpm, partiendo de 1/11. 300 generaciones, semillas 201–210."},
