@@ -71,6 +71,12 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-14 23:20 — CIERRE DEL DÍA.** xi: **array 1323343 `F0_casos_baratos` encolado a las 23:11** (240 corridas: péndulo, Hopper,
+Walker × caso1/caso2 × semillas 101–140; parte al terminar las palancas 1322843 y 1322933). **Domingo (plan del autor):** (1) lanzar
+Ant en xi cuando exista `data/rates/ant_optuna.txt` (subirlo por el repo; copiar el estudio al dashboard de Optuna); (2) leer las
+palancas de xi (`python3 analysis/f1_metodos.py --prefix F1_palancas --out results/f1_palancas_xi.csv`) y ver qué método tiene más
+futuro; (3) empezar a explorar palancas de AOS sin estado en mullo (cada tanda con su brazo de referencia en la misma máquina).
+
 **2026-11-14 23:15 — CIERRE DE LA FASE 0: OPTUNA DE TASAS LISTO EN 3 ROBOTS Y LANZADOR DE LOS DOS CASOS PARA xi.** Optuna (100 pruebas,
 3 semillas, curva reservada): **péndulo = tasas por defecto** (8132; ninguna prueba las supera, 1/11 4841; NEAT clásico al 87 % del tope),
 **Hopper prueba 54: 1994** (defecto 1633, 1/11 1612; +22 %), **Walker prueba 47: 1868** (defecto 1352, 1/11 1109; +38 %; casi apaga
