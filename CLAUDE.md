@@ -71,6 +71,49 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-16 00:10 — EL AUTOR CUESTIONA EL PRESUPUESTO DE 300 GENS (debe ser el mismo en todas las fases y dejarle espacio al AOS).**
+Hechos: el piloto que fijó 300 fue sólo péndulo y Hopper, 20 semillas, **con tasas por defecto** (reservada: péndulo g300 6686 →
+g450 5951 → g600 6427; Hopper g300 1656 → g600 1724, +4 %): meseta sí en esos dos y con esa mezcla; **Walker y Ant heredaron 300 sin
+piloto y 1/11 nunca se midió más allá de 300** (en xi, caso 1 sube +18–42 % entre g150 y g300). **Verificado en mullo: una corrida
+terminada se puede ALARGAR desde su punto de control relanzando el mismo comando con `--gens` mayor; resultado bit a bit idéntico a una
+corrida nueva más larga** (test.csv y campeón; humo Hopper 4 → 8 gens). Propuesta al autor (espera respuesta): decidir el presupuesto
+ANTES de rehacer el Optuna, alargando en xi las 240 corridas de `F0_casos` (péndulo, Hopper, Walker; 40 semillas × 2 casos) de 300 a
+1000 gens (~11–15 h en batch cuando termine Ant; el lanzador necesita una opción para no saltarse las que ya tienen best_genome.txt)
+y fijar G con una regla escrita sobre esas curvas.
+
+**2026-11-15 23:50 — AUDITORÍA PEDIDA POR EL AUTOR («¿cómo dos casos tan distintos dan lo mismo?»): EL CÓDIGO ESTÁ BIEN.**
+(1) `population.cpp`: cada hijo recibe exactamente un operador sorteado con las tasas del caso (`applyOperator`); no hay otra mutación
+de fondo; **el 75 % de los hijos nace además de un cruce (`crossover_prob 0.75`)**, fuente de variación independiente de las tasas.
+(2) Tasa pedida = tasa aplicada en los dos casos (humo de Hopper). (3) Los casos NO dan lo mismo: curvas distintas (×2.13 a g50 en el
+péndulo) y campeones de forma distinta. **Las 313 pruebas de Optuna muestran que las tasas sí cambian el resultado a g300**: péndulo
+578–8132 (p10–p90 3519–7255), Hopper 1151–1994, Walker 748–1868, Ant 606–1406; 1/11 es una mezcla mediana, no mala. Correlación de
+rango tasa–valor (qué operador ayuda cambia por robot): péndulo `add_conn` +0.45, `tau` +0.42, `perturb_w` +0.36, `toggle` −0.40,
+`add_node` −0.38; Ant `perturb_w` +0.43; Hopper `tau` −0.55, `del_node` +0.43; Walker `del_conn` +0.46, `flip` +0.45, `del_node` −0.46,
+`perturb_w` −0.29. Propuesta en espera de «hazlo»: Optuna rehecho (objetivo = media de la curva reservada g50–g300; 60 pruebas × 4
+semillas + las 8 mejores con 10 semillas nuevas; confirmación con 101–140 contra el caso 1 ya corrido; péndulo primero, en xi cuando
+se libere batch). El autor pidió no pensar en la fase 1 por ahora.
+
+**2026-11-15 23:30 — DIAGNÓSTICO DE LA FASE 1 (palancas de xi releídas por generación, péndulo, 10 semillas).** Ningún AOS desde 1/11
+recupera la ventaja temprana del caso 2 (×2.13 a g50): a g50 van ×0.89–1.29 (IC incluyen 1); `frrmab_w150` es el único arriba en toda
+la curva (×1.2–1.8) pero examen ×1.00; `mw_base` examen ×0.83. **Mecanismo confirmado: todos BAJAN `perturb_w` bajo 1/11 en las gens
+0–100 (media: mw_ext 0.063, mw_eta2 0.068, mw_base 0.071, pm_pmin05 y pm_ext 0.078, frrmab_w150 0.083, recpm 0.090; uniform 0.091),
+cuando la mezcla buena lo tiene en 0.50.** Ni el crédito por valor extremo lo sube. Ojo: que la ventaja del caso 2 en el péndulo venga
+de `perturb_w` es lo más probable pero no está aislado (las tasas por defecto difieren de 1/11 en varios operadores). **Pregunta
+concreta para la fase 1 (propuesta al autor): qué AOS, partiendo de 1/11, cierra la brecha con el caso 2 en el péndulo (efecto 2×,
+distinguible con 10 semillas); medir por curva completa, no sólo examen final.** Siguiente análisis gratis: por operador, fracción de
+hijos que mejoran y salto máximo (ops.csv del caso 1, 40 semillas) para ver qué señal de crédito sí distingue a `perturb_w`.
+
+**2026-11-15 23:00 — LOS DOS CASOS POR GENERACIÓN (`analysis/f0_curvas.py`, xi, 40 pares, curva reservada, razón caso2/caso1):
+LAS TASAS SÍ IMPORTAN, PERO EN LA VELOCIDAD, NO EN EL PUNTO FINAL A g300.** Péndulo (caso 2 = tasas por defecto): **×2.13 a g50
+[1.64, 2.73], ×1.95 a g100, ×1.28 a g150–200, ×1.10 a g300**; examen ×1.10 [1.03, 1.17], 28/40 (real pero chico; el caso 1 alcanza:
+sube +42 % entre g150 y g300). Hopper: caso 2 parte más lento (×0.79 a g50 [0.68, 0.92]) y empata desde g150 (examen ×0.99
+[0.92, 1.06]). Walker: ×0.86 a g50 → ×0.97 a g300 (examen ×0.96 [0.87, 1.06]). Todas las curvas siguen subiendo 16–42 % entre g150 y
+g300. Lectura: Optuna eligió por el valor a g300, donde ya se emparejan; **la medida de un solo punto final esconde el efecto de las
+tasas**. Propuesto al autor: (1) leer las palancas con la misma lente (¿algún AOS desde 1/11 recupera la ventaja temprana del
+péndulo?); (2) medir los AOS también por velocidad (curva completa); (3) decidir presupuesto más largo para Hopper/Walker cuando
+termine Ant. Autocrítica anotada: el Optuna con 3 semillas y sin la validación prevista (semillas 221–240) fue un error de diseño mío;
+regla: nada elegido con pocas semillas se da por bueno sin confirmarlo con semillas nuevas.
+
 **2026-11-15 22:30 — xi: LOS DOS CASOS EN LOS 3 ROBOTS BARATOS (240/240, 0 errores) Y PALANCAS COMPLETAS (630/630).** **Caso 2 vs caso 1,
 40 semillas (101–140), examen: péndulo 33.9 vs 30.9 s (×1.10), Hopper 12.5 vs 12.6 m (×0.99), Walker 10.3 vs 10.7 m (×0.96); puntaje
 1.016, IC [0.970, 1.071]: los casos NO se distinguen.** La ganancia que Optuna midió con 3 semillas (Hopper +22 %, Walker +38 %, y

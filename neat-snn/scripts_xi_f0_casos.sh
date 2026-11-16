@@ -7,10 +7,12 @@
 #   bash scripts_xi_f0_casos.sh       DRY=1 sólo cuenta   ROBOTS="idp hopper walker"   PART=batch   MAXCONC=64   S0=101 S1=140
 #   Ant (4 hebras por corrida):       ROBOTS=ant TAG=ant bash scripts_xi_f0_casos.sh
 #   Esperar a otros trabajos:         AFTER=1322843:1322933 bash scripts_xi_f0_casos.sh     (parte cuando esos terminen)
+#   ALARGAR corridas ya terminadas:   GENS=1000 TAG=largo bash scripts_xi_f0_casos.sh       (reanuda cada una desde su punto de control;
+#     verificado bit a bit idéntico a una corrida nueva más larga; antes guarda el campeón y el examen de g300 como *_g300.txt)
 set -euo pipefail
 ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"
 source fenotipo_congelado.sh
-BIN=${BIN:-build/neat_snn_F1s}; GENS=300; DRY=${DRY:-0}; TIME=${TIME:-48:00:00}; MAXCONC=${MAXCONC:-64}; PART=${PART:-batch}; TAG=${TAG:-baratos}
+BIN=${BIN:-build/neat_snn_F1s}; GENS=${GENS:-300}; DRY=${DRY:-0}; TIME=${TIME:-48:00:00}; MAXCONC=${MAXCONC:-64}; PART=${PART:-batch}; TAG=${TAG:-baratos}
 ROBOTS=${ROBOTS:-walker hopper idp}; AFTER=${AFTER:-}
 [ -x "$BIN" ] || { echo "falta $BIN"; exit 1; }
 UNI=$(printf '0.090909,%.0s' 1 2 3 4 5 6 7 8 9 10)0.090909          # 1/11 con los mismos 6 decimales que usó Optuna en su prueba 1
@@ -38,8 +40,15 @@ for seed in $(seq "${S0:-101}" "${S1:-140}"); do           # semilla por fuera: 
     fl=$(fenotipo "$r"); env=$(echo "$fl" | awk '{print $2}')
     for caso in caso1 caso2; do
       d=runs_cluster/F0_casos_$r/$env/$caso/s$seed
-      [ -f "$d/best_genome.txt" ] && continue
-      echo "$BIN $fl --test-every 50 --checkpoint-every 50 --keep-checkpoints --selector static --probs $(tasas "$r" "$caso") --seed $seed --gens $GENS --threads $thr --out $d --quiet"
+      pre=""
+      if [ "$GENS" -gt 300 ]; then                           # alargue: sólo corridas terminadas a g300 que aún no llegan a GENS
+        [ -f "$d/best_genome.txt" ] && [ -f "$d/checkpoint.txt" ] || continue
+        [ "$(tail -n 1 "$d/test.csv" | cut -d, -f1)" -ge "$GENS" ] && continue
+        pre="cp -n $d/best_genome.txt $d/best_genome_g300.txt; cp -n $d/generalization.txt $d/generalization_g300.txt; "
+      else
+        [ -f "$d/best_genome.txt" ] && continue
+      fi
+      echo "$pre$BIN $fl --test-every 50 --checkpoint-every 50 --keep-checkpoints --selector static --probs $(tasas "$r" "$caso") --seed $seed --gens $GENS --threads $thr --out $d --quiet"
     done
   done
 done > "$tasks"
