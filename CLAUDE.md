@@ -71,6 +71,28 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-16 09:30 — xi: ALARGUE DE ANT ENCOLADO, array 1323859 `F0_casos_ant_largo`** (GPU, 20 corridas: caso1/caso2 × semillas 101–110,
+de g300 a g1000, 12 a la vez × 4 hebras; ~1 día). Junto con 1323761 (`F0_casos_largo`, batch) da la curva larga en los 4 robots.
+Revisión acordada: lunes 21:00 (`python3 analysis/f0_curvas.py`; la tabla sólo muestra una generación cuando todas las corridas del
+robot la alcanzaron, y la línea «examen final» mezcla g300 y g1000 mientras dure el alargue).
+
+**2026-11-16 09:10 — xi: ANT CASI LISTO (38/40 pares; 4 corridas en GPU) Y ALARGUE CORRIENDO (64 a la vez; 64 corridas ya pasaron
+de g300, la más avanzada en g900; 0 errores).** **Ant, caso 2 (= tasas por defecto) / caso 1, 38 pares: curva ×1.10 a g50–100
+[1.00, 1.21], ×1.08 a g150–250, ×1.05 a g300 [0.97, 1.13]; examen 1064 → 1124, ×1.06 [0.98, 1.14], 21/38**: mismo patrón que el
+péndulo pero más chico (ventaja temprana que se cierra); curvas aún subiendo +16–20 % entre g150 y g300. Ant tardó ~7 h por corrida
+(menos que lo estimado). GPU con 32 núcleos libres. **El autor plantea pasar los entornos a observación parcial (POMDP)**; evidencia
+propia mixta: ganó `mjidp_p` a 100 ms (+24 a +43 %) pero también `mjidp` completo a 200 ms (+100 %), y perdió Walker2d-P dos veces y
+empató HalfCheetah-P; lo que predijo la ganancia fue estar lejos del tope con presupuesto largo, no la máscara sola. Pendiente de
+conversar; decidir después de leer el alargue (martes temprano).
+
+**2026-11-15 23:02 (hora de xi) — ALARGUE A 1000 GENS ENCOLADO EN xi: array 1323761 `F0_casos_largo`** (240 corridas de péndulo, Hopper y
+Walker, caso1/caso2, semillas 101–140, de g300 a g1000 desde su punto de control; tras `F0_casos_ant_a`; `GENS=1000 TAG=largo bash
+scripts_xi_f0_casos.sh`; el campeón y el examen de g300 quedan como `*_g300.txt`). Fin estimado martes de madrugada. Avance:
+`for f in runs_cluster/F0_casos_{idp,hopper,walker}/*/caso*/s*/test.csv; do tail -n 1 $f | cut -d, -f1; done | sort -n | uniq -c`.
+Lectura: `python3 analysis/f0_curvas.py` (curva hasta g1000; fijar el presupuesto con regla escrita ANTES de rehacer el Optuna).
+Orden acordado de la fase 0: Ant termina → alargue y presupuesto → Optuna rehecho (curva como objetivo, más semillas, dos etapas)
+→ confirmación con 101–140 → cierre.
+
 **2026-11-16 00:10 — EL AUTOR CUESTIONA EL PRESUPUESTO DE 300 GENS (debe ser el mismo en todas las fases y dejarle espacio al AOS).**
 Hechos: el piloto que fijó 300 fue sólo péndulo y Hopper, 20 semillas, **con tasas por defecto** (reservada: péndulo g300 6686 →
 g450 5951 → g600 6427; Hopper g300 1656 → g600 1724, +4 %): meseta sí en esos dos y con esa mezcla; **Walker y Ant heredaron 300 sin
