@@ -71,6 +71,26 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-15 22:30 — xi: LOS DOS CASOS EN LOS 3 ROBOTS BARATOS (240/240, 0 errores) Y PALANCAS COMPLETAS (630/630).** **Caso 2 vs caso 1,
+40 semillas (101–140), examen: péndulo 33.9 vs 30.9 s (×1.10), Hopper 12.5 vs 12.6 m (×0.99), Walker 10.3 vs 10.7 m (×0.96); puntaje
+1.016, IC [0.970, 1.071]: los casos NO se distinguen.** La ganancia que Optuna midió con 3 semillas (Hopper +22 %, Walker +38 %, y
+1/11 «muy abajo» en el péndulo) NO se sostiene con semillas nuevas: era el sesgo de elegir el máximo de 100 pruebas ruidosas.
+Lectura: a 300 gens y con este controlador, NEAT clásico es casi insensible a las tasas de operadores. **Palancas (21 brazos, 10
+semillas, caso 1): ninguno se distingue de 1/11**; primeros pm_pmin05 1.040 [0.93, 1.18] y frrmab_w150 1.030 [0.94, 1.15] (lo esperable
+por azar con 20 brazos); claramente peor sólo frrmab_c03 0.75 [0.62, 0.90] (redes el doble de grandes); mw_nolin 0.87 y frrmab_w600
+0.90 en el borde. CSV en xi: `results/f0_casos_xi.csv`, `results/f1_palancas_xi.csv` (subirlos por el repo). Ant: 44 corriendo
+(32 batch + 12 GPU), 0/80 terminadas. **Pendiente de conversar con el autor (lunes): qué significa para la fase 1; hipótesis a
+proponer: el presupuesto de 300 gens es corto para que las tasas importen (en las campañas anteriores la brecha del AOS era +4–10 % a
+g150–300 y crecía después).**
+
+**2026-11-15 12:30 — LAS 4 TASAS DE OPTUNA LISTAS Y ANT ENCOLADO EN xi.** Ant terminó 02:56 (82 completas, 18 podadas): **mejor = tasas
+por defecto** (1406; siguientes 1364 y 1357; 1/11 901), igual que el péndulo. En xi quedan encolados `F0_casos_ant_a` (batch, semillas
+101–132, 64 corridas, 32 a la vez, tras 1323343) y `F0_casos_ant_b` (GPU, semillas 133–140, 16 corridas, 12 a la vez, tras 1322844).
+Estado xi 12:00: baratos 153/240 (última tanda corriendo, fin ~15:00–16:00), palancas 580/630 (fin ~21:00); Ant estimado lunes
+mediodía (batch) y lunes tarde (GPU). **mullo ocupado por otros usuarios (~550 hebras): en pausa, se sigue sólo en xi.** Lunes: tabla
+de los dos casos en los 3 baratos, tabla de palancas completa (`analysis/f1_metodos.py --prefix F1_palancas`), elegir método y palancas.
+Dashboard de Optuna en mullo con los 4 estudios (tmux `optuna_dash`).
+
 **2026-11-14 23:20 — CIERRE DEL DÍA.** xi: **array 1323343 `F0_casos_baratos` encolado a las 23:11** (240 corridas: péndulo, Hopper,
 Walker × caso1/caso2 × semillas 101–140; parte al terminar las palancas 1322843 y 1322933). **Domingo (plan del autor):** (1) lanzar
 Ant en xi cuando exista `data/rates/ant_optuna.txt` (subirlo por el repo; copiar el estudio al dashboard de Optuna); (2) leer las
