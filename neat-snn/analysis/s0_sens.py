@@ -33,7 +33,7 @@ for base in sorted(glob.glob(f"{a.root}/S0_sens_*/*/")):
         v = exam(d) if os.path.exists(f"{d}/best_genome.txt") else None
         if v is not None: cells.setdefault(cfg, {}).setdefault(mix, {})[os.path.basename(d)] = v / div
     print(f"\n==== {env} (examen medio, {u} {cap}; razón contra uniforme, pareada por semilla)")
-    for cfg in ["base", "fino", "sincruce", "fino_sincruce"]:
+    for cfg in ["base", "fino", "sincruce", "fino_sincruce", "pob50"]:
         if cfg not in cells or "uniforme" not in cells[cfg]: continue
         U = cells[cfg]["uniforme"]; line = []; best = None
         for mix in ["uniforme", "defecto", "pesos", "estructura"]:

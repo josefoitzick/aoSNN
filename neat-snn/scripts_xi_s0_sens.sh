@@ -3,6 +3,7 @@
 # cambia de verdad el resultado? Sólo NEAT clásico (tasas fijas, --selector static), ningún AOS. Se elige la configuración ANTES de
 # rehacer el caso 2 y de cualquier AOS, con la regla escrita en docs/metodologia-aos.md §9.
 #   configuraciones: base (cruce 0.75, 11 operadores) · fino (+ perturb_w_fine, 1–2 pesos con σ 0.5) · sincruce (cruce 0) · fino_sincruce
+#                    · pob50 (población 50 en vez de 150: menos hijos por generación; un tercio de las evaluaciones)
 #   mezclas fijas:   uniforme (1/n) · defecto (tasas del proyecto) · pesos (cargada a operadores de pesos) · estructura (cargada a topología)
 #   robots péndulo y Hopper · 500 generaciones · semillas 301–310 (disjuntas de 101–140, 201–240 y de las de Optuna) · examen de 100.
 # Carpetas runs_cluster/S0_sens_<robot>/<env>/<config>__<mezcla>/s<semilla>. Relanzar = reanudar.
@@ -33,20 +34,22 @@ cfg_flags() {  # cfg_flags <config> -> "flags con_fino"
     fino)          echo "--crossover 0.75 --fine-rate $FINE --fine-sigma 0.5|1" ;;
     sincruce)      echo "--crossover 0|0" ;;
     fino_sincruce) echo "--crossover 0 --fine-rate $FINE --fine-sigma 0.5|1" ;;
+    pob50)         echo "--crossover 0.75|0" ;;           # población 50 en vez de 150 (se reemplaza en las flags del fenotipo)
   esac
 }
-CONFIGS=${CONFIGS:-base fino sincruce fino_sincruce}; MIXES=${MIXES:-uniforme defecto pesos estructura}
+CONFIGS=${CONFIGS:-base fino sincruce fino_sincruce pob50}; MIXES=${MIXES:-uniforme defecto pesos estructura}
 mkdir -p logs runs_cluster
 tasks=logs/tasks_S0_sens_$(date +%Y%m%d_%H%M%S).txt
 for seed in $(seq "${S0:-301}" "${S1:-310}"); do          # semilla por fuera: todas las celdas avanzan parejas
   for r in $ROBOTS; do
     fl=$(fenotipo "$r"); env=$(echo "$fl" | awk '{print $2}')
     for c in $CONFIGS; do
-      cf=$(cfg_flags "$c"); cflags=${cf%|*}; fine=${cf#*|}
+      cf=$(cfg_flags "$c"); cflags=${cf%|*}; fine=${cf#*|}; pfl=$fl
+      [ "$c" = pob50 ] && pfl=${fl/--pop 150/--pop 50}
       for m in $MIXES; do
         d=runs_cluster/S0_sens_$r/$env/${c}__$m/s$seed
         [ -f "$d/best_genome.txt" ] && continue
-        echo "$BIN $fl $cflags --test-every 50 --checkpoint-every 50 --selector static --probs $(mix "$m" "$fine") --seed $seed --gens $GENS --threads $THR --out $d --quiet"
+        echo "$BIN $pfl $cflags --test-every 50 --checkpoint-every 50 --selector static --probs $(mix "$m" "$fine") --seed $seed --gens $GENS --threads $THR --out $d --quiet"
       done
     done
   done

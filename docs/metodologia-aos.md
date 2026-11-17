@@ -303,7 +303,8 @@ sólo cambia la velocidad de los primeros ~200 gens. Para una tesis de selecció
 la que la elección de operadores tenga consecuencias. Se elige con NEAT clásico, antes del caso 2 y de cualquier AOS.
 
 **Diseño** (`scripts_xi_s0_sens.sh`, lectura `analysis/s0_sens.py`): configuraciones base (cruce 0.75, 11 operadores), fino (+ perturb_w_fine
-con tasa 0.25 en la mezcla por defecto, σ 0.5), sincruce (cruce 0) y fino_sincruce; mezclas fijas uniforme (1/n), defecto, pesos y
+con tasa 0.25 en la mezcla por defecto, σ 0.5), sincruce (cruce 0), fino_sincruce y pob50 (población 50 en vez de 150: menos hijos por generación, un tercio de las
+evaluaciones; agregada a pedido del autor); mezclas fijas uniforme (1/n), defecto, pesos y
 estructura; péndulo y Hopper; 500 gens; semillas 301–310; examen de 100 episodios.
 
 **Regla.** Se elige la configuración en que la mejor mezcla supera a la uniforme con el IC 95 % entero sobre 1 en los dos robots, con la
