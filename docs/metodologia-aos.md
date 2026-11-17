@@ -295,3 +295,18 @@ idéntico bit a bit al del binario `neat_snn_F1s`). El binario de la campaña fi
 los dos casos. Lo que salga ahí es lo que se reporta: ganancia, empate o pérdida, por robot y por caso, junto con el costo de cada
 alternativa (el caso 2 costó 100 pruebas × 3 semillas de Optuna por robot; el AOS, ninguna). Con 10 semillas no se distinguen 9
 métodos (en el caso 1 ninguno se separó de 1/11): la elección es sólo un filtro y la afirmación sale de la confirmación.
+
+## 9. Sensibilidad a la mezcla de operadores (fase 0, 2026-11-17; escrita antes de lanzar)
+
+**Motivo.** Con la configuración congelada, 1/11 y las tasas afinadas llegan al mismo examen a g1000 en los cuatro robots: la mezcla fija
+sólo cambia la velocidad de los primeros ~200 gens. Para una tesis de selección adaptativa de operadores hace falta una configuración en
+la que la elección de operadores tenga consecuencias. Se elige con NEAT clásico, antes del caso 2 y de cualquier AOS.
+
+**Diseño** (`scripts_xi_s0_sens.sh`, lectura `analysis/s0_sens.py`): configuraciones base (cruce 0.75, 11 operadores), fino (+ perturb_w_fine
+con tasa 0.25 en la mezcla por defecto, σ 0.5), sincruce (cruce 0) y fino_sincruce; mezclas fijas uniforme (1/n), defecto, pesos y
+estructura; péndulo y Hopper; 500 gens; semillas 301–310; examen de 100 episodios.
+
+**Regla.** Se elige la configuración en que la mejor mezcla supera a la uniforme con el IC 95 % entero sobre 1 en los dos robots, con la
+mayor razón media. Queda descalificada si su mejor mezcla rinde más de 10 % bajo la mejor mezcla de la configuración base. Si ninguna
+configuración cumple, la siguiente palanca es la observación parcial (sin velocidades). Cautela: la mejor de tres mezclas tiene un sesgo
+de selección pequeño; la configuración elegida se confirma con el caso 2 rehecho y 20 semillas a 1000 gens.

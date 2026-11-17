@@ -71,6 +71,30 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-17 17:30 — DECISIÓN DEL AUTOR (tras la reunión): PAUSAR EL OPTUNA v2 Y BUSCAR UNA CONFIGURACIÓN EN QUE LA MEZCLA IMPORTE.**
+Preocupación del autor: si 1/11 y las tasas afinadas dan lo mismo, la tesis de AOS queda en riesgo. Pausar con `scontrol hold 1324055
+1324056 1324057` (el del péndulo, 1324054, termina). **Prueba de sensibilidad** (`docs/metodologia-aos.md` §9, `scripts_xi_s0_sens.sh`,
+`analysis/s0_sens.py`): NEAT clásico, 4 configuraciones (base · fino = + perturb_w_fine 0.25 σ 0.5 · sincruce = cruce 0 · fino_sincruce)
+× 4 mezclas fijas (uniforme, defecto, pesos, estructura) × péndulo y Hopper × semillas 301–310, 500 gens = 320 corridas (~13–14 h en
+batch). Regla escrita: gana la configuración donde la mejor mezcla supera a 1/n con IC > 1 en los dos robots, sin empeorar más de 10 %
+a NEAT base; si ninguna, siguiente palanca = observación parcial. Humo de las tres variantes OK (tasas aplicadas = pedidas; sin cruce
+0/750 hijos cruzados; con cruce 0.75 ~57 % al inicio porque las especies chicas no tienen segundo padre). Si cambia la configuración,
+el caso 1 y el Optuna se rehacen con ella; el alargue de Ant (GPU) sigue por ahora.
+
+**2026-11-17 13:00 — CASO 2 REHECHO (OPTUNA v2) ENCOLADO EN xi; `F1_largo` DETENIDO EN MULLO (decisión del autor: la fase 1 se abrió antes
+de cerrar la fase 0).** `F1_largo` quedó con ~22/40 por brazo (reanudable desde sus puntos de control; no se usa). Optuna v2
+(`analysis/optuna_rates.py`, `scripts_xi_f0_optuna2.sh`): 500 gens, objetivo = examen final (100 episodios nuevos; la curva reservada se
+correlaciona 0.10 con el examen a g1000), 3 semillas NUEVAS por prueba (10000 + 10·prueba + i), 30 pruebas por robot (prueba 0 = tasas
+por defecto, 1 = 1/11), sin poda; salidas `data/rates/<robot>_optuna2.txt`, `results/optuna2_<robot>.csv`, estudio
+`runs_cluster/F0_optuna2_<robot>/`. Trabajos en `batch` encadenados: 1324054 péndulo (2 h × 2 tandas), 1324055 Hopper, 1324056 Walker
+(2 hebras, 21 pruebas a la vez), 1324057 Ant (4 hebras, 10 a la vez, 72 h). Estimado: baratos ~25 h, Ant ~53 h. Revisión de cordura
+con ~5 pruebas: pruebas 0 y 1 coherentes con el examen conocido. **Después de cada Optuna: confirmación a 1000 gens con 20 semillas**
+(`RATES_TAG=optuna2 CASOS=caso2 CASO2_NAME=caso2v2 GENS=1000 S0=101 S1=120 TAG=conf ROBOTS=<robot> bash scripts_xi_f0_casos.sh`,
+contra el caso 1 ya corrido). Expectativa dicha al autor: lo más probable es que la mejor prueba quede cerca de las tasas por defecto;
+eso cierra la fase 0 igual. Lección de la revisión: el modo alargue del lanzador ahora exige `EXTEND=1` (antes se activaba con GENS>300 y
+se habría saltado las corridas nuevas de la confirmación). Riesgo pendiente de Ant: falta completar el caso 1 a 1000 gens con 20 semillas
+(hoy 10 en alargue, 1323859).
+
 **2026-11-17 12:00 — DECISIONES DEL AUTOR PARA LA FASE 0.** (1) **Presupuesto = 1000 generaciones en TODAS las fases.** (2) **Rehacer el caso 2
 (Optuna)**: semillas NUEVAS en cada prueba (antes las 3 mismas, 201–203, en las 100 pruebas) y **evaluación a 1000 gens** (el autor:
 «una aproximación golosa a 300 puede no servir para 1000»; los datos lo apoyan: las mezclas de Optuna de Hopper/Walker partían lentas y
