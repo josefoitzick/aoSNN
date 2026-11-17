@@ -7,7 +7,9 @@
 #   bash scripts_xi_f0_casos.sh       DRY=1 sólo cuenta   ROBOTS="idp hopper walker"   PART=batch   MAXCONC=64   S0=101 S1=140
 #   Ant (4 hebras por corrida):       ROBOTS=ant TAG=ant bash scripts_xi_f0_casos.sh
 #   Esperar a otros trabajos:         AFTER=1322843:1322933 bash scripts_xi_f0_casos.sh     (parte cuando esos terminen)
-#   ALARGAR corridas ya terminadas:   GENS=1000 TAG=largo bash scripts_xi_f0_casos.sh       (reanuda cada una desde su punto de control;
+#   Confirmar el caso 2 rehecho (optuna2) a 1000 gens con 20 semillas, sólo ese brazo, carpeta propia:
+#     RATES_TAG=optuna2 CASOS=caso2 CASO2_NAME=caso2v2 GENS=1000 S0=101 S1=120 TAG=conf bash scripts_xi_f0_casos.sh
+#   ALARGAR corridas ya terminadas:   EXTEND=1 GENS=1000 TAG=largo bash scripts_xi_f0_casos.sh       (reanuda cada una desde su punto de control;
 #     verificado bit a bit idéntico a una corrida nueva más larga; antes guarda el campeón y el examen de g300 como *_g300.txt)
 set -euo pipefail
 ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"
@@ -19,7 +21,7 @@ UNI=$(printf '0.090909,%.0s' 1 2 3 4 5 6 7 8 9 10)0.090909          # 1/11 con l
 tasas() {                                                          # tasas <robot> <caso>
   case $2 in
     caso1) echo "$UNI" ;;
-    caso2) f=data/rates/$1_optuna.txt; [ -s "$f" ] || { echo "falta $f (Optuna de $1 sin terminar o sin subir al repo)" >&2; return 1; }
+    caso2) f=data/rates/$1_${RATES_TAG:-optuna}.txt; [ -s "$f" ] || { echo "falta $f (Optuna de $1 sin terminar o sin subir al repo)" >&2; return 1; }
            p=$(tr -d ' \n' < "$f"); [ "$(echo "$p" | tr ',' '\n' | wc -l)" -eq 11 ] || { echo "$f no tiene 11 tasas" >&2; return 1; }; echo "$p" ;;
   esac
 }
@@ -38,10 +40,11 @@ tasks=logs/tasks_F0_casos_${TAG}_$(date +%Y%m%d_%H%M%S).txt
 for seed in $(seq "${S0:-101}" "${S1:-140}"); do           # semilla por fuera: los dos casos avanzan parejos en todo momento
   for r in $ROBOTS; do
     fl=$(fenotipo "$r"); env=$(echo "$fl" | awk '{print $2}')
-    for caso in caso1 caso2; do
-      d=runs_cluster/F0_casos_$r/$env/$caso/s$seed
+    for caso in ${CASOS:-caso1 caso2}; do
+      dname=$caso; [ "$caso" = caso2 ] && dname=${CASO2_NAME:-caso2}
+      d=runs_cluster/F0_casos_$r/$env/$dname/s$seed
       pre=""
-      if [ "$GENS" -gt 300 ]; then                           # alargue: sólo corridas terminadas a g300 que aún no llegan a GENS
+      if [ "${EXTEND:-0}" = 1 ]; then                        # alargue: sólo corridas terminadas a g300 que aún no llegan a GENS
         [ -f "$d/best_genome.txt" ] && [ -f "$d/checkpoint.txt" ] || continue
         [ "$(tail -n 1 "$d/test.csv" | cut -d, -f1)" -ge "$GENS" ] && continue
         pre="cp -n $d/best_genome.txt $d/best_genome_g300.txt; cp -n $d/generalization.txt $d/generalization_g300.txt; "

@@ -71,6 +71,47 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-17 12:00 — DECISIONES DEL AUTOR PARA LA FASE 0.** (1) **Presupuesto = 1000 generaciones en TODAS las fases.** (2) **Rehacer el caso 2
+(Optuna)**: semillas NUEVAS en cada prueba (antes las 3 mismas, 201–203, en las 100 pruebas) y **evaluación a 1000 gens** (el autor:
+«una aproximación golosa a 300 puede no servir para 1000»; los datos lo apoyan: las mezclas de Optuna de Hopper/Walker partían lentas y
+empataban al final); presupuesto reducido en pruebas/semillas, no en generaciones; los mejores se confirman con semillas que Optuna no vio
+y el ganador con 101–140. Diseño concreto y costo por proponer (Ant es el caso caro). (3) **La fase 0 se cierra antes de hablar de AOS**:
+sacó de la presentación la lámina de fase 1 (`F1_largo` sigue corriendo en mullo como exploración). (4) Después de la fase 1: **los 4 robots
+con observación parcial (POMDP)**, empezando por medir cómo rinde NEAT clásico ahí. Presentación de la reunión (7 láminas, gráficos en
+`scratchpad/deck/figs.py`): https://claude.ai/artifact/9rzmwJU8SiFSXyEgYEzXoy. Preferencias del autor para láminas: minimalistas, gráficos
+de Python simples, reportar cada valor junto al máximo del entorno (péndulo «de 50 s»; robots con el tope del episodio).
+
+**2026-11-17 10:30 — FASE 0 A 1000 GENS (xi, 40 pares; Walker 36) Y PRIMER RESULTADO DE FASE 1 (mullo, 18 pares).** xi, examen a g1000,
+caso2/caso1: péndulo 6542 → 6748, ×1.03 [0.98, 1.09]; Hopper 1814 → 1822, ×1.00 [0.96, 1.05]; Walker 1615 → 1670, ×1.03 [0.95, 1.12];
+Ant (g300, 40 pares) ×1.06 [0.98, 1.14]. Mesetas de los casos fijos: péndulo plano desde ~g600 (≈ 6300, 67 % del tope), Hopper
++3/+3/+1 % por tramo desde g450, Walker +3 % por tramo desde g600. **mullo `F1_largo` (74/160, 0 fallos): `frrmab_w150` desde 1/11 vs
+caso1, examen g1000 ×1.11 [1.04, 1.19], 14/18; curva ×1.13–1.17 desde g650 (hasta g600 pegado a 1/11); alcanza al caso 2 (6994 vs
+7057) sin tasas afinadas; no pasa la meseta. `mw_c2` vs caso2 ×0.94 [0.89, 1.00].** Ojo: en esos 18 pares caso2/caso1 da ×1.12 en
+mullo (en xi, 40 pares, ×1.03): el efecto puede encogerse con las 40. F1_largo termina ~medianoche (3.3 h por corrida, 20 a la vez;
+mullo a 524/576 por otro usuario). Presupuesto: los casos fijos se aplanan hacia g600, pero el efecto del AOS aparece después de g650
+→ propuesta para la reunión: 1000 gens (costo: Ant ~1 día por corrida).
+
+**2026-11-16 20:22 — mullo: `F1_largo` LANZADO (decisión del autor: «mandemos en mullo ahora», 40 hebras).** tmux `F1_largo`,
+`scripts_mullo_f1_largo.sh`: péndulo, 1000 gens, semillas 101–140, 4 brazos en la misma máquina y pareados por semilla (semilla por
+fuera): `caso1`, `caso2`, `mw_c2` (mw_rank_lin partiendo de las tasas del caso 2; arranca con `perturb_w` 0.45) y `frrmab_w150`
+(desde 1/11); 160 corridas, 20 a la vez × 2 hebras, binario `neat_snn_F1s`, `--keep-checkpoints`; carpeta
+`runs_cluster/F1_largo_idp/mjidp/<brazo>/`. Humo de los dos AOS OK. Se corren también los dos casos fijos en mullo porque xi no
+replica a mullo semilla a semilla. Avance: `ls runs_cluster/F1_largo_*/*/*/s*/best_genome.txt | wc -l` (meta 160; ~8 h con mullo
+cargado). Lectura: `python3 analysis/f0_curvas.py --prefix F1_largo --a caso2 --b mw_c2 --robots idp` y `--a caso1 --b frrmab_w150`.
+Pregunta: ¿algún AOS pasa la meseta de 6300–6800 del péndulo? Concurrencia en caliente: `logs/jobs_F1_largo`.
+
+**2026-11-16 20:30 — CURVA LARGA PARCIAL (xi, alargue a medio camino: 23 / 18 / 11 pares completos; 0 errores): LOS DOS CASOS SIGUEN
+PEGADOS HASTA g1000; MÁS GENERACIONES NO LOS SEPARAN.** Péndulo: **meseta desde ~g450 en 6300–6800 (≈ 70 % del tope 9350) en los dos
+casos**; razón caso2/caso1 0.95–1.11 entre g350 y g1000; examen a g1000 6608 → 6862, ×1.04 [0.97, 1.11] (a g300 era ×1.10). Hopper:
+sube lento hasta ~g600 (1628 → 1840) y se aplana; razón ≈ 1.0; examen g1000 ×1.03 [0.96, 1.10]. Walker: **sigue subiendo ~5 % cada
+200 gens hasta g1000** (1275 → 1654), sin meseta; razón ≈ 1.0; examen g1000 ×0.98 [0.83, 1.14] (11 pares). Lectura: las tasas fijas
+sólo cambian la velocidad de los primeros ~200 gens (péndulo); el nivel al que se llega no depende de la mezcla probada. Mi hipótesis
+«300 es corto para que las tasas importen» queda SIN apoyo. Tiempos: el alargue termina martes 09:00–12:00 (estimé mal: dije lunes
+noche); Ant largo va en g450–500 tras 11 h, no llega a g1000 antes de la reunión. **Lo no medido con este controlador: un AOS a
+presupuesto largo** (`F1_largas` se canceló con 5/240). Propuesto al autor para esta noche (espera «hazlo»): péndulo, 1000 gens,
+semillas 101–140, `mw_rank_lin` partiendo del caso 2 y `frrmab_w150` partiendo de 1/11, pareados con los casos fijos ya corridos,
+en las 16 hebras de GPU que libera Ant (~7 h). Según lo dicho el 16 en la mañana, la observación parcial pasa a ser opción seria.
+
 **2026-11-16 09:30 — xi: ALARGUE DE ANT ENCOLADO, array 1323859 `F0_casos_ant_largo`** (GPU, 20 corridas: caso1/caso2 × semillas 101–110,
 de g300 a g1000, 12 a la vez × 4 hebras; ~1 día). Junto con 1323761 (`F0_casos_largo`, batch) da la curva larga en los 4 robots.
 Revisión acordada: lunes 21:00 (`python3 analysis/f0_curvas.py`; la tabla sólo muestra una generación cuando todas las corridas del

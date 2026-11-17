@@ -6,13 +6,16 @@
 
 NEAT clásico (`--selector static --probs ...`) con el fenotipo congelado (fenotipo_congelado.sh). Nada más se toca.
   espacio   11 pesos log-uniformes en [0.01, 1], normalizados a suma 1, con piso 0.005 por operador.
-  objetivo  media entre semillas de la curva reservada final (probe_gen_best de la última fila de test.csv: 20 episodios nuevos
-            al mejor de la última generación). NO usa el examen de 100 episodios (queda guardado, sólo como registro).
+  objetivo  --objective exam (por defecto, versión 2): media entre semillas del examen final (test_mean de generalization.txt,
+            100 episodios nuevos al campeón). --objective probe: la curva reservada final (versión 1; casi no predice el examen a g1000).
+  semillas  --seeds-per-trial k (versión 2): semillas NUEVAS en cada prueba, 10000 + 10·prueba + i (disjuntas de 101–140 y 201–240).
+            --seeds 201,202,203 (versión 1): las mismas semillas en todas las pruebas.
   muestreo  TPE (semilla 2026, multivariado, constant_liar para pruebas en paralelo); pruebas 0 y 1 fijas: tasas por defecto y 1/11.
   poda      cada 50 generaciones desde la 100 se informa la media reservada; desde la prueba 21 una prueba se corta si queda en el
             25 % inferior de las anteriores en esa misma generación (PercentilePruner con percentil 75: conserva el 75 % superior). --no-prune la desactiva.
-Reanudable: el estudio vive en <root>/F1_optuna_<robot>/study.db y cada corrida salta si ya tiene best_genome.txt.
-Al terminar escribe data/rates/<robot>_optuna.txt (11 tasas separadas por coma) y results/optuna_<robot>.csv (todas las pruebas).
+Reanudable: el estudio vive en <root>/<prefijo>_<robot>/study.db y cada corrida salta si ya tiene best_genome.txt.
+Al terminar escribe data/rates/<robot>_<tag>.txt (11 tasas separadas por coma) y results/<tag>_<robot>.csv (todas las pruebas).
+Versión 2 (caso 2 rehecho, 2026-11-17): --gens 500 --trials 50 --seeds-per-trial 3 --tag optuna2 --prefix F0_optuna2 --no-prune.
 """
 import argparse, concurrent.futures as cf, os, subprocess, sys, threading, time
 
@@ -35,6 +38,13 @@ def fenotipo(robot):
     return out.stdout.split()
 
 
+def exam_of(path):
+    for line in open(path):
+        if line.startswith("test_mean="):
+            return float(line.split("=")[1])
+    raise RuntimeError(f"{path}: sin test_mean")
+
+
 def last_probe(path):
     rows = [l for l in open(path).read().split("\n")[1:] if l.strip()]
     gen, _best, probe = rows[-1].split(",")[:3]
@@ -49,16 +59,23 @@ def main():
     ap.add_argument("--no-prune", action="store_true", help="sin poda (todas las pruebas corren completas)")
     ap.add_argument("--prune-after", type=int, default=20, help="pruebas completas antes de empezar a podar")
     ap.add_argument("--poll", type=float, default=15.0, help="segundos entre revisiones de las corridas")
-    ap.add_argument("--seeds", default="201,202,203")
+    ap.add_argument("--seeds", default="201,202,203", help="versión 1: las mismas semillas en todas las pruebas")
+    ap.add_argument("--seeds-per-trial", type=int, default=0, help="versión 2: k semillas nuevas por prueba (0 = usar --seeds)")
+    ap.add_argument("--objective", choices=["exam", "probe"], default="exam")
+    ap.add_argument("--tag", default="optuna", help="nombre de las salidas: data/rates/<robot>_<tag>.txt, results/<tag>_<robot>.csv")
+    ap.add_argument("--prefix", default="F1_optuna", help="carpeta del estudio: <root>/<prefix>_<robot>")
     ap.add_argument("--par", type=int, default=8, help="pruebas en paralelo")
     ap.add_argument("--threads", type=int, default=2, help="hebras por corrida")
     ap.add_argument("--bin", default="build/neat_snn_F1s")
     ap.add_argument("--root", default="runs_cluster")
     a = ap.parse_args()
-    seeds = [int(s) for s in a.seeds.split(",")]
+    fixed_seeds = [int(s) for s in a.seeds.split(",")]
+    def seeds_of(n):
+        return [10000 + 10 * n + i for i in range(a.seeds_per_trial)] if a.seeds_per_trial else fixed_seeds
+    nseeds = a.seeds_per_trial or len(fixed_seeds)
     flags = fenotipo(a.robot)
     env = flags[flags.index("--env") + 1]
-    base = f"{a.root}/F1_optuna_{a.robot}"
+    base = f"{a.root}/{a.prefix}_{a.robot}"
     os.makedirs(base, exist_ok=True)
     every = 50 if a.gens % 50 == 0 else a.gens
 
@@ -78,7 +95,7 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(f"{d}/probs.txt", "w") as f:
             f.write(",".join(f"{p:.6f}" for p in probs) + "\n")
-        dirs = {s: f"{d}/{env}/static/s{s}" for s in seeds}
+        dirs = {s: f"{d}/{env}/static/s{s}" for s in seeds_of(trial.number)}
         procs = {}
         for s, ds in dirs.items():
             if os.path.exists(f"{ds}/best_genome.txt"):
@@ -118,8 +135,8 @@ def main():
             gen, probe = last_probe(f"{ds}/test.csv")
             if gen != a.gens:
                 raise RuntimeError(f"{ds}: test.csv termina en la generación {gen}, no en {a.gens}")
-            vals.append(probe)
-        return vals
+            vals.append(exam_of(f"{ds}/generalization.txt") if a.objective == "exam" else probe)
+        return list(dirs), vals
 
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     storage = f"sqlite:///{base}/study.db"
@@ -139,7 +156,8 @@ def main():
         study.tell(t.number, state=ST.FAIL)
     done = len(study.get_trials(deepcopy=False, states=[ST.COMPLETE, ST.PRUNED]))
     left = max(0, a.trials - done)
-    print(f"{a.robot} ({env}), {a.gens} generaciones: {done} pruebas hechas, faltan {left}; {a.par} en paralelo × {len(seeds)} semillas × {a.threads} hebras", flush=True)
+    print(f"{a.robot} ({env}), {a.gens} generaciones, objetivo {a.objective}: {done} pruebas hechas, faltan {left}; "
+          f"{a.par} en paralelo × {nseeds} semillas × {a.threads} hebras", flush=True)
 
     # Un solo hilo pide y entrega las pruebas (ask/tell); las corridas van en un grupo de hilos.
     with cf.ThreadPoolExecutor(a.par) as pool:
@@ -157,7 +175,7 @@ def main():
             for fut in finished:
                 trial = running.pop(fut)
                 try:
-                    vals = fut.result()
+                    used, vals = fut.result()
                 except optuna.TrialPruned as e:
                     with lock:
                         study.tell(trial, state=ST.PRUNED)
@@ -168,8 +186,9 @@ def main():
                     with lock:
                         study.tell(trial, state=ST.FAIL)
                     continue
-                for sd, v in zip(seeds, vals):
-                    trial.set_user_attr(f"s{sd}", v)
+                for i, (sd, v) in enumerate(zip(used, vals)):
+                    trial.set_user_attr(f"v{i}", v)
+                    trial.set_user_attr(f"seed{i}", sd)
                 with lock:
                     study.tell(trial, sum(vals) / len(vals))
                 print(f"prueba {trial.number:4d}: {sum(vals) / len(vals):10.2f}   mejor {study.best_value:10.2f} (prueba {study.best_trial.number})", flush=True)
@@ -178,12 +197,13 @@ def main():
     probs = [best.user_attrs[f"p_{o}"] for o in OPS]
     os.makedirs("data/rates", exist_ok=True)
     os.makedirs("results", exist_ok=True)
-    with open(f"data/rates/{a.robot}_optuna.txt", "w") as f:
+    with open(f"data/rates/{a.robot}_{a.tag}.txt", "w") as f:
         f.write(",".join(f"{p:.6f}" for p in probs) + "\n")
-    with open(f"results/optuna_{a.robot}.csv", "w") as f:
-        f.write("trial,value," + ",".join(f"s{s}" for s in seeds) + "," + ",".join(OPS) + "\n")
+    with open(f"results/{a.tag}_{a.robot}.csv", "w") as f:
+        f.write("trial,value," + ",".join(f"v{i}" for i in range(nseeds)) + "," + ",".join(f"seed{i}" for i in range(nseeds)) + "," + ",".join(OPS) + "\n")
         for t in study.get_trials(deepcopy=False, states=[optuna.trial.TrialState.COMPLETE]):
-            f.write(f"{t.number},{t.value}," + ",".join(str(t.user_attrs.get(f"s{s}", "")) for s in seeds) + "," + ",".join(f"{t.user_attrs[f'p_{o}']:.6f}" for o in OPS) + "\n")
+            f.write(f"{t.number},{t.value}," + ",".join(str(t.user_attrs.get(f"v{i}", "")) for i in range(nseeds)) + ","
+                    + ",".join(str(t.user_attrs.get(f"seed{i}", "")) for i in range(nseeds)) + "," + ",".join(f"{t.user_attrs[f'p_{o}']:.6f}" for o in OPS) + "\n")
     comp = study.get_trials(deepcopy=False, states=[optuna.trial.TrialState.COMPLETE])
     ref = {t.number: t.value for t in comp if t.number in (0, 1)}
     print(f"\nmejor: prueba {best.number}, objetivo {best.value:.2f}  (por defecto {ref.get(0, float('nan')):.2f}, 1/11 {ref.get(1, float('nan')):.2f})")
