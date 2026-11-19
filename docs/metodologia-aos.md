@@ -311,3 +311,50 @@ estructura; péndulo y Hopper; 500 gens; semillas 301–310; examen de 100 episo
 mayor razón media. Queda descalificada si su mejor mezcla rinde más de 10 % bajo la mejor mezcla de la configuración base. Si ninguna
 configuración cumple, la siguiente palanca es la observación parcial (sin velocidades). Cautela: la mejor de tres mezclas tiene un sesgo
 de selección pequeño; la configuración elegida se confirma con el caso 2 rehecho y 20 semillas a 1000 gens.
+
+**Resultado de §9 (2026-11-18, xi 399/400 + mullo cruce05 y pob30): ninguna configuración cumple.** Mejor mezcla / 1/11 (péndulo · Hopper):
+base ×1.05 [0.99, 1.11] · ×1.02 [0.88, 1.19]; fino ×1.21 [1.00, 1.52] · ×0.97; sincruce ×2.05 [1.37, 3.83] · ×1.07 (descalificada: −13 %);
+fino_sincruce ×2.76 · ×1.14 [1.00, 1.31] (descalificada en Hopper: −24 %); pob50 ×1.14 · ×1.25 (ruidosa; mezcla tamaño, especiación y
+presupuesto); cruce05 ×1.08 [1.01, 1.17] · ×0.98; pob30 (péndulo, mismas evaluaciones) ×1.23 [0.89, 1.77], sin Hopper. Lectura: con
+observación completa la mezcla sólo protege de caer cuando la búsqueda escasea (1/11 se hunde sin cruce o con población chica), pero
+ninguna mezcla pasa el techo de la base (~35 s, ~13.5 m). Por la regla, la siguiente palanca es la observación parcial (§10).
+
+## 10. Observación parcial (fase 0, 2026-11-18; escrita antes de lanzar)
+
+**Motivo.** Evidencia previa (otro controlador, 40 semillas): sin velocidades las tasas fijas sí movieron el resultado (`mjidp_p` tasas
+afinadas +30 % sobre las por defecto; `npcp` +17 %, A12 0.67), y con observación completa no (§9). Sin velocidades la red debe estimarlas
+con memoria interna, que construyen los operadores estructurales: utilidad distinta entre operadores y mejoras escasas aun con 150 hijos.
+
+**Fenotipo.** El congelado, sin cambios salvo la máscara -P de Ni et al. 2022 (`fenotipo idp_p | hopper_p | walker_p | ant_p`;
+entornos `mjidp_p`, `mjhopper_p_h0`, `mjwalker_p_h0`, `mjant_p_h0`). Las variables -P son las PRIMERAS de la observación completa con la
+misma escala (5 de 9, 5 de 11, 8 de 17, 13 de 27), así que la calibración es el subconjunto de la v2 (primeras líneas; verificado: el
+controlador da exactamente lo mismo con el archivo recortado que con el completo). Ganancia, ventana, codificador, lector, población,
+cruce, episodios y examen: los congelados. La red recibe 2 neuronas de entrada por variable (10 / 10 / 16 / 26).
+
+**Paso 1 — piloto en mullo** (`scripts_mullo_p0p.sh`, lectura `analysis/p0p_gain.py`): NEAT clásico con las tasas por defecto (como la
+grilla P0), la ganancia congelada y sus dos vecinas de la escalera de la fase 0 (péndulo 20/28/40, Hopper 28/40/57, Walker 40/57/80,
+Ant 10/14/20), 150 gens, semillas 1–10, examen de 100. Mide (a) cuánto rinde NEAT clásico sin velocidades frente a la observación
+completa (P0v2, mismas semillas y máquina), (b) si la ganancia congelada queda claramente mal. **Regla de ganancia: se mantiene la
+congelada salvo que una vecina la supere con el IC 95 % de la razón pareada entero sobre 1** (entonces esa vecina; si cae en el borde
+se anota y no se itera). Criterio conservador a propósito: con observación completa las ganancias vecinas no se distinguían (§12 de la
+metodología del fenotipo) y el fenotipo no se toca sin evidencia clara. (c) **Calibración: diagnóstico de punto fijo** con los 10
+campeones de la ganancia elegida (`scripts_p0_fixedpoint.sh` con `PREFIX=P0P FP=data/obsnorm/fp_p`, `p0_fixedpoint.py --dir
+data/obsnorm/fp_p --ref _v2`), **sólo informativo**: la receta de la fase 0 permite una recalibración y ya se usó (v1 → v2) para estos
+mismos sensores, así que la v2 recortada queda. Ventaja adicional: la observación completa y la parcial difieren sólo en la máscara.
+
+**Paso 2 — sensibilidad en xi** (`PREFIX=S0P_sens CONFIGS=base scripts_xi_s0_sens.sh`, lectura `s0_sens.py --prefix S0P_sens`): NEAT base,
+mezclas uniforme / defecto / pesos / estructura, los 4 robots -P, 500 gens, semillas 301–310. **Regla (la de §9, misma comparación):
+la observación parcial se adopta si la mejor mezcla supera a 1/11 con el IC 95 % entero sobre 1 en péndulo-P y en Hopper-P.** Walker-P
+y Ant-P se informan con la misma medida; un robot donde la mezcla no importe queda en la tesis como caso de contraste, no se descarta.
+Si se adopta: caso 1 (1/11) y caso 2 (Optuna v2: 30 pruebas, 500 gens, 3 semillas nuevas, objetivo examen) en los 4 robots -P, y
+confirmación a 1000 gens con semillas 101–120/140. Si no se adopta: se informa y se conversa antes de abrir otra palanca.
+
+**Hallazgo del piloto (2026-11-18, 22:30; antes de lanzar el paso 2): el péndulo sin velocidades es un muro para este controlador.**
+Examen (de 50 s), semillas 1–10: v2 recortada a 150 gens ~1.0 s (genoma al azar 0.7 s; las tres ganancias iguales); sin normalizar
+~0.8 s; v2 recortada a **1000 gens ~1.1 s, curva reservada plana hasta g850** (`runs_cluster/P0Pdiag_idp_p_*`). Con velocidades, la misma
+configuración llega a 14–28 s a 150 gens. La calibración no es la causa (sin ella es peor); el diagnóstico de punto fijo sale enorme
+(+286 a +748 % en ángulos) sólo porque un péndulo que cae recorre ángulos que un campeón con velocidades nunca visita. Consecuencia
+para la regla del paso 2: con el péndulo-P en el piso, ninguna mezcla puede separarse de 1/11 ahí, así que exigirlo haría fallar la
+prueba por construcción. **Pendiente de decisión del autor** (no se cambia la regla sin él): propuesta = decidir con Hopper-P y Walker-P
+(los dos baratos que sí aprenden: Hopper-P ~3–4 m de reservada a g50, Walker-P ~8 m de entrenamiento a g26), informar Ant-P, y dejar el
+péndulo con observación completa como robot de contraste (la mezcla no importa) y el péndulo-P como muro documentado.

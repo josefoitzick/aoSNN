@@ -10,14 +10,15 @@ set -euo pipefail
 ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"
 MACH=${1:?maquina}; ROBOT=${2:?robot}; ENC=${3:?codificador}; DEC=${4:?lector}; G=${5:?ganancia}
 BIN=${BIN:-build/neat_snn_P0}; THREADS=${THREADS:-4}
-mkdir -p data/obsnorm/fp
+PREFIX=${PREFIX:-P0}; FP=${FP:-data/obsnorm/fp}   # observación parcial: PREFIX=P0P FP=data/obsnorm/fp_p BIN=build/neat_snn_F1s
+mkdir -p "$FP"
 n=0
-for d in runs_cluster/P0_${ROBOT}_${ENC}_${DEC}_g${G}/*/static/s*; do
+for d in runs_cluster/${PREFIX}_${ROBOT}_${ENC}_${DEC}_g${G}/*/static/s*; do
   [ -f "$d/best_genome.txt" ] && [ -f "$d/generalization.txt" ] || continue
   c=$d/config.txt; get() { { grep "^$1=" "$c" || true; } | cut -d= -f2; }
   env=$(get env); seed=${d##*/s}; exam=$(grep '^test_mean=' "$d/generalization.txt" | cut -d= -f2)
   tau=$(get decode_tau); tau=${tau:-0}; on=$(get obs_norm)
-  raw=data/obsnorm/fp/${env}_${ENC}_${DEC}_g${G}__${MACH}_s${seed}_e${exam}.txt
+  raw=$FP/${env}_${ENC}_${DEC}_g${G}__${MACH}_s${seed}_e${exam}.txt
   [ -s "$raw" ] && { n=$((n + 1)); continue; }
   # shellcheck disable=SC2086
   ./"$BIN" --env "$env" --window "$(get window_ms)" --max-spikes "$(get max_spikes)" --i-max "$(get i_max)" --decode "$(get decode)" \
@@ -25,4 +26,4 @@ for d in runs_cluster/P0_${ROBOT}_${ENC}_${DEC}_g${G}/*/static/s*; do
       --dump-obs "$raw" --threads "$THREADS" --quiet > /dev/null
   n=$((n + 1))
 done
-echo "$ROBOT $ENC $DEC g$G en $MACH: $n campeones volcados en data/obsnorm/fp/"
+echo "$ROBOT $ENC $DEC g$G en $MACH: $n campeones volcados en $FP/"

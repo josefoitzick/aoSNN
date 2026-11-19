@@ -53,7 +53,7 @@ def last_probe(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("robot", choices=["idp", "hopper", "walker", "ant"])
+    ap.add_argument("robot", choices=["idp", "hopper", "walker", "ant", "idp_p", "hopper_p", "walker_p", "ant_p"])
     ap.add_argument("--gens", type=int, required=True)
     ap.add_argument("--trials", type=int, default=100)
     ap.add_argument("--no-prune", action="store_true", help="sin poda (todas las pruebas corren completas)")

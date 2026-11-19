@@ -25,13 +25,14 @@ tasas() {                                                          # tasas <robo
            p=$(tr -d ' \n' < "$f"); [ "$(echo "$p" | tr ',' '\n' | wc -l)" -eq 11 ] || { echo "$f no tiene 11 tasas" >&2; return 1; }; echo "$p" ;;
   esac
 }
-declare -A MD5=([mjidp]=31a0ebb579af2801e73db28374d8cebb [mjhopper_h0]=a8b1383af6d01db2c29f5e8e5fc84b52 [mjwalker_h0]=80885ae8b09bfad59e004342ca61da35 [mjant_h0]=4fe3d06b3ad45b73fa19e9e7165e4f8e)
+declare -A MD5=([mjidp]=31a0ebb579af2801e73db28374d8cebb [mjhopper_h0]=a8b1383af6d01db2c29f5e8e5fc84b52 [mjwalker_h0]=80885ae8b09bfad59e004342ca61da35 [mjant_h0]=4fe3d06b3ad45b73fa19e9e7165e4f8e
+         [mjidp_p]=6da38f7bef8550d160a2cfc73c52f538 [mjhopper_p_h0]=548b72f6d1fe0a650f5d3b3d35d830b4 [mjwalker_p_h0]=91f3268177617fdfd5145ae771084210 [mjant_p_h0]=70b87da6659314ef55c1ab998bba0569)
 thr=0
 for r in $ROBOTS; do
   env=$(fenotipo "$r" | awk '{print $2}')
   [ "$(md5sum data/obsnorm/${env}_v2.txt | cut -d' ' -f1)" = "${MD5[$env]}" ] || { echo "calibración v2 de $env distinta de la congelada"; exit 1; }
-  tasas "$r" caso2 > /dev/null
-  t=2; [ "$r" = ant ] && t=4
+  case " ${CASOS:-caso1 caso2} " in *" caso2 "*) tasas "$r" caso2 > /dev/null ;; esac   # el caso 2 sólo se exige si se lanza
+  t=2; case $r in ant|ant_p) t=4 ;; esac
   [ "$thr" -eq 0 ] || [ "$thr" -eq "$t" ] || { echo "Ant (4 hebras) se lanza aparte de los otros robots (2 hebras)"; exit 1; }
   thr=$t
 done

@@ -18,7 +18,14 @@ fenotipo() {
     hopper) env=mjhopper_h0; win=8;  ms=2;  g=40 ;;
     walker) env=mjwalker_h0; win=8;  ms=2;  g=57 ;;
     ant)    env=mjant_h0;    win=50; ms=10; g=14 ;;
-    *) echo "robot desconocido: $1 (idp | hopper | walker | ant)" >&2; return 1 ;;
+    # Observación parcial (2026-11-18, decisión del autor): mismos robots sin velocidades (máscara -P de Ni et al. 2022). Las -P son
+    # las PRIMERAS variables de la observación completa con la misma escala, así que la calibración es el subconjunto de la v2
+    # (primeras 5 / 5 / 8 / 13 líneas). Todo lo demás idéntico a las cuatro filas de arriba, que no cambian.
+    idp_p)    env=mjidp_p;       win=50; ms=10; g=28 ;;
+    hopper_p) env=mjhopper_p_h0; win=8;  ms=2;  g=40 ;;
+    walker_p) env=mjwalker_p_h0; win=8;  ms=2;  g=57 ;;
+    ant_p)    env=mjant_p_h0;    win=50; ms=10; g=14 ;;
+    *) echo "robot desconocido: $1 (idp | hopper | walker | ant | idp_p | hopper_p | walker_p | ant_p)" >&2; return 1 ;;
   esac
   echo "--env $env --window $win --max-spikes $ms --i-max $g --obs-norm data/obsnorm/${env}_v2.txt $FENOTIPO_COMUN"
 }
@@ -27,3 +34,8 @@ fenotipo() {
 #   a8b1383af6d01db2c29f5e8e5fc84b52  data/obsnorm/mjhopper_h0_v2.txt
 #   80885ae8b09bfad59e004342ca61da35  data/obsnorm/mjwalker_h0_v2.txt
 #   4fe3d06b3ad45b73fa19e9e7165e4f8e  data/obsnorm/mjant_h0_v2.txt
+# observación parcial (subconjuntos de las de arriba):
+#   6da38f7bef8550d160a2cfc73c52f538  data/obsnorm/mjidp_p_v2.txt
+#   548b72f6d1fe0a650f5d3b3d35d830b4  data/obsnorm/mjhopper_p_h0_v2.txt
+#   91f3268177617fdfd5145ae771084210  data/obsnorm/mjwalker_p_h0_v2.txt
+#   70b87da6659314ef55c1ab998bba0569  data/obsnorm/mjant_p_h0_v2.txt

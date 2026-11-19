@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Lectura de la prueba de sensibilidad a la mezcla (scripts_xi_s0_sens.sh). Sólo biblioteca estándar; corre en xi.
-  python3 analysis/s0_sens.py [--root runs_cluster] [--min 5]
+  python3 analysis/s0_sens.py [--root runs_cluster] [--prefix S0_sens | S0P_sens] [--min 5]
 Por robot y configuración: examen medio de cada mezcla fija (en s o m, con el máximo del entorno), razón contra la mezcla uniforme
 (1/n) pareada por semilla con IC 95 % por remuestreo, y la razón entre la mejor y la peor mezcla. Regla (docs/metodologia-aos.md §9):
 se elige la configuración donde la MEJOR mezcla supera a la uniforme con el IC entero sobre 1 en los dos robots y con la mayor razón
 media; descalificada si su mejor mezcla queda más de 10 % bajo la mejor mezcla de la configuración base (no se acepta empeorar NEAT)."""
 import argparse, glob, os, random
 UNIT = {"mjidp": (187.0, "s", "de 50 s"), "mjhopper_h0": (125.0, "m", "en 8 s"), "mjwalker_h0": (125.0, "m", "en 8 s"), "mjant_h0": (20.0, "m", "en 50 s")}
-ap = argparse.ArgumentParser(); ap.add_argument("--root", default="runs_cluster"); ap.add_argument("--min", type=int, default=5)
+UNIT.update({"mjidp_p": UNIT["mjidp"], "mjhopper_p_h0": UNIT["mjhopper_h0"], "mjwalker_p_h0": UNIT["mjwalker_h0"], "mjant_p_h0": UNIT["mjant_h0"]})
+ap = argparse.ArgumentParser(); ap.add_argument("--root", default="runs_cluster"); ap.add_argument("--prefix", default="S0_sens"); ap.add_argument("--min", type=int, default=5)
 a = ap.parse_args(); random.seed(1)
 
 def exam(d):
@@ -25,7 +26,7 @@ def ratio_ci(xa, xb):
     bs.sort(); return sum(xb) / sum(xa), bs[int(.025 * len(bs))], bs[int(.975 * len(bs))]
 
 summary = {}
-for base in sorted(glob.glob(f"{a.root}/S0_sens_*/*/")):
+for base in sorted(glob.glob(f"{a.root}/{a.prefix}_*/*/")):
     env = os.path.basename(base.rstrip("/")); div, u, cap = UNIT.get(env, (1.0, "", ""))
     cells = {}
     for d in glob.glob(f"{base}*__*/s*"):
@@ -33,7 +34,7 @@ for base in sorted(glob.glob(f"{a.root}/S0_sens_*/*/")):
         v = exam(d) if os.path.exists(f"{d}/best_genome.txt") else None
         if v is not None: cells.setdefault(cfg, {}).setdefault(mix, {})[os.path.basename(d)] = v / div
     print(f"\n==== {env} (examen medio, {u} {cap}; razón contra uniforme, pareada por semilla)")
-    for cfg in ["base", "fino", "sincruce", "fino_sincruce", "pob50"]:
+    for cfg in ["base", "fino", "sincruce", "fino_sincruce", "pob50", "cruce05", "pob30"]:
         if cfg not in cells or "uniforme" not in cells[cfg]: continue
         U = cells[cfg]["uniforme"]; line = []; best = None
         for mix in ["uniforme", "defecto", "pesos", "estructura"]:

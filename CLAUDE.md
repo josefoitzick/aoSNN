@@ -71,6 +71,61 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-18 22:10 — OBSERVACIÓN PARCIAL (decisión del autor: "vamos con observación parcial"; pidió que reciba todas las mejoras y se
+pruebe a fondo en mullo antes de xi). Regla escrita en `docs/metodologia-aos.md` §10 (y el resultado de §9: ninguna configuración con
+observación completa separa las mezclas en los dos robots).** (1) **Fenotipo -P**: `fenotipo idp_p | hopper_p | walker_p | ant_p` en
+`fenotipo_congelado.sh` (casos nuevos; las 4 filas completas no cambian, verificado), entornos `mjidp_p`, `mjhopper_p_h0`, `mjwalker_p_h0`,
+`mjant_p_h0`; las -P son las PRIMERAS variables de la completa con la misma escala (5/9, 5/11, 8/17, 13/27) → calibración = subconjunto de
+la v2 (`data/obsnorm/<env>_v2.txt`, md5 en el fenotipo); mismas ganancias, ventana, codificador, lector, población, cruce, examen.
+(2) **Humo en los 4 robots** (scratchpad): calibración recortada = archivo completo (bit a bit), reanudar desde punto de control =
+corrida directa (bit a bit), `config.txt` correcto, entradas 10/10/16/26, `evoviz_diag` nombra bien los sensores -P (las posiciones van
+primero). Costo por generación igual que la completa (Ant ~78 s/gen con 4 hebras: aguanta el episodio entero desde el inicio).
+(3) Adaptados: `optuna_rates.py` (robots -P), `scripts_xi_f0_casos.sh` (md5 -P, 4 hebras para ant_p, el caso 2 sólo se exige si se
+lanza), `scripts_xi_s0_sens.sh` (`PREFIX`, hebras de Ant), `s0_sens.py --prefix`, `p0_fixedpoint.py --dir --ref --out`,
+`scripts_p0_fixedpoint.sh` (`PREFIX`, `FP`), reglas de evoviz (`s0p_sens`, `p0p`, `f0p_casos`, `f0_optuna2`, `s0_sens`, `s0_genea`).
+(4) **mullo: PILOTO `P0P` LANZADO 22:09** (`scripts_mullo_p0p.sh`, tmux `P0P_cheap` 5 × 2 hebras y `P0P_ant` 10 × 4): NEAT clásico con
+tasas por defecto, ganancia congelada y sus dos vecinas (péndulo 20/28/40, Hopper 28/40/57, Walker 40/57/80, Ant 10/14/20), 150 gens,
+semillas 1–10, 120 corridas; fin estimado ~10–12 h (Ant manda). Lectura `~/neat-venv/bin/python analysis/p0p_gain.py` (examen por
+ganancia, razón contra la congelada, nivel frente a la observación completa P0v2). Regla: la ganancia se mantiene salvo vecina con IC
+entero > 1; calibración: diagnóstico de punto fijo sólo informativo (la receta ya usó su única recalibración). **Después, en xi:**
+sensibilidad -P (`PREFIX=S0P_sens CONFIGS=base`, 4 mezclas × 4 robots × semillas 301–310, 500 gens); se adopta si la mejor mezcla
+supera a 1/11 con IC > 1 en péndulo-P y Hopper-P. Los Optuna retenidos de observación completa (1324055–57) siguen retenidos.
+**22:30 — HALLAZGO: EL PÉNDULO SIN VELOCIDADES ES UN MURO** (examen ~1.0 s de 50 a 150 gens con cualquier ganancia, ~0.8 s sin normalizar,
+~1.1 s a 1000 gens con la curva plana; `runs_cluster/P0Pdiag_idp_p_*`, tmux `P0P_diag`). Hopper-P y Walker-P sí aprenden. La regla del
+paso 2 exige péndulo-P y Hopper-P → fallaría por construcción: **pedir decisión al autor** (propuesta: decidir con Hopper-P y Walker-P,
+informar Ant-P, péndulo completo como contraste). Anotado en `docs/metodologia-aos.md` §10.
+
+**2026-11-18 09:30 — LECTURAS DE LA MAÑANA Y `cruce05` LANZADO EN MULLO ("hazlo" del autor; 70 hebras libres).** (1) **`S0_genea`
+(mullo, 20 pares, g1000): EMPATE**: examen 36.4 → 38.0 s de 50, ×1.04 [0.97, 1.13], 12/20; curva ×0.96 [0.88, 1.03]: una mezcla casi
+sin `perturb_w` llega igual que 1/11 (tercer caso del patrón con la configuración base). (2) **Sensibilidad en xi (array 1324058,
+186/400 a las 09:15; pob50 = 1324059 aún sin partir; fin estimado esta noche)**, parcial (péndulo n 6–7, Hopper n 4–5): base empata
+(mejor ×1.05 [0.98, 1.13]); **fino: péndulo defecto 39.7 vs 32.5 s, ×1.21 [1.06, 1.55], y supera a la mejor de base (35.5)**; sin
+cruce la mezcla importa mucho (×2.3–3.4) pero 1/11 se hunde a 10–14 s (sincruce descalificada por la regla del 10 %); Hopper
+fino_sincruce defecto ×1.34 [1.08, 1.62]; Hopper base/fino sin datos aún. Lectura: el cruce es lo que iguala las mezclas; el autor
+NO acepta quitarlo (es la base de NEAT): candidato = fino; si fino y pob50 no separan en los dos robots → observación parcial.
+(3) **Optuna v2 del péndulo terminado**: mejor prueba 24 = 7589 (40.6 s; defecto 32.6, 1/11 35.2; i_offset 0.37, perturb_w 0.17,
+flip 0.16, del_node 0.10), en `data/rates/idp_optuna2.txt`; sin confirmar (máximo de 30 pruebas de 3 semillas); la confirmación
+sólo si se queda la configuración base. (4) **mullo, tmux `S0_sensm`** (`scripts_mullo_s0_sens.sh`, reutiliza la lista de tareas de
+`scripts_xi_s0_sens.sh` con `EMIT=`): configuración nueva **`cruce05`** (cruce 0.5, bajado, no eliminado) × uniforme/defecto/pesos ×
+péndulo/Hopper × semillas 301–310, 500 gens, 60 corridas, 35 × 2 hebras; humo: 50 % de hijos cruzados, tasas aplicadas = pedidas.
+Lectura en mullo: `~/neat-venv/bin/python analysis/s0_sens.py` (razón pareada dentro de mullo; el nivel contra la base de xi es sólo
+aproximado). Mañana: tabla completa de xi + cruce05 → decidir configuración. **09:41, tmux `S0_pob30`** (pedido del autor: "necesito
+encontrar el caso en que caso 1 y 2 se diferencian"): péndulo, **población 30 con `--target-species 2`** (~15 por especie como 150/10;
+el flag ya existía), **2500 gens = mismas evaluaciones que 150 × 500**, uniforme vs defecto, semillas 301–310, 20 corridas, 5 × 2 hebras
+(`CONFIGS=pob30 MIXES="uniforme defecto" ROBOTS=idp GENS=2500 JOBS=5 SESS=S0_pob30 bash scripts_mullo_s0_sens.sh`). **Ojo con pob50 de
+xi**: deja target_species 10 (10 especies de 5) y tiene un tercio de las evaluaciones: mezcla tamaño, especiación y presupuesto.
+
+**2026-11-17 17:45 — mullo: `S0_genea` LANZADO (pedido del autor; 30 hebras).** Análisis por operador con 1/11: (a) «el hijo supera al
+padre» favorece a los operadores que casi no cambian nada (sesgo: el padre fue elegido con suerte en sus episodios); (b) **genealogía del
+campeón** (`scratchpad/ancestry.py`; sobre-representación de cada operador entre los ancestros, 1.0 = azar): `perturb_w` 0.39–0.69 en los
+3 robots (aporta poco: **retiro mi diagnóstico del sábado de que los AOS «aprendían al revés» al bajarlo**); en el péndulo la utilidad
+CAMBIA con las generaciones (`add_conn` 1.19 → 1.60, `i_offset` 1.24 → 1.61, `del_node` 1.01 → 1.54; `add_node` 1.10 → 0.68, `toggle`
+1.02 → 0.67). Tensión sin resolver: las tasas por defecto (`perturb_w` 0.5) aprendían 2× más rápido al inicio en el péndulo. Prueba
+(`scripts_mullo_s0_genea.sh`, tmux `S0_genea`): mezcla «genealógica» ∝ razón² (perturb_w 0.017, reassign 0.086, add_conn 0.173, add_node
+0.061, toggle 0.049, flip 0.045, neuron_type 0.053, i_offset 0.164, tau 0.117, del_conn 0.068, del_node 0.168) vs 1/11, péndulo, 1000 gens,
+semillas NUEVAS 401–420, 15 a la vez; ~10 h. Regla escrita: gana si el IC de la razón de examen queda entero sobre 1. Lectura:
+`python3 analysis/f0_curvas.py --prefix S0_genea --a uniforme --b genea --robots idp`.
+
 **2026-11-17 17:30 — DECISIÓN DEL AUTOR (tras la reunión): PAUSAR EL OPTUNA v2 Y BUSCAR UNA CONFIGURACIÓN EN QUE LA MEZCLA IMPORTE.**
 Preocupación del autor: si 1/11 y las tasas afinadas dan lo mismo, la tesis de AOS queda en riesgo. Pausar con `scontrol hold 1324055
 1324056 1324057` (el del péndulo, 1324054, termina). **Prueba de sensibilidad** (`docs/metodologia-aos.md` §9, `scripts_xi_s0_sens.sh`,

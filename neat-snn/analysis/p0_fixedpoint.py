@@ -2,6 +2,7 @@
 """Verificación de punto fijo de la calibración (docs/metodologia-fenotipo.md §4.4), paso 2.
 
   python3 analysis/p0_fixedpoint.py --pick mjidp:40,mjhopper_h0:28,mjwalker_h0:57,mjant_h0:14 [--top 10] [--thr 0.25] [--write]
+  observación parcial: --dir data/obsnorm/fp_p --ref _v2 --out _v3   (compara con <env>_v2.txt y, con --write, deja <env>_v3.txt)
 
 --pick env:ganancia elige la celda de cada entorno (obligatorio si hay volcados de varias ganancias del mismo entorno).
 
@@ -32,10 +33,11 @@ def stats(rows):
 
 def main():
     top, thr = int(arg("--top", "10")), float(arg("--thr", "0.25"))
+    fpdir, ref, out = arg("--dir", "data/obsnorm/fp"), arg("--ref", ""), arg("--out", "_v2")   # por defecto: lo de la fase 0
     pat = re.compile(r"^(?P<env>mj[a-z_0-9]+?)_(current|poisson|population)_(count|trace20|trace50|membrane|latency)_g(?P<gain>\d+)__(?P<mach>[a-z0-9]+)_s(?P<seed>\d+)_e(?P<exam>-?[0-9.]+)\.txt$")
     pick = dict((kv.split(":")[0], int(kv.split(":")[1])) for kv in arg("--pick", "").split(",") if ":" in kv)
     by_env, gains = {}, {}
-    for f in glob.glob("data/obsnorm/fp/*.txt"):
+    for f in glob.glob(f"{fpdir}/*.txt"):
         m = pat.match(os.path.basename(f))
         if not m:
             continue
@@ -47,7 +49,7 @@ def main():
     if amb:
         sys.exit("hay volcados de varias ganancias; elegir con --pick: " + ", ".join(f"{e} {sorted(gains[e])}" for e in amb))
     if not by_env:
-        sys.exit("sin volcados en data/obsnorm/fp/")
+        sys.exit(f"sin volcados en {fpdir}/")
     verdict = {}
     for env, seeds in sorted(by_env.items()):
         champs = sorted((sorted(v)[0] for v in seeds.values()), key=lambda x: -x[1])[:top]    # por semilla, primero xi
@@ -55,10 +57,10 @@ def main():
         for _notxi, _exam, f in champs:
             rows = read(f)
             tot = rows if tot is None else [(a[0] + b[0], a[1] + b[1], a[2] + b[2]) for a, b in zip(tot, rows)]
-        cur = stats(read(f"data/obsnorm/{env}.txt")); new = stats(tot)
+        cur = stats(read(f"data/obsnorm/{env}{ref}.txt")); new = stats(tot)
         print(f"\n=== {env}: {len(champs)} campeones de {len(seeds)} semillas (examen {champs[-1][1]:.0f}–{champs[0][1]:.0f}); máquinas: "
               + ", ".join(sorted({os.path.basename(c[2]).split('__')[1].split('_')[0] for c in champs})))
-        print("  var   media v1     sd v1   media nueva  sd nueva   cambio sd   corrimiento de la media (en sd v1)")
+        print(f"  var   media ref    sd ref  media nueva  sd nueva   cambio sd   corrimiento de la media (en sd ref)   [ref = {env}{ref}.txt]")
         worst = 0.0
         for i, ((m0, s0), (m1, s1)) in enumerate(zip(cur, new)):
             if s0 < 1e-9 and s1 < 1e-9:
@@ -69,12 +71,12 @@ def main():
         verdict[env] = worst
         print(f"  mayor cambio de sd: {100 * worst:.1f} %  ->  " + ("SUPERA el umbral" if worst > thr else "dentro del umbral"))
         if "--write" in sys.argv:
-            with open(f"data/obsnorm/{env}_v2.txt", "w") as f:
+            with open(f"data/obsnorm/{env}{out}.txt", "w") as f:
                 for n, s, q in tot:
                     f.write(f"{int(n)} {s:.17g} {q:.17g}\n")
     bad = [e for e, w in verdict.items() if w > thr]
     print("\nVEREDICTO: " + (f"recalibrar una vez (superan {100 * thr:.0f} %: {', '.join(bad)}) y repetir sólo la configuración elegida en los 4 robots"
-                             if bad else f"punto fijo alcanzado: ninguna sd cambia más de {100 * thr:.0f} %; la calibración v1 queda"))
+                             if bad else f"punto fijo alcanzado: ninguna sd cambia más de {100 * thr:.0f} %; la calibración de referencia queda"))
 
 
 if __name__ == "__main__":
