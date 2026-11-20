@@ -71,6 +71,42 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-20 17:30 — ESTADO Y SEGUNDA CONDICIÓN (ESCALERA DE POBLACIÓN) LISTA PARA UN CLUSTER SLURM NUEVO ("hazlo" del autor; ~300 hebras).**
+(1) **Fase 0, xi: péndulo CERRADO**: caso 2 (Optuna v2, prueba 24) vs caso 1, 20 semillas, g1000: 35.8 → 39.5 s de 50, **×1.10 [1.05, 1.16]**,
+16/20. Optuna v2 de Hopper (mejor = la misma prueba 24 del péndulo, 1918 vs 1/11 1816) y de Walker (prueba 29, 1875 vs 1420) terminados;
+ojo: con 21 pruebas a la vez el muestreador sortea casi todo antes de recibir resultados → fue en la práctica búsqueda aleatoria de 30
+mezclas (decirlo en la tesis). Confirmaciones de Hopper y Walker por lanzar en GPU (`TAG=confh/confw ... PART=GPU`); Optuna de Ant
+corriendo en batch (1324057, fin ~dom 22); caso 1 de Ant semillas 111–120 a g1000 corriendo (1324646). (2) **mullo, F1B: 737/1170**
+(mullo sobrecargado, carga 871/576 por otro usuario; fin ~sáb 21 tarde); parcial: ningún AOS se separa aún de 1/11 (mejores 1.05–1.06
+[0.96, 1.16]: pm_ranklin_p02, frrmab_c1_w150); frrmab_c1_w150 es el único sobre 1 en los 3 robots; UCB (0.35–0.62) y DYTS (0.87–0.90)
+claramente peores. (3) **Escalera de población** (`docs/metodologia-aos.md` §12, `scripts_slurm_s0_pob.sh`): población 150 / 30 / 20
+(10 / 2 / 2 especies; 1000 / 5000 / 7500 gens = mismas evaluaciones) × 4 mezclas × péndulo/Hopper/Walker × semillas 601–620 = 720 corridas,
+carpetas `runs_cluster/S0POB_<robot>/<env>/pob<N>__<mezcla>/`, lectura `python3 analysis/s0_sens.py --prefix S0POB`; humo de las tres
+poblaciones OK en mullo; RAM ~20 MB por corrida (máx 100), disco ~7 GB. En el cluster nuevo: clonar, `bash scripts_cluster_setup.sh`,
+`PART=<partición> bash scripts_slurm_s0_pob.sh`. Encuadre conversado: tesis con dos condiciones (recursos amplios vs limitados) y tres
+afirmaciones (NEAT robusto a la mezcla; AOS como alternativa al afinado; condiciones en que el AOS aporta).
+
+**2026-11-19 11:30 — FASE 1 DESDE CERO: BÚSQUEDA BRUTA DE AOS SIN ESTADO LANZADA EN MULLO** (pedido del autor: "probar todo lo posible",
+mullo libre con ~350 hebras; `docs/metodologia-aos.md` §11). tmux `F1B` (`scripts_mullo_f1b.sh`), 1170 corridas = 39 brazos (37 AOS de 9
+métodos + `ref_uniforme`, `ref_defecto`) × péndulo/Hopper/Walker × semillas 501–510, 1000 gens, todos desde 1/11, 175 × 2 hebras;
+carpetas `runs_cluster/F1B_<robot>/<env>/<brazo>/s<semilla>`; humo 39/39 OK. Fin estimado ~1 día (Walker manda). Avance:
+`ls runs_cluster/F1B_*/*/*/s*/best_genome.txt | wc -l` (meta 1170); concurrencia en caliente `logs/jobs_F1B`. Lectura:
+`~/neat-venv/bin/python analysis/f1_metodos.py --prefix F1B --ref ref_uniforme`. Decisiones del día: observación completa con los 4
+robots (péndulo doble, Hopper, Walker2d, Ant: los cuatro en la tabla 1 de TD3, verificado en el artículo); xi sigue cerrando la fase 0.
+
+**2026-11-19 11:00 — DECISIÓN DEL AUTOR: OBSERVACIÓN PARCIAL DESCARTADA (no es de librería → no comparable con otros trabajos). SE CIERRA
+LA FASE 0 CON OBSERVACIÓN COMPLETA.** Piloto P0P (mullo, 120/120): péndulo-P muro (1.0 s de 50), Hopper-P 6.5 m (completa 11.0),
+Walker-P 11.0 m (9.2), Ant-P 47.8 m con g14 y 57.0 con g20; sensibilidad S0P en xi parcial (Hopper-P mejor/peor ×1.36, mejor vs 1/11
+×1.11 [0.92, 1.38]). Todo queda como registro (`runs_cluster/P0P_*`, `P0Pdiag_*`, `S0P_sens_*`). En xi: cancelar 1324466, 1324531,
+1324532; siguen la confirmación del péndulo (1324596: prueba 24 de Optuna v2, 20 semillas 101–120, g1000, `caso2v2`), los Optuna v2 de
+Hopper/Walker/Ant (1324055–57, liberados) y el alargue de Ant (1323859). Optuna v2 del péndulo revisado: 70 % de la diferencia entre
+pruebas es real; mejor prueba 40.6 s medidos → ~36 s esperados (1/11 ~32.5 s): confirmar. **Comparabilidad**: `_h0` justificado por ARS
+(Mania et al. 2018, §4.1: restan el bono de supervivencia al entrenar y evalúan con la recompensa estándar; verificado en el texto);
+retorno estándar de los campeones P0v2 (150 gens, 30 episodios): Hopper 2117, Walker 2018, Ant 1919 (ARS tabla 3, -v1: 3306 a 2 M pasos,
+4205 a 5 M, 2072 a 10 M). Pendiente: reevaluar con recompensa estándar los campeones finales de g1000 (lanzador por escribir) y reportar
+pasos de simulación. **Pendiente de decisión del autor: reemplazar el péndulo por HalfCheetah** (los 4 robots de locomoción canónicos de
+la literatura; ya portado y validado; sin bono ni caída, recompensa estándar tal cual; falta su fase 0: piloto de ganancias, calibración y casos).
+
 **2026-11-18 22:10 — OBSERVACIÓN PARCIAL (decisión del autor: "vamos con observación parcial"; pidió que reciba todas las mejoras y se
 pruebe a fondo en mullo antes de xi). Regla escrita en `docs/metodologia-aos.md` §10 (y el resultado de §9: ninguna configuración con
 observación completa separa las mezclas en los dos robots).** (1) **Fenotipo -P**: `fenotipo idp_p | hopper_p | walker_p | ant_p` en

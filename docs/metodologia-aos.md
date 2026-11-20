@@ -358,3 +358,49 @@ para la regla del paso 2: con el péndulo-P en el piso, ninguna mezcla puede sep
 prueba por construcción. **Pendiente de decisión del autor** (no se cambia la regla sin él): propuesta = decidir con Hopper-P y Walker-P
 (los dos baratos que sí aprenden: Hopper-P ~3–4 m de reservada a g50, Walker-P ~8 m de entrenamiento a g26), informar Ant-P, y dejar el
 péndulo con observación completa como robot de contraste (la mezcla no importa) y el péndulo-P como muro documentado.
+
+**Resultado del piloto P0P (2026-11-19, 120/120, 0 errores; `analysis/p0p_gain.py`).** Examen, semillas 1–10, ganancia congelada (completa a
+la misma ganancia, P0v2, mismas semillas): péndulo-P 1.0 s de 50 (26.8 s); Hopper-P 6.5 m (11.0 m); Walker-P 11.0 m (9.2 m); Ant-P 47.8 m
+(47.4 m). Ganancias: péndulo, Hopper y Walker se mantienen (las vecinas iguales o peores); **Ant-P pasa a 20** (57.0 m, ×1.19 [1.04, 1.36],
+7/10; en el borde de la escalera: se anota y no se itera). La sensibilidad de Ant-P se corre con ganancia 20.
+
+**Decisión del autor (2026-11-19): la observación parcial se DESCARTA.** Motivo: la tesis debe ser comparable con otros trabajos y la
+máscara -P no es una opción de la librería (viene de Ni et al. 2022 y usa las versiones de PyBullet de los robots), así que los números
+no se pueden contrastar directamente. Lo corrido (piloto P0P en mullo, sensibilidad S0P parcial en xi, diagnósticos del péndulo-P) queda
+como registro, no se reporta como resultado. La fase 0 se cierra con observación completa (Optuna v2 de los 4 robots + confirmación a
+1000 gens con 20 semillas). Justificación del `_h0` para comparar: Mania, Guy y Recht 2018 (ARS, arXiv:1803.07055, §4.1, págs. 9–10)
+restan el bono de supervivencia durante el entrenamiento en Hopper, Walker2d, Ant y Humanoid por el mismo atractor de «quedarse de pie»
+y evalúan con la recompensa estándar; se reporta siempre el retorno estándar de Gymnasium (con bono) y los pasos de simulación consumidos.
+
+## 11. Fase 1 desde cero — búsqueda bruta de AOS sin estado (2026-11-19; escrita al lanzar)
+
+**Decisión del autor:** la fase 1 empieza desde cero (no se usan resultados AOS anteriores); se prueban "todos los AOS sin estado
+posibles" en los robots con fase 0 lista; el que dé algo interesante pasa a Optuna y queda uno solo; después, fase 2.
+**Diseño** (`scripts_mullo_f1b.sh`, mullo, 1170 corridas, 175 × 2 hebras): fenotipo congelado, observación completa; 37 configuraciones
+de 9 métodos (PM, AP, MW con crédito bruto / rango / rango + linaje 3 / extremo y su agresividad; UCB; FRRMAB C 0.3/1 × ventana 150/300;
+AUC-MAB y F-AUC-MAB C 0.1/0.5; DYTS C 100/1000; RecPM) + referencias fijas `ref_uniforme` (= caso 1) y `ref_defecto`; todos parten de
+1/11 (`--probs`); péndulo, Hopper, Walker; 1000 gens; semillas 501–510 (nuevas). Humo: las 39 corren sin error y cada AOS mueve las tasas
+(RecPM casi nada, como en la prueba sintética). **Lectura** `analysis/f1_metodos.py --prefix F1B --ref ref_uniforme`: puntaje = media en
+los 3 robots de examen(AOS)/examen(1/11), pareado por semilla, IC 95 % por remuestreo. **Regla:** pasan a confirmación los 3 mejores
+puntajes que no queden bajo 1 en ningún robot (estimación puntual); confirmación con 20 semillas nuevas, más Ant y partiendo también del
+caso 2 (con sus referencias fijas en la misma máquina); el mejor confirmado pasa a Optuna.
+
+## 12. Escalera de población — segunda condición de la fase 0 (2026-11-20; escrita antes de lanzar)
+
+**Motivo.** Con la configuración estándar (población 150, cruce 0.75) las mezclas fijas razonables quedan en una meseta (§9); el caso 2
+sólo se separa en el péndulo (×1.10 [1.05, 1.16], 20 semillas). Hipótesis medible: la mezcla importa más cuando hay menos hijos por
+generación (hijos útiles = población × tasa × probabilidad de mejora). Señal previa sin confirmar: péndulo, población 30, ×1.23 [0.89, 1.77].
+No reemplaza a la línea principal: es una segunda condición ("recursos limitados") sobre los mismos robots y tareas estándar.
+
+**Diseño** (`scripts_slurm_s0_pob.sh`, cluster SLURM nuevo; lectura `analysis/s0_sens.py --prefix S0POB`): población 150 (10 especies) ·
+30 (2 especies) · 20 (2 especies), con las MISMAS 150 000 evaluaciones (1000 / 5000 / 7500 generaciones); mezclas fijas uniforme, defecto,
+pesos, estructura; péndulo, Hopper, Walker; observación completa, fenotipo congelado, cruce 0.75, 11 operadores; semillas 601–620;
+examen de 100 episodios. 720 corridas. La población 150 se repite en esa máquina para que los tres peldaños compartan máquina y semillas.
+Nota: con 2 especies de 10–15 individuos nace de un cruce ~49 % de los hijos (58 % con 150): se informa.
+
+**Regla.** En cada población, la mezcla "importa" si la mejor mezcla supera a 1/11 con el IC 95 % de la razón pareada entero sobre 1 en
+los tres robots. Resultado a favor de la hipótesis: la razón mejor/1/11 crece al bajar la población. Si alguna población chica cumple,
+se adopta como segunda condición: caso 1 = su brazo uniforme (ya corrido), caso 2 = Optuna v2 en esa población, y los AOS de la fase 1
+se miden también ahí. Si ninguna cumple, se informa como evidencia de que la mezcla no importa en NEAT con cruce y no se abre otra palanca
+sin conversarlo. Ant sólo si hay efecto en los otros tres. Cautela: la mejor de tres mezclas tiene sesgo de selección; por eso el IC y
+la confirmación con Optuna.

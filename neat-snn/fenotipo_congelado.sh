@@ -24,7 +24,7 @@ fenotipo() {
     idp_p)    env=mjidp_p;       win=50; ms=10; g=28 ;;
     hopper_p) env=mjhopper_p_h0; win=8;  ms=2;  g=40 ;;
     walker_p) env=mjwalker_p_h0; win=8;  ms=2;  g=57 ;;
-    ant_p)    env=mjant_p_h0;    win=50; ms=10; g=14 ;;
+    ant_p)    env=mjant_p_h0;    win=50; ms=10; g=20 ;;   # piloto P0P: 20 supera a 14 con IC entero > 1 (×1.19 [1.04, 1.36]); borde, sin iterar
     *) echo "robot desconocido: $1 (idp | hopper | walker | ant | idp_p | hopper_p | walker_p | ant_p)" >&2; return 1 ;;
   esac
   echo "--env $env --window $win --max-spikes $ms --i-max $g --obs-norm data/obsnorm/${env}_v2.txt $FENOTIPO_COMUN"
