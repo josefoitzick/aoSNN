@@ -71,6 +71,67 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-22 12:30 — mullo, F1P20 PARCIAL (645/1350, 0 fallos; referencias 232/240): PREMISA CONFIRMADA Y PRIMER ×2–3 DE AOS CONTRA 1/11
+(péndulo, n 5).** Referencias con población 20 (20 semillas): **péndulo 1/11 13.8 s de 50 (n 19), pesos 36.0 s, ×2.61 [1.86, 4.00]**,
+defecto 24.7 (×1.86 [1.20, 3.10]), estructura 16.0; **Hopper: 1/11 es la mejor fija (12.8 m)**, estructura ×0.94, pesos ×0.87
+[0.74, 0.98], defecto ×0.79; **Walker: 1/11 la mejor (12.5 m)**, pesos y estructura ×0.76, defecto ×0.70 [0.57, 0.84] → la mezcla buena
+cambia por robot. **AOS desde 1/11, péndulo (n 5, pareado ×4.3–4.8 [2.1, 13]; contra la media de 1/11 ≈ ×2.6–2.9): ap_rank_b03 40.2 s
+(vs pesos ×1.14 [1.05, 1.25]), mw_raw_e2 39.1, mw_rank_e1 38.0, mw_ranklin_e2 36.6, ap_ranklin_b08 36.0, ap_raw_b03 35.6,
+mw_ranklin_e1 34.7**; frrmab 15–19 s, pm_ranklin_p02 14.4, UCB 1.5–4.3. Hopper (n 4–5, sesgado a la baja: terminan primero las que no
+aprenden): mejores mw_raw_e1 14.3 m (×1.29 [0.96, 2.17]), recpm, ap_raw_b08, frrmab_c1_w300 ×1.2–1.3 sin separarse; varios AOS quedan
+bajo 1/11 (pm_ranklin_p02, ap_ranklin_b03 ×0.47). Walker AOS n 1–3: sin lectura. Ningún AOS es claro en los tres todavía (candidatos a
+mirar: mw_raw_e1, mw_ranklin_e2, ap_raw_b08). Lectura rápida: `scratchpad/read20.py` sobre el CSV de `f1_metodos.py`. F1R terminó
+(360/360), lectura final pendiente. Tiempos: ~1350 el martes.
+
+**2026-11-21 16:55 — mullo: `F1P20` LANZADA ("ok lancemos" del autor; 500 hebras; `scripts_mullo_f1p20.sh`, `docs/metodologia-aos.md` §14).**
+Búsqueda bruta de AOS con **población 20** (2 especies, 7500 gens = mismas evaluaciones): los 37 AOS de F1B con los mismos flags (leídos
+de `scripts_mullo_f1b.sh`), desde 1/11, semillas 701–710, + 4 referencias fijas (`ref_uniforme`, `ref_pesos`, `ref_defecto`,
+`ref_estructura`) con semillas 701–720 y primero en la cola; péndulo/Hopper/Walker; 1350 corridas, 250 × 2 hebras; carpetas
+`runs_cluster/F1P20_<robot>/<env>/<brazo>/`; humo 123/123 OK; fin ~lunes 23. Lectura: `~/neat-venv/bin/python analysis/f1_metodos.py
+--prefix F1P20 --ref ref_uniforme`. **Punto de control (domingo 22 en la mañana): con 10 semillas de referencias del péndulo,
+`ref_pesos` / `ref_uniforme` debe tener el IC entero sobre 1; si no, avisar al autor.** Motivo: **ranokau parcial (276/720): con
+población chica la mezcla importa** (mejor/peor: péndulo ×1.06 → ×1.38 → ×2.66 para pob 150/30/20; Hopper ×1.11 → 1.44 → 1.75; Walker
+1.30 → 1.62 → 1.40; péndulo pob 20: 1/11 18.1 s, pesos 37.5 s, ×1.86 [1.22, 3.73]; Hopper: 1/11 de las mejores, estructura ×0.65);
+ranokau termina ~lunes (repo allá en `/workspace1/users/josefoitzick/aoSNN`; 2 logs con error por revisar). El autor decidió: sólo
+población 20 (no 30) y todos los AOS. La confirmación de finalistas con población 150 queda en espera. **xi 16:43:** confirmación de
+Hopper 4/20 (16 corriendo), Walker 8 corriendo + 12 en cola, caso 1 de Ant a g1000 completo (20 semillas 101–120), Optuna de Ant ~19/30
+(mejor prueba 2: 1378; defecto 1221; 1/11 1182; fin ~domingo mediodía).
+
+**2026-11-21 17:30 — ACORDADO: OPTUNA CON POBLACIÓN 20 (caso 2 de la segunda condición); LANZADOR LISTO, SIN LANZAR.**
+`scripts_slurm_f0_optuna20.sh` (xi o ranokau; `PART=<partición> bash scripts_slurm_f0_optuna20.sh`, `DRY=1` muestra): receta del v2 con
+población 20 y 2 especies, 3750 gens, 30 pruebas (0 defecto, 1 = 1/11, 2 pesos, 3 estructura), 3 semillas nuevas por prueba, 10 pruebas a
+la vez y TPE desde la prueba 10 (60 núcleos por robot, encadenados); salidas `data/rates/<robot>_optuna20.txt`. `optuna_rates.py` ganó
+`--pop`, `--target-species`, `--startup` (humo OK en mullo; sin esos flags se comporta igual que antes). Sólo péndulo, Hopper y Walker;
+Ant si hay efecto. Después: confirmación con 20 semillas nuevas a 7500 gens (lanzador por escribir). **Orden acordado:** (1) domingo
+mañana: punto de control de F1P20 en mullo; (2) domingo: confirmaciones de Hopper y Walker y Optuna de Ant en xi → al liberarse xi,
+lanzar allí el Optuna de población 20; (3) lunes: ranokau termina la escalera (regla §12) y mullo termina F1P20 (regla §14);
+(4) lunes–martes: confirmación de Ant; (5) martes–miércoles: confirmación del caso 2 de población 20 y de los AOS finalistas.
+Cuidado con el encuadre: lo demostrado hasta ahora es que la MEZCLA importa con pocos recursos; que el AOS lo aproveche es lo que mide F1P20.
+
+**2026-11-21 16:45 — mullo: F1B TERMINADA (1170/1170, 0 fallos) Y PARTIDA MALA CASI (341/360, faltan 19 de Walker).** **F1B
+(`results/f1b_mullo.csv`): ningún AOS se separa de 1/11**: pm_ranklin_p02 1.035 [0.967, 1.114], ap_ranklin_b08 1.034 [0.970, 1.106],
+mw_raw_e1 1.026, frrmab_c1_w150 1.022; 17 brazos entre 0.99 y 1.035; peores con IC bajo 1: dyts, aucmab_c01, faucmab_c05, UCB
+(0.38–0.66). Sin quedar bajo 1 en ningún robot: ap_ranklin_b08 (×1.04/1.00/1.07) y frrmab_c1_w150 (×1.03/1.03/1.00); pm_ranklin_p02
+×0.99 en el péndulo. **Partida mala (`analysis/f1r_partida.py`, §13): primer efecto grande.** Sólo 2 de 6 celdas siguen malas a g1000
+(péndulo-mala7 fija 12.4 s vs 36.2 de 1/11, ×0.34 [0.17, 0.58]; Hopper-mala6 9.9 vs 13.9 m, ×0.71 [0.55, 0.92]); en las otras 4 la mezcla
+«mala» de g300 ya alcanzó a 1/11. **Péndulo-mala7: ap_ranklin_b08, mw_rank_e2, pm_ext_p02 y pm_ranklin_p02 vuelven a 35–36 s, ×2.8–2.9
+[1.7, 5.7] contra la mezcla fija y al nivel de 1/11 (×0.96–0.99); mw_ranklin_e1 se queda en 19.6 s.** Hopper-mala6: pm_ext_p02 ×1.45,
+pm_ranklin_p02 ×1.44, ap_ranklin_b08 ×1.35 (nivel ×0.97–1.04); mw más lento (×1.19–1.21, nivel ×0.85–0.87). ap_ranklin_b08 y los dos pm
+se recuperan en las dos celdas. Señal sin confirmar (n 8–9, muchas comparaciones): Walker partiendo de mala7, mw_ranklin_e1 ×1.24
+[1.09, 1.44] y mw_rank_e2 ×1.22 [1.06, 1.41] contra 1/11. Ojo: en las celdas de control la etiqueta «SE RECUPERA» del script no aplica.
+
+**2026-11-20 19:10 — mullo: EXPLORACIÓN «PARTIDA MALA» LANZADA (tmux `F1R`, `scripts_mullo_f1r.sh`, `docs/metodologia-aos.md` §13; "ok usemos
+esas 200" del autor, que busca un efecto ×2 y no le interesa sumar semillas a F1B).** Dos mezclas malas del Optuna v1 (`mala6`: mala en
+los 3 robots; `mala7`: ×0.12 en el péndulo y normal en Hopper/Walker), cada una fija y con 5 AOS partiendo de ella (pm_ranklin_p02,
+pm_ext_p02, ap_ranklin_b08, mw_ranklin_e1, mw_rank_e2), péndulo/Hopper/Walker, semillas 501–510 (pareadas con `ref_uniforme` de F1B),
+1000 gens, 360 corridas, 100 × 2 hebras; carpetas `runs_cluster/F1R_<robot>/<env>/<mezcla>__<brazo>/`; fin ~domingo 22. Humo: pm, ap y mw
+parten de la mezcla; **frrmab ignora `--probs`** (bandido sin mezcla inicial: su brazo de F1B es su resultado). Lectura por escribir
+(recuperación = AOS / mezcla fija; nivel = AOS / ref_uniforme de F1B). Dicho al autor: ×2 contra 1/11 en el nivel final no es posible
+con el fenotipo congelado (péndulo a 36 s de 50); el ×2 posible es contra una mezcla mala (robustez). F1B a las 18:56: 812/1170, mejor
+pm_ranklin_p02 1.044 [0.965, 1.140]. Ranokau (nombre del cluster SLURM nuevo): la escalera de población la lanza el autor allá. En xi:
+confirmaciones Hopper 1324656 y Walker 1324661 (los duplicados 1324662/63 se cancelaron). Ofrecido y sin aprobar: AOS con población
+chica en mullo, portafolio de 12 operadores con paso fino, mezcla por etapas.
+
 **2026-11-20 17:30 — ESTADO Y SEGUNDA CONDICIÓN (ESCALERA DE POBLACIÓN) LISTA PARA UN CLUSTER SLURM NUEVO ("hazlo" del autor; ~300 hebras).**
 (1) **Fase 0, xi: péndulo CERRADO**: caso 2 (Optuna v2, prueba 24) vs caso 1, 20 semillas, g1000: 35.8 → 39.5 s de 50, **×1.10 [1.05, 1.16]**,
 16/20. Optuna v2 de Hopper (mejor = la misma prueba 24 del péndulo, 1918 vs 1/11 1816) y de Walker (prueba 29, 1875 vs 1420) terminados;

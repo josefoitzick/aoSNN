@@ -404,3 +404,56 @@ se adopta como segunda condición: caso 1 = su brazo uniforme (ya corrido), caso
 se miden también ahí. Si ninguna cumple, se informa como evidencia de que la mezcla no importa en NEAT con cruce y no se abre otra palanca
 sin conversarlo. Ant sólo si hay efecto en los otros tres. Cautela: la mejor de tres mezclas tiene sesgo de selección; por eso el IC y
 la confirmación con Optuna.
+
+## 13. Partida mala — ¿el AOS se recupera de una mezcla mala? (fase 1, exploración; 2026-11-20; escrita antes de lanzar)
+
+**Pregunta.** Con mezclas razonables NEAT clásico empata (§9) y ningún AOS se separa de 1/11 (§11, parcial). Pero las mezclas malas
+sí cuestan (Optuna v1 de tasas, g300: la peor del péndulo da 14 veces menos que la mejor). ¿Un AOS sin estado que parte de una mezcla
+mala recupera el nivel de 1/11?
+
+**Diseño** (`neat-snn/scripts_mullo_f1r.sh`, mullo, tmux `F1R`). Fenotipo congelado, población 150, cruce 0.75, 1000 generaciones,
+péndulo, Hopper y Walker, semillas 501–510 (las de F1B, misma máquina: `ref_uniforme` de F1B queda pareada). Dos mezclas del Optuna v1,
+las mismas en los tres robots, elegidas antes de correr nada con AOS:
+- `mala6` (prueba 6): mala en los tres robots (a g300 contra 1/11: péndulo ×0.42, Hopper ×0.78, Walker ×0.67).
+- `mala7` (prueba 7): la peor del péndulo (×0.12) y normal en Hopper y Walker (×1.05, ×1.13).
+Cada mezcla corre fija y con 5 AOS partiendo de ella: `pm_ranklin_p02`, `pm_ext_p02`, `ap_ranklin_b08`, `mw_ranklin_e1`, `mw_rank_e2`
+(mismos flags que en F1B). 2 × 6 × 3 × 10 = 360 corridas. Los bandidos (frrmab, aucmab, dyts) no tienen mezcla inicial: su brazo de
+F1B ya es su resultado «desde cualquier partida» (verificado en el humo: frrmab ignora `--probs`).
+
+**Medidas** (examen de 100 episodios nuevos, pareado por semilla, IC 95 % por remuestreo):
+- recuperación = AOS desde la mezcla / la misma mezcla fija;
+- nivel = AOS desde la mezcla / `ref_uniforme` de F1B.
+
+**Regla.** Un AOS «se recupera» en una celda (mezcla × robot) si la recuperación tiene el IC entero sobre 1 **y** el nivel no queda
+con el IC entero bajo 1. Sólo cuentan las celdas donde la mezcla fija resulta mala a g1000 (fija / `ref_uniforme` con IC entero bajo 1);
+las demás se informan como control. Si la mezcla fija ya no es mala a g1000 en ningún robot, el resultado es que el presupuesto largo
+borra también las mezclas malas, y se reporta así.
+
+**Advertencias anotadas antes de lanzar.** Las mezclas se midieron a g300 con 3 semillas: a g1000 pueden haberse acercado (el caso 1
+alcanzó al caso 2). En Hopper la brecha disponible es chica (peor prueba ×0.71 de la mediana). El efecto se mide contra la mezcla mala,
+no contra 1/11: la afirmación posible es robustez a la elección de tasas, no mejora sobre NEAT bien configurado.
+
+## 14. Fase 1 con población 20 — búsqueda bruta de AOS en la condición de recursos limitados (2026-11-21; escrita antes de lanzar)
+
+**Motivo.** Con población 150 ni las mezclas fijas (§9, §12) ni los 37 AOS (§11: mejor 1.035 [0.967, 1.114]) se separan de 1/11. El
+parcial de la escalera de ranokau (§12, 276/720, n 4–10 por celda) muestra que con población chica la mezcla sí importa: mejor / peor
+mezcla en el péndulo ×1.06 (pob 150) → ×1.38 (pob 30) → ×2.66 (pob 20); con población 20, 1/11 da 18.1 s de 50 y «pesos» 37.5 s
+(×1.86 [1.22, 3.73]); en Hopper 1/11 es de las mejores y «estructura» da ×0.65. Decisión del autor: una sola población chica (20) y
+todos los AOS sin estado.
+
+**Diseño** (`neat-snn/scripts_mullo_f1p20.sh`, mullo, tmux `F1P20`). Idéntico a F1B salvo la población: 20 individuos, 2 especies,
+7500 generaciones (150 000 evaluaciones, como 150 × 1000), fenotipo congelado, cruce 0.75, péndulo, Hopper y Walker. Los 37 AOS de F1B
+con sus mismos flags (el lanzador los lee de `scripts_mullo_f1b.sh`), todos desde 1/11, semillas 701–710. Referencias fijas en la misma
+máquina: 1/11, defecto, pesos y estructura (las de ranokau), semillas 701–720, primero en la cola. 1350 corridas.
+
+**Punto de control (premisa).** Cuando las referencias del péndulo tengan 10 semillas: si `ref_pesos` / `ref_uniforme` (examen, pareado,
+IC 95 % por remuestreo) tiene el IC entero sobre 1, la campaña sigue; si no, se avisa al autor antes de seguir gastando cómputo.
+
+**Medidas y regla.** Examen de 100 episodios nuevos. Por robot: nivel = AOS / `ref_uniforme` y alcance = AOS / mejor referencia fija de
+ese robot. Un AOS «aporta» en un robot si su nivel tiene el IC entero sobre 1. Pasan a confirmación (20 semillas nuevas, más Ant) los
+AOS que aportan en al menos un robot sin quedar con el IC entero bajo 1 en ninguno; si son más de 3, los 3 de mayor puntaje medio. Si
+ninguno aporta, el resultado es que estos AOS no aprovechan el espacio aunque exista, y se reporta así.
+
+**Advertencias anotadas antes de lanzar.** La premisa viene de un parcial sesgado a la baja (faltan las corridas lentas). Las ventanas de
+los AOS se miden en créditos, así que en evaluaciones equivalen a las de población 150; lo que cambia es que el crédito por rango compara
+contra 20 individuos. Con 37 brazos y 10 semillas habrá ganadores por azar: nada se afirma sin la confirmación.

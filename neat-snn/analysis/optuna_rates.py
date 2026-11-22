@@ -23,6 +23,8 @@ import optuna
 
 OPS = ["perturb_w", "reassign_w", "add_conn", "add_node", "toggle", "flip", "neuron_type", "i_offset", "tau", "del_conn", "del_node"]
 DEFAULT = [0.50, 0.10, 0.12, 0.05, 0.03, 0.04, 0.05, 0.05, 0.03, 0.02, 0.01]
+PESOS = [0.40, 0.20, 0.03, 0.02, 0.02, 0.02, 0.02, 0.15, 0.10, 0.02, 0.02]        # mezclas de la escalera de población
+ESTRUCTURA = [0.05, 0.03, 0.25, 0.15, 0.10, 0.10, 0.07, 0.03, 0.02, 0.10, 0.10]
 FLOOR, LO, HI = 0.005, 0.01, 1.0
 
 
@@ -68,12 +70,19 @@ def main():
     ap.add_argument("--threads", type=int, default=2, help="hebras por corrida")
     ap.add_argument("--bin", default="build/neat_snn_F1s")
     ap.add_argument("--root", default="runs_cluster")
+    ap.add_argument("--pop", type=int, default=0, help="población (0 = la del fenotipo congelado, 150)")
+    ap.add_argument("--target-species", type=int, default=0, help="especies objetivo (0 = la del binario, 10)")
+    ap.add_argument("--startup", type=int, default=20, help="pruebas al azar antes de que TPE use su modelo")
     a = ap.parse_args()
     fixed_seeds = [int(s) for s in a.seeds.split(",")]
     def seeds_of(n):
         return [10000 + 10 * n + i for i in range(a.seeds_per_trial)] if a.seeds_per_trial else fixed_seeds
     nseeds = a.seeds_per_trial or len(fixed_seeds)
     flags = fenotipo(a.robot)
+    if a.pop:
+        flags[flags.index("--pop") + 1] = str(a.pop)
+    if a.target_species:
+        flags += ["--target-species", str(a.target_species)]
     env = flags[flags.index("--env") + 1]
     base = f"{a.root}/{a.prefix}_{a.robot}"
     os.makedirs(base, exist_ok=True)
@@ -144,13 +153,16 @@ def main():
         n_prev = len(optuna.load_study(study_name=f"rates_{a.robot}_g{a.gens}", storage=storage).trials)
     except KeyError:
         n_prev = 0
-    sampler = optuna.samplers.TPESampler(seed=2026 + n_prev, constant_liar=True, multivariate=True, n_startup_trials=20)
+    sampler = optuna.samplers.TPESampler(seed=2026 + n_prev, constant_liar=True, multivariate=True, n_startup_trials=a.startup)
     pruner = optuna.pruners.PercentilePruner(75.0, n_startup_trials=a.prune_after, n_warmup_steps=0, n_min_trials=min(10, a.prune_after))
     study = optuna.create_study(study_name=f"rates_{a.robot}_g{a.gens}", storage=storage, direction="maximize", sampler=sampler, pruner=pruner, load_if_exists=True)
     ST = optuna.trial.TrialState
     if not study.trials:
         study.enqueue_trial({f"w_{o}": p for o, p in zip(OPS, DEFAULT)})                # prueba 0: tasas por defecto
         study.enqueue_trial({f"w_{o}": 0.1 for o in OPS})                                # prueba 1: 1/11
+        if a.pop:                                                                        # condición de población chica: las otras dos
+            study.enqueue_trial({f"w_{o}": p for o, p in zip(OPS, PESOS)})               # mezclas de la escalera, pruebas 2 y 3
+            study.enqueue_trial({f"w_{o}": p for o, p in zip(OPS, ESTRUCTURA)})
     for t in study.get_trials(deepcopy=False, states=[ST.RUNNING]):                      # reanudar: las que quedaron a medias
         study.enqueue_trial(t.params)
         study.tell(t.number, state=ST.FAIL)
