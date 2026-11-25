@@ -555,9 +555,9 @@ la generación 0, así que parte de la mezcla con los operadores menores a 2.5 %
 
 | tanda | camino 1 (pob 150 × 1000) | camino 2 (pob 20 × 7500) |
 |---|---|---|
-| conf: AOS desde 1/11, semillas nuevas | 101–120 en `F0_casos_<robot>/<env>/mw_ranklin_e2`, pareado con caso1 y caso2v2 (xi) → **corre en xi** | 711–720 en `F1P20_<robot>/<env>/mw_ranklin_e2`, pareado con ref_uniforme y ref_optuna20 (mullo) → **corre en mullo** |
+| conf: AOS desde 1/11, semillas nuevas | 101–120 en `F0_casos_<robot>/<env>/mw_ranklin_e2`, pareado con caso1 y caso2v2 (xi) → **corre en xi** | 711–720 en `F1P20_<robot>/<env>/mw_ranklin_e2`, **en xi junto con ref_uniforme y ref_optuna20 en esas semillas** (decisión del autor: todo en xi), pareado dentro de xi |
 | caso3: 5 mezclas × (fija, AOS) | semillas 101–110, `C3P150_<robot>/…/alea<k>__{fija,aos}` | semillas 701–710, `C3P20_<robot>/…` |
-| corridas | 60 + 300 | 30 + 300 |
+| corridas | 60 + 300 | 30 + 50 casos + 300 |
 
 La confirmación corre en la misma máquina que sus casos (xi no replica a mullo semilla a semilla). En el caso 3 los dos brazos de una
 mezcla van siempre juntos en la misma máquina; el nivel contra los casos 1 y 2 es una razón de medias (orientativa si son máquinas distintas).
@@ -571,4 +571,5 @@ mezcla van siempre juntos en la misma máquina; el nivel contra los casos 1 y 2 
 
 **Validación en mullo (2026-11-24 22:40):** los comandos del lanzador reproducen bit a bit corridas existentes (camino 2: F1P20 Hopper
 mw_ranklin_e2 s701, 41 generaciones; camino 1: F1B Walker mw_ranklin_e2 s501, 16 generaciones; `config.txt` igual salvo `generations`);
-humo de las 4 tandas, 66/66 sin fallos; el brazo fijo usa la mezcla exacta y el AOS parte de ella.
+humo de las 4 tandas, 66/66 sin fallos; el brazo fijo usa la mezcla exacta y el AOS parte de ella. Las referencias del camino 2 que
+agrega la tanda conf reproducen bit a bit las de mullo (ref_uniforme y ref_optuna20, péndulo y Hopper, s711, 26 generaciones).

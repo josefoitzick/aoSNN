@@ -7,8 +7,9 @@
 #
 #   TANDA=conf    confirmación del AOS desde 1/11 con semillas que no se usaron para elegirlo, pareada con los casos 1 y 2 ya corridos:
 #                 camino 1: semillas 101–120 en runs_cluster/F0_casos_<robot>/<env>/mw_ranklin_e2/   (casos 1 y 2 corridos en xi)
-#                 camino 2: semillas 711–720 en runs_cluster/F1P20_<robot>/<env>/mw_ranklin_e2/      (referencias corridas en mullo)
-#                 La confirmación debe correr en la MISMA máquina que sus casos (xi no replica a mullo semilla a semilla).
+#                 camino 2: semillas 711–720 en runs_cluster/F1P20_<robot>/<env>/mw_ranklin_e2/, y en la misma tanda los casos 1 y 2
+#                 (ref_uniforme; ref_optuna20 en péndulo y Hopper; en Walker caso 2 = 1/11) con esas semillas: donde ya existen (mullo)
+#                 se saltan, en otra máquina se corren, así la confirmación queda pareada dentro de la máquina (xi no replica a mullo).
 #   TANDA=caso3   caso 3 = mezcla aleatoria: las 5 mezclas de data/rates/aleatoria_<k>.txt, cada una fija y con el AOS partiendo
 #                 de ella; semillas 101–110 (camino 1) o 701–710 (camino 2); runs_cluster/C3P150_<robot>/... o C3P20_<robot>/...
 #                 <env>/alea<k>__{fija,aos}/s<semilla>. Los dos brazos de una mezcla corren siempre en la misma máquina.
@@ -58,7 +59,12 @@ emit() {  # emit <robot> <carpeta-brazo> <semilla> <flags del brazo>
 }
 for seed in $(seq "$S0" "$S1"); do                      # semilla por fuera: todo avanza parejo
   for r in $ROBOTS; do
-    if [ "$TANDA" = conf ]; then emit "$r" mw_ranklin_e2 "$seed" "$AOS_FLAGS --probs $UNI"
+    if [ "$TANDA" = conf ]; then
+      if [ "$CAMINO" = 2 ]; then             # casos 1 y 2 en las mismas semillas y máquina (en mullo ya existen y se saltan)
+        emit "$r" ref_uniforme "$seed" "--selector static --probs $UNI"
+        case $r in idp|hopper) emit "$r" ref_optuna20 "$seed" "--selector static --probs $(tr -d ' \n' < data/rates/${r}_optuna20$([ "$r" = idp ] && echo _r3).txt)" ;; esac
+      fi
+      emit "$r" mw_ranklin_e2 "$seed" "$AOS_FLAGS --probs $UNI"
     else for k in $MIXES; do
       emit "$r" "alea${k}__fija" "$seed" "--selector static --probs $(mix "$k")"
       emit "$r" "alea${k}__aos"  "$seed" "$AOS_FLAGS --probs $(mix "$k")"
