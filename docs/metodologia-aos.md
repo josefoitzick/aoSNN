@@ -457,3 +457,118 @@ ninguno aporta, el resultado es que estos AOS no aprovechan el espacio aunque ex
 **Advertencias anotadas antes de lanzar.** La premisa viene de un parcial sesgado a la baja (faltan las corridas lentas). Las ventanas de
 los AOS se miden en créditos, así que en evaluaciones equivalen a las de población 150; lo que cambia es que el crédito por rango compara
 contra 20 individuos. Con 37 brazos y 10 semillas habrá ganadores por azar: nada se afirma sin la confirmación.
+
+## 15. Camino 2: caso 2 medido y Ant con población 20 (2026-11-23; escrita antes de lanzar)
+
+**Qué faltaba.** Con población 20 el caso 2 sólo existía como el valor de Optuna (3 semillas, 3750 generaciones, máximo de 30 pruebas).
+Igual que en el camino 1, se mide la mezcla elegida con semillas que Optuna no vio y a presupuesto completo.
+
+**(a) Caso 2 medido** (`scripts_mullo_f1p20_extra.sh`, tmux `F1P20_caso2`): mezcla de Optuna fija (`--selector static --probs`),
+población 20, 2 especies, 7500 generaciones, semillas 701–720, brazo `ref_optuna20` en las carpetas de F1P20. Péndulo: prueba 25
+(tasas con 3 decimales tal como las imprime el registro de xi: 0.022, 0.014, 0.233, 0.012, 0.064, 0.213, 0.010, 0.090, 0.248, 0.078,
+0.016; el archivo exacto está en xi, la diferencia es < 0.0005 por tasa). Hopper: prueba 4. Walker no se corre: la mejor de sus 30
+pruebas fue 1/11, o sea caso 2 = caso 1. Medida: `ref_optuna20` / `ref_uniforme`, examen, pareado por semilla, IC 95 % por remuestreo.
+Regla: el caso 2 se separa del caso 1 si el IC queda entero sobre 1.
+
+**(b) Ant con población 20** (decisión del autor: saber si 1/11 también es la mezcla buena en un cuarto robot; tmux `F1P20_ant`): las
+4 mezclas fijas (1/11, pesos, defecto, estructura) y `mw_ranklin_e2` y `mw_raw_e1` desde 1/11, semillas 701–710, 4 hebras por corrida,
+60 corridas. Se lee igual que los otros robots. Sin Optuna de Ant por ahora (se decide al ver si las mezclas se separan).
+
+**Advertencias.** Los dos AOS de Ant se eligieron mirando péndulo, Hopper y Walker: en Ant son una prueba limpia, pero con 10 semillas.
+El caso 2 de Hopper viene de un ×1.08 con 3 semillas: lo esperable es un empate.
+
+## 16. ¿Por qué 1/11 falla en el péndulo y no en Hopper ni Walker? Pruebas de una variable (2026-11-23; escrita antes de lanzar)
+
+**Hecho medido (§14, `analysis/f1p20_porque.py`).** Con población 20 y 7500 generaciones, en el péndulo con 1/11 la red crece de 26 a
+346 neuronas y el examen queda en 13.8 s de 50 (con «pesos»: 22 neuronas, 36.0 s). En Hopper y Walker con 1/11 la red se queda en 33 y
+61 neuronas y 1/11 es la mejor mezcla. Los tres terminan el episodio al caer, así que eso no los distingue. La causa no se conoce.
+
+**Pruebas** (`scripts_mullo_h20.sh`, tmux `H20`, hebras sobrantes de mullo; población 20, 2 especies, 7500 generaciones, semillas
+701–710; cada una cambia una sola cosa respecto de F1P20; referencias = las de F1P20, mismas semillas y máquina). Se mide el examen y
+las neuronas medias de la población al final.
+
+| prueba | qué cambia | hipótesis | predicción si es cierta | predicción si es falsa |
+|---|---|---|---|---|
+| A tope | péndulo, 1/11 y defecto con `--max-hidden 16` | la red inflada es la CAUSA de la caída, no un síntoma | 1/11 con tope sube claramente sobre 13.8 s (hacia los 36 s de «pesos») | sigue cerca de 13.8 s |
+| C ventana | Hopper sin bono con ventana 50 ms y 10 spikes (la del péndulo), 1/11 y pesos | la diferencia viene de la ventana del controlador | con 50 ms la red de 1/11 se infla (> 150 neuronas) y 1/11 queda bajo «pesos» | 1/11 sigue chica y no queda bajo «pesos» |
+| B bono | Hopper y Walker con la recompensa por defecto de la librería (bono por seguir sano), 4 mezclas | la diferencia viene de lo que se premia (tiempo en pie contra distancia) | con bono 1/11 se infla y otra mezcla la supera con IC entero sobre 1 | 1/11 sigue arriba y chica |
+
+**Regla.** Una hipótesis se da por apoyada sólo si se cumple su predicción con el IC de la razón pareada entero al lado que
+corresponde; con 10 semillas, un resultado intermedio se informa como no concluyente. Las tres pueden ser falsas a la vez.
+
+**Advertencias.** En C, la ganancia y la calibración de Hopper se eligieron con ventana de 8 ms: el nivel absoluto puede caer; se
+compara 1/11 contra «pesos» dentro de la misma ventana. En B, el examen queda en unidades con bono (no comparables con F1P20): se
+comparan mezclas dentro de la prueba. El tope de A limita neuronas, no conexiones.
+
+### 16.1 Resultado de A y prueba D (2026-11-23 noche; D escrita antes de lanzar)
+
+**A (tope), 10 semillas: la hipótesis NO se cumple para 1/11.** Péndulo, 1/11 con `--max-hidden 16`: 16.6 s con 31 neuronas, contra
+14.1 s y 355 neuronas sin tope (×1.23 [0.90, 1.89]) y muy lejos de «pesos» (×0.47 [0.27, 0.67]). Limitar el tamaño no arregla a 1/11:
+la red inflada es un síntoma, no la causa. En cambio «defecto» con tope sube de 24.7 a 31.5 s (×1.21 [0.96, 1.76]) y queda cerca de
+«pesos» (×0.90 [0.80, 1.03]): ahí el tamaño sí pesa. (El tope limita neuronas, no conexiones.)
+
+**Pista.** Las tres mezclas que funcionan en el péndulo tienen en común tasas bajas de los operadores que tocan neuronas: add_node /
+neuron_type / del_node = 0.012 / 0.010 / 0.016 en la de Optuna (38.3 s, casi sin perturb_w: 0.022) y 0.02 / 0.02 / 0.02 en «pesos»
+(36.0 s); 1/11 las tiene en 0.09 cada una y «defecto» en 0.05 / 0.05 / 0.01.
+
+**D (nodos)**: péndulo, población 20, 7500 generaciones, semillas 701–710, 1/11 con esos operadores apagados (las demás tasas iguales
+entre sí): `sin_tipo` (neuron_type 0), `sin_delnodo`, `sin_addnodo`, `sin_nodos` (los tres en 0). Predicción si la hipótesis «lo que
+rompe a 1/11 es el recambio de neuronas» es cierta: `sin_nodos` sube con el IC de la razón contra 1/11 entero sobre 1 y se acerca a
+«pesos»; las tres individuales dicen cuál operador pesa más. Si es falsa: `sin_nodos` sigue cerca de 14 s.
+
+### 16.2 Prueba E, el espejo de C (2026-11-23 noche; escrita antes de lanzar)
+
+C parcial (18/20): Hopper con ventana de 50 ms → la red de 1/11 se infla (126 neuronas contra 33 a 8 ms) y 1/11 / pesos = ×0.90
+[0.59, 1.19], no concluyente. **E (ventana8)**: péndulo con ventana de 8 ms y 2 spikes (la de Hopper), 1/11 y pesos, población 20,
+7500 generaciones, semillas 701–710. Predicción si la ventana es la causa: con 8 ms la red de 1/11 no se infla y 1/11 no queda bajo
+«pesos» (IC de 1/11 / pesos que incluye o supera 1). Si es falsa: 1/11 sigue muy bajo «pesos», como a 50 ms (×0.39). Advertencia: el
+péndulo se congeló con 50 ms; a 8 ms el nivel puede caer para las dos mezclas y la prueba quedaría sin lectura (se informa así).
+
+### 16.3 Resultados de las pruebas de una variable (2026-11-24 11:40, `neat-snn/analysis/h20_lectura.py`; 10 semillas por celda)
+
+| prueba | resultado | lectura |
+|---|---|---|
+| A tope (péndulo, ≤ 16 ocultas) | 1/11 16.6 s (×1.23 [0.90, 1.89] vs sin tope; ×0.47 vs pesos) | no se cumple: limitar el tamaño no arregla a 1/11 |
+| C ventana (Hopper a 50 ms) | 1/11 se infla (118 neuronas) pero 1/11 / pesos ×0.92 [0.66, 1.16] | no concluyente: 1/11 no cae bajo pesos |
+| B bono (Hopper, Walker con bono) | 1/11 sigue arriba; defecto ×0.78 [0.61, 0.98] y ×0.69 [0.53, 0.91] | no se cumple: con premio de «seguir en pie» 1/11 no falla |
+| **D nodos (péndulo)** | **sin add_node: 34.1 s, ×2.52 [1.61, 4.94] vs 1/11, ×0.97 [0.86, 1.12] vs pesos; sin los tres: 36.4 s, ×2.69 [1.71, 5.30]**; sin neuron_type ×1.53 [0.89, 2.99]; sin del_node 4/10 | **se cumple: lo que rompe a 1/11 en el péndulo es add_node** |
+| E ventana 8 ms (péndulo) | 0.7 y 0.8 s de 50 con las dos mezclas | sin lectura: a 8 ms el péndulo no aprende (advertido) |
+| Ant población 20 (ventana 50 ms) | 1/11 63.4 m, pesos ×0.90 [0.74, 1.11] (defecto y estructura pendientes) | con la ventana del péndulo, 1/11 no falla: la ventana no es la causa |
+
+**Neuronas ocultas de los campeones (mediana, población 20):** péndulo con pesos 2, con Optuna 1, sin add_node 0; péndulo con 1/11
+6 (media 93); Hopper 2, Walker 8, Ant 26 (con 1/11). **El péndulo se resuelve con una red casi sin neuronas ocultas y las ocultas lo
+dañan (con tope de 16 la mediana es 9 y sigue fallando); los robots las usan, más cuanto más complejo el robot.** Por eso 1/11, que da
+9 % de los hijos a add_node, falla sólo en el péndulo: no es la tarea de equilibrio ni la ventana ni el premio, sino que el péndulo no
+necesita estructura oculta y cada neurona agregada le estorba. Con población 150 y 1000 generaciones el daño no alcanza a acumularse.
+
+## 17. Cierre de la fase 1 en péndulo, Hopper y Walker: confirmación del AOS y caso 3 (2026-11-24 noche; escrita antes de lanzar)
+
+Plan del autor tras la reunión del 24: llenar la tabla camino × caso × fase con péndulo, Hopper y Walker (Ant al final de la tesis), sin
+análisis nuevos. Un solo AOS, `mw_ranklin_e2` (elegido en F1P20 entre 37), con exactamente los flags de su búsqueda. Lanzador único
+`neat-snn/scripts_f1_cierre.sh` (`CAMINO=1|2`, `TANDA=conf|caso3`, `RUN=parallel|slurm`); lector `neat-snn/analysis/caso3_lectura.py`.
+
+**Caso 3 = mezcla aleatoria** (propuesta del profesor en lugar de una mezcla mala elegida): 5 mezclas sorteadas una sola vez, uniformes
+sobre el simplex (Dirichlet(1,…,1)), piso 0.005 por operador, semilla 20261125 (`analysis/mezclas_aleatorias.py`,
+`data/rates/aleatoria_{1..5}.txt`); las mismas en los 3 robots y los 2 caminos. Cada mezcla corre fija y con el AOS partiendo de ella.
+Representa a quien configura NEAT sin saber nada; nadie eligió una mezcla mala a propósito. Nota: el AOS aplica su piso de 2.5 % desde
+la generación 0, así que parte de la mezcla con los operadores menores a 2.5 % subidos a ese piso (igual que en §13).
+
+| tanda | camino 1 (pob 150 × 1000) | camino 2 (pob 20 × 7500) |
+|---|---|---|
+| conf: AOS desde 1/11, semillas nuevas | 101–120 en `F0_casos_<robot>/<env>/mw_ranklin_e2`, pareado con caso1 y caso2v2 (xi) → **corre en xi** | 711–720 en `F1P20_<robot>/<env>/mw_ranklin_e2`, pareado con ref_uniforme y ref_optuna20 (mullo) → **corre en mullo** |
+| caso3: 5 mezclas × (fija, AOS) | semillas 101–110, `C3P150_<robot>/…/alea<k>__{fija,aos}` | semillas 701–710, `C3P20_<robot>/…` |
+| corridas | 60 + 300 | 30 + 300 |
+
+La confirmación corre en la misma máquina que sus casos (xi no replica a mullo semilla a semilla). En el caso 3 los dos brazos de una
+mezcla van siempre juntos en la misma máquina; el nivel contra los casos 1 y 2 es una razón de medias (orientativa si son máquinas distintas).
+
+**Reglas (examen de 100 episodios nuevos, IC 95 % por remuestreo de pares):**
+1. Confirmación: se confirma lo de F1P20 / F1B si la razón AOS / caso 1 de las semillas nuevas cae dentro del IC de la búsqueda (camino 2:
+   péndulo ×2.71 [1.75, 5.11], Hopper ×1.07, Walker ×0.97; camino 1: ningún AOS se separaba de 1/11). Se reporta la confirmación, no la búsqueda.
+2. Caso 3: **el AOS rescata una mezcla aleatoria si AOS / fija, sobre los 50 pares mezcla-semilla de un robot, tiene el IC entero sobre 1.**
+   Se reporta además por mezcla y el nivel del AOS como fracción del caso 2. Si la mezcla fija no es peor que 1/11 en un robot, ese robot
+   no dice nada sobre rescate (se anota, no se descarta).
+
+**Validación en mullo (2026-11-24 22:40):** los comandos del lanzador reproducen bit a bit corridas existentes (camino 2: F1P20 Hopper
+mw_ranklin_e2 s701, 41 generaciones; camino 1: F1B Walker mw_ranklin_e2 s501, 16 generaciones; `config.txt` igual salvo `generations`);
+humo de las 4 tandas, 66/66 sin fallos; el brazo fijo usa la mezcla exacta y el AOS parte de ella.

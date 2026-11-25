@@ -12,11 +12,13 @@ int main(int argc, char** argv) {
     if (argc < 3) { std::fprintf(stderr, "uso: validate_dmc <task> trazas.txt\n"); return 2; }
     std::string task = argv[1], path = argv[2]; std::ifstream in(path); if (!in) { std::fprintf(stderr, "no se puede abrir %s\n", path.c_str()); return 2; }
     bool cp = task.rfind("cartpole", 0) == 0, pm = task.rfind("pointmass", 0) == 0, bc = task.rfind("ballincup", 0) == 0;
+    bool hp = task.rfind("hopper", 0) == 0, wk = task.rfind("walker", 0) == 0;
+    DmcHopper shp; DmcWalker swk;
     DmcBallInCup sbc;
     DmcCartpole scp(task.find("swingup") != std::string::npos, task.find("sparse") != std::string::npos);
     DmcPointMass spm(task.find("hard") != std::string::npos); DmcReacher sre(task.find("hard") != std::string::npos);
-    DmcSim& base = cp ? static_cast<DmcSim&>(scp) : pm ? static_cast<DmcSim&>(spm) : bc ? static_cast<DmcSim&>(sbc) : static_cast<DmcSim&>(sre);
-    int NQ = base.nq(), NV = base.nv(), NU = base.nu(), NO = cp ? 5 : pm ? 4 : bc ? 8 : 6;
+    DmcSim& base = hp ? static_cast<DmcSim&>(shp) : wk ? static_cast<DmcSim&>(swk) : cp ? static_cast<DmcSim&>(scp) : pm ? static_cast<DmcSim&>(spm) : bc ? static_cast<DmcSim&>(sbc) : static_cast<DmcSim&>(sre);
+    int NQ = base.nq(), NV = base.nv(), NU = base.nu(), NO = hp ? 15 : wk ? 24 : cp ? 5 : pm ? 4 : bc ? 8 : 6;
     std::string line, tok; int episodes = 0, bad = 0; double worst_obs = 0, worst_rew = 0;
     while (std::getline(in, line)) {
         if (line.rfind("EPISODE", 0) != 0) continue;
@@ -27,7 +29,9 @@ int main(int argc, char** argv) {
         std::getline(in, line); { std::istringstream ss(line); ss >> tok; double v; while (ss >> v) prm.push_back(v); }
         std::getline(in, line); { std::istringstream ss(line); ss >> tok; for (auto& x : s0) ss >> x; }
         std::vector<double> obs; double rew = 0;
-        if (cp) { scp.initialize(qp, qv); obs = scp.observe().s; }
+        if (hp) { shp.initialize(qp); obs = shp.observe().s; }
+        else if (wk) { swk.initialize(qp); obs = swk.observe().s; }
+        else if (cp) { scp.initialize(qp, qv); obs = scp.observe().s; }
         else if (pm) { spm.initialize(qp, prm); obs = spm.observe().s; }
         else if (bc) { sbc.initialize(qp[2], qp[3]); obs = sbc.observe().s; }
         else { sre.initialize(qp, prm[0], prm[1]); obs = sre.observe().s; }
@@ -37,7 +41,8 @@ int main(int argc, char** argv) {
         for (int k = 1; k <= n; k++) {
             std::getline(in, line); std::istringstream ss(line); std::vector<double> a(NU), s(NO); double r;
             ss >> tok; for (auto& x : a) ss >> x; for (auto& x : s) ss >> x; ss >> r;
-            if (cp) { scp.step(a); rew = scp.reward(); obs = scp.observe().s; } else if (pm) { spm.step(a); rew = spm.reward(); obs = spm.observe().s; } else if (bc) { sbc.step(a); rew = sbc.reward(); obs = sbc.observe().s; } else { sre.step(a); rew = sre.reward(); obs = sre.observe().s; }
+            if (hp) { shp.step(a); rew = shp.reward(); obs = shp.observe().s; } else if (wk) { swk.step(a); rew = swk.reward(); obs = swk.observe().s; }
+            else if (cp) { scp.step(a); rew = scp.reward(); obs = scp.observe().s; } else if (pm) { spm.step(a); rew = spm.reward(); obs = spm.observe().s; } else if (bc) { sbc.step(a); rew = sbc.reward(); obs = sbc.observe().s; } else { sre.step(a); rew = sre.reward(); obs = sre.observe().s; }
             tot_cpp += rew; tot_py += r; steps++;
             double e = 0; for (int i = 0; i < NO; i++) e = std::max(e, std::fabs(obs[i] - s[i])); double er = std::fabs(rew - r);
             if ((e > 1e-9 || er > 1e-9) && first_div < 0) first_div = k;

@@ -71,3 +71,25 @@ hidden gains or the task itself) → `runs_cluster/dmc_pointmass_easy/`. The car
 **2026-11-04 15:50 — ball_in_cup -P stopped (no signal).** Paired held-out curve, 16 pairs: +18 % (g200), −2 % (g300), −10 % (g400, 13 pairs),
 −13 % (g500, 6 pairs), A12 0.42–0.56. Test of the finished runs ~128 (static) vs ~137 (AOS). Compute released (~128 threads). Five finished
 runs kept in `runs_cluster/J_dmc_ballincup_p/`.
+
+## hopper stand and walker stand (2026-11-23)
+
+Ported for the author's "balance vs locomotion" idea (see CLAUDE.md 2026-11-23 11:00). Environments `dmc_hopper_stand` (15 inputs,
+8 outputs = 4 motors x 2) and `dmc_walker_stand` (24 inputs, 12 outputs = 6 motors x 2); `_p` drops the velocities (8 / 15 inputs).
+Classes `DmcHopper`, `DmcWalker` in `src/mujoco_dmc.cpp`; models copied unchanged from dm_control 1.0 suite into
+`data/mujoco/dmc/hopper.xml`, `walker.xml`. Validation: `./build/validate_dmc hopper_stand tests/data/dmc_hopper_stand_traces.txt`
+and `walker_stand ...`: 12/12 episodes identical each (max |dobs| 8.9e-16, max |dr| 1.1e-16); the seven earlier tasks still pass.
+
+**What the tasks really are (read from `suite/hopper.py`, `suite/walker.py`):**
+- Both call `randomize_limited_and_rotational_joints` at reset: every limited joint is uniform in its range and the unlimited root
+  hinge is uniform in [-pi, pi]. So the robot starts in an arbitrary pose (often lying or upside down) and must GET UP and then hold.
+  It is not "start upright and keep balance". `DmcSim::randomizeJoints` reproduces that rule from the model's joint table.
+- Hopper stand reward per step: 1{0.6 <= torso height - foot height <= 2} x (4 + mean(1 - u^2)) / 5. All or nothing on height:
+  0 while not standing, 0.8-1 while standing. Control 20 ms (4 substeps of 5 ms), 1000 steps.
+- Walker stand reward per step: (3 x tolerance(torso height >= 1.2, margin 0.6) + (1 + torso_zz) / 2) / 4. Graded; a walker lying
+  still already collects part of the "upright" term. Control 25 ms (10 substeps of 2.5 ms), 1000 steps. No termination in either.
+
+**Smoke (population 150, 4 threads, loaded mullo, untuned gain 40 and window 20, no obs-norm):** hopper stand ~12 s per generation,
+best of generation 0-3.6 of 1000 in the first 6 generations (hard exploration: the reward is zero until it stands); walker stand
+~31 s per generation, best ~257 and mean ~142 of 1000 from generation 0 (reward available without standing).
+Phase 0 for these (gain ladder, calibration) has not been done; hand scales in `src/env_dmc.cpp` only bound the inputs to [-1, 1].

@@ -38,6 +38,11 @@ int DmcSim::siteId(const char* n) const { return mj_name2id(m, mjOBJ_SITE, n); }
 double DmcSim::bodyXpos(int b, int k) const { return d->xpos[3 * b + k]; } double DmcSim::siteXpos(int s, int k) const { return d->site_xpos[3 * s + k]; } double DmcSim::siteSize(int s, int k) const { return m->site_size[3 * s + k]; }
 double DmcSim::bodyXmat(int b, int k) const { return d->xmat[9 * b + k]; } double DmcSim::geomXpos(int g, int k) const { return d->geom_xpos[3 * g + k]; }
 double* DmcSim::geomPos(int g) { return m->geom_pos + 3 * g; } double* DmcSim::geomSize(int g) { return m->geom_size + 3 * g; } double* DmcSim::wrapPrm(int k) { return m->wrap_prm + k; }
+int DmcSim::nbody() const { return m->nbody; } double DmcSim::bodyXipos(int b, int k) const { return d->xipos[3 * b + k]; }
+int DmcSim::sensorAdr(const char* n) const { int id = mj_name2id(m, mjOBJ_SENSOR, n); return id < 0 ? -1 : m->sensor_adr[id]; }
+double DmcSim::sensorData(int adr) const { return d->sensordata[adr]; }
+int DmcSim::njnt() const { return m->njnt; } int DmcSim::jntType(int j) const { return m->jnt_type[j]; } bool DmcSim::jntLimited(int j) const { return m->jnt_limited[j] != 0; }
+double DmcSim::jntRange(int j, int k) const { return m->jnt_range[2 * j + k]; } int DmcSim::jntQposAdr(int j) const { return m->jnt_qposadr[j]; }
 
 // ---- cartpole
 DmcCartpole::DmcCartpole(bool su, bool sp) : DmcSim("dmc/cartpole.xml", 1), swing_up(su), sparse(sp) { b_pole = bodyId("pole_1"); }
@@ -94,5 +99,31 @@ double DmcBallInCup::reward() const {
     double dx = std::fabs(siteXpos(s_target, 0) - bodyXpos(b_ball, 0)), dz = std::fabs(siteXpos(s_target, 2) - bodyXpos(b_ball, 2));
     double bs = m->geom_size[3 * g_ball];
     return (dx < siteSize(s_target, 0) - bs && dz < siteSize(s_target, 2) - bs) ? 1.0 : 0.0;
+}
+// ---- hopper stand
+DmcHopper::DmcHopper() : DmcSim("dmc/hopper.xml", 4) { b_torso = bodyId("torso"); b_foot = bodyId("foot"); s_toe = sensorAdr("touch_toe"); s_heel = sensorAdr("touch_heel"); }
+void DmcHopper::initialize(const std::vector<double>& qp) { resetData(); for (int i = 0; i < nq(); i++) setQpos(i, qp[i]); forwardNoActuation(); }
+double DmcHopper::height() const { return bodyXipos(b_torso, 2) - bodyXipos(b_foot, 2); }
+DmcObs DmcHopper::observe() const {
+    DmcObs o; for (int i = 1; i < nq(); i++) o.s.push_back(qpos(i)); for (int i = 0; i < nv(); i++) o.s.push_back(qvel(i));
+    o.s.push_back(std::log1p(sensorData(s_toe))); o.s.push_back(std::log1p(sensorData(s_heel))); return o;
+}
+double DmcHopper::reward() const {
+    double standing = dmcTolerance(height(), 0.6, 2, 0);
+    double sc = 0; for (int i = 0; i < nu(); i++) sc += dmcTolerance(ctrl(i), 0, 0, 1, 0.0, true); sc /= nu();
+    return standing * (sc + 4) / 5;
+}
+// ---- walker stand
+DmcWalker::DmcWalker() : DmcSim("dmc/walker.xml", 10) { b_torso = bodyId("torso"); }
+void DmcWalker::initialize(const std::vector<double>& qp) { resetData(); for (int i = 0; i < nq(); i++) setQpos(i, qp[i]); forwardNoActuation(); }
+double DmcWalker::height() const { return bodyXpos(b_torso, 2); }
+DmcObs DmcWalker::observe() const {
+    DmcObs o; for (int b = 1; b < nbody(); b++) { o.s.push_back(bodyXmat(b, 0)); o.s.push_back(bodyXmat(b, 2)); }
+    o.s.push_back(height()); for (int i = 0; i < nv(); i++) o.s.push_back(qvel(i)); return o;
+}
+double DmcWalker::reward() const {
+    double standing = dmcTolerance(height(), 1.2, 1e300, 0.6);
+    double upright = (1 + bodyXmat(b_torso, 8)) / 2;
+    return (3 * standing + upright) / 4;
 }
 }

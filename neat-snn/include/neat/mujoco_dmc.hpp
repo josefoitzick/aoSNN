@@ -28,6 +28,19 @@ public:
     double bodyXmat(int body, int k) const;                     // k en 0..8 (fila mayor)
     double geomXpos(int geom, int k) const;                     // k en 0..2
     double* geomPos(int geom); double* geomSize(int geom); double* wrapPrm(int k);   // parámetros del modelo (copia del hilo)
+    int nbody() const; double bodyXipos(int body, int k) const;   // centro de masa del cuerpo (xipos)
+    int sensorAdr(const char* name) const; double sensorData(int adr) const;
+    // randomizers.randomize_limited_and_rotational_joints para articulaciones hinge/slide: con límite U(rango); hinge sin límite
+    // U(−π, π); slide sin límite no se toca. uni01() entrega U(0,1). (Sin articulaciones ball/free en estas tareas.)
+    template <class F> void randomizeJoints(F&& uni01) {
+        for (int j = 0; j < njnt(); j++) {
+            bool lim = jntLimited(j); int ty = jntType(j);
+            if (ty != 2 && ty != 3) continue;                    // mjJNT_SLIDE = 2, mjJNT_HINGE = 3
+            if (lim) setQpos(jntQposAdr(j), jntRange(j, 0) + (jntRange(j, 1) - jntRange(j, 0)) * uni01());
+            else if (ty == 3) setQpos(jntQposAdr(j), -3.141592653589793 + 2 * 3.141592653589793 * uni01());
+        }
+    }
+    int njnt() const; int jntType(int j) const; bool jntLimited(int j) const; double jntRange(int j, int k) const; int jntQposAdr(int j) const;
 };
 struct DmcObs { std::vector<double> s; double reward = 0; };
 // cartpole: obs [x, cos θ, sin θ, ẋ, θ̇]; swing_up: parte colgando (π ± 0.01), si no cerca de vertical.
@@ -66,5 +79,27 @@ public:
     DmcBallInCup();
     bool initialize(double ball_x, double ball_z);   // false si hay penetración (volver a muestrear)
     DmcObs observe() const; double reward() const;
+};
+// hopper stand (dm_control, saltador de una pierna con 4 motores): parte con las articulaciones al azar (pose cualquiera, también
+// tumbado) y debe ponerse de pie y mantenerse. obs [qpos[1:] (6), qvel (7), log1p(touch_toe, touch_heel)] = 15. Recompensa por paso:
+// 1{0.6 ≤ altura torso − pie ≤ 2} × (4 + media(1 − u²)) / 5  → 0 si no está de pie, 0.8–1 si lo está. Control 20 ms = 4 sub-pasos.
+class DmcHopper : public DmcSim {
+    int b_torso = -1, b_foot = -1, s_toe = -1, s_heel = -1;
+public:
+    DmcHopper();
+    void initialize(const std::vector<double>& qpos);            // qpos completo ya muestreado; velocidades en cero
+    template <class F> void initializeRandom(F&& uni01) { resetData(); randomizeJoints(uni01); forwardNoActuation(); }
+    DmcObs observe() const; double reward() const; double height() const;
+};
+// walker stand (dm_control, bípedo plano con 6 motores): parte con las articulaciones al azar. obs [xmat (xx, xz) de los 7 cuerpos
+// (14), altura del torso, qvel (9)] = 24. Recompensa por paso: (3·tolerancia(altura ≥ 1.2, margen 0.6) + (1 + torso_zz)/2) / 4,
+// gradual en [0, 1]. Control 25 ms = 10 sub-pasos.
+class DmcWalker : public DmcSim {
+    int b_torso = -1;
+public:
+    DmcWalker();
+    void initialize(const std::vector<double>& qpos);
+    template <class F> void initializeRandom(F&& uni01) { resetData(); randomizeJoints(uni01); forwardNoActuation(); }
+    DmcObs observe() const; double reward() const; double height() const;
 };
 }

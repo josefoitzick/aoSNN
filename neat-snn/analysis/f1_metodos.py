@@ -15,7 +15,7 @@ import glob, os, random, statistics as st, sys
 
 UNIT = {"idp": (187.0, "s"), "hopper": (125.0, "m"), "walker": (125.0, "m"), "ant": (20.0, "m")}
 ROBOTS = ["idp", "hopper", "walker", "ant"]
-REFS = ("uniform", "default", "optuna", "ref_uniforme", "ref_defecto", "ref_pesos", "ref_estructura")   # ref_*: búsqueda bruta F1B
+REFS = ("uniform", "default", "optuna", "ref_uniforme", "ref_defecto", "ref_pesos", "ref_estructura", "ref_optuna20")   # ref_*: búsqueda bruta F1B
 ORDER = ["uniform", "optuna", "default", "pm", "ap", "mw_rank_lin", "frrmab_c5", "frrmab_c1", "aucmab", "faucmab", "dyts", "recpm"]
 
 

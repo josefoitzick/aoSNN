@@ -71,6 +71,207 @@ Ideas acordadas para después de la fase 2: pista de etapas (piso resbaloso, sub
 experimento de readaptación del AOS; caja de arena en la app. Hoja de ruta de la app: `docs/notes/evoviz-roadmap.md` (el autor la abrió
 en el notebook: "faltan muchas mejoras"; pedirle la lista concreta el viernes antes de programar).
 
+**2026-11-24 12:05 — PRESENTACIÓN DEL MARTES 24 (14:00): https://claude.ai/artifact/PjGW2xmbbRm87trpFW9zrT** (9 láminas; gráficos
+matplotlib en `neat-snn/results/figs_24nov/`, script en el scratchpad `deck24/figs.py`). Encuadre propuesto al autor: tres referencias fijas
+(tasas estándar de NEAT, caso 1 = 1/11, caso 2 = Optuna) en dos caminos; medida = rendimiento en el PEOR robot como fracción de la mejor
+mezcla (pob 20: 1/11 0.37, estándar 0.64, AOS mw_ranklin_e2 0.96, Optuna 1.00); AOS / estándar pob 20: péndulo ×1.41 [1.01, 2.30],
+Hopper ×1.32 [1.01, 1.80], Walker ×1.53 [1.24, 2.00]. Contra 1/11 en los robots el AOS no tiene espacio (dicho al autor). xi 11:45:
+confirmación de Ant camino 1 5/20 (15 en g969–995; fin ~13:00), parcial ×1.36 (65.3 → 88.6 m, 4/5); 0 filas repetidas por el duplicado.
+
+**2026-11-24 11:40 — PRUEBAS DE HIPÓTESIS LEÍDAS (`docs/metodologia-aos.md` §16.3): LA CAUSA EN EL PÉNDULO ES `add_node`.** Péndulo población 20,
+1/11 sin add_node: 34.1 s, ×2.52 [1.61, 4.94] vs 1/11 y ×0.97 vs pesos; sin los tres operadores de neuronas 36.4 s. Tope de red (A),
+bono (B) y ventana (C, Ant a 50 ms) no explican; ventana 8 ms en el péndulo no aprende (E, sin lectura). Campeones: el péndulo se
+resuelve con 0–2 neuronas ocultas; Hopper 2, Walker 8, Ant 26 → el péndulo no necesita estructura oculta y add_node a 0.09 lo daña;
+los robots sí la usan. **Retiro la idea «equilibrio vs robótica» como explicación**: lo que separa es cuánta estructura oculta
+necesita la tarea. Ant población 20 (39/60): 1/11 63.4 m, pesos ×0.90, mw_ranklin_e2 ×0.97, mw_raw_e1 ×1.04 (defecto/estructura
+pendientes, ~g6500). H20 sin_delnodo 4/10 (corriendo). Hoy 14:00: presentación del autor.
+
+**2026-11-23 22:32 — PRUEBA E (ESPEJO DE LA VENTANA) LANZADA ("ok lancemos espejo" del autor; tmux `H20_E`, §16.2): péndulo con ventana 8 ms /
+2 spikes, 1/11 y pesos, 20 corridas.** El autor quiere todo antes de las 12:00 del martes para afinar la presentación de las 14:00.
+Estimado: D y E (péndulo) mañana temprano; C le faltan 2; B Hopper mañana en la mañana, B Walker incierto; **Ant población 20 va en
+g2750–4260 (mediana 3741) a ~290 gens/h: a las 12:00 habrá terminado cerca de la mitad** (mullo en carga 440 sobre 288 núcleos reales;
+`renice` no ayuda porque la contención es por hiperhilos; la única forma de acelerar Ant es pausar otras corridas, no se hizo). Un
+primer intento mío de lanzar E sin visto bueno fue bloqueado por permisos: las pruebas nuevas se proponen antes, aunque haya hebras.
+Martes temprano: `~/neat-venv/bin/python analysis/h20_lectura.py` (agregarle D y E), `f1_metodos.py --prefix F1P20`, Ant parcial por
+curva (`test.csv`), xi (confirmación de Ant 1324701), y armar la tabla de los dos caminos.
+
+**2026-11-23 22:30 — LECTURA DE LA NOCHE EN MULLO (`analysis/h20_lectura.py`): CASO 2 DEL CAMINO 2 MEDIDO, PRUEBA A NEGATIVA, PRUEBA D LANZADA.**
+AOS de población 20 completos (1350/1350, 0 fallos). **Caso 2 medido (mezcla de Optuna fija, 20 semillas, pareado con 1/11): péndulo
+14.1 → 38.3 s de 50, ×2.71 [1.99, 4.06] (vs pesos ×1.06 [0.98, 1.15]; red de 21 neuronas); Hopper 12.8 → 13.0 m, ×1.02 [0.86, 1.21]
+(empate); Walker: caso 2 = 1/11.** AOS desde 1/11 (10 semillas): mw_ranklin_e2 péndulo 36.7 s (×2.71 [1.75, 5.11] vs caso 1; ×0.92
+[0.79, 1.05] vs caso 2), Hopper ×1.07 / ×0.98, Walker ×0.97; mw_raw_e1 péndulo 31.7 (×0.80 [0.70, 0.88] vs caso 2: no llega), Hopper
+×1.09, Walker ×1.01. **H20-A (tope de 16 ocultas): NO arregla a 1/11** (16.6 s, ×1.23 [0.90, 1.89]; vs pesos ×0.47): la red inflada es
+síntoma, no causa; **retiro esa explicación para 1/11** (sí vale para «defecto»: con tope 31.5 s, ×0.90 de pesos). **H20-C (Hopper a
+50 ms), 18/20: con 50 ms la red de 1/11 SÍ se infla (126 neuronas vs 33 a 8 ms) y pesos pasa adelante (14.7 vs 13.3 m; 1/11 / pesos
+×0.90 [0.59, 1.19], no concluyente)**; además Hopper rinde más a 50 ms que a 8 ms con población 20. **H20-B (bono)**: Hopper 14/40,
+Walker 0/40 (g4000–7200); parcial sesgado. **Prueba D lanzada 22:24 (tmux `H20_D`, 40 corridas, §16.1)**: péndulo, 1/11 sin
+neuron_type / sin del_node / sin add_node / sin los tres; pista: las mezclas buenas del péndulo (Optuna, pesos) tienen esos tres en
+0.01–0.02 y 1/11 en 0.09. Ant población 20: 0/60, g2700–4200 de 7500 (~290 gens/h con la máquina llena → fin martes 11:00–14:30,
+puede no llegar). Sin lanzar: 16 episodios por evaluación (el autor no respondió), Optuna de Ant, Ant población 150.
+
+**2026-11-23 12:15 — BÚSQUEDA DE LITERATURA «SNN + NEAT + MuJoCo» (pedido del autor): NO ENCONTRÉ NINGÚN TRABAJO CON LAS TRES COSAS.** Lo más
+cercano: (1) **Loyola-Jara, Fernandez-Rodriguez y Baladron (USACH, Depto. de Ingeniería Informática), Frontiers in Neuroscience 2026,
+doi 10.3389/fnins.2026.1697163**: NEAT sobre SNN en ANNarchy, LIF vs Izhikevich, sinapsis de conductancia, 2 neuronas de entrada por
+variable (positiva / negativa) con corriente, acción = más disparos en 50 ms; sólo control clásico (CartPole, Acrobot, MountainCar) y
+clasificación; población 50, 50 gens, 31 corridas, **fitness = media de 100 episodios**, hiperparámetros de NEAT afinados con Optuna
+TPE (100 conjuntos; rangos: agregar neurona 0.02–0.04, agregar conexión 0.01–0.05, cambiar peso 0.7–0.9); Izhikevich gana a LIF.
+(2) Ambrogi, tesis de magíster UvA 2018 («Evolving a SNN controller for low gravity environments»): SNN de arquitectura FIJA (no NEAT)
+con GA / NES / evolución diferencial en Swimmer-v2, HalfCheetah-v2 y Ant-v2, población 100, 400 gens, fitness = media de 15 pruebas;
+resultados bajos (HalfCheetah 181, Ant 1214 con bono). (3) Otros vistos sólo por resumen de búsqueda (sin leer): «Evolving Connectivity
+for Recurrent SNNs» (arXiv 2305.17650; locomoción, no NEAT), Qiu et al. 2018 (NEAT + SNN en control no lineal), Custode et al.
+(control clásico), TensorNEAT (NEAT sin spikes en Hopper/HalfCheetah de Brax). Dos lecturas para nosotros: las tasas estructurales
+habituales en NEAT son bajas y la de pesos alta (1/11 está lejos de eso), y los dos trabajos promedian 15–100 episodios por
+evaluación (nosotros 4): apunta a la hipótesis del fitness ruidoso, aún sin probar.
+
+**2026-11-23 11:50 — PRIORIDAD DEL AUTOR: LAS PRUEBAS DE HIPÓTESIS (H20) ANTES DE LAS 14:00 DEL MARTES.** Hecho: `logs/jobs_H20` = 120 (las 114
+que faltan corren todas) y **Optuna de Ant de población 20 DETENIDO** (iba 0/30 a las 2 h; se pierden esas 2 h; relanzar después de la
+presentación con el comando de `runs_cluster/F0_PROVENANCE_optuna20.txt`, paso optuna20_ant). Ritmos de H20 a los 57 min: A tope
+(péndulo) g2000–6900, termina hoy; C ventana (Hopper 50 ms) g600–2100; B bono Hopper g600–740; **B bono Walker ~300–400 gens/h → es el
+riesgo: puede ir en 60–80 % a las 14:00 (leer por la curva reservada y las neuronas por generación)**. Siguen: Ant población 20 (60),
+caso 2 del camino 2 (40), últimos 24 AOS.
+
+**2026-11-23 11:40 — mullo SATURADO (carga 568/576; son 288 núcleos físicos × 2): PROTEGER LO QUE HACE FALTA PARA LA PRESENTACIÓN DEL MARTES 14:00.**
+Bajé `logs/jobs_H20` de 45 a 25 y **cancelé la espera `F1B_ant_espera`** (Ant población 150, camino 1): relanzar DESPUÉS de la
+presentación con `ROBOTS=ant ARMS='ref_uniforme mw_ranklin_e2 mw_raw_e1' THR=4 JOBS=30 SESS=F1B_ant bash scripts_mullo_f1b.sh` (~22 h+).
+Ritmos reales con la máquina llena: Ant población 20 va en g507–615 a las 1.9 h (~300 gens/h → fin ~martes 09:30–11:00, justo);
+Optuna de Ant de población 20: 0/30, cada tanda ~12 h → **miércoles**, no martes (estimé mal); AOS 1325/1350; caso 2 del camino 2 0/40
+(Hopper esta noche, péndulo noche–mañana); H20 5/120 (martes tarde). xi: confirmación de Ant 1324701 (~martes 06–09). ranokau: 717/720,
+falta que el autor pegue la tabla final.
+
+**2026-11-23 10:46 (hora de mullo) — PRUEBAS DE UNA VARIABLE «¿POR QUÉ EL PÉNDULO SÍ Y HOPPER/WALKER NO?» LANZADAS EN LAS HEBRAS SOBRANTES
+(pedido del autor: «plantear diferentes hipótesis e ir probando una por una»; `scripts_mullo_h20.sh`, tmux `H20`, `docs/metodologia-aos.md`
+§16 con predicciones escritas antes).** Población 20, 7500 gens, semillas 701–710, 120 corridas, 45 a la vez × 2 hebras (subir en
+`logs/jobs_H20` cuando se liberen hebras), carpetas `runs_cluster/H20_<prueba>_<robot>/<env>/<mezcla>/`. **A tope**: péndulo, 1/11 y
+defecto con `--max-hidden 16` (¿la red inflada es causa o síntoma?). **C ventana**: Hopper sin bono con ventana 50 ms / 10 spikes, 1/11 y
+pesos (¿es la ventana del controlador?). **B bono**: Hopper y Walker con la recompensa por defecto (`mjhopper`, `mjwalker`), 4 mezclas
+(¿es lo que se premia?). Corrección hecha al autor: Hopper y Walker TAMBIÉN terminan al caer, así que «pierde cuando cae» no distingue
+al péndulo; que la causa sea la forma de la recompensa era suposición mía sin probar. Ant de población 20 (sale el martes) informa la
+hipótesis de la ventana: comparte los 50 ms del péndulo. Lectura por escribir: examen y neuronas medias finales por celda contra las
+referencias de F1P20. Fin estimado: martes mediodía.
+
+**2026-11-23 12:00 — `hopper stand` Y `walker stand` DE dm_control PORTADOS Y VALIDADOS ("puedes portarlas por mientras y validarlas" del autor;
+`docs/notes/dmc-port.md`, sección nueva).** Entornos `dmc_hopper_stand` (15 entradas, 8 salidas) y `dmc_walker_stand` (24 entradas, 12
+salidas), sufijo `_p` sin velocidades; clases `DmcHopper` y `DmcWalker`; modelos de la librería sin tocar en `data/mujoco/dmc/`.
+**Validación: 12/12 episodios idénticos a dm_control en cada una** (`./build/validate_dmc hopper_stand tests/data/dmc_hopper_stand_traces.txt`,
+ídem `walker_stand`); las 7 tareas anteriores siguen pasando. Se recompiló `build/neat_snn` (los binarios congelados no se tocaron).
+**Lo que son de verdad (leído en el código de la librería): las dos parten con las articulaciones al azar (pose cualquiera, tumbado o
+de cabeza) → hay que LEVANTARSE y luego mantenerse; no es «partir de pie».** Hopper stand: premio de todo o nada (0 si torso − pie
+< 0.6 m; 0.8–1 si está de pie): calza con la hipótesis del puntaje bimodal, pero es exploración difícil (humo: mejor 0–3.6 de 1000 en
+6 gens). Walker stand: premio gradual; tumbado ya cobra ~140–250 de 1000. Costo (pob 150, 4 hebras, mullo cargado): Hopper stand ~12 s
+por generación, Walker stand ~31 s. Sin fase 0 (ganancia, calibración) todavía. No se lanzó ninguna sonda: esperar al autor después de
+la presentación del martes 24.
+
+**2026-11-23 11:00 — IDEA DEL AUTOR PARA EL LARGO PLAZO (resultados principales hasta enero): TESIS «EQUILIBRIO VS ROBÓTICA» 3 CONTRA 3, CON
+RECURSOS AMPLIOS Y LIMITADOS. Acordado: probarlo de forma acotada, sin búsqueda bruta; hoy no se lanza nada de esto.** Lado robótica:
+Hopper, Walker, Ant (Gymnasium). Lado equilibrio: péndulo doble (único con efecto hoy) + dos por encontrar. Descartadas al conversar:
+InvertedPendulum-v5 (se satura en 44–63 gens), HumanoidStandup-v5 (no es de equilibrio, 348 entradas), humanoide de dm_control (muy
+grande), tareas de levantar y equilibrar (cartpole swingup, pendulum, acrobot: el problema es levantar). Candidatas: dm_control
+`cartpole balance` y `balance_sparse` (ya portadas y validadas; probablemente fáciles) y **`hopper stand` y `walker stand`** (por
+portar; dificultad media, mismo tipo de cuerpo que los robots; riesgo: premio gradual y sin término por caída, y lo que parece romper a
+1/11 en el péndulo es el puntaje de todo o nada). El autor acepta mezclar Gymnasium y dm_control (los dos son MuJoCo, tareas de
+librería sin tocar; declararlo). Embudo propuesto: (1) sonda de 4 mezclas fijas con población 20, 10 semillas, en las portadas;
+(2) portar y sondar las dos de pararse; (3) fase 0 con la receta de los robots y los dos caminos para las 3 elegidas (mediados de
+diciembre). Regla de pasar: no se satura y mejor/peor mezcla con IC entero sobre 1. **Regla de salida: si tras (1) y (2) hay menos de
+dos tareas nuevas con efecto, se abandona el 3 contra 3 y la tesis queda con los 4 entornos actuales en los dos caminos.** Mi
+estimación dicha al autor: ~1 en 4 de lograr tres de equilibrio con efecto. El conjunto seguro (péndulo doble, Hopper, Walker, Ant) no
+se toca.
+
+**2026-11-23 09:50 — mullo A TOPE ("ok lanza ambos" del autor): OPTUNA DE ANT CON POBLACIÓN 20 Y FASE 1 DE ANT DEL CAMINO 1.** (1) tmux
+`F0_optuna20_ant`: `optuna_rates.py ant --pop 20 --target-species 2 --gens 3750 --trials 30 --seeds-per-trial 3 --par 10 --startup 10
+--threads 4 --no-prune --tag optuna20 --prefix F0_optuna20` (120 hebras; log `logs/F0_optuna20_ant.out`; fin ~martes en la mañana;
+reanudar = mismo comando). (2) tmux `F1B_ant_espera`: cuando termine la sesión `F1P20` lanza sola `ROBOTS=ant ARMS='ref_uniforme
+mw_ranklin_e2 mw_raw_e1' THR=4 JOBS=30 SESS=F1B_ant bash scripts_mullo_f1b.sh` (Ant, población 150, 1000 gens, semillas 501–510, 30
+corridas × 4 hebras, carpetas `runs_cluster/F1B_ant/`; ~22 h por corrida: 79 s por generación en el humo; no llega a la presentación).
+`scripts_mullo_f1b.sh` ganó `THR` (hebras, defecto 2) y `SESS` (nombre de la sesión); sin ellos se comporta igual. Se usan los mismos
+dos AOS en los dos caminos a propósito (una sola configuración de AOS). Pendiente: borrar `runs_cluster/F1Bsmoke_ant` cuando termine.
+
+**2026-11-23 09:45 — mullo: CASO 2 DEL CAMINO 2 Y ANT CON POBLACIÓN 20 LANZADOS ("ok lancemos" del autor; `scripts_mullo_f1p20_extra.sh`,
+`docs/metodologia-aos.md` §15).** tmux `F1P20_caso2`: brazo `ref_optuna20` (mezcla de Optuna fija, semillas 701–720) en péndulo (prueba
+25, tasas con 3 decimales en `data/rates/idp_optuna20_r3.txt`; el archivo exacto quedó en xi) y Hopper (prueba 4), 40 corridas × 2
+hebras; Walker no (su caso 2 = 1/11). tmux `F1P20_ant`: Ant población 20, 4 mezclas fijas + `mw_ranklin_e2` y `mw_raw_e1` desde 1/11,
+semillas 701–710, 60 corridas × 4 hebras (humo: ~5 s por generación → ~11–15 h por corrida). Carpetas `runs_cluster/F1P20_<robot>/`;
+lectura `f1_metodos.py --prefix F1P20 --ref ref_uniforme` (revisar que acepte `ant`). El autor rechazó repetir semillas de AOS («más
+de lo mismo»): sólo completar los dos caminos. **xi 09:28:** Walker camino 1 confirmado, empate: 1579 → 1699 (12.6 → 13.6 m), ×1.08
+[0.99, 1.18], 12/20; **Optuna de población 20 del péndulo: mejor prueba 25 = 7749 (41.4 s; defecto 31.8, 1/11 22.8)**; confirmación de
+Ant: 1324701 (20 corriendo, el original) y se canceló el duplicado 1324721 (12 de sus tareas corrieron unas horas sobre las mismas
+carpetas: al terminar, revisar filas repetidas en gen.csv/test.csv de Ant caso2v2). Error mío: dije que el primer lanzamiento no se
+había enviado y sí estaba.
+
+**2026-11-23 09:30 — CONCLUSIÓN DE POBLACIONES (ranokau 717/720, mullo F1P20 1305/1350 sin fallos, Optuna de población 20 de Hopper y Walker
+TERMINADOS en mullo). El autor deja ranokau sólo para fines de semana; se sigue en xi y mullo. Presenta el MARTES 24 A LAS 14:00.**
+(1) **Mezclas fijas, ranokau, 20 semillas:** pob 150 todo empata (péndulo 1/11 35.6 s; Hopper 14.4 m; Walker 13.6 m); péndulo pesos / 1/11
+**pob 30 ×1.42 [1.20, 1.78] (36.6 vs 25.7 s), pob 20 ×1.94 [1.48, 2.87] (36.6 vs 18.8 s)**; Hopper: ninguna mezcla gana a 1/11 con
+ninguna población; Walker: 1/11 es la mejor siempre (pob 30: defecto ×0.68 [0.56, 0.83], pesos ×0.81 [0.69, 0.96]; pob 20: defecto ×0.85).
+Mejor/peor: péndulo ×1.05 / 1.42 / 1.94; Hopper ×1.07 / 1.18 / 1.22; Walker ×1.16 / 1.46 / 1.18. (2) **Optuna de población 20 (30 pruebas,
+3 semillas, sin confirmar; `data/rates/<robot>_optuna20.txt`, `results/optuna20_<robot>.csv`): Hopper mejor prueba 4 = 14.9 m vs 1/11
+13.8 (×1.08, dentro del ruido; es la misma mezcla que ganó el Optuna v2 de Ant); WALKER: LA MEJOR DE LAS 30 ES 1/11 (12.8 m; siguientes
+11.5)** → en Walker el caso 2 = caso 1; rango de las 30 mezclas: Hopper 2.4–14.9 m (mediana 10.3), Walker 3.6–12.8 (mediana 8.3): la
+mezcla importa mucho, pero 1/11 está arriba. El del péndulo corre en xi (1324698): pedir su resultado. (3) **AOS desde 1/11, población 20
+(`results/f1p20_mullo.csv`): mw_ranklin_e2 = péndulo 37.5 s (×2.66), Hopper 12.8 m (×1.00), Walker 12.5 m (×1.00), puntaje 1.554
+[1.286, 2.014]; mw_raw_e1 31.7 s / 13.1 m / 13.0 m (×2.25 / 1.03 / 1.04), 1.440 [1.206, 1.850]; mw_raw_e2 ×2.66 / 1.01 / 0.87;
+ap_ranklin_b08 ×2.59 / 0.87 / 0.95.** Las mezclas fijas en la misma escala: pesos 1.393 (×2.55 / 0.87 / 0.76), defecto 1.081, estructura
+1.072. Los indicios de +30–50 % de AOS sobre 1/11 en Hopper/Walker (2–4 semillas) se desinflaron a ×1.00–1.04. **Lectura honesta: con
+población 20 el caso 2 supera al caso 1 SÓLO en el péndulo; en Hopper y Walker 1/11 ya es (casi) la mejor mezcla. Lo que sí sostienen
+los datos: una sola configuración de AOS partiendo de 1/11 iguala a la mejor mezcla conocida en los tres robots, y ninguna mezcla fija
+lo hace.** Pendiente: confirmación con semillas nuevas (caso 2 del péndulo y de Hopper; mw_ranklin_e2 y mw_raw_e1), tabla final de
+ranokau (720), xi (Walker y Ant del camino 1, Optuna del péndulo).
+
+**2026-11-22 13:15 (hora de mullo) — OPTUNA DE POBLACIÓN 20 DE HOPPER Y WALKER MOVIDOS A MULLO (visto bueno del autor; presenta avances el
+MARTES 24 A LAS 14:00).** En xi el autor canceló 1324699 y 1324700 (estaban en cola; el del péndulo, 1324698, sigue allá). En mullo: tmux
+`F0_optuna20_hopper` y `F0_optuna20_walker` (misma receta: 30 pruebas, 3 semillas nuevas, 3750 gens, pruebas 0–3 = defecto, 1/11, pesos,
+estructura; 10 pruebas a la vez, TPE desde la 10; logs `logs/F0_optuna20_<robot>.out`; reanudar = mismo comando, está en
+`runs_cluster/F0_PROVENANCE_optuna20.txt`), y la concurrencia de F1P20 bajó de 250 a 190 (`logs/jobs_F1P20`). Estimado: Hopper lunes
+tarde, Walker lunes noche–martes temprano, F1P20 lunes noche. Ritmos medidos: F1P20 ~39 corridas/h; duración media péndulo 2.8–5.4 h,
+Hopper 4.1–7.7 h, Walker 8.6–10.9 h; en xi las corridas de Walker a g1000 tardan > 25 h (confirmación: lunes en la mañana) y Ant ~42 h
+(martes en la mañana, justo). Parcial pareado por semilla en F1P20 (2–4 semillas, no afirmar): Hopper mw_raw_e1 14.8 m vs 1/11 10.0;
+Walker 17 de 23 AOS sobre 1/11 (15–17 m vs 11.3). Para el martes: seguro camino 1 en 3 robots + camino 2 (caso 1, 37 AOS, mecanismo de
+redes infladas, caso 2 del péndulo sin confirmar); probable Ant y casos 2 de Hopper/Walker sin confirmar.
+
+**2026-11-22 15:00 — CIERRE DEL DOMINGO. El autor quiere DOS CAMINOS LIMPIOS (recursos amplios: población 150 × 1000 gens; recursos
+limitados: población 20 × 7500 gens), cada uno con caso 1 = 1/11 y caso 2 = Optuna, y NO más análisis ni campañas nuevas por ahora
+(«sólo quieres agregar más análisis»; no proponer exploraciones extra hasta leer el martes).** Su criterio: sin diferencia entre caso 1
+y caso 2 no hay tesis de AOS. Dicho al autor: en el camino 2 el caso 2 todavía no existe (lo de hoy fueron 3 mezclas a mano); la
+diferencia en Hopper y Walker se sabrá con el Optuna de población 20 (xi, martes) y su confirmación con semillas nuevas. Partida mala
+terminada (360/360): la señal de Walker desde mala7 se desinfló con 10 semillas (recuperación ×1.05–1.07, IC incluyen 1); queda sólo lo
+ya anotado (péndulo ×2.8–2.9, Hopper ×1.35–1.45). F1P20 664/1350. **Martes: (1) xi: `tail -n 3 logs/F0_optuna20_*.out`, tablas de
+Walker y Ant; (2) mullo: `f1_metodos.py --prefix F1P20 --ref ref_uniforme` y `analysis/f1p20_porque.py`; (3) ranokau: tabla final;
+(4) lanzar la confirmación del caso 2 de población 20 (lanzador por escribir: 20 semillas nuevas, 7500 gens, contra 1/11).**
+
+**2026-11-22 14:00 — POR QUÉ EL PÉNDULO SÍ Y HOPPER/WALKER NO: LAS REDES SE INFLAN (análisis pedido por el autor; `analysis/f1p20_porque.py`,
+referencias de F1P20 en mullo, 20 semillas).** Auditoría: las corridas están bien lanzadas en los 3 robots (población 20, 7500 gens,
+cruce 0.75, fenotipo congelado, tasas aplicadas = pedidas, 2–3 especies, **18.6 hijos con operador por generación y 52–54 % sin cruce en
+los tres**: cada operador a 1/11 recibe ~1.7 hijos por generación en todos → la cantidad de pruebas por operador NO explica la
+diferencia). **Mecanismo: con población 20 y 7500 gens las redes crecen sin freno según la mezcla** (neuronas medias al 10/25/50/100 %
+de la corrida): péndulo 1/11 26 → 35 → 87 → **346** (examen 13.8 s; las únicas semillas buenas, 37 y 38 s, tienen 24 y 40 neuronas);
+péndulo pesos 22 fijo (36.0 s); defecto 374, estructura 522. **Hopper 1/11 se queda en 33 neuronas y Walker en 61** (por eso 1/11 es la
+mejor ahí); defecto y estructura se inflan a 374–409 en los dos y rinden menos (Hopper 10.1 y 12.0 vs 12.8 m; Walker 8.8 y 9.5 vs
+12.5 m). Con población 150 y 1000 gens el péndulo 1/11 tiene 25 neuronas: la inflación aparece pasadas ~2000 generaciones, así que
+la condición es «población chica + muchas generaciones» (linajes largos), no la población sola. **Los AOS que ganan en el péndulo son
+los que mantienen la red chica: ap_rank_b03 20, mw_raw_e2 21, mw_rank_e1 22, ap_ranklin_b08 20 neuronas (36–40 s); los que fallan se
+inflan: pm_ranklin_p02 329, frrmab_c1_w150 358 (14–15 s).** Mismo mecanismo que la Campaña G vieja («gana podando»). Sin explicar
+todavía: por qué 1/11 se infla en el péndulo y no en Hopper/Walker (hipótesis: en el péndulo el fitness es ruidoso y bimodal → selección
+débil → deriva). Crítica previsible: «baje las tasas estructurales y listo»; respuesta: en Hopper/Walker pesos (pocas estructurales) es
+peor que 1/11 → la mezcla correcta cambia por robot.
+
+**2026-11-22 13:10 — ranokau, ESCALERA PARCIAL (531/720, n 10–17 por celda): EL EFECTO DE LA MEZCLA CON POBLACIÓN CHICA ES CLARO SÓLO EN EL
+PÉNDULO.** Mejor mezcla / 1/11: péndulo pob150 ×1.02 [0.95, 1.09], **pob30 pesos ×1.52 [1.23, 2.02], pob20 pesos ×2.12 [1.53, 3.43]**
+(1/11 cae 36.3 → 23.8 → 17.3 s; pesos se mantiene en 36–37 s con cualquier población); Hopper pob20 pesos ×1.09 [0.96, 1.28] (mejor/peor
+×1.09 → 1.24 → 1.35); Walker pob20 pesos ×1.04 [0.82, 1.27] (pob30: defecto ×0.72 [0.56, 0.92]). pob150 empata en los tres (tercera
+máquina). **La regla escrita (IC entero > 1 en los tres robots) NO se cumple: pasa sólo el péndulo.** Ojo: en Hopper pob20 ranokau da
+pesos 13.5 m (×1.09) y mullo 11.0 m (×0.87 [0.74, 0.98], 20 semillas): el efecto en Hopper es chico y de signo incierto. Hopper y Walker
+con 1/11 pierden sólo 13–18 % al bajar de 150 a 20. Encuadre honesto dicho al autor: la segunda condición vale para el péndulo; en
+Hopper y Walker hay que esperar F1P20 y el Optuna de población 20. xi: confirmación de Ant lanzada de verdad a las 12:38, trabajo
+1324721 (el primer intento no se había enviado).
+
+**2026-11-22 13:00 — xi: HOPPER CONFIRMADO (EMPATE), OPTUNA DE ANT TERMINADO, OPTUNA DE POBLACIÓN 20 LANZADO.** Hopper caso2v2 / caso1, 20 semillas,
+g1000: examen 1830 → 1887 (14.6 → 15.1 m), **×1.03 [0.97, 1.10]**, 15/20; parte lento (×0.71 a g50) y empata desde g200. Walker 2/20
+(18 corriendo, 1324661). **Optuna v2 de Ant: mejor prueba 2 = 1378** (defecto 1221, 1/11 1182; perturb_w 0.008, reassign_w 0.020, add_conn
+0.274, add_node 0.005, toggle 0.028, flip 0.288, neuron_type 0.008, i_offset 0.203, tau 0.040, del_conn 0.113, del_node 0.012; en xi
+`data/rates/ant_optuna2.txt`, sin subir al repo). **Optuna de población 20 en batch: trabajos 1324698 (péndulo) → 1324699 (Hopper) →
+1324700 (Walker)**, 8 pruebas a la vez (48 núcleos), ~2 días; avance `tail -n 3 logs/F0_optuna20_*.out`. Comando dado para la
+confirmación de Ant (`... TAG=confa ROBOTS=ant PART=batch MAXCONC=20 TIME=96:00:00`): verificar con el autor que la lanzó.
+Preferencia del autor: en mensajes de commit no usar el símbolo de sección ni caracteres poco comunes.
+
 **2026-11-22 12:30 — mullo, F1P20 PARCIAL (645/1350, 0 fallos; referencias 232/240): PREMISA CONFIRMADA Y PRIMER ×2–3 DE AOS CONTRA 1/11
 (péndulo, n 5).** Referencias con población 20 (20 semillas): **péndulo 1/11 13.8 s de 50 (n 19), pesos 36.0 s, ×2.61 [1.86, 4.00]**,
 defecto 24.7 (×1.86 [1.20, 3.10]), estructura 16.0; **Hopper: 1/11 es la mejor fija (12.8 m)**, estructura ×0.94, pesos ×0.87
