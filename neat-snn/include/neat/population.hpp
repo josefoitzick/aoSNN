@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <fstream>
 #include <unordered_map>
 #include <memory>
@@ -20,9 +21,11 @@ struct Species {
     int    age            = 0;
     double adj_sum        = 0.0;
     int    offspring      = 0;
+    int    island         = 0;
 };
 
 class Population {
+    GenStats genStats() const;
 public:
     Population(Config cfg, std::unique_ptr<Environment> env);
     void run();
@@ -54,6 +57,11 @@ private:
     std::ofstream ctx_log;
     int contextOf(double parent_fitness) const;
     std::unordered_map<long, AncestorRecord> ancestry;
+    // Crédito pareado (§26): padres que no quedaron como élite, reevaluados en los episodios de la generación de sus hijos
+    std::vector<Genome> pair_parents;
+    struct Pending { int op; int gen; int ctx; };
+    std::unordered_map<long, Pending> pending;          // pardelay: hijos no neutros que esperan su juicio
+    std::ofstream par_log;
 
     void evaluate();
     void assignCredit();
@@ -63,6 +71,36 @@ private:
     Genome makeChild(const Species& sp, const std::vector<size_t>& pool);
     void applyOperator(Genome& child);
     void removeCycles(Genome& g) const;
+    // sa (fase 2, segunda vuelta): política de mutación heredada en el genoma
+    std::vector<double> sa_base, sa_sum;   // mezcla base del caso; suma de las mezclas aplicadas en la generación (registro)
+    int    sa_feats = 0, sa_cnt = 0;
+    double sa_mean_neurons = 1.0, sa_x[4] = {0, 0, 0, 0};
+    unsigned long long sa_rs = 0;
+    double saUrand();
+    std::vector<double> saProbs(const Genome& g) const;
+    // Islas (§20)
+    std::vector<std::vector<double>> isl_theta, isl_probs;   // logits por isla (free) y mezcla vigente por isla
+    std::vector<double> isl_base, isl_d, isl_logged;         // mezcla base; diferencia normalizada isla 0 − isla 1 por generación de la ventana
+    double isl_lambda_c = 0.0;
+    int    isl_window = 0, isl_decisions = 0;
+    unsigned long long isl_rs = 0;
+    std::ofstream isl_log;
+    double islUrand();
+    void   islandMixes();        // recalcula isl_probs (antes de reproducir)
+    void   islandStep();         // tras evaluar: acumula la ventana, decide, migra
+    std::vector<double> islandLambda() const;
+    // Crítico (§23)
+    struct CritNode { int leaf, feat; double thr; int miss_left, left, right; double val; };
+    std::vector<std::vector<CritNode>> crit_trees;
+    std::vector<std::vector<double>>   crit_cands;
+    double crit_base = 0.0, crit_scale = 1.0, crit_n0 = 0.0, crit_c0 = 1.0, crit_pg = 0.0, crit_pe = 0.0;
+    int    crit_H = 4, crit_kmax = 15, crit_top = 40;
+    std::vector<double> crit_probs, crit_L, crit_neur;       // mezcla vigente; nivel y tamaño relativo en cada punto de sonda
+    std::vector<std::array<double, 7>> crit_ring;            // últimas 50 generaciones: best, mean, best_neur, mean_neur, mean_conns, especies, silent
+    std::ofstream crit_log;
+    void   loadCritic(const std::string& path);
+    double critQ(const std::vector<double>& x) const;
+    void   criticStep(bool early = false);
     void writeBestGenome() const;
     void openLogs(bool resume);                 // trunca los logs a la generación del punto de control y sigue en append
     void saveCheckpoint() const;                // <out>/checkpoint.txt (atómico) [+ ckpt/gen_NNNNN.txt]

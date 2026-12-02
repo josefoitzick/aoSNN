@@ -1,0 +1,22 @@
+R2 en corridas no vistas (semillas 711-720 si existen; si no, 20 % al azar), media de 5 submuestras [min, max]
+hopper: 556 corridas para entrenar, 50 de prueba
+    25 corridas: R2 0.191 [0.019, 0.353]
+    50 corridas: R2 0.274 [0.187, 0.357]
+   100 corridas: R2 0.238 [0.098, 0.360]
+   200 corridas: R2 0.322 [0.280, 0.366]
+   400 corridas: R2 0.386 [0.373, 0.398]
+   556 corridas: R2 0.412 [0.412, 0.412]
+idp: 602 corridas para entrenar, 50 de prueba
+    25 corridas: R2 0.213 [0.083, 0.382]
+    50 corridas: R2 0.329 [0.192, 0.426]
+   100 corridas: R2 0.355 [0.308, 0.421]
+   200 corridas: R2 0.455 [0.401, 0.501]
+   400 corridas: R2 0.523 [0.453, 0.547]
+   602 corridas: R2 0.543 [0.543, 0.543]
+walker: 531 corridas para entrenar, 40 de prueba
+    25 corridas: R2 -0.440 [-1.157, 0.020]
+    50 corridas: R2 -0.328 [-0.705, 0.135]
+   100 corridas: R2 -0.141 [-0.593, 0.012]
+   200 corridas: R2 0.116 [0.008, 0.167]
+   400 corridas: R2 0.210 [0.163, 0.256]
+   531 corridas: R2 0.212 [0.212, 0.212]

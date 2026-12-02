@@ -28,8 +28,17 @@ CAMINO=${CAMINO:?CAMINO=1 o 2}; TANDA=${TANDA:?TANDA=conf o caso3}; RUN=${RUN:-p
 ROBOTS=${ROBOTS:-idp hopper walker}; MIXES=${MIXES:-1 2 3 4 5}
 BIN=${BIN:-build/neat_snn_F1s}; [ -x "$BIN" ] || { echo "falta $BIN"; exit 1; }
 UNI=$(printf '0.090909,%.0s' 1 2 3 4 5 6 7 8 9 10)0.090909
-eval "$(sed -n '/^arm_flags() {/,/^}/p' scripts_mullo_f1b.sh)"; AOS_FLAGS=$(arm_flags mw_ranklin_e2)
-[ "$AOS_FLAGS" = "--selector mw --eta 2 --credit rank --lineage 3" ] || { echo "flags de mw_ranklin_e2 cambiaron: $AOS_FLAGS"; exit 1; }
+eval "$(sed -n '/^arm_flags() {/,/^}/p' scripts_mullo_f1b.sh)"
+# AOS=mw (defecto, lo corrido hasta el 1 dic: mw_ranklin_e2, carpetas *__aos) o AOS=ap (versión final de la fase 1, decisión del
+# autor del 1 dic, metodología sección 26: ap_ranklin_b08, carpetas *__ap, ap_caso1, ap_caso2v2).
+AOS=${AOS:-mw}
+case $AOS in
+  mw) AOS_FLAGS=$(arm_flags mw_ranklin_e2); AOSN=aos
+      [ "$AOS_FLAGS" = "--selector mw --eta 2 --credit rank --lineage 3" ] || { echo "flags de mw_ranklin_e2 cambiaron: $AOS_FLAGS"; exit 1; } ;;
+  ap) AOS_FLAGS=$(arm_flags ap_ranklin_b08); AOSN=ap
+      [ "$AOS_FLAGS" = "--selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3" ] || { echo "flags de ap_ranklin_b08 cambiaron: $AOS_FLAGS"; exit 1; } ;;
+  *) echo "AOS=mw o ap"; exit 1 ;;
+esac
 declare -A MD5=([mjidp]=31a0ebb579af2801e73db28374d8cebb [mjhopper_h0]=a8b1383af6d01db2c29f5e8e5fc84b52 [mjwalker_h0]=80885ae8b09bfad59e004342ca61da35)
 for r in $ROBOTS; do
   case $r in idp|hopper|walker) ;; *) echo "este lanzador es sólo para idp, hopper y walker (Ant va al final)"; exit 1 ;; esac
@@ -40,15 +49,16 @@ mix() { local f=data/rates/aleatoria_$1.txt; [ -s "$f" ] || { echo "falta $f" >&
 
 case $CAMINO in
   1) GENS=${GENS:-1000}; base() { echo "$(fenotipo "$1") --test-every 50 --checkpoint-every 50"; }
-     case $TANDA in conf) S0=${S0:-101}; S1=${S1:-120}; PFX=F0_casos ;; caso3) S0=${S0:-101}; S1=${S1:-110}; PFX=C3P150 ;; esac ;;
+     case $TANDA in conf) S0=${S0:-101}; S1=${S1:-120}; PFX=F0_casos ;; caso3) S0=${S0:-101}; S1=${S1:-110}; PFX=C3P150 ;;
+       casos12) [ "$AOS" = ap ] || { echo "TANDA=casos12 es sólo para AOS=ap"; exit 1; }; S0=${S0:-101}; S1=${S1:-110}; PFX=F0_casos ;; esac ;;
   2) GENS=${GENS:-7500}; te=$((GENS / 20)); [ "$te" -ge 1 ] || te=1
      base() { local fl; fl=$(fenotipo "$1"); echo "${fl/--pop 150/--pop 20} --target-species 2 --crossover 0.75 --test-every $te --checkpoint-every $te"; }
      case $TANDA in conf) S0=${S0:-711}; S1=${S1:-720}; PFX=F1P20 ;; caso3) S0=${S0:-701}; S1=${S1:-710}; PFX=C3P20 ;; esac ;;
   *) echo "CAMINO=1 o 2"; exit 1 ;;
 esac
-[ -n "${PFX:-}" ] || { echo "TANDA=conf o caso3"; exit 1; }
+[ -n "${PFX:-}" ] || { echo "TANDA=conf, caso3 o casos12 (sólo camino 1)"; exit 1; }
 [ "$SMOKE" = 1 ] && PFX=${PFX}smoke
-NAME=F1cierre_c${CAMINO}_${TANDA}; [ "$SMOKE" = 1 ] && NAME=${NAME}_smoke
+NAME=F1cierre_c${CAMINO}_${TANDA}$([ "$AOS" = ap ] && echo _ap); [ "$SMOKE" = 1 ] && NAME=${NAME}_smoke
 
 mkdir -p logs runs_cluster
 ts=$(date +%Y%m%d_%H%M%S); tasks=logs/tasks_${NAME}_$ts.txt
@@ -59,7 +69,11 @@ emit() {  # emit <robot> <carpeta-brazo> <semilla> <flags del brazo>
 }
 for seed in $(seq "$S0" "$S1"); do                      # semilla por fuera: todo avanza parejo
   for r in $ROBOTS; do
-    if [ "$TANDA" = conf ]; then
+    if [ "$TANDA" = casos12 ]; then          # AP desde los casos 1 y 2 del camino 1, pareado con F0_casos (caso1, caso2v2) en xi
+      f=data/rates/${r}_optuna2.txt; [ -s "$f" ] || { echo "falta $f (Optuna v2 del camino 1; está en xi)" >&2; exit 1; }
+      emit "$r" ap_caso1 "$seed" "$AOS_FLAGS --probs $UNI"
+      emit "$r" ap_caso2v2 "$seed" "$AOS_FLAGS --probs $(tr -d ' \n' < "$f")"
+    elif [ "$TANDA" = conf ]; then
       if [ "$CAMINO" = 2 ]; then             # casos 1 y 2 en las mismas semillas y máquina (en mullo ya existen y se saltan)
         emit "$r" ref_uniforme "$seed" "--selector static --probs $UNI"
         case $r in idp|hopper) emit "$r" ref_optuna20 "$seed" "--selector static --probs $(tr -d ' \n' < data/rates/${r}_optuna20$([ "$r" = idp ] && echo _r3).txt)" ;; esac
@@ -67,7 +81,7 @@ for seed in $(seq "$S0" "$S1"); do                      # semilla por fuera: tod
       emit "$r" mw_ranklin_e2 "$seed" "$AOS_FLAGS --probs $UNI"
     else for k in $MIXES; do
       emit "$r" "alea${k}__fija" "$seed" "--selector static --probs $(mix "$k")"
-      emit "$r" "alea${k}__aos"  "$seed" "$AOS_FLAGS --probs $(mix "$k")"
+      emit "$r" "alea${k}__$AOSN"  "$seed" "$AOS_FLAGS --probs $(mix "$k")"
     done; fi
   done
 done > "$tasks"
@@ -86,5 +100,5 @@ else
   tmux new-session -d -s "$NAME" "cd $ROOT && nohup parallel -j logs/jobs_$NAME --joblog logs/joblog_${NAME}_$ts.txt < $tasks > logs/${NAME}.out 2>&1"
   where="tmux $NAME ($JOBS a la vez; concurrencia en caliente: logs/jobs_$NAME)"
 fi
-[ "$SMOKE" = 1 ] || echo "fecha=$(date '+%F %T') paso=$NAME maquina=$(hostname) commit=$(git rev-parse HEAD) binario_md5=$(md5sum $BIN | cut -d' ' -f1) camino=$CAMINO tanda=$TANDA gens=$GENS semillas=$S0-$S1 robots=\"$ROBOTS\" mezclas_md5=$(cat data/rates/aleatoria_*.txt | md5sum | cut -c1-8) corridas=$n" >> runs_cluster/F1_PROVENANCE.txt
+[ "$SMOKE" = 1 ] || echo "fecha=$(date '+%F %T') paso=$NAME maquina=$(hostname) commit=$(git rev-parse HEAD) binario_md5=$(md5sum $BIN | cut -d' ' -f1) camino=$CAMINO tanda=$TANDA aos=$AOS gens=$GENS semillas=$S0-$S1 robots=\"$ROBOTS\" mezclas_md5=$(cat data/rates/aleatoria_*.txt | md5sum | cut -c1-8) corridas=$n" >> runs_cluster/F1_PROVENANCE.txt
 echo "lanzado: $where. Avance: ls runs_cluster/${PFX}_*/*/*/s*/best_genome.txt | wc -l"

@@ -71,6 +71,37 @@ void PMSelector::endGeneration() {
     for (int i = 0; i < n; i++) probs[i] = prm.p_min + (1.0 - n * prm.p_min) * q[i] / s;
 }
 
+// ---------------------------------------------------------------- PPM (§26)
+
+void PPMSelector::endGeneration() {
+    std::vector<double> s(n, 0.0), c(n, 0.0);
+    double S = 0.0, C = 0.0;
+    for (int i = 0; i < n; i++) {
+        c[i] = static_cast<double>(rewards[i].size());
+        s[i] = std::accumulate(rewards[i].begin(), rewards[i].end(), 0.0);
+        S += s[i]; C += c[i];
+    }
+    if (C <= 0.0 || S <= 0.0) return;                // sin éxitos todavía: conservar la mezcla vigente
+    const double pbar = S / C;
+    std::vector<double> p(n);
+    double z = 0.0;
+    for (int i = 0; i < n; i++) { p[i] = (s[i] + prm.ppm_k * pbar) / (c[i] + prm.ppm_k); z += p[i]; }
+    if (prm.ppm_temp > 0.0) {                          // pesos exponenciales sobre la diferencia RELATIVA a la tasa media (sin estandarizar)
+        const double m = z / n;
+        double mx = -1e300;
+        for (int i = 0; i < n; i++) { p[i] = (p[i] / m - 1.0) / prm.ppm_temp; mx = std::max(mx, p[i]); }
+        z = 0.0;
+        for (int i = 0; i < n; i++) { p[i] = std::exp(p[i] - mx); z += p[i]; }
+    }
+    double tot = 0.0;
+    for (int i = 0; i < n; i++) {
+        double target = prm.p_min + (1.0 - n * prm.p_min) * p[i] / z;
+        probs[i] = (1.0 - prm.beta) * probs[i] + prm.beta * target;
+        tot += probs[i];
+    }
+    for (auto& x : probs) x /= tot;
+}
+
 // ---------------------------------------------------------------- AP
 
 void APSelector::endGeneration() {
@@ -108,6 +139,17 @@ void MWSelector::endGeneration() {
     for (auto& x : probs) x = std::max(prm.p_min / 2.0, x / s);   // piso suave para no apagar brazos
     s = std::accumulate(probs.begin(), probs.end(), 0.0);
     for (auto& x : probs) x /= s;
+}
+
+std::vector<double> MWSelector::zscores() const {
+    auto q = quality();
+    double mean = std::accumulate(q.begin(), q.end(), 0.0) / n;
+    double var = 0; for (double v : q) var += (v - mean) * (v - mean);
+    double sd = std::sqrt(var / n);
+    std::vector<double> z(n, 0.0);
+    if (sd <= 1e-12) return z;
+    for (int i = 0; i < n; i++) z[i] = std::max(-2.0, std::min(2.0, (q[i] - mean) / sd));
+    return z;
 }
 
 // ---------------------------------------------------------------- UCB
@@ -452,6 +494,198 @@ void ContextualSelector::load(std::istream& is) {
     for (auto& s : subs) s->load(is);
 }
 
+// ---------------------------------------------------------------- qmix (fase 2)
+
+QMixSelector::QMixSelector(const std::vector<double>& base_probs, const std::vector<int>& groups, QMixParams p)
+    : n(static_cast<int>(base_probs.size())), q(p), base(base_probs), group(groups) {
+    double s = std::accumulate(base.begin(), base.end(), 0.0);
+    for (auto& x : base) x /= s;
+    n_states = q.use_state ? 18 : 1;
+    Q.assign(static_cast<size_t>(n_states) * n_actions, 0.0);
+    rs = q.seed * 0x9E3779B97F4A7C15ULL + 0x1234567ULL;
+    recompute();
+}
+
+double QMixSelector::urand() {                       // splitmix64 → [0, 1)
+    unsigned long long z = (rs += 0x9E3779B97F4A7C15ULL);
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    z ^= z >> 31;
+    return (z >> 11) * (1.0 / 9007199254740992.0);
+}
+
+void QMixSelector::recompute() {
+    probs.assign(n, 0.0);
+    double s = 0;
+    for (int i = 0; i < n; i++) { probs[i] = base[i] * std::exp(t[group[i]]); s += probs[i]; }
+    for (auto& x : probs) x = std::max(q.p_min / 2.0, x / s);
+    s = std::accumulate(probs.begin(), probs.end(), 0.0);
+    for (auto& x : probs) x /= s;
+}
+
+int QMixSelector::state(const GenStats& g) const {
+    if (!q.use_state) return 0;
+    int phase = std::min(2, static_cast<int>(3.0 * g.gen / std::max(1, g.total_gens)));
+    int stalled = stall_wins >= 1 ? 1 : 0;
+    double ratio = neurons_prev > 0 ? g.mean_neurons / neurons_prev : 1.0;
+    int trend = ratio > 1.05 ? 2 : (ratio < 0.95 ? 0 : 1);
+    return (phase * 2 + stalled) * 3 + trend;
+}
+
+int QMixSelector::select(Rng& rng) {
+    std::discrete_distribution<int> d(probs.begin(), probs.end());
+    return d(rng);
+}
+
+void QMixSelector::observeGeneration(const GenStats& g) {
+    if (neurons_prev <= 0) neurons_prev = g.mean_neurons;
+    if (best_ever_at_win < -1e299) best_ever_at_win = g.best_ever;
+    win_sum += g.top_mean; win_n++;
+    if (win_n < q.period) return;
+    double cur = win_sum / win_n;
+    stall_wins = g.best_ever > best_ever_at_win ? 0 : stall_wins + 1;
+    int s = state(g);
+    if (have_prev && prev_a >= 0) {
+        double raw = cur - prev_win;
+        scale = scale <= 0 ? std::fabs(raw) : 0.9 * scale + 0.1 * std::fabs(raw);
+        double r = std::max(-3.0, std::min(3.0, raw / (scale + 1e-12)));
+        double best_next = *std::max_element(Q.begin() + s * n_actions, Q.begin() + (s + 1) * n_actions);
+        double& qa = Q[prev_s * n_actions + prev_a];
+        qa += q.alpha * (r + q.gamma * best_next - qa);
+    }
+    int a;
+    if (urand() < q.eps) a = static_cast<int>(urand() * n_actions) % n_actions;
+    else {                                            // argmax con empates al azar
+        double m = *std::max_element(Q.begin() + s * n_actions, Q.begin() + (s + 1) * n_actions);
+        std::vector<int> best;
+        for (int k = 0; k < n_actions; k++) if (Q[s * n_actions + k] >= m - 1e-12) best.push_back(k);
+        a = best[static_cast<size_t>(urand() * best.size()) % best.size()];
+    }
+    if (a > 0) t[a - 1] += q.delta;
+    double mean = (t[0] + t[1] + t[2]) / 3.0;
+    for (double& x : t) x = std::max(-q.t_max, std::min(q.t_max, x - mean));
+    recompute();
+    prev_s = s; prev_a = a; prev_win = cur; have_prev = true;
+    best_ever_at_win = g.best_ever; neurons_prev = g.mean_neurons;
+    win_sum = 0; win_n = 0; decisions++;
+}
+
+void QMixSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "qmix " << n_states << " " << rs << " " << t[0] << " " << t[1] << " " << t[2] << " " << prev_s << " " << prev_a << " "
+       << decisions << " " << win_sum << " " << win_n << " " << prev_win << " " << scale << " " << (have_prev ? 1 : 0) << " "
+       << best_ever_at_win << " " << neurons_prev << " " << stall_wins << "\n";
+    for (size_t i = 0; i < Q.size(); i++) os << Q[i] << (i + 1 < Q.size() ? " " : "\n");
+}
+
+void QMixSelector::load(std::istream& is) {
+    std::string tag; int ns, hp;
+    is >> tag >> ns;
+    if (tag != "qmix" || ns != n_states) throw std::runtime_error("checkpoint: estado de qmix incompatible");
+    is >> rs >> t[0] >> t[1] >> t[2] >> prev_s >> prev_a >> decisions >> win_sum >> win_n >> prev_win >> scale >> hp
+       >> best_ever_at_win >> neurons_prev >> stall_wins;
+    have_prev = hp != 0;
+    for (auto& x : Q) is >> x;
+    recompute();
+}
+
+// ---------------------------------------------------------------- freno / timon (fase 2, segunda vuelta)
+
+BrakeSelector::BrakeSelector(const std::vector<double>& base_probs, const std::vector<int>& groups, BrakeParams p)
+    : n(static_cast<int>(base_probs.size())), b(p), base(base_probs), group(groups) {
+    double s = std::accumulate(base.begin(), base.end(), 0.0);
+    for (auto& x : base) x /= s;
+    recompute();
+}
+
+void BrakeSelector::recompute() {
+    probs.assign(n, 0.0);
+    double s = 0;
+    for (int i = 0; i < n; i++) { probs[i] = base[i] * (group[i] == 1 ? std::exp(t) : 1.0); s += probs[i]; }
+    for (auto& x : probs) x = std::max(b.floor, x / s);
+    s = std::accumulate(probs.begin(), probs.end(), 0.0);
+    for (auto& x : probs) x /= s;
+}
+
+int BrakeSelector::select(Rng& rng) {
+    std::discrete_distribution<int> d(probs.begin(), probs.end());
+    return d(rng);
+}
+
+void BrakeSelector::observeGeneration(const GenStats& g) {
+    f_sum += g.top_mean; s_sum += g.mean_neurons; win_n++;
+    if (win_n < b.period) return;
+    double F = f_sum / win_n, S = s_sum / win_n;
+    f_sum = 0; s_sum = 0; win_n = 0; windows++;
+    if (s_ref <= 0) s_ref = S;
+    if (F > f_best) { f_best = F; s_ref = S; stall = 0; return; }
+    stall++;
+    if (S > s_ref * (1.0 + b.grow)) { t = std::max(-b.t_max, t - b.delta); s_ref = S; brakes++; recompute(); return; }
+    if (stall % b.release == 0) {
+        double top = b.two_way ? b.t_up : 0.0;
+        if (t < top) { t = std::min(top, t + b.delta); releases++; recompute(); }
+    }
+}
+
+void BrakeSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "freno " << t << " " << f_sum << " " << s_sum << " " << f_best << " " << s_ref << " " << win_n << " " << stall << " "
+       << windows << " " << brakes << " " << releases << "\n";
+}
+
+void BrakeSelector::load(std::istream& is) {
+    std::string tag;
+    is >> tag >> t >> f_sum >> s_sum >> f_best >> s_ref >> win_n >> stall >> windows >> brakes >> releases;
+    if (tag != "freno") throw std::runtime_error("checkpoint: estado de freno incompatible");
+    recompute();
+}
+
+// ---------------------------------------------------------------- mwg (fase 2, segunda vuelta)
+
+GatedMWSelector::GatedMWSelector(int n_ops, AosParams p, const std::vector<double>& init, double eta_, int period_, double step_)
+    : WindowedSelector(n_ops, p, init), prior(init), eta(eta_), step(step_), period(period_) {
+    double s = std::accumulate(prior.begin(), prior.end(), 0.0);
+    for (auto& x : prior) x /= s;
+    probs = prior;
+}
+
+void GatedMWSelector::observeGeneration(const GenStats& g) {
+    f_sum += g.top_mean; win_n++;
+    if (win_n < period) return;
+    double F = f_sum / win_n; f_sum = 0; win_n = 0;
+    if (F > f_best) { f_best = F; d = std::max(0.0, d - step); }
+    else d = std::min(1.0, d + step);
+}
+
+void GatedMWSelector::endGeneration() {
+    auto q = quality();
+    double mean = std::accumulate(q.begin(), q.end(), 0.0) / n;
+    double var = 0; for (double v : q) var += (v - mean) * (v - mean);
+    double sd = std::sqrt(var / n);
+    if (sd <= 1e-12 || d <= 0.0) { probs = prior; return; }
+    double s = 0;
+    for (int i = 0; i < n; i++) {
+        double z = std::max(-2.0, std::min(2.0, (q[i] - mean) / sd));
+        probs[i] = prior[i] * std::exp(eta * d * z);
+        s += probs[i];
+    }
+    for (auto& x : probs) x = std::max(prm.p_min / 2.0, x / s);
+    s = std::accumulate(probs.begin(), probs.end(), 0.0);
+    for (auto& x : probs) x /= s;
+}
+
+void GatedMWSelector::save(std::ostream& os) const {
+    WindowedSelector::save(os);
+    os.precision(17);
+    os << "mwg " << d << " " << f_sum << " " << f_best << " " << win_n << "\n";
+}
+
+void GatedMWSelector::load(std::istream& is) {
+    WindowedSelector::load(is);
+    std::string tag; is >> tag >> d >> f_sum >> f_best >> win_n;
+    if (tag != "mwg") throw std::runtime_error("checkpoint: estado de mwg incompatible");
+}
+
 // ---------------------------------------------------------------- factory
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,
@@ -464,6 +698,7 @@ std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,
     if (kind == "mw")      return std::make_unique<MWSelector>(n, prm, static_probs, eta);
     if (kind == "pm")      return std::make_unique<PMSelector>(n, prm, static_probs);
     if (kind == "ap")      return std::make_unique<APSelector>(n, prm, static_probs);
+    if (kind == "ppm")     return std::make_unique<PPMSelector>(n, prm, static_probs);
     if (kind == "ucb")     return std::make_unique<UCBSelector>(n, prm, static_probs);
     if (kind == "frrmab")  return std::make_unique<FRRMABSelector>(n, prm);
     if (kind == "faucmab") return std::make_unique<AUCMABSelector>(n, prm, true);

@@ -1,0 +1,5 @@
+R2 del progreso que viene en las semillas 711-720 (no vistas al entrenar)
+robot    árboles  red 64-64  red 128-128-64  red 32   (cada red = promedio de 5 redes con distinta semilla)
+hopper     0.412      0.393           0.375   0.418   entrenamiento 556 corridas / 8896 filas, prueba 50 corridas
+idp        0.543      0.567           0.569   0.554   entrenamiento 602 corridas / 9632 filas, prueba 50 corridas
+walker     0.212      0.255           0.245   0.254   entrenamiento 531 corridas / 8496 filas, prueba 40 corridas

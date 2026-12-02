@@ -104,6 +104,57 @@ struct Config {
     double aos_decay           = 1.0;    // D: decaimiento por rango (frrmab, faucmab)
     double aos_ts_cap          = 100.0;  // C de dyts: tope de alfa + beta
     double aos_recpm_gamma     = 0.46;   // descuento de la ecuación de Bellman (recpm)
+    double ppm_temp            = 0.0;    // ppm: 0 = proporcional a la tasa de éxito; >0 = exp((tasa/media - 1)/temp)
+    double ppm_k               = 10.0;   // ppm (fase 1 rehecha, §26): encogimiento de la tasa de éxito de cada operador hacia la media (aplicaciones equivalentes)
+    int    credit_delay        = 25;     // pardelay (§26): generaciones hasta juzgar al hijo por sus descendientes
+    long   max_evals           = 0;      // >0: termina al llegar a este número de evaluaciones (presupuesto igualado con crédito pareado)
+    // qmix (fase 2, AOS con estado): período en generaciones (0 = automático, ~500 hijos por decisión), aprendizaje, descuento,
+    // exploración, paso de la inclinación por grupo y uso del estado (full | none).
+    int    rl_period           = 0;
+    double rl_alpha            = 0.2;
+    double rl_gamma            = 0.5;
+    double rl_eps              = 0.1;
+    double rl_delta            = 0.405;
+    std::string rl_state       = "full";
+    // freno / timon (fase 2, segunda vuelta): ventana en generaciones (0 = automático, ~1000 hijos), umbral de crecimiento, paso,
+    // ventanas sin récord antes de soltar.
+    int    brake_period        = 0;
+    double brake_grow          = 0.10;
+    double brake_delta         = 0.693;
+    int    brake_release       = 5;
+    // sa (fase 2, segunda vuelta): política de mutación heredada en el genoma. sa_state none = 11 logits; full = además un peso
+    // por operador para cada rasgo del individuo. Cada hijo cambia un parámetro al azar con probabilidad sa_rate, N(0, sa_sigma).
+    // mwg usa brake_period como ventana de su compuerta.
+    std::string sa_state       = "none";
+    double sa_rate             = 0.0;    // 0 = automática (16 · parámetros / generaciones)
+    double sa_sigma            = 0.5;
+    // Crédito por linaje: raw = el ancestro recibe gamma^k · crédito (histórico); centered = neutro + gamma^k · (crédito − neutro),
+    // que nunca baja la calidad del operador del ancestro.
+    std::string lineage_mode   = "raw";
+    // Islas (arreglo de la fase 1, §20): la población se divide en `islands` subpoblaciones aisladas de igual tamaño, cada una con su
+    // propia mezcla de operadores. Cada `island_window` generaciones (0 = automático) se compara el PROGRESO de las islas (pendiente
+    // de la diferencia de su cuartil superior, mismas semillas de episodio) y sólo si la evidencia supera `island_t` cambia la mezcla:
+    //   none   = sin adaptación (control: sólo el efecto de dividir la población)
+    //   free   = la isla que progresa menos copia la mezcla de la otra con un cambio gaussiano (island_sigma) en los logits
+    //   lambda = mezcla = base · exp(eta · lambda · z) con z del selector mw; las islas usan lambda_c − h y lambda_c + h y lambda_c
+    //            se mueve island_step hacia la isla que progresa más (cuánto confiar en el crédito lo decide la tarea)
+    // Al cierre de cada ventana el campeón de la isla más avanzada se copia a la otra (reemplaza a su peor individuo).
+    int    islands             = 1;
+    std::string island_mode    = "none";
+    int    island_window       = 0;
+    double island_t            = 2.0;
+    double island_sigma        = 0.4;
+    double island_h            = 0.25;
+    double island_step         = 0.125;
+    // Crítico (fase 2, §23): modelo «estado + mezcla -> progreso» entrenado fuera de línea con corridas previas del mismo entorno
+    // (analysis/f2_critico_entrenar.py). En cada punto de sonda (--test-every) se calcula el estado de la búsqueda, se busca entre
+    // las mezclas candidatas del archivo la que el modelo predice mejor y, si la ganancia predicha frente a la mezcla vigente
+    // supera critic_margin, la mezcla se mueve una fracción critic_alpha hacia ella. Vacío = apagado.
+    std::string critic_file;
+    double critic_alpha        = 0.5;
+    double critic_margin       = 0.01;
+    int    critic_early        = 0;      // generación de una decisión temprana extra (0 = no hay)
+    double critic_early_alpha  = 1.0;
     bool   aos_extreme         = false;  // crédito por valor extremo en vez de media
     bool   aos_init_static     = true;   // PM/AP arrancan en la distribución estática
     std::string aos_prior      = "static"; // prior del AOS (mw/mwctx/pm/ap/ucb): static = tasas del portafolio (histórico);

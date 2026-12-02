@@ -67,6 +67,8 @@ struct Genome {
     // Estadísticas de la última evaluación (features para AOS contextual)
     double total_spikes   = 0.0;
     double silent_fraction = 0.0;
+    std::vector<double> sa;          // política de mutación heredada (selector sa; vacío en los demás)
+    int    island = 0;               // subpoblación aislada (--islands; 0 si no se usan)
 
     const NeuronGene*     findNeuron(int nid) const;
     NeuronGene*           findNeuron(int nid);

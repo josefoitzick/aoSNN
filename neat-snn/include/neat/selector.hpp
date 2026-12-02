@@ -8,6 +8,15 @@
 
 namespace neat {
 
+// Resumen de la generación recién evaluada, para los AOS con estado que deciden con información de la búsqueda (fase 2).
+struct GenStats {
+    int    gen = 0, total_gens = 1;
+    double best_fit = 0, mean_fit = 0, top_mean = 0;   // top_mean = media del cuartil superior de la generación
+    double best_ever = 0, mean_neurons = 0;
+    int    n_species = 1;
+    int    pop_size = 1;
+};
+
 // Interfaz de selección adaptativa de operadores (AOS).
 //   select()  -> índice del operador a aplicar al próximo hijo
 //   reward()  -> crédito observado tras evaluar al hijo creado con `op`
@@ -27,6 +36,13 @@ public:
     // El operador de este hijo lo eligió la población (primera generación sorteada con las tasas del caso), no select().
     virtual void forced(int /*op*/) {}
     virtual void endGeneration() {}
+    // Resumen de la generación recién evaluada (antes de endGeneration). Por defecto se ignora: no consume números aleatorios,
+    // así que los selectores existentes se comportan bit a bit igual.
+    virtual void observeGeneration(const GenStats& /*s*/) {}
+    // sa (fase 2): la población fija la mezcla media aplicada en la generación, sólo para el registro (ops.csv).
+    virtual void setLoggedProbs(const std::vector<double>& /*p*/) {}
+    // Calidad estandarizada por operador (z, acotada a ±2) para quien arma su propia mezcla (islas en modo lambda). Vacío si no aplica.
+    virtual std::vector<double> zscores() const { return {}; }
     virtual std::vector<double> probabilities() const = 0;
     // Versión con contexto (AOS con estado). Por defecto ignora el contexto.
     virtual int  select(Rng& rng, int /*ctx*/) { return select(rng); }
@@ -70,6 +86,8 @@ struct AosParams {
     bool   init_static = true;// PM/AP arrancan en la distribución estática del baseline
     double decay    = 1.0;    // D: decaimiento por rango (FRRMAB, F-AUC-MAB)
     double ts_cap   = 100.0;  // C de DYTS: tope de alfa + beta (memoria del muestreo de Thompson)
+    double ppm_k    = 10.0;   // ppm: encogimiento hacia la tasa de éxito media
+    double ppm_temp = 0.0;    // ppm: 0 = reparto proporcional; >0 = pesos exp((tasa/media − 1)/temp) (diferencias relativas)
 };
 
 // Base con ventana deslizante de recompensas por operador y estimador de calidad.
@@ -98,6 +116,17 @@ public:
 };
 
 // Adaptive Pursuit (Thierens 2005): el mejor persigue p_max, el resto p_min
+// Fase 1 rehecha (§26): emparejamiento de probabilidades sobre la TASA DE ÉXITO de cada operador (recompensas 0/1 del crédito
+// pareado), encogida hacia la tasa media (ppm_k aplicaciones equivalentes) para que un operador con pocas muestras no salte, y
+// relajada desde la mezcla VIGENTE con paso beta: la mezcla de partida se olvida geométricamente (no hay ancla) y varios
+// operadores pueden quedar altos a la vez (a diferencia de AP).
+class PPMSelector : public WindowedSelector {
+public:
+    using WindowedSelector::WindowedSelector;
+    std::string name() const override { return "ppm"; }
+    void endGeneration() override;
+};
+
 class APSelector : public WindowedSelector {
 public:
     using WindowedSelector::WindowedSelector;
@@ -115,6 +144,7 @@ public:
     MWSelector(int n_ops, AosParams p, const std::vector<double>& init, double eta_);
     std::string name() const override { return prm.extreme ? "mw_ext" : "mw"; }
     void endGeneration() override;
+    std::vector<double> zscores() const override;
 };
 
 // UCB con ventana deslizante (no estacionario): argmax q_i + c sqrt(2 ln N / n_i)
@@ -250,6 +280,116 @@ public:
     std::vector<double> probabilities(int ctx) const override { return subs[ctx]->probabilities(); }
     void save(std::ostream& os) const override;
     void load(std::istream& is) override;
+};
+
+// ---- AOS con estado, fase 2 (docs/metodologia-aos.md §18) ---------------------------------------------------------------
+// qmix: los operadores se agrupan en ajuste de parámetros, crecimiento (add_*) y poda (del_*). La mezcla es
+//   p_i ∝ base_i · exp(t_grupo(i)), con piso p_min/2,
+// donde base = tasas del caso (1/11, Optuna o aleatoria) y t = inclinación por grupo (log). Cada K generaciones el agente
+// observa el estado de la búsqueda s (fase de la corrida × estancamiento × tendencia del tamaño medio de red; o un solo estado),
+// elige una acción a ∈ {mantener, +parámetros, +crecimiento, +poda} (sube en delta la inclinación de ese grupo; t se recentra y se
+// acota a ±t_max) y recibe como premio la mejora de la media del cuartil superior de la población entre la ventana de K
+// generaciones siguiente y la anterior, escalada por la media móvil de |mejora| (independiente del robot). Q-learning tabular
+// con epsilon-greedy; gamma = 0 es un bandido contextual. Crédito por generaciones, no por hijo: no usa reward()/observe().
+struct QMixParams {
+    int    period = 25;        // K: generaciones por decisión
+    double alpha = 0.2, gamma = 0.5, eps = 0.1;
+    double delta = 0.405, t_max = 2.0;   // ln 1.5 por acción; e^2 ≈ 7.4 como máximo entre grupos
+    bool   use_state = true;   // false = un solo estado
+    double p_min = 0.05;
+    unsigned long long seed = 1;
+};
+class QMixSelector : public OperatorSelector {
+    int n;
+    QMixParams q;
+    std::vector<double> base, probs;
+    std::vector<int> group;            // 0 parámetros, 1 crecimiento, 2 poda
+    double t[3] = {0, 0, 0};
+    int    n_states, n_actions = 4;
+    std::vector<double> Q;             // n_states × n_actions
+    int    prev_s = -1, prev_a = -1, decisions = 0;
+    double win_sum = 0, prev_win = 0, scale = 0;  // suma del top_mean en la ventana en curso y media de la anterior
+    int    win_n = 0;
+    bool   have_prev = false;
+    double best_ever_at_win = -1e300, neurons_prev = 0;
+    int    stall_wins = 0;
+    unsigned long long rs;             // RNG propio (splitmix64), guardado en el punto de control
+    double urand();
+    int    state(const GenStats& g) const;
+    void   recompute();
+public:
+    QMixSelector(const std::vector<double>& base_probs, const std::vector<int>& groups, QMixParams p);
+    std::string name() const override { return std::string("qmix_") + (q.use_state ? "s" : "n") + "_g" + std::to_string(q.gamma).substr(0, 4); }
+    int  select(Rng& rng) override;
+    void observeGeneration(const GenStats& g) override;
+    std::vector<double> probabilities() const override { return probs; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
+// freno / timon (fase 2, segunda vuelta; docs/metodologia-aos.md §19): controlador por REGLAS sobre el estado de la búsqueda.
+// La mezcla es p_i ∝ base_i · exp(t) para los operadores de crecimiento (add_*) y base_i para el resto, con piso `floor`.
+// Cada ventana de W generaciones (~1000 hijos) se mira el estado: F = media del cuartil superior en la ventana, S = tamaño
+// medio de red en la ventana.
+//   - récord (F supera al mejor F de las ventanas anteriores): se anota S como tamaño de referencia; la mezcla no cambia.
+//   - sin récord y S > referencia · (1 + grow): la red crece sin rendir → freno: t baja en delta (hasta -t_max); referencia = S.
+//   - sin récord durante `release` ventanas seguidas y sin crecimiento: se suelta un paso (t sube en delta), hasta 0 en `freno`
+//     y hasta +t_up (ln 2: el doble) en `timon` (bidireccional: si la búsqueda está estancada con la red estable, se le da más estructura).
+// No usa crédito por hijo ni números aleatorios propios: con la regla sin dispararse es exactamente la mezcla base.
+struct BrakeParams {
+    int    period = 50;          // W generaciones por ventana
+    double delta = 0.693, t_max = 2.773, t_up = 0.693;   // ln 2 por paso; e^-2.77 = 1/16; timon sube a lo más al doble
+    double grow = 0.10;          // crecimiento relativo del tamaño medio desde la referencia que dispara el freno
+    int    release = 5;          // ventanas sin récord antes de soltar un paso
+    bool   two_way = false;      // timon
+    double floor = 0.01;
+};
+class BrakeSelector : public OperatorSelector {
+    int n;
+    BrakeParams b;
+    std::vector<double> base, probs;
+    std::vector<int> group;
+    double t = 0, f_sum = 0, s_sum = 0, f_best = -1e300, s_ref = 0;
+    int    win_n = 0, stall = 0, windows = 0, brakes = 0, releases = 0;
+    void recompute();
+public:
+    BrakeSelector(const std::vector<double>& base_probs, const std::vector<int>& groups, BrakeParams p);
+    std::string name() const override { return b.two_way ? "timon" : "freno"; }
+    int  select(Rng& rng) override;
+    void observeGeneration(const GenStats& g) override;
+    std::vector<double> probabilities() const override { return probs; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
+// mwg (fase 2, segunda vuelta): pesos multiplicativos con COMPUERTA por estado. Igual que `mw`, pero la mezcla es
+//   p_i ∝ prior_i · exp(eta · d · z_i),   d ∈ [0, 1] = desconfianza en la mezcla base,
+// y d depende del estado de la búsqueda: cada ventana de W generaciones (~1000 hijos) con récord de la media del cuartil superior
+// baja d en `step`; cada ventana sin récord la sube en `step`. Mientras la búsqueda progresa con la mezcla del caso no se toca
+// (d = 0 es exactamente la mezcla base); el AOS sólo actúa cuando se estanca.
+class GatedMWSelector : public WindowedSelector {
+    std::vector<double> prior;
+    double eta, step, d = 0, f_sum = 0, f_best = -1e300;
+    int    period, win_n = 0;
+public:
+    GatedMWSelector(int n_ops, AosParams p, const std::vector<double>& init, double eta_, int period_, double step_);
+    std::string name() const override { return "mwg"; }
+    void observeGeneration(const GenStats& g) override;
+    void endGeneration() override;
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
+// sa (fase 2, segunda vuelta): la política de mutación viaja en el genoma y la elige la población (population.cpp); este
+// selector sólo guarda la mezcla media aplicada para el registro.
+class LoggedSelector : public OperatorSelector {
+    std::string nm; std::vector<double> probs;
+public:
+    LoggedSelector(std::string name_, std::vector<double> p) : nm(std::move(name_)), probs(std::move(p)) {}
+    std::string name() const override { return nm; }
+    int select(Rng& rng) override { std::discrete_distribution<int> d(probs.begin(), probs.end()); return d(rng); }
+    void setLoggedProbs(const std::vector<double>& p) override { probs = p; }
+    std::vector<double> probabilities() const override { return probs; }
 };
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,

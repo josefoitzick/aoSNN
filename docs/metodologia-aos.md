@@ -573,3 +573,395 @@ mezcla van siempre juntos en la misma máquina; el nivel contra los casos 1 y 2 
 mw_ranklin_e2 s701, 41 generaciones; camino 1: F1B Walker mw_ranklin_e2 s501, 16 generaciones; `config.txt` igual salvo `generations`);
 humo de las 4 tandas, 66/66 sin fallos; el brazo fijo usa la mezcla exacta y el AOS parte de ella. Las referencias del camino 2 que
 agrega la tanda conf reproducen bit a bit las de mullo (ref_uniforme y ref_optuna20, péndulo y Hopper, s711, 26 generaciones).
+
+## 18. Fase 2: AOS con estado — diseño y primera tanda de selección (2026-11-28; escrita antes de lanzar)
+
+**Objetivo.** La fase 1 dejó un problema concreto: con recursos limitados (camino 2) el AOS sin estado queda en 0.71–0.78 del caso 2 en
+Walker y Hopper con semillas nuevas, y en Walker termina en ~9–10 m desde cualquier partida. **Criterio de éxito de la fase 2:** en el
+camino 2, Hopper y Walker al menos al nivel de 1/11 (≈ caso 2) sin perder la ganancia del péndulo (×2 o más sobre 1/11); en el camino 1,
+no quedar bajo el AOS sin estado.
+
+**Diagnóstico previo** (`neat-snn/analysis/f2_diagnostico.py`, corridas ya hechas): (1) en las corridas con 1/11 fijo (operador sorteado
+sin mirar al padre), el crédito inmediato por operador casi no cambia con el tamaño del padre ni con la fase de la corrida (i_offset,
+add_conn, del_node y tau arriba; perturb_w abajo, en los tres robots), y con población 20 casi todos los padres tienen el mismo tamaño
+(≥ 95 % en el tercio medio): un bandido contextual por hijo tendría poco de donde agarrarse. (2) El AOS sin estado (mw_ranklin_e2) con
+población 20 carga del_node en los robots (Hopper 30.9 %, Walker 17.6 %; con población 150: 12.5 % y 11.0 %; péndulo 40–45 % en ambos):
+el crédito inmediato premia a los operadores que menos dañan al hijo en el momento, y borrar neuronas puntúa alto, aunque Hopper y
+Walker necesitan estructura oculta. **Conclusión: el problema principal es la señal de crédito, no la falta de contexto por hijo.**
+
+**Método (escalones).** Escalón 1–2, selector `qmix` (`src/selector.cpp`): los operadores se agrupan en parámetros, crecimiento (add_*)
+y poda (del_*); la mezcla es p ∝ base · exp(t_grupo) con piso p_min/2 (base = tasas del caso). Cada K generaciones (~500 hijos: K 25 con
+población 20, 3 con 150) el agente observa el estado (fase de la corrida en tercios × estancamiento del mejor histórico × tendencia del
+tamaño medio de red; 18 estados) y elige mantener o subir en ln 1.5 la inclinación de un grupo (recentrada, acotada a ±2). Premio = mejora
+de la media del cuartil superior de la población entre la ventana siguiente y la anterior, escalada por la media móvil de |mejora|.
+Q-learning tabular, epsilon 0.1, alfa 0.2. **Crédito por generaciones, no por hijo.** Escalón 3 (después, si 1–2 muestran señal o como
+apuesta si hay tiempo): política entrenada entre corridas (DDQN o PPO, a lo DE-DDQN / LDE / MetaBox; leer los artículos antes).
+
+**Verificación del código (mullo, 2026-11-28):** el binario congelado `build/neat_snn_F2` (md5 cbd32305…) reproduce bit a bit corridas de
+F1P20 con mw_ranklin_e2 (Hopper s701, 41 gens) y con 1/11 fijo (Walker s701, 26 gens): el gancho nuevo no consume números aleatorios.
+qmix cortado en g118 y reanudado desde el punto de control de g100 = corrida sin cortes (gen.csv, ops.csv y campeón idénticos).
+
+**Tanda de selección** (`neat-snn/scripts_f2.sh`, `TANDA=sel`, mullo): camino 2, población 20 × 7500, desde 1/11, péndulo/Hopper/Walker,
+semillas 701–710, 3 brazos: `qmix_n_g0` (sin estado, gamma 0: ablación del estado), `qmix_s_g0` (estado, gamma 0: bandido contextual),
+`qmix_s_g05` (estado, gamma 0.5: aprendizaje por refuerzo). 90 corridas, pareadas en mullo con F1P20 ref_uniforme (caso 1), ref_optuna20
+(caso 2) y mw_ranklin_e2 (AOS sin estado) en las mismas semillas. Lector `neat-snn/analysis/f2_lectura.py`.
+
+**Reglas (examen de 100 episodios, IC 95 % por remuestreo):**
+1. Pasa a confirmación el brazo con mejor peor robot (AOS / caso 2), siempre que en el péndulo AOS / caso 1 tenga el IC entero sobre 1.
+   Si ninguno supera al AOS sin estado en el peor robot (0.92 en estas semillas, mw_ranklin_e2), se registra y se pasa a revisar el
+   diseño (premio, período, acciones) antes de gastar en confirmación.
+2. La ablación ordena la lectura: si `qmix_n_g0` ≈ `qmix_s_g0`, lo que ayuda es el crédito por generaciones y no el estado; si
+   `qmix_s_g05` > `qmix_s_g0`, el horizonte largo aporta.
+3. Confirmación del ganador: semillas nuevas en los dos caminos y con las tres partidas (1/11, Optuna, mezclas aleatorias), contra el AOS
+   sin estado y el caso 2, igual que §17. Se reporta la confirmación, no la selección.
+4. **Camino 1 en paralelo** (agregado antes de lanzar, 2026-11-28 17:15): los mismos 3 brazos con población 150 × 1000, semillas 501–510,
+   pareados en mullo con F1B (ref_uniforme y mw_ranklin_e2). Sirve para la segunda mitad del criterio de éxito: el brazo elegido no debe
+   quedar bajo el AOS sin estado en el camino 1 (IC de AOS con estado / mw_ranklin_e2 no entero bajo 1 en ningún robot).
+
+### 18.1 Resultado de la primera vuelta (2026-11-27 noche)
+
+Detenida con 114 corridas (0 fallos). Camino 1, péndulo, 10/10 semillas: `qmix_n_g0` 25.0 s (/ caso 1 ×0.69 [0.46, 0.92]), `qmix_s_g0` 19.5
+(×0.54), `qmix_s_g05` 24.2 (×0.67); AOS sin estado 36.9 (×1.02). Camino 2 parcial (n 5–8): péndulo 4–7 s, Hopper 3–5 m. Los tres brazos
+suben add_* de 18 % a 27–35 % e inflan las redes (campeón ~80 neuronas contra 22). Falla también el brazo sin estado: el problema es el
+diseño (acción = empujón acumulado, premio poblacional con una ventana de desfase, ~300 decisiones por corrida), no el estado.
+
+## 19. Fase 2, segunda vuelta: cuatro hipótesis en paralelo (2026-11-28; escrita antes de lanzar)
+
+Pedido del autor: plantear hipótesis distintas y probarlas, con todo mullo. Revisión de literatura previa en
+`reports/AOS con estado para NEAT.md` (ningún AOS con estado publicado cumple los cuatro criterios; lo que cabe en el cómputo son
+reglas y cambios de crédito, no RL entrenado entre corridas).
+
+**Qué hay que arreglar (datos de las fases 0 y 1, camino 2).** El AOS sin estado acierta en el péndulo (36.7 s contra 13.8 de 1/11) y
+pierde en Walker con semillas nuevas (×0.71–0.77 contra 1/11, que ahí es la mejor mezcla). En el péndulo 1/11 falla porque add_node al 9 %
+daña y la red se infla (20 → 346 neuronas); en Hopper y Walker con 1/11 la red casi no crece (28 → 33, 46 → 61). Un AOS con estado gana
+si se aparta de la mezcla del caso sólo cuando el estado de la búsqueda lo pide.
+
+**Hallazgo al leer el código.** El crédito por linaje de `mw_ranklin_e2` (`--lineage 3`, gamma 0.5) entrega al operador del ancestro
+gamma^k · crédito del descendiente. Con crédito por rango (neutro 0.5) eso son valores de 0.06 a 0.5 que entran a una ventana cuya media
+ronda 0.5: el crédito diferido BAJA la calidad de los operadores cuyos descendientes mejoran, al revés de lo que se pretendía.
+
+**Hipótesis y brazos** (todos desde 1/11; binario congelado `build/neat_snn_F2b`, md5 645b4ae5; con static y con mw_ranklin_e2 reproduce
+bit a bit al binario F2; reanudación idéntica en los cinco selectores nuevos):
+
+| hipótesis | brazo | qué hace |
+|---|---|---|
+| H1. El estado que importa es «la red crece sin rendir» | `freno` | mezcla base; cada ~1000 hijos, si no hay récord de la media del cuartil superior y el tamaño medio creció > 10 % desde la referencia, add_* se divide por 2 (hasta 1/16); tras 5 ventanas sin récord y sin crecer se suelta un paso (hasta la base). Sin crédito por hijo. |
+| | `freno_f` | lo mismo con ventana de ~500 hijos y umbral 5 % |
+| | `timon` | `freno` que además puede subir add_* hasta el doble cuando la búsqueda está estancada con la red estable |
+| H2. El AOS sin estado sólo debe actuar cuando la búsqueda se estanca | `mwg` | `mw_ranklin_e2` con compuerta: p ∝ base · exp(eta · d · z); d baja 0.25 por ventana con récord y sube 0.25 por ventana sin récord (d = 0 es la mezcla base) |
+| H3. El crédito diferido debe premiar, no diluir | `mw_rankcen_e2` | `mw_ranklin_e2` con crédito de linaje centrado: neutro + gamma^k · (crédito − neutro) |
+| H4. La selección natural puede asignar el crédito | `sa_n` | cada genoma hereda 11 logits propios (su mezcla); el hijo cambia uno con probabilidad 16·parámetros/generaciones, N(0, 0.5); sin crédito |
+| | `sa_s` | lo mismo con un peso por operador para 4 rasgos del individuo (tamaño relativo, fase, si el padre mejoró, estancamiento de su especie) |
+
+Predicciones: H1 arregla el péndulo sin tocar a Hopper ni a Walker (quedan en el nivel de 1/11); H2 igual, con riesgo de podar de más al
+final de Walker; H3 puede ir en cualquier dirección (premia operadores cuyos hijos sobreviven); H4 es la de menor probabilidad con
+población 20 (la selección sobre la política es de segundo orden).
+
+**Tanda** (`TANDA=sel2 bash scripts_f2.sh`, y con `CAMINO=1`): 7 brazos × péndulo, Hopper, Walker × 10 semillas en cada camino
+(camino 2: 701–710, carpetas `F2P20_*`, pareado con F1P20; camino 1: 501–510, `F2P150_*`, pareado con F1B) = 420 corridas.
+
+**Reglas** (las de §18): pasa a confirmación el brazo con mejor peor robot contra el caso 2 en el camino 2, si supera al AOS sin estado
+(0.92 en estas semillas) y en el péndulo queda con el IC entero sobre 1 contra el caso 1; en el camino 1 no debe quedar bajo el AOS sin
+estado. Confirmación con semillas nuevas, los dos caminos y las tres partidas. Como los parámetros de las reglas (ventana, umbral, pasos)
+se fijaron a ojo y sin afinar, si H1 o H2 pasan en dos robots y fallan en uno se permite UNA vuelta de ajuste antes de confirmar.
+
+### 19.1 Quinta hipótesis: el crédito mide «daño menor», no progreso (2026-11-28 mediodía; escrita antes de lanzar)
+
+Pregunta del autor: ¿hay algo mal implementado, dado que el AOS ni siquiera mejora en los robots partiendo de mezclas malas? Revisión
+con las corridas de 1/11 fijo del camino 2 (operador sorteado sin mirar al padre; 6 semillas por robot, ~840 000 hijos cada uno):
+la atribución del crédito está bien programada, pero lo que mide no es progreso.
+
+- El orden de los operadores por crédito es casi el mismo en los tres robots: arriba i_offset, del_node y add_conn (0.56–0.62), abajo
+  perturb_w (0.41 péndulo, 0.36 Hopper, 0.27 Walker).
+- Una COPIA SIN CAMBIO (el campeón que el elitismo deja intacto y se reevalúa) caería en el rango 0.60 en Hopper y 0.54 en Walker: lo
+  mismo que los mejores operadores (0.62 y 0.59). En los robots, el mejor operador según el crédito no vale más que no hacer nada.
+- En consecuencia el AOS llega a la misma receta en los tres robots: perturb_w al piso (2 %) y del_node arriba (40 % péndulo, 31 %
+  Hopper, 18 % Walker). Esa receta coincide con lo que necesita el péndulo (red chica) y no con lo que necesitan Hopper y Walker.
+
+H5: el crédito debe medir progreso. Brazos `mw_champ_e2` y `mw_champ_e1` (`--selector mw --credit champ`, sin linaje): crédito del
+hijo = max(0, fitness del hijo − fitness del campeón de su especie reevaluado en los mismos episodios de esa generación). Una copia sin
+cambio vale 0 y no hay sesgo por haber elegido a un padre con suerte. Binario `build/neat_snn_F2c` (mw_ranklin_e2 bit a bit igual a
+F2b; reanudación idéntica). Tanda `TANDA=sel3`, mismos caminos, semillas y regla que §19. Riesgo conocido: el crédito es escaso (pocos
+hijos superan al campeón) y al principio la mezcla se concentra en los operadores que acertaron primero.
+
+### 19.2 Resultado de la segunda vuelta (2026-11-29; 540 corridas, 0 fallos)
+
+**Regla §19: ningún brazo pasa.** Camino 2, examen / caso 2 por robot (péndulo, Hopper, Walker; 10 semillas) y peor robot:
+
+| brazo | péndulo | Hopper | Walker | peor |
+|---|---|---|---|---|
+| mw_ranklin_e2 (fase 1) | 0.92 | 0.98 | 0.97 | 0.92 |
+| mw_champ_e1 (H5) | 0.87 | 0.86 | 0.84 | 0.84 |
+| mwg (H2) | 0.80 | 0.98 | 0.86 | 0.80 |
+| mw_rankcen_e2 (H3) | 0.90 | 0.94 | 0.79 | 0.79 |
+| sa_n / sa_s (H4) | 0.53 / 0.50 | 0.85 / 0.87 | 0.83 / 0.82 | 0.53 / 0.50 |
+| mw_champ_e2 (H5) | 0.42 | 0.74 | 0.79 | 0.42 |
+| freno / freno_f / timon (H1) | 0.42 / 0.24 / 0.29 | 0.91 / 0.92 / 0.91 | 0.95 / 0.99 / 0.90 | 0.42 / 0.24 / 0.29 |
+
+Camino 1: todos empatan con 1/11 y con el AOS sin estado (peor robot entre 0.83 y 1.00).
+
+- H1 refutada: el freno casi no se dispara en el péndulo (add_node en 9 % el 99 % del tiempo); la red sigue en 22–26 neuronas hasta media
+  corrida y rinde mal. El daño de 1/11 no es el tamaño.
+- H2: la compuerta empeora el péndulo (×0.86 del sin estado) y no protege a Walker.
+- H3 y H5: cambian la mezcla (menos poda: del_node 15–25 % en vez de 40 % en el péndulo) y rinden igual o peor.
+- H4: única con mezclas distintas por robot, pero con población 20 no arregla el péndulo.
+
+**Por qué falla el AOS sin estado.** Con los tres créditos probados (rango + linaje, rango + linaje centrado, mejora sobre el campeón) la
+mezcla final es casi la misma en los tres robots: correlación entre robots de la mezcla, camino 2, 0.82–0.97, 0.95–0.98 y 0.90–0.96. El
+crédito inmediato aprende una clasificación general de operadores, no lo que pide cada tarea. Y esa clasificación no coincide con la
+mezcla afinada: Optuna de población 20 pone flip en 21 % (péndulo) y 29 % (Hopper) y add_conn en 23–27 %; el AOS deja flip en 3–6 %.
+En Walker con población 20 todos los brazos que adaptan terminan en 10.2–11.1 m y los que se quedan cerca de 1/11 en 12.2–12.8 m.
+
+## 20. Arreglo de la fase 1: un AOS que se acomode al entorno — mezclas en competencia (2026-11-29; escrita antes de lanzar)
+
+**Objetivo del autor:** un AOS que se acomode a cada entorno. §19.2 mostró que ninguna señal por hijo lo permite: crédito inmediato,
+mejora sobre el campeón y genealogía de los sobrevivientes ordenan los operadores casi igual en los tres robots (la genealogía, medida
+con las corridas de 1/11 fijo, correlaciona 0.96–0.97 con el crédito inmediato en Hopper y Walker). Lo que sí cambia por entorno es el
+resultado de la corrida completa según la mezcla (30 mezclas de Optuna con población 20: en Walker la tasa de perturb_w correlaciona
++0.63 con el resultado y el AOS la baja de 9 % a 2 %; en Hopper flip +0.49 y el AOS lo baja a 3–6 %).
+
+**Diseño: comparar mezclas dentro de la corrida.** Las especies de NEAT no sirven como grupos (con población 20 viven una mediana de 1
+generación), así que la población se divide en 2 islas aisladas y permanentes de igual tamaño (especiación, reparto de hijos y cruce
+dentro de la isla), cada una con su mezcla. Cada ventana de max(40, 2000/población) generaciones se ajusta una recta a la diferencia
+normalizada del cuartil superior de las dos islas (se evalúan en los mismos episodios): la pendiente dice cuál progresa más. Sólo si
+|t| > 2 cambia la mezcla; si no, nadie se mueve. Al cierre de cada ventana el campeón de la isla más avanzada se copia a la otra.
+
+| brazo | qué hace |
+|---|---|
+| `islas_ctrl` | las dos islas con 1/11, sin adaptación: mide el costo o beneficio de dividir la población |
+| `islas_libre` | la isla 0 parte en 1/11 y la 1 en una variante (logits + N(0, 0.4)); la que progresa menos copia la mezcla de la otra con un cambio N(0, 0.4). Sin crédito por hijo |
+| `islas_mw` | las islas usan base · exp(eta · lambda · z) con z del crédito de `mw_ranklin_e2` y lambda = lambda_c ∓ 0.25; lambda_c parte en 0.25 (una isla en la mezcla base) y se mueve 0.125 hacia la isla que progresa más: cuánto confiar en el crédito lo decide la tarea |
+
+Binario `build/neat_snn_F1i` (sin islas, static y mw_ranklin_e2 bit a bit iguales a F2c; reanudación idéntica en los tres modos; las
+islas conservan 10 y 10 individuos). Tanda `TANDA=islas bash scripts_f2.sh`: camino 2, semillas 701–710, péndulo, Hopper y Walker, 90
+corridas, pareadas con F1P20.
+
+**Predicción:** en el péndulo las islas detectan que conviene apartarse de 1/11 (islas_mw sube lambda; islas_libre baja add_node); en
+Walker la evidencia no alcanza y se quedan cerca de 1/11. **Regla:** el arreglo sirve si un brazo queda con el IC entero sobre 1 contra
+el caso 1 en el péndulo y no cae bajo `islas_ctrl` en Hopper ni Walker (IC de brazo / islas_ctrl no entero bajo 1); se compara además
+con mw_ranklin_e2 y con el caso 2. Si `islas_ctrl` queda bajo 1/11 en algún robot, se anota como costo de dividir la población.
+Riesgos: señal ruidosa con 10 individuos por isla; `islas_libre` busca en 11 dimensiones con ~75 comparaciones por corrida.
+
+## 22. Análisis previo de la fase 2: ¿qué se puede aprender ENTRE corridas? (2026-11-29 noche; el autor autorizó 100 hebras)
+
+Descartado el piso por operador (el autor: sería configurar a mano mirando nuestros robots). Pregunta: ya que ninguna señal dentro de
+una corrida distingue entornos, ¿la información está en el conjunto de corridas, y se traslada de un robot a otro?
+
+**Datos** (`analysis/f2_estado_extraer.py` -> `results/f2_estado_c2.pkl`): 1799 corridas completas de población 20 × 7500 (péndulo 622,
+Hopper 576, Walker 541, Ant 60; más de 50 brazos por robot: mezclas fijas, 37 AOS de la fase 1, brazos de la fase 2). Por cada punto de
+sonda (20 por corrida): estado de la búsqueda (avance, nivel en episodios reservados, tendencia, tamaño de red y su crecimiento,
+especies, fracción de neuronas silenciosas, fitness de entrenamiento), mezcla media del tramo siguiente y progreso real en 1500 gens.
+
+**Modelo** (`analysis/f2_estado_analisis.py`): árboles con refuerzo de gradiente, progreso ~ estado + mezcla.
+- Dentro de cada robot el estado explica 17–23 % del progreso que viene; agregar la mezcla suma ≤ 1.7 puntos: el efecto de la mezcla por
+  tramo es chico y se acumula (por eso no se ve dentro de una corrida).
+- Aun así, el modelo del propio robot ordena bien brazos que no vio: Spearman 0.57–0.59 con el examen final en péndulo, Hopper y Walker.
+- Dejando un robot fuera: péndulo 0.76, Hopper 0.27, Walker −0.02.
+- Efecto por operador (3 % -> 20 %): add_node frena el progreso en los cuatro robots (péndulo −5.0, Walker −3.7, Hopper −2.1, Ant −0.7
+  puntos de la escala por tramo); add_conn y reassign_w ayudan en péndulo, Hopper y Walker; del_node ayuda en los robots y no en el
+  péndulo. Son predicciones contrafactuales del modelo sobre datos no aleatorizados: hay que comprobarlas.
+
+**Comprobación (escrita antes de lanzar).** Tres mezclas fijas por robot sacadas del modelo (`analysis/f2_estado_mezclas.py`,
+`data/rates/q_*.txt`; promedio del 1 % mejor entre 20 000 mezclas dentro del rango cubierto por los datos): `q_propio` (modelo del
+propio robot), `q_ajeno` (modelo entrenado sin ese robot, aplicado a sus estados) y `q_comun` (una sola mezcla para todos). Camino 2,
+semillas 701–710, péndulo, Hopper y Walker, 90 corridas, a lo más 100 hebras en total (`TANDA=critico`), pareadas con F1P20.
+- Si `q_propio` supera a 1/11 en su robot (IC de la razón entero sobre 1 en el péndulo; no bajo 1 en Hopper ni Walker), aprender entre
+  corridas funciona por entorno.
+- Si `q_ajeno` no queda bajo `q_propio` de forma clara, lo aprendido se traslada a un robot no visto: base para una fase 2 que aprende
+  entre entornos.
+- Si `q_comun` supera a 1/11 en los tres, existe una mezcla general mejor que 1/11 y los robots sí tenían espacio para mejorar.
+- Si ninguna supera a 1/11 en Hopper ni Walker, las predicciones del modelo no se sostienen fuera de sus datos y esta vía se descarta.
+
+## 23. Fase 2: AOS con estado = crítico aprendido fuera de línea (escrito antes de lanzar, 2026-11-30)
+
+**Por qué este diseño.** Lo medido hasta §22 cierra dos caminos: dentro de una corrida ninguna señal distingue entornos (crédito
+inmediato, genealogía, islas) y lo aprendido en unos robots no se traslada a otro. Queda aprender entre corridas del mismo entorno,
+que es el esquema de los AOS con estado de la literatura (la política se entrena antes y después se usa; p. ej. DE-DDQN).
+
+**Qué es.** Por robot, un modelo (árboles con refuerzo de gradiente) que predice el progreso en episodios reservados de los
+siguientes 4 tramos (20 % de la corrida) a partir del estado de la búsqueda y la mezcla: `analysis/f2_critico_entrenar.py`,
+`data/critic/<robot>_c2.txt`. Estado (11 variables, las de §22): fracción del presupuesto, nivel en episodios reservados y su
+tendencia, tamaño medio de la red relativo al inicial y su crecimiento, conexiones, tamaño del mejor, especies, fracción de neuronas
+mudas, mejor fitness de entrenamiento y razón media / mejor. Datos: corridas completas de población 20 de ese robot (péndulo 602,
+Hopper 556, Walker 531; 54–61 brazos), **sin las semillas 711–720**, que quedan reservadas para la prueba. Validación cruzada por
+corrida: R² 0.48 / 0.37 / 0.26.
+
+**Cómo actúa (flag `--critic`, binario `build/neat_snn_F2d`).** En cada punto de sonda (cada 5 % de la corrida) calcula el estado,
+evalúa 4000 mezclas candidatas dentro del rango que cubren los datos, toma el promedio del 1 % mejor como mezcla recomendada y, si
+la ganancia predicha frente a la mezcla vigente supera 0.01 (1 % de la escala del robot), mueve la mezcla la mitad del camino hacia
+ella. Hasta la primera sonda usa la mezcla de partida; pasado el 80 % de la corrida (sin datos de entrenamiento para ese horizonte)
+la mezcla queda fija. Paso y margen fijados de antemano, sin afinar. Registro por corrida: `critico.csv`.
+Verificado: sin `--critic` el binario es bit a bit igual a F1i (static y mw); la predicción en el binario coincide con sklearn
+(diferencia 0); una corrida matada y reanudada es idéntica.
+
+**Prueba (`TANDA=crit bash scripts_f2.sh`).** Camino 2 (población 20 × 7500), semillas 711–720, péndulo / Hopper / Walker, cinco
+partidas: 1/11, Optuna de población 20 (péndulo y Hopper; en Walker es 1/11) y las mezclas aleatorias 1, 3 y 5. Desde cada partida:
+crítico (`crit_*`), AOS sin estado de la fase 1 (`mw_*` = mw_ranklin_e2) y la mezcla fija (`fija_a*`; 1/11 y Optuna fijas ya están
+en F1P20 `ref_*` con esas semillas). 370 corridas, todas en mullo.
+
+**Regla.** Medida: examen, razón pareada por semilla contra el caso 2 (mejor mezcla fija conocida del robot), IC por remuestreo.
+1. El crítico pasa si su peor celda (robot × partida) contra el caso 2 supera a la peor celda del AOS sin estado.
+2. Rescate: desde cada mezcla aleatoria, crítico / mezcla fija y crítico / AOS sin estado.
+3. No hacer daño: desde 1/11 y desde Optuna, crítico / mezcla fija con IC que no quede entero bajo 1.
+Lo que no se puede afirmar aunque pase: que supere a Optuna donde Optuna ya es bueno, ni que sirva en un robot sin corridas previas.
+Costo que se declara: el crítico usa del orden de 500 corridas previas por robot (más que el Optuna del caso 2, 30 pruebas × 3
+semillas); se medirá sin corridas nuevas cuántas necesita (curva de R² contra número de corridas).
+
+## 24. Crítico, segunda versión: corregir antes y de una vez (escrita el 30 nov 2026, 23:36, antes de lanzar)
+
+**Motivo.** Con la tanda de la sección 23 a medio leer (péndulo y Hopper con 10 semillas, Walker parcial), el registro `critico.csv`
+muestra dos cosas. (a) Dentro de cada robot el crítico termina en casi la misma mezcla desde cualquier partida. (b) Su primera
+decisión ocurre en la generación 375 y avanza sólo la mitad del camino; desde la mezcla aleatoria 3 (31 % de add_node) la red ya
+está inflada para entonces (85 neuronas en el péndulo, 99 en Hopper, 114 en Walker; desde las otras partidas 21 a 52) y en Walker
+sigue inflada en la generación 1875. Esa es la peor celda del crítico (Walker, aleatoria 3: 0.64 del caso 2, parcial).
+
+**Dos variantes, mismo crítico entrenado (archivos `data/critic/<robot>_c2.txt` sin cambio).**
+- `crit1_<partida>`: paso completo en cada decisión (`--critic-alpha 1`). La primera decisión sigue en la generación 375.
+- `crite_<partida>`: una decisión extra en la generación 25 con paso completo (`--critic-early 25 --critic-early-alpha 1`); después
+  todo igual que en la sección 23 (paso 0.5 en cada sonda, fija pasado el 80 %). En la decisión temprana el estado se calcula como
+  en el primer punto de sonda (sin tendencia; nivel medido en los mismos episodios reservados, sin escribir en `test.csv`). La
+  fracción de la corrida (0.003) queda fuera del rango visto al entrenar (desde 0.05): es una extrapolación, se declara.
+
+**Binario** `build/neat_snn_F2e` (md5 77e16e61). Verificado: sin `--critic-early` es bit a bit igual a F2d (péndulo y Hopper:
+test.csv, campeón, ops.csv, examen, critico.csv, gen.csv); con decisión temprana, matar y reanudar da archivos idénticos; la
+predicción del binario coincide con sklearn (diferencia 0), incluida la fila de la generación 25.
+
+**Tanda.** `TANDA=crit2`, camino 2, semillas 711 a 720, partidas uni, opt (péndulo y Hopper), a1, a3, a5, tres robots: 280 corridas,
+carpetas `runs_cluster/F2P20_<robot>/<env>/{crit1,crite}_<partida>/`. Se comparan pareadas por semilla contra `crit_<partida>`,
+`mw_<partida>`, la fija y el caso 2 de la sección 23.
+
+**Regla.** Una variante reemplaza al crítico de la sección 23 si (1) su peor celda contra el caso 2 es mayor que la de `crit` y
+(2) en ninguna celda queda bajo `crit` con el intervalo entero bajo 1. Si las dos cumplen, se queda la de mejor peor celda. Si
+ninguna cumple, se mantiene el crítico de la sección 23. No se espera superar al caso 2 donde ya es bueno; lo que se busca es que
+el resultado dependa menos de la partida.
+
+**Riesgo anotado.** Saltar entero puede dañar desde 1/11 y Optuna, donde `crit` no daña: por eso esas partidas van incluidas.
+
+## 25. ¿Hay algo que ganar cambiando la mezcla durante la corrida? (escrita el 1 dic 2026, 11:50, antes de lanzar)
+
+**Motivo.** Tesis vigente: un AOS sólo puede superar a la mejor mezcla fija si conviene cambiar la mezcla durante la corrida. Hasta
+ahora se probaron diseños de AOS (unos 60 entre las fases 1 y 2); cuando uno falla no se sabe si falló el diseño o si no había nada
+que ganar. El crítico por robot (sección 23) llega al nivel del caso 2 pero no lo supera, termina en la misma mezcla desde cualquier
+partida y su mezcla recomendada casi no cambia entre el inicio, el medio y el final de la corrida. Además costó unas 500 corridas
+por robot contra unas 45 de Optuna: con ese costo sólo se justifica si le gana. Esta prueba mide el espacio directamente, sin AOS.
+
+**Diseño.** Camino 2 (población 20, 7500 generaciones), péndulo, Hopper y Walker. La base es el caso 2 de cada robot (mezcla de
+Optuna de población 20; en Walker, 1/11). Se corre hasta la generación 1875 (25 %) y 3750 (50 %). Desde cada punto, con la misma
+población y el mismo estado (copia del punto de control), se continúa hasta la 7500 con 29 mezclas (`data/rates/ramas_<robot>.txt`,
+`analysis/f2_ramas_mezclas.py`): `igual` (control), cada operador multiplicado por 3 y dividido por 3 (22), `otra` (1/11; en Walker
+la de Optuna de Hopper), `critico` (mezcla del modelo del robot), `sinestado` (mezcla final media del AOS sin estado) y las
+aleatorias 1, 3 y 5. Semillas 711 a 720. Total 1740 continuaciones. Binario `neat_snn_F2e`. Verificado en Hopper: base más
+continuación con la misma mezcla da archivos idénticos a la corrida directa (también con otro número de hebras), y con otra mezcla
+las tasas aplicadas cambian desde la generación siguiente al punto de control.
+
+**Medida.** Examen final (100 episodios nuevos) de cada continuación dividido por el del control, pareado por semilla, con intervalo
+por remuestreo; por robot y punto.
+
+**Regla.** (1) Búsqueda: por robot y punto se ordenan las 28 alternativas. Con 28 comparaciones por celda se espera cerca de una
+con el intervalo sobre 1 por azar, así que la búsqueda sola no decide. (2) Confirmación: las 3 mejores de cada robot y punto se
+repiten con 20 semillas nuevas (721 a 740; sus bases se corren desde ya) contra el control. Hay espacio en un robot si alguna
+alternativa confirma con el intervalo entero sobre 1. (3) Si ninguna confirma en ningún robot, se concluye que en estos robots un
+cambio de mezcla a mitad de corrida no mejora a la mejor mezcla fija, y la fase 2 se cierra como resultado negativo con esa causa.
+(4) Si alguna confirma, la fase 2 se rediseña apuntando a ese cambio (qué operador, en qué momento).
+
+**Límites declarados.** Se prueba un solo cambio, en dos momentos, entre 28 mezclas; no una adaptación continua. Un resultado
+negativo descarta los cambios grandes y simples, no toda política posible. Walker con población 20 es de cola pesada: dos
+continuaciones desde el mismo estado pueden separarse por azar, por eso la confirmación lleva 20 semillas.
+
+**Señal previa (sin corridas).** Mezcla recomendada por el crítico según la fase, media de 40 a 50 corridas: casi constante
+(péndulo add_node 5.2, 8.3, 8.6 %; Hopper flip 10.5, 13.0, 14.5 % e i_offset 11.7, 9.6, 8.2 %; Walker sin cambio) y la ganancia
+predicha frente a la mezcla vigente es 0.1 en el primer cuarto y 0.0 después.
+
+## 26. Fase 1 rehecha: un AOS que olvide la partida y lea el entorno (escrita el 1 dic 2026, antes de lanzar en xi)
+
+**Motivo.** Revisión del 1 de diciembre (`analysis/f1_adapta.py`, `results/f1_adapta_{p20,b150}.csv`; diagnóstico de ruido en el
+scratchpad, 30 poblaciones guardadas reevaluadas en 100 episodios):
+1. El MW (`mw_*`, el AOS elegido) calcula cada generación «mezcla de partida × exp(2·z)»: la partida es un ancla permanente.
+   Correlación de la mezcla final entre partidas distintas del mismo robot: 0.08–0.22 (PM y AP: 0.93–0.99). Lo medido con el MW
+   desde mezclas malas (caso 3) mide el ancla, no la adaptación.
+2. Con el crédito por rango, ninguna de las 37 variantes aprende una mezcla distinta por robot: o no se mueve de 1/11 (PM, RecPM,
+   FRRMAB C 1), o se mueve al azar (UCB, AUC-MAB, DYTS; separación entre robots menor que entre semillas), o empuja la MISMA
+   dirección en los tres robots con distinta fuerza (AP, MW sin linaje; correlación entre robots 0.86–0.98; AP deja borrar neurona
+   en 77 / 56 / 32 %). Optuna separa con mezclas de otra forma (correlación péndulo–Hopper 0.70).
+3. Causa: el crédito es el lugar de (hijo − padre) en la generación, con el padre medido en OTROS episodios. Entre 21 y 43 % de los
+   hijos se comportan idéntico a otro (la mutación no cambió nada; perturbar pesos 0 %, corriente base 5 %): esos hijos cobran el
+   lugar de su padre. El crédito mide «no rompió nada» y la calidad del padre, no lo que hizo el operador. El ruido de 4 episodios
+   es moderado (concordancia de orden con 100 episodios 0.64–0.77; 32 episodios: 0.8–0.9) y no explica el sesgo.
+
+**Diseño (`build/neat_snn_F1n`, md5 3ee8706b en mullo; el piloto usó `neat_snn_F1p`, md5 eabc9a49, idéntico en el camino pareado).**
+- Crédito pareado `--credit par`: cada hijo sin cruce se compara con su padre evaluado en los MISMOS episodios de esa generación
+  (la copia élite si el padre siguió como élite; si no, el padre se reevalúa: ~3.5 evaluaciones extra por generación, que cuentan en
+  el presupuesto). Hijo idéntico (diferencia exactamente 0) = neutro: no cuenta. Recompensa 1 si mejora, 0 si empeora. Sin linaje.
+  Los hijos con cruce no dan crédito (no tienen un padre único). Registro por generación y operador en `par.csv`.
+- Selector `ppm`: tasa de éxito por operador en las últimas 100 aplicaciones no neutras, encogida hacia la tasa media (10
+  aplicaciones equivalentes); objetivo = emparejamiento de probabilidades (piso 0.01); la mezcla se mueve 5 % por generación desde
+  la VIGENTE hacia el objetivo (la partida pesa 0.95^g: 0.6 % a la generación 100). Varios operadores pueden quedar altos a la vez.
+- Presupuesto igualado por evaluaciones: `--max-evals 150020` (= 20 × 7501, lo de 7500 generaciones sin crédito pareado).
+- Parámetros fijados antes de mirar resultados (sin afinar): `--pmin 0.01 --beta 0.05 --aos-window 100 --ppm-k 10`.
+
+**Verificación (mullo).** Sin `--credit par` ni `--selector ppm` el binario reproduce bit a bit a `neat_snn_F2e` (static, mw, ap y
+pm; péndulo 200 gens y Hopper 80). Con crédito pareado: alargar una corrida y cortarla a mitad (kill) y reanudar dan archivos
+idénticos a la corrida directa; `--max-evals` termina en la generación que alcanza el tope con sonda, punto de control y examen.
+Piloto `F1Npiloto` (ppm desde 1/11, aleatorias 1, 3 y 5; semillas 701–703; 1500 gens; 3 robots): sólo para revisar criterios 1 y 2
+antes de xi, no se reporta como resultado.
+
+**Pregunta abierta antes de lanzar: ¿hace falta crédito retrasado?** Con la genealogía del piloto (`lineage.csv`) se calcula por
+operador: (a) éxito inmediato pareado, (b) tamaño medio de la mejora, (c) crédito retrasado = fracción de sus hijos no neutros con
+descendientes en el cuartil superior de la población 25 generaciones después. Regla: si el orden de los operadores por (c) difiere
+del de (a) (Spearman < 0.5 en algún robot), se agrega en xi un brazo con crédito retrasado antes de lanzar; si no, se lanza sólo ppm.
+El brazo retrasado ya está programado y verificado (`--credit pardelay --delay 25`: el hijo no neutro cobra 1 si algún genoma del
+cuartil superior desciende de él 25 generaciones después, 0 si no; mismo selector `ppm`; reanudación idéntica; sin él, el binario
+reproduce bit a bit a F2e y a F1p) como `ppmd` en `scripts_f1_par.sh`; se lanza sólo si la regla lo pide.
+
+**Cambio tras el piloto 1 (1 dic, 15:30; sólo se miraron las mezclas, no el rendimiento).** Con reparto proporcional a la tasa
+de éxito, el AOS sí olvida la partida (correlación entre partidas: péndulo 0.84, Hopper 0.96) y la mezcla difiere entre robots (0.74),
+pero queda casi en 1/11 (todos los operadores entre 5 y 13 %): las tasas van de 0.21 a 0.45 y el reparto proporcional comprime esa
+diferencia (la crítica de Thierens 2005 al emparejamiento de probabilidades). En el péndulo eso deja agregar neurona en ~9 %, como
+1/11, que se infla. Cambio: objetivo ∝ exp((tasa / tasa media − 1) / 0.15) (`--ppm-temp 0.15`): una tasa 30 % sobre la media da
+7 veces más probabilidad; no se estandariza por la dispersión entre operadores (lo que hacía que el MW amplificara ruido), así que
+con tasas iguales la mezcla queda pareja; la diferencia es relativa, así sirve igual para el crédito inmediato (tasas ~0.3) que para
+el retrasado (~0.05). Temperatura fijada sin mirar rendimiento. Brazos: `ppme` (pareado) y `ppmed` (retrasado). Binario
+`neat_snn_F1n` md5 275fb2d2 (con `--ppm-temp 0` reproduce a F1p; sin las opciones nuevas, a F2e; reanudación idéntica). Piloto 2
+(`F1Npiloto2`, 72 corridas): péndulo a presupuesto completo (control de cordura contra 1/11 y Optuna fijas de F1P20 en las mismas
+semillas 701–703, sin valor de prueba con n 3), Hopper y Walker a 2500 generaciones (criterios 1 y 2).
+
+**Piloto 1 completo (1 dic, 18:30; 36/36, `analysis/f1n_piloto.py --prefix F1Npiloto`).** Crédito retrasado contra éxito inmediato
+pareado: Spearman 0.92 (péndulo), 0.90 (Hopper), 0.95 (Walker): **por la regla, el retraso no reordena y no se agrega brazo
+retrasado** (`ppmed` sigue en el piloto 2 sólo como registro). Mezcla final de `ppm`: olvida la partida (0.86 / 0.97 / 0.98), pero
+es casi pareja en los tres robots (correlación entre robots 0.64–0.93; único cambio claro: perturb_w 3–5 %). Hallazgo: con el
+crédito justo, el orden de éxito por operador es casi el mismo en los tres robots (arriba i_offset, add_conn, del_node; abajo
+perturb_w, flip, neuron_type); lo que sí cambia por robot es el tamaño de la mejora (perturb_w: la menor tasa de éxito pero
+saltos de 0.92 en Hopper contra 0.46 en el péndulo, relativo a la mejora típica). Examen a 1500 generaciones (no comparable con las
+fijas de 7500): péndulo 10–28 s, cerca de 1/11; agregar neurona queda en 8–10 %.
+
+**Piloto 2 (1 dic, 22:40; 68/72, faltan 3 de `ppmed` y 1 de `ppme` en el péndulo).** `ppmed` (retrasado) no olvida la partida
+(0.59 / 0.44 / 0.67): fuera. `ppme` olvida la partida (0.93 / 0.98 / 0.93) pero termina en la misma mezcla en los tres robots
+(correlación entre robots 0.85–0.98; i_offset 20–40 %, del_node 10–40 %, casi todo lo demás en el piso de 1 %): **no cumple el
+criterio 2**. Examen del péndulo a presupuesto completo (n 2–3): a1 17.8, uni 37.2, a3 36.0, a5 39.2 s (1/11 11.3, Optuna 43.2).
+Curva reservada a ~g2500: Hopper 4–8 m contra 10.8 de 1/11 y de Optuna (daña), Walker 4.7–8.6 m contra 5.6 de 1/11 (empata).
+Orden de "éxito × tamaño" por operador también casi igual entre robots: el tamaño de la mejora no rescata la diferencia.
+
+**Decisión del autor (1 dic, 23:15).** Se asume que el AOS sin estado que aprende del efecto hijo por hijo llegó a su límite: con
+crédito justo la señal ordena los operadores igual en los tres robots, así que cualquier AOS de esa clase (MW, AP, ppm) los lleva a
+la misma mezcla; ayuda donde la partida es mala (péndulo) y no donde 1/11 ya es casi la mejor (Hopper, Walker). **La versión final
+de la fase 1 es AP (`ap_ranklin_b08`)**; `ppm`/`ppme` quedan como registro (con la causa del límite) y no van a xi. Después, fase 2
+(AOS con estado), cuyo diseño se conversa con la lectura de la prueba de espacio (sección 25).
+
+**Tanda en xi (`scripts_f1_par.sh`, `TANDA=xi ARMS="ap fija"`).** Camino 2, semillas 701–710, 3 robots. Partidas: 1/11, Optuna
+(péndulo y Hopper) y las 5 aleatorias. Brazos: `ap` (ap_ranklin_b08) desde cada partida (200 corridas) y las fijas 1/11 y Optuna
+(50); las fijas aleatorias y el MW desde ellas ya están en xi (`C3P20`, mismas semillas y máquina). 250 corridas. Lectura por la
+regla de la sección 17 (AOS / fija de la misma partida y AOS / caso 2), con AP en el lugar de `mw_ranklin_e2`.
+Binario: `build/neat_snn_F1s`, el mismo de las fijas y del MW ya corridos (`C3P20`, `C3P150`, `F0_casos`), así AP queda pareado sin
+recompilar. **Camino 1 con AP** (`scripts_f1_cierre.sh`, `AOS=ap`, población 150, 1000 gens, semillas 101–110): `TANDA=casos12` en
+xi (AP desde 1/11 y desde Optuna v2, carpetas `F0_casos_<robot>/<env>/ap_caso1`, `ap_caso2v2`; 60 corridas) y `TANDA=caso3` en la
+máquina donde está cada fija aleatoria (xi semillas 101–106, 90 corridas; mullo 107–110, 60 corridas; carpetas `alea<k>__ap`).
+Con esto quedan los 2 caminos × 3 casos × 3 robots, fijas y AP.
+
+**Regla (en este orden).**
+1. Olvida la partida: correlación media de la mezcla final (gen ≥ 5000) entre partidas del mismo robot ≥ 0.8 en los tres robots.
+2. Lee el entorno: la mezcla depende del robot más que de la semilla (separación > 1, permutación p < 0.05) y NO es la misma forma
+   en los tres (correlación media entre robots < 0.8, la de Optuna es 0.70).
+3. Rendimiento (examen, pareado por semilla): peor celda (robot × partida) contra la fija de Optuna (péndulo y Hopper) y 1/11
+   (Walker) mejor que la de AP y la del MW; y ninguna celda bajo 1/11 con IC entero bajo 1.
+Un AOS que no cumple 1 y 2 no se evalúa por 3. Si ppm cumple 1 y 2 pero no 3, se reporta así: adapta, pero adaptar no rinde con
+este crédito.
