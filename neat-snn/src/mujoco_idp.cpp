@@ -1,5 +1,6 @@
 #include "neat/mujoco_idp.hpp"
 #include <mujoco/mujoco.h>
+#include "neat/slope.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -27,7 +28,7 @@ mjModel* loadModel() {
         char err[512] = {0};
         mjModel* m = mj_loadXML(p.c_str(), nullptr, err, sizeof err);
         if (!m) { std::fprintf(stderr, "mj_loadXML(%s): %s\n", p.c_str(), err); std::abort(); }
-        return m;
+        applySlope(m); return m;
     }
     std::fprintf(stderr, "no se encuentra data/mujoco/inverted_double_pendulum.xml (cwd, NEAT_SOURCE_DIR o NEAT_MJIDP_XML)\n");
     std::abort();
@@ -54,6 +55,12 @@ MjIdpObs observe(const mjModel* m, mjData* d, bool after_step) {
     return o;
 }
 } // namespace
+
+void applySlope(mjModel_* m) {   // subida: gira la gravedad (ver neat/slope.hpp); con 0 no toca el modelo
+    if (g_slope_deg == 0.0) return;
+    const double a = g_slope_deg * 3.14159265358979323846 / 180.0, g = -m->opt.gravity[2];
+    m->opt.gravity[0] += -g * std::sin(a); m->opt.gravity[2] = -g * std::cos(a);
+}
 
 const mjModel_* MjIdpSim::model() {
     static mjModel* m = loadModel();    // inicialización estática: segura entre hilos en C++11

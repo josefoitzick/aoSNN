@@ -965,3 +965,91 @@ Con esto quedan los 2 caminos × 3 casos × 3 robots, fijas y AP.
    (Walker) mejor que la de AP y la del MW; y ninguna celda bajo 1/11 con IC entero bajo 1.
 Un AOS que no cumple 1 y 2 no se evalúa por 3. Si ppm cumple 1 y 2 pero no 3, se reporta así: adapta, pero adaptar no rinde con
 este crédito.
+
+### 25.1 Resultado de las ramas y desviación (7 dic 2026)
+
+Desviación: el 2 dic, por pedido del autor (usar la mitad de mullo y dejar sólo lo prometedor), por robot y punto se siguieron hasta
+10 semillas sólo el control y las 8 mezclas mejor ubicadas en la lectura parcial (lista en `neat-snn/logs/F2R_prometedoras_20261202.txt`);
+las otras 20 quedaron con 4–7 semillas. La regla sólo usa las 3 mejores, que están completas. Lectura final (`analysis/f2_ramas_lectura.py`,
+252 corridas de la tanda recortada, 0 fallos; razón pareada contra seguir con la mezcla del caso 2, IC 95 % por remuestreo, n 10):
+
+| robot | punto | mejores cambios | cambios con IC entero bajo 1 |
+|---|---|---|---|
+| péndulo | 25 % | baja_del_node ×1.10 [1.02, 1.18], baja_tau ×1.09 [1.03, 1.15], sube_toggle ×1.07 [0.99, 1.15] | 0 de 27 |
+| péndulo | 50 % | a1 ×1.08 [1.02, 1.16], baja_tau ×1.06 [1.02, 1.12], sube_add_node ×1.06 [1.01, 1.11] | 1 de 27 |
+| Hopper | 25 % | otra ×1.10 [1.00, 1.23], sube_del_node ×1.08 [0.98, 1.19], baja_add_conn ×1.07 [1.01, 1.15] | 4 de 28 |
+| Hopper | 50 % | sube_perturb_w ×1.05 [0.98, 1.13], otra ×1.02, baja_i_offset ×1.02 | 12 de 28 |
+| Walker | 25 % | a5 ×1.10 [0.96, 1.27], sube_perturb_w ×1.05, sube_flip ×1.03 | 10 de 26 |
+| Walker | 50 % | baja_reassign_w ×1.03 [0.96, 1.11], baja_perturb_w ×1.02, baja_del_conn ×1.02 | 2 de 23 |
+
+El espacio aparente es de 5–10 % en el péndulo y en Hopper desde el 25 %, y nulo en Walker; son los mejores de 27 comparaciones con
+10 semillas, así que están inflados por selección. Falta la confirmación (sección 27).
+
+## 27. Confirmación de las ramas con semillas nuevas (escrita el 7 dic 2026, antes de lanzar en xi)
+
+**Pregunta.** ¿Alguno de los cambios de mezcla a mitad de corrida de la sección 25 mejora de verdad a seguir con la mezcla del caso 2?
+Y si mejora, ¿es por cambiar a mitad de corrida o porque esa mezcla ya era mejor desde el inicio?
+
+**Diseño** (`neat-snn/scripts_f2_confirma.sh`, todo en xi, binario `neat_snn_F1s`, que con mezcla fija es bit a bit igual al de las ramas).
+Población 20, 7500 generaciones, semillas 721–740 (20 nuevas). Como xi no reproduce a mullo semilla a semilla, las bases se rehacen en xi:
+el caso 2 corre hasta la generación 3750 guardando una copia de cada punto de control, y las ramas del 25 % y del 50 % salen de las
+copias de las generaciones 1875 y 3750 (verificado: reanudar desde la copia da el mismo resultado bit a bit que el método de la sección 25).
+Brazos: control (`p25__igual`, `p50__igual`), las 3 mejores mezclas por robot y punto de la tabla 25.1 (en el péndulo al 50 % se agrega
+`baja_del_node`, segunda por estimación pero con sólo 4 semillas por el recorte), y cada mezcla candidata fija desde la generación 0
+(`ini__<mezcla>`; su control es `p50__igual`, que equivale al caso 2 corrido entero). 60 bases + 500 continuaciones + 320 corridas
+desde el inicio = 880 corridas. Medida: examen de 100 episodios, razón pareada por semilla contra el control, IC 95 % por remuestreo.
+
+**Regla.**
+1. Un cambio queda confirmado si su razón contra el control del mismo punto tiene el IC entero sobre 1 con las 20 semillas nuevas.
+2. Para cada cambio confirmado se mira `ini__<mezcla>` contra el caso 2 entero: si la mezcla fija desde el inicio rinde igual o más
+   que el cambio a mitad de corrida, lo que existía era una mezcla fija mejor (el afinado quedó corto), no una ventaja de cambiar; si
+   el cambio a mitad de corrida supera a las dos fijas (caso 2 y la candidata desde el inicio) con IC sobre 1, hay espacio para un AOS
+   que cambie la mezcla en el tiempo.
+3. Si ningún cambio cumple 1, en tarea fija no hay nada que ganar cambiando la mezcla: resultado negativo con causa demostrada.
+
+## 28. Subida: un cambio de terreno a mitad de la evolución (escrita el 7 dic 2026, antes de lanzar la prueba de espacio)
+
+**Motivo.** Un AOS sólo puede superar a la mejor mezcla fija si conviene cambiar la mezcla durante la corrida (sección 25). En las
+tres tareas la tarea no cambia y el espacio medido es chico o nulo. La literatura de AOS justifica la adaptación con problemas que
+cambian; aquí se prueba el caso más simple y visible: el robot evoluciona en piso plano y en la mitad de la corrida el piso se inclina
+y tiene que subir. Elección del autor (7 dic): subida, porque el cambio se ve; se descartó debilitar un motor porque no se ve.
+
+**Qué es la subida.** Sufijo `_sl<k>` en el nombre del entorno (k = décimas de grado; `mjhopper_h0_sl50` = 5°), sólo en péndulo, Hopper
+y Walker. Se implementa girando la gravedad del modelo MuJoCo de la librería: g = (−g sen a, 0, −g cos a), o sea avanzar es subir; en
+el péndulo queda el riel inclinado. La observación, la condición de término y la recompensa quedan en el marco del piso (la velocidad
+de avance se mide a lo largo de la pendiente). No es un entorno de librería: es una variante nuestra y se reporta como experimento de
+readaptación, aparte de la tabla de las fases 0 y 1. Todo lo demás es el fenotipo congelado, incluida la calibración de la
+normalización (la del entorno plano). Binario `build/neat_snn_F3` (md5 cfe5f03b): sin el sufijo es bit a bit igual a `neat_snn_F2e`
+(gen.csv y campeón, tres robots); una corrida en plano reanudada con el entorno inclinado conserva idéntica la parte en plano y
+aplica la pendiente desde la reanudación (verificado con 30°: el mejor de la generación cae de 213 a −26).
+
+**Protocolo.** Camino 2 (población 20, 2 especies, 7500 generaciones), que es donde la mezcla importa. La parte en plano son las bases
+del caso 2 de la sección 25 (`F2R_<robot>/<env>/p50_base`, generación 3750, semillas 711–740, mullo). Desde esa población se continúa
+en subida hasta la generación 7500. Lanzador `neat-snn/scripts_f3_subida.sh`, carpetas `runs_cluster/F3_<robot>/<env>_sl<k>/<brazo>/`.
+
+**Paso 1, ángulo por robot (el ángulo es el único ajuste por robot, igual que la ganancia en la fase 0).** Dos mediciones:
+caída inmediata (`TANDA=caida`: los 30 campeones de la generación 3750 evaluados en 50 episodios por pendiente, de 0.5° a 8°,
+`results/f3_caida.csv`) y piloto de recuperación (`TANDA=piloto`, semillas 736–740, ángulos 3°, 5° y 8°: `cont` = la población sigue
+en subida con la mezcla del caso 2; `cero` = evolución desde cero en subida con las 3750 generaciones que quedan). Regla, escrita
+antes de leer el piloto: se elige el ángulo MAYOR (el más visible) que cumpla (a) caída inmediata media a 60 % o menos del nivel en
+plano y (b) recuperación: mediana del examen final de `cont` de al menos 50 % del examen en plano de los campeones de la generación
+3750 de esas semillas. Si ninguno de los tres cumple (b), se toma el mayor con recuperación de al menos 30 %; si tampoco, se amplía
+el piloto hacia ángulos menores y se le informa al autor que el cambio visible no es recuperable. `cero` es informativo: dice cuánto
+vale lo evolucionado en plano.
+
+**Paso 2, prueba de espacio (`TANDA=espacio`, semillas 711–720).** Desde la población de la generación 3750, en subida, se continúa
+con las 29 mezclas de `data/rates/ramas_<robot>.txt` (`m_igual` = control: seguir con la mezcla del caso 2). Referencias: `plano`
+(seguir sin subida: cuánto costó el cambio) y `cero`. Regla: hay espacio en un robot si alguna mezcla supera al control por al menos
+×1.10 con el IC entero sobre 1, se confirma con semillas nuevas (721–735, las 3 mejores por robot, IC sobre 1), y no es una de las
+mezclas confirmadas en plano por la sección 27 (si lo es, la ganancia no viene del cambio de terreno). Si no hay espacio en ningún
+robot, la subida se cierra: junto con la sección 27 es un resultado negativo con dos pruebas.
+
+**Paso 3, sólo si hay espacio: AOS con estado.** AP con un detector de cambio: cuando el cuartil superior de la población cae de
+golpe, la mezcla vuelve a explorar y se reaprende. Se compara, en corridas completas (plano hasta 3750 y subida hasta 7500), contra
+la mezcla fija del caso 2 y contra AP sin detector, que es el AOS sin estado de la fase 1. El diseño concreto y su regla se escriben
+antes de lanzarlo, con la lectura del paso 2 a la vista.
+
+**Caída inmediata (7 dic, 30 campeones por robot, razón media contra plano).** Péndulo: 1° 0.76, 1.5° 0.48, 2° 0.27, 3° 0.09, 5° 0.04.
+Hopper: 2° 0.84, 3° 0.68, 4° 0.58, 5° 0.46, 8° 0.24. Walker: 1° 0.79, 1.5° 0.51, 2° 0.23, 3° 0.07, 5° −0.10. Los campeones de plano
+son frágiles: 1.5–2° ya los deja a la mitad en el péndulo y en Walker. Por eso el ángulo se decide por lo que la evolución logra
+recuperar (piloto), no por la caída inmediata.

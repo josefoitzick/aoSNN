@@ -1,5 +1,6 @@
 #include "neat/mujoco_hopper.hpp"
 #include <mujoco/mujoco.h>
+#include "neat/slope.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -19,7 +20,7 @@ mjModel* loadModel() {
         if (p.empty() || !exists(p)) continue;
         char err[512] = {0}; mjModel* m = mj_loadXML(p.c_str(), nullptr, err, sizeof err);
         if (!m) { std::fprintf(stderr, "mj_loadXML(%s): %s\n", p.c_str(), err); std::abort(); }
-        return m;
+        applySlope(m); return m;
     }
     std::fprintf(stderr, "no se encuentra data/mujoco/hopper.xml\n"); std::abort();
 }

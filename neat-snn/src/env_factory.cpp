@@ -8,6 +8,7 @@
 #include "neat/mujoco_idp.hpp"
 #include "neat/mujoco_walker.hpp"
 #include "neat/lunar_sim.hpp"
+#include "neat/slope.hpp"
 #include <cstdio>
 #include <string>
 
@@ -15,6 +16,11 @@ namespace neat {
 
 std::unique_ptr<Environment> makeEnvironmentByName(const std::string& env_name, int max_steps, double pole2_half) {
     std::unique_ptr<Environment> env;
+    {   // subida: sufijo _sl<k> (decimas de grado) en los robots MuJoCo de la tesis; debe fijarse antes de cargar el modelo
+        auto sl = env_name.find("_sl");
+        if (sl != std::string::npos && (env_name.rfind("mjidp", 0) == 0 || env_name.rfind("mjhopper", 0) == 0 || env_name.rfind("mjwalker", 0) == 0))
+            neat::g_slope_deg = std::stoi(env_name.substr(sl + 3)) / 10.0;
+    }
     if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
     else if (env_name.rfind("mjip", 0) == 0 || env_name.rfind("mjswimmer", 0) == 0 || env_name.rfind("mjhalfcheetah", 0) == 0 || env_name.rfind("mjreacher", 0) == 0) {   // InvertedPendulum | Swimmer | HalfCheetah | Reacher (v5), [_p], [_fs<k>]
         neat::MjGymSpec spec; bool ipenv = env_name.rfind("mjip", 0) == 0, hcenv = env_name.rfind("mjhalfcheetah", 0) == 0, reenv = env_name.rfind("mjreacher", 0) == 0;
