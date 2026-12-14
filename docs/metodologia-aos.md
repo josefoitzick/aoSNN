@@ -1007,6 +1007,34 @@ desde el inicio = 880 corridas. Medida: examen de 100 episodios, razón pareada 
    que cambie la mezcla en el tiempo.
 3. Si ningún cambio cumple 1, en tarea fija no hay nada que ganar cambiando la mezcla: resultado negativo con causa demostrada.
 
+### 27.1 Resultado de la confirmación (14 dic 2026; xi, 880/880, semillas 721–740, 20 pares por celda; `analysis/f2_confirma_lectura.py`, `results/f2_confirma_xi.csv` en xi)
+
+Cambio de mezcla a mitad de corrida contra seguir igual (control del mismo punto):
+
+- Péndulo (control 37.0 s de 50): p25 baja_del_node ×1.03 [0.96, 1.10], baja_tau ×1.03 [0.98, 1.08], sube_toggle ×1.03 [0.97, 1.09];
+  p50 a1 ×1.01, baja_del_node ×1.02, **baja_tau ×1.06 [1.01, 1.11]**, sube_add_node ×1.01.
+- Hopper (12.0 m): p25 baja_add_conn ×0.94, otra ×0.99, sube_del_node ×1.02; p50 baja_i_offset ×1.02, otra ×1.01, sube_perturb_w ×1.04
+  (todos los IC incluyen 1).
+- Walker (12.8 m): p25 **a5 ×1.09 [1.01, 1.20]**, sube_flip ×0.99, sube_perturb_w ×1.01; p50 ×0.96–0.99.
+
+La misma mezcla fija desde el inicio, contra el caso 2 entero: péndulo baja_tau ×1.03 [0.97, 1.09] (38.1 s; con el cambio en g3750
+39.3 s), baja_del_node ×1.00, sube_toggle ×1.03, a1 ×0.09; Hopper **sube_del_node ×1.19 [1.03, 1.43]** (14.3 m), **baja_i_offset
+×1.18 [1.02, 1.42]** (14.2 m), baja_add_conn ×1.15 [0.97, 1.39]; Walker a5 ×1.15 [0.97, 1.38] (14.6 m; con el cambio en g1875 14.0 m),
+sube_flip ×1.09, baja_perturb_w ×0.74 [0.59, 0.90].
+
+Lectura:
+1. De 19 cambios confirmados, 2 quedan con IC sobre 1 (péndulo p50 baja_tau, Walker p25 a5); por azar se espera cerca de 1. El de
+   baja_tau repite el tamaño de la primera lectura (×1.06 las dos veces); los otros 8 que habían salido sobre 1 con 10 semillas se
+   desinflaron (maldición del ganador). El espacio por cambiar la mezcla a mitad de corrida es a lo más 6–9 %.
+2. En los dos casos que confirman, la misma mezcla fija desde el inicio rinde igual o más (Walker a5 14.6 m fija contra 14.0 m con
+   cambio; péndulo baja_tau 38.1 contra 39.3 s, diferencia dentro del ruido). No hay evidencia de que convenga CAMBIAR la mezcla
+   durante la corrida: lo que hay son mezclas fijas algo mejores que el caso 2.
+3. En Hopper el caso 2 (Optuna de 30 pruebas) no era la mejor mezcla fija: dos variantes suyas rinden ×1.18–1.19 desde el inicio.
+   El afinado de población 20 quedó corto en Hopper; no cambia la conclusión sobre el AOS.
+
+Por la regla de la sección 25 formalmente «hay espacio» (alguna confirma), pero chico y explicable por una mezcla fija: la cota para
+un AOS con estado sobre la mejor mezcla fija queda en cerca de 0–6 %.
+
 ## 28. Subida: un cambio de terreno a mitad de la evolución (escrita el 7 dic 2026, antes de lanzar la prueba de espacio)
 
 **Motivo.** Un AOS sólo puede superar a la mejor mezcla fija si conviene cambiar la mezcla durante la corrida (sección 25). En las
@@ -1336,3 +1364,17 @@ Lectura: se cumple la expectativa. Con recursos amplios las mezclas casi empatan
 partidas y no aporta sobre el AOS sin estado, que aquí además mejora a 1/11 en el péndulo (×1.12 [1.02, 1.28]). El estado sólo
 muestra ventaja sobre el sin estado en el camino 2 (sección 31.1), donde el sin estado se hunde desde mezclas malas. Falta la
 partida opt (90 corridas) para comparar contra el caso 2 del camino 1.
+
+### 32.2 Partida Optuna y comparación contra el caso 2 (14 dic 2026, 20:00; 450/450, 0 fallos)
+
+Las tasas de Optuna v2 llegaron desde xi (`data/rates/<robot>_optuna2.txt`; péndulo y Hopper comparten mezcla) y se corrieron las 90
+que faltaban. Caso 2 (fija desde Optuna) en estas semillas: péndulo 37.2 s, Hopper 14.4 m, Walker 12.7 m (caso 1: 33.6 / 13.3 / 12.6).
+
+Desde la partida Optuna: crítico / fija péndulo ×1.07 [1.00, 1.13] (39.6 s), Hopper ×1.00, Walker ×1.09 [0.99, 1.20]; crítico / sin
+estado ×1.02 / ×0.99 / ×1.05 (IC incluyen 1). No daña (regla 3 cumplida también desde Optuna).
+
+Crítico / caso 2 por partida (uni / opt / a1 / a3 / a5): péndulo 0.91 / 1.07 / **0.84 [0.70, 0.98]** / 0.99 / 0.99; Hopper
+0.92 / 1.00 / 1.00 / **0.90 [0.83, 0.99]** / 0.97; Walker 0.96 / 1.09 / 1.02 / 1.04 / 1.03.
+
+Peor celda contra el caso 2: crítico 0.84 (péndulo a1), sin estado 0.92 (péndulo a1), fija 0.49 (péndulo a1). La regla 1 no pasa:
+en el camino 1 el AOS sin estado queda igual o mejor que el crítico. Conclusión de la sección sin cambio.

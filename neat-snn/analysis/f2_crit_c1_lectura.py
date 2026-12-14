@@ -45,6 +45,6 @@ for r, e, u, un in ROB:
         for k, A in (("crit4", C), ("mw", M), ("fija", F)):
             x = ratio(A, base)
             if x: worst[k].append((x[0], r, p))
-print("\nPeor celda (robot x partida) contra " + "el caso 1 (1/11 fija; el caso 2 del camino 1 falta mientras no esten las tasas de Optuna v2):")
+print("\nPeor celda (robot x partida) contra el caso 2 (Optuna v2 fija; contra el caso 1 en un robot sin corridas fija_opt):")
 for k in worst:
     if worst[k]: w = min(worst[k]); print(f"  {k:6} {w[0]:.2f}  ({w[1]} {w[2]})")
