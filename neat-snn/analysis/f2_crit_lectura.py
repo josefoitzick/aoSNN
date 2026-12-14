@@ -72,3 +72,21 @@ for k in w2:
 print("\nRegla (1): peor celda contra el caso 2")
 for k in ("crit", "mw"):
     if worst[k]: w = min(worst[k]); print(f"  {'crítico' if k == 'crit' else 'sin estado'}: {w[0]:.2f} ({w[1]}, {w[2]}); celdas con lectura {len(worst[k])} de 14")
+
+print("\n\nSeccion 31: crítico con estado de 4 variables (crit4) contra el de 11 (crit)")
+w4 = []
+for r, e, u, un in ROB:
+    c1 = arm(r, e, "ref_uniforme")
+    if mean(c1)[1] == 0: c1 = {s: exam(f"runs_cluster/F1P20_{r}/{e}/ref_uniforme/s{s}") for s in SEEDS}
+    c2 = c1
+    if r != "walker":
+        c2 = arm(r, e, "ref_optuna20")
+        if mean(c2)[1] == 0: c2 = {s: exam(f"runs_cluster/F1P20_{r}/{e}/ref_optuna20/s{s}") for s in SEEDS}
+    print(f"\n{r}\n  {'partida':7s} {'crit':>9s} {'crit4':>9s}   {'crit4 / crit':24s} {'crit4 / sin estado':24s} crit4 / caso 2")
+    for p in PART:
+        if r == "walker" and p == "opt": continue
+        C = arm(r, e, "crit_" + p); C4 = arm(r, e, "crit4_" + p); M = arm(r, e, "mw_" + p)
+        x = ratio(C4, c2)
+        if x: w4.append((x[0], r, p))
+        print(f"  {p:7s} {mean(C)[0] / u:6.1f} n{mean(C)[1]:<2d} {mean(C4)[0] / u:6.1f} n{mean(C4)[1]:<2d}   {fmt(ratio(C4, C)):24s} {fmt(ratio(C4, M)):24s} {fmt(x)}")
+if w4: w = min(w4); print(f"\nPeor celda de crit4 contra el caso 2: {w[0]:.2f} ({w[1]}, {w[2]}); celdas con lectura {len(w4)} de 14")

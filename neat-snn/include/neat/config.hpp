@@ -39,6 +39,9 @@ struct Config {
     double perturb_fraction    = 0.9;    // fracción de conexiones tocadas por PerturbWeights
     double fine_rate           = 0.0;    // >0: añade el operador perturb_w_fine (12.º) con esta tasa estática, restada a perturb_w
     double fine_sigma          = 0.5;    // σ del ajuste fino (1 o 2 pesos)
+    std::string portfolio      = "clasico"; // clasico (11 operadores) | v2 (6 operadores-estrategia)
+    bool   prune_fallback      = true;   // v2, podar: si no hay nada que podar borra la conexión más débil (false: el operador no se aplica)
+    double prune_frac          = 0.05;   // v2, podar: borra conexiones con magnitud < prune_frac · w_max
     double p_excitatory        = 0.7;    // prob. de que una conexión nueva sea excitatoria
     double add_node_in_weight  = 10.0;   // peso pre->nuevo al dividir una conexión
     double i_offset_min        = -5.0;

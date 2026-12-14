@@ -213,6 +213,83 @@ bool PerturbTau::apply(MutationContext& ctx) {
     return true;
 }
 
+// ---------------------------------------------------------------- Portafolio v2 (docs/metodologia-aos.md, seccion 30)
+// Seis operadores-estrategia, iguales para todos los robots. Agrupan a los clásicos que hacen lo mismo y agregan los extremos
+// que faltaban (afinar y podar en bloque): cada brazo es una decisión distinta de la búsqueda.
+
+namespace {
+struct Compuesto : Operator {   // elige al azar uno de sus operadores; si no aplica, prueba los otros
+    std::string nm; std::vector<std::unique_ptr<Operator>> parts;
+    explicit Compuesto(std::string n) : nm(std::move(n)) {}
+    std::string name() const override { return nm; }
+    bool apply(MutationContext& ctx) override {
+        std::uniform_int_distribution<size_t> d(0, parts.size() - 1);
+        size_t k0 = d(ctx.rng);
+        for (size_t i = 0; i < parts.size(); i++) if (parts[(k0 + i) % parts.size()]->apply(ctx)) return true;
+        return false;
+    }
+};
+struct Renombrado : Operator {
+    std::string nm; std::unique_ptr<Operator> op;
+    Renombrado(std::string n, std::unique_ptr<Operator> o) : nm(std::move(n)), op(std::move(o)) {}
+    std::string name() const override { return nm; }
+    bool apply(MutationContext& ctx) override { return op->apply(ctx); }
+};
+// Poda en bloque: borra las conexiones apagadas y las débiles (magnitud < prune_frac · w_max) y después las neuronas ocultas que
+// quedan sin entrada o sin salida (con sus conexiones). Si nada de eso existe, borra la conexión más débil. Deja al menos una conexión.
+struct Podar : Operator {
+    std::string name() const override { return "podar"; }
+    bool apply(MutationContext& ctx) override {
+        Genome& g = ctx.g;
+        if (g.connections.size() <= 1) return false;
+        const double thr = ctx.cfg.prune_frac * ctx.cfg.w_max;
+        const size_t n0 = g.connections.size(), h0 = g.neurons.size();
+        std::vector<ConnectionGene> keep;
+        for (const auto& c : g.connections) if (c.enabled && c.magnitude >= thr) keep.push_back(c);
+        if (keep.empty()) {   // no dejar la red sin conexiones: conserva la más fuerte
+            keep.push_back(*std::max_element(g.connections.begin(), g.connections.end(),
+                [](const ConnectionGene& a, const ConnectionGene& b) { return a.magnitude < b.magnitude; }));
+        }
+        g.connections = std::move(keep);
+        for (bool changed = true; changed;) {
+            changed = false;
+            for (size_t i = 0; i < g.neurons.size(); i++) {
+                if (g.neurons[i].role != Role::Hidden) continue;
+                int id = g.neurons[i].id; bool in = false, out = false;
+                for (const auto& c : g.connections) { if (c.post == id && c.pre != id) in = true; if (c.pre == id && c.post != id) out = true; }
+                if (in && out) continue;
+                g.neurons.erase(g.neurons.begin() + i);
+                g.connections.erase(std::remove_if(g.connections.begin(), g.connections.end(),
+                    [id](const ConnectionGene& c) { return c.pre == id || c.post == id; }), g.connections.end());
+                changed = true; break;
+            }
+        }
+        if (g.connections.empty()) return false;   // no debería ocurrir; el llamador prueba otro operador con una copia intacta
+        if (g.connections.size() == n0 && g.neurons.size() == h0) {   // nada que podar: borra la conexión más débil
+            if (!ctx.cfg.prune_fallback) return false;   // v2b: sin peso muerto no se aplica (el llamador sortea otro operador)
+            auto it = std::min_element(g.connections.begin(), g.connections.end(),
+                [](const ConnectionGene& a, const ConnectionGene& b) { return a.magnitude < b.magnitude; });
+            g.connections.erase(it);
+        }
+        return true;
+    }
+};
+}
+
+std::vector<OperatorEntry> makeOperatorPortfolioV2() {
+    std::vector<OperatorEntry> p; const double u = 1.0 / 6.0;
+    p.push_back({std::make_unique<Renombrado>("afinar", std::make_unique<PerturbWeightsFine>()), u});
+    p.push_back({std::make_unique<Renombrado>("sacudir", std::make_unique<PerturbWeights>()), u});
+    { auto c = std::make_unique<Compuesto>("recablear"); c->parts.push_back(std::make_unique<FlipPolarity>());
+      c->parts.push_back(std::make_unique<ToggleEnable>()); c->parts.push_back(std::make_unique<ReassignWeight>()); p.push_back({std::move(c), u}); }
+    { auto c = std::make_unique<Compuesto>("crecer"); c->parts.push_back(std::make_unique<AddNode>());
+      c->parts.push_back(std::make_unique<AddConnection>()); p.push_back({std::move(c), u}); }
+    p.push_back({std::make_unique<Podar>(), u});
+    { auto c = std::make_unique<Compuesto>("neuronas"); c->parts.push_back(std::make_unique<ChangeNeuronType>());
+      c->parts.push_back(std::make_unique<PerturbIOffset>()); c->parts.push_back(std::make_unique<PerturbTau>()); p.push_back({std::move(c), u}); }
+    return p;
+}
+
 // ---------------------------------------------------------------- Portfolio
 
 std::vector<OperatorEntry> makeOperatorPortfolio(double fine_rate) {

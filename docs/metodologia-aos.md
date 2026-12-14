@@ -1053,3 +1053,286 @@ antes de lanzarlo, con la lectura del paso 2 a la vista.
 Hopper: 2° 0.84, 3° 0.68, 4° 0.58, 5° 0.46, 8° 0.24. Walker: 1° 0.79, 1.5° 0.51, 2° 0.23, 3° 0.07, 5° −0.10. Los campeones de plano
 son frágiles: 1.5–2° ya los deja a la mitad en el péndulo y en Walker. Por eso el ángulo se decide por lo que la evolución logra
 recuperar (piloto), no por la caída inmediata.
+
+### 28.1 Piloto de la subida y desviación de la medida (7 dic 2026, 21:00; 90/90 corridas, 0 fallos)
+
+**Problema de medición encontrado al leer.** El campeón que se examina (`best_genome.txt`) es el mejor de TODA la corrida, y en las
+continuaciones `cont` ese máximo casi siempre es un genoma de la parte en plano (su puntaje de entrenamiento en plano no lo supera nadie
+en subida). El examen final de `cont` medía entonces a un campeón de plano puesto en subida (péndulo a 3°: 2.1 s), aunque la población
+sí se había adaptado (curva reservada 39 s). Verificado reevaluando: el campeón de `cont` s736 rinde 6601 en plano y 2388 en subida; el
+de `cero`, 900 en plano y 5934 en subida. **Desviación:** en la subida la medida es (a) la curva reservada en el entorno vigente
+(columna `probe_gen_best` de `test.csv`, mejor de la generación en 20 episodios reservados; media de las últimas 3 sondas) y (b) desde la
+prueba de espacio, el examen del campeón elegido por reevaluación en subida (`--reeval-top 10`: los 10 mejores de la última población y
+el mejor histórico, 30 episodios nuevos, examen de 100 en `generalization_reeval.txt`), que descarta a los campeones de plano. Agregado
+al lanzador para todas las corridas de la subida.
+
+**Lectura con la curva reservada** (mediana de 5 semillas; plano = mismas semillas en g3000–3750):
+
+| robot | plano | 3°: cont (g4125 → fin) / cero | 5° | 8° |
+|---|---|---|---|---|
+| péndulo (s) | 39.0 | 32.0 → 39.1 / 36.5 | 31.3 → 34.2 / 34.1 | 14.3 → 22.6 / 15.5 |
+| Hopper (m) | 10.1 | 9.8 → 13.3 / 10.3 | 10.5 → 13.6 / 8.8 | 8.4 → 13.2 / 12.2 |
+| Walker (m) | 9.2 | 10.8 → 11.4 / 8.4 | −0.1 → 2.4 / −0.1 | −0.1 → 0.8 / −0.1 |
+
+**Ángulo por la regla** (caída inmediata ≤ 60 % y fin de `cont` ≥ 50 % del plano, el mayor que cumpla; la recuperación se mide con la
+curva reservada por lo de arriba): péndulo 8° (caída 0.04, recuperación 22.6 / 39.0 = 0.58), Hopper 8° (0.24; 1.31), Walker 3° (0.07;
+1.24; a 5° queda en 2.4 / 9.2 = 0.26: subir 5° no se recupera). Observaciones: la población se adapta rápido (el péndulo a 3° y 5°
+recupera 80 % en 375 generaciones; Hopper y Walker a 3° casi no caen en la curva), y lo evolucionado en plano sirve (péndulo 8°: `cont`
+22.6 contra `cero` 15.5 con las mismas generaciones). Con esos ángulos se lanza la prueba de espacio (930 corridas).
+
+## 29. Cambios que piden otro operador: signo y gravedad (escrita el 7 dic 2026, 21:30, antes de lanzar)
+
+**Motivo** (conversado con el autor): la subida probablemente sólo pide reajustar pesos, y la mezcla de siempre ya trae de sobra ese
+grupo. Para que un AOS tenga espacio, el cambio tiene que volver útil a **otro** grupo de operadores. Se prueban dos cambios visibles,
+cada uno con su grupo predicho (elección del autor: «probemos 1, 2»; la subida queda pausada con su piloto como registro).
+
+| cambio | péndulo | Hopper y Walker | grupo que debería volverse útil |
+|---|---|---|---|
+| signo | motor del carro invertido (`mjidp_inv`) | caminar hacia atrás (`_bk`: `forward_reward_weight = −1`, argumento del constructor de Gymnasium v5) | signo: `flip_polarity`, `toggle` |
+| gravedad | gravedad de la Luna, 0.17 g (`mjidp_gv17`) | gravedad de Marte, 0.4 g (`_gv40`) | dinámica de la neurona: `neuron_type`, `i_offset`, `tau` |
+
+Grupos de operadores (orden del portafolio): pesos = perturb_w, reassign_w; estructura = add_conn, add_node, del_conn, del_node; signo =
+toggle, flip_polarity; dinámica = neuron_type, i_offset, tau. La gravedad del péndulo es la de la Luna porque con la de Marte casi no
+cambia nada (campeones de g3750 a 0.95 de su nivel: con menos gravedad cae más lento); con la Luna quedan a 0.62. Caída inmediata de
+los campeones de g3750 (semillas 711–713): péndulo invertido 8000 → 40 (se cae al instante); Hopper y Walker hacia atrás: el puntaje
+cambia de signo exacto; Marte: Hopper a 0.07–0.16 y Walker a 0.13–0.52 de su nivel.
+
+**Código.** Sufijos `_gv<k>`, `_inv`, `_bk` en `include/neat/slope.hpp` (junto con `_sl<k>`); binario congelado `build/neat_snn_F3b`
+(md5 d8b8de46). Verificado: sin sufijo es bit a bit igual a `neat_snn_F2e` (gen.csv y campeón, tres robots) y con `_sl30` igual a
+`neat_snn_F3`; humo desde las bases reales de g3750 con los seis cambios: el mejor de la generación cae al cambiar y empieza a subir,
+y la reevaluación final elige campeones del entorno nuevo (Hopper hacia atrás: el campeón histórico da −1816 en el examen, el
+reevaluado +29).
+
+**Diseño** (`neat-snn/scripts_f3_cambios.sh`, mullo completo, 275 corridas a la vez × 2 hebras). Desde la población del caso 2 en la
+generación 3750 (`F2R_<robot>/<env>/p50_base`, semillas 711–720), con el entorno cambiado, hasta la generación 7500, con 33 mezclas
+(`data/rates/cambio_<robot>.txt`: las 29 de la sección 25 más 4 por grupo, `g_pesos`, `g_estructura`, `g_signo`, `g_dinamica`, cada
+grupo ×3 y renormalizado) y `cero` (desde cero en el entorno cambiado, 3750 gens). Control = `m_igual` (seguir con la mezcla del caso 2).
+2040 corridas. Medida: examen del campeón reevaluado en el entorno cambiado (`generalization_reeval.txt`) y curva reservada; `ops.csv`
+queda para ver qué operadores crean a los hijos que mejoran después del cambio.
+
+**Predicciones** (escritas antes): tras el cambio de signo, `g_signo` y `sube_flip` superan al control; tras la gravedad, `g_dinamica`
+(o `sube_tau`, `sube_neuron_type`, `sube_i_offset`) supera al control. **Regla.** Hay espacio en un cambio y robot si alguna mezcla
+supera al control por al menos ×1.10 con el IC 95 % entero sobre 1 (examen reevaluado, pareado por semilla, n 10); se confirma con
+semillas nuevas (721–735, bases ya en mullo) para las 3 mejores. Que la ganadora sea la del grupo predicho es la lectura fuerte (el
+cambio pide ese operador); si gana otra, se reporta como espacio sin el mecanismo predicho. Si no hay espacio en ningún cambio ni robot,
+se reporta como resultado negativo junto con las secciones 25 y 27. Sólo con espacio confirmado se diseña el AOS con estado.
+
+### 29.1 Parcial y corte de la gravedad (8 dic 2026, 12:00)
+
+Con 1020 de 2040 corridas (4–6 semillas por celda) las predicciones no se cumplían: las mezclas que suben el grupo predicho rendían
+igual o peor que el control en 4 de 6 celdas (péndulo motor invertido `sube_flip` ×0.92; Hopper hacia atrás `g_signo` ×0.53; péndulo
+Luna `g_dinamica` ×0.92, `sube_tau` ×0.81; Hopper Marte `g_dinamica` ×0.76); única señal a favor: Walker hacia atrás `g_signo` ×1.27
+[0.96, 1.67] (n 5). En Walker Marte 7 mezclas muy distintas superaban al control (n 4): se lee como control con mala suerte. La
+población se readapta con la mezcla de siempre (péndulo invertido 37.2 s, Luna 41.9 s). **Decisión del autor (8 dic): se cortan las
+corridas de gravedad** (quedan 513 de 1020 terminadas, como registro); las de signo siguen hasta completar (tmux `F3_signo`).
+
+## 30. Portafolio v2: operadores que hagan sentido para un AOS (escrita el 8 dic 2026, antes de lanzar)
+
+**Motivo.** Lectura de SNAP-NEAT (Kohl, tesis UT Austin 2009, cap. 7): el AOS (Adaptive Pursuit) funcionó eligiendo entre tres formas
+distintas de construir la red (mutaciones de NEAT, neurona RBF, neurona en cascada), no entre ajustes parecidos; iguala al mejor
+especialista por problema sin saber cuál es, y en el péndulo doble sólo empata con NEAT. Nuestros 11 operadores son ajustes chicos de
+utilidad parecida: con cualquier mezcla decente el resultado es el mismo y el crédito por hijo ordena igual en los tres robots. El
+autor fijó dos condiciones: el análisis es sobre el AOS (operadores cuya utilidad cambie durante la búsqueda), y todos los robots
+reciben los mismos operadores. Robots: péndulo, Hopper y Walker; Ant sólo si esto resulta.
+
+**Portafolio v2** (`--portfolio v2`, 6 operadores-estrategia, misma definición en todos los robots, 1/6 por defecto):
+
+| operador | qué hace | hipótesis de cuándo sirve |
+|---|---|---|
+| afinar | mueve 1 o 2 pesos con σ 0.5 (el `perturb_w_fine` existente) | con un buen controlador ya formado |
+| sacudir | mueve el 90 % de los pesos con σ 2 (el `perturb_w` clásico) | al inicio y para salir de un estancamiento |
+| recablear | al azar: cambia el signo de una conexión, la apaga o prende, o le sortea el peso (flip, toggle, reassign) | piezas presentes pero mal conectadas |
+| crecer | al azar: agrega neurona o conexión (add_node, add_conn; agrupados como en SNAP-NEAT) | falta capacidad |
+| podar | de una vez borra conexiones apagadas o débiles (magnitud < 0.05 · w_max) y neuronas ocultas sin entrada o sin salida; si no hay, borra la conexión más débil | red inflada sin ganancia |
+| neuronas | al azar: cambia el tipo, la corriente de base o una constante de tiempo de una neurona | estructura útil pero respuesta o ritmo inadecuados |
+
+Binario congelado `build/neat_snn_F4` (md5 0130a141): con el portafolio clásico es bit a bit igual a `neat_snn_F3b` (gen.csv y
+campeón, tres robots); con v2 una corrida reanudada es idéntica a la directa; los seis operadores se aplican (~1/6 cada uno) y AP corre.
+
+**Prueba 1** (`neat-snn/scripts_f4_operadores.sh`, `TANDA=p1`): camino 2 (población 20, 2 especies, 7500 generaciones), semillas
+701–710, pareadas con las referencias del portafolio clásico ya corridas en mullo (`F1P20`: `ref_uniforme`, `ref_optuna20`,
+`ap_ranklin_b08`). Brazos: `v2_uni` (1/6 fijo), seis especialistas `v2_esp_<operador>` (ese operador al 50 %, los demás al 10 %),
+`v2_ap` (el AP de la fase 1 partiendo de 1/6) y `v2_apx` (AP con crédito por valor extremo). 270 corridas.
+
+**Qué se mide y regla** (escrita antes de leer):
+1. *Utilidad por etapa* (`ops.csv` de `v2_uni`): por operador y cuarto de la corrida, fracción de hijos que mejoran y mejora máxima.
+   Hay base para un AOS si, dentro de un robot, el orden de los operadores cambia entre el primer y el último cuarto (correlación de
+   rangos bajo 0.5) en al menos dos robots.
+2. *Especialistas*: examen final y curva reservada al 25, 50 y 100 % de cada especialista contra `v2_uni`. Hay base si el mejor
+   especialista al 25 % no es el mejor al 100 %, o si los especialistas se separan entre sí con IC que no se cruzan.
+3. *AOS*: `v2_ap` y `v2_apx` contra `v2_uni` (pareado) y contra el nivel del caso 2 clásico. El AOS «logra algo» si supera a
+   `v2_uni` con IC entero sobre 1 en al menos dos robots sin quedar bajo el caso 2 clásico.
+Según lo que salga se itera sobre los operadores (definición, tamaños de paso, agrupación) o sobre el crédito; cada vuelta se anota
+aquí antes de lanzarse. Si tras las vueltas ni 1 ni 2 muestran base, el portafolio se descarta y la tesis queda con lo demostrado.
+
+### 30.1 Resultado de la prueba 1 y vuelta 2 (9 dic 2026, escrita antes de lanzar)
+
+**Prueba 1 (270/270, 0 fallos; `analysis/f4_lectura.py`).** El portafolio v2 rinde muy por debajo del clásico en los tres robots:
+`v2_uni` péndulo 3.9 s (1/11 clásico 14.1, Optuna 38.3), Hopper 4.7 m (12.8), Walker 7.4 m (12.5). Regla 1 (la utilidad cambia con la
+etapa): no se cumple, correlación de rangos entre el primer y el último cuarto 0.94 / 1.00 / 0.83, y «afinar» es siempre el primero
+(el crédito por tasa de mejora premia al que menos cambia, como se anticipó). Regla 2 (especialistas): se separan poco; Hopper
+`v2_esp_neuronas` x1.84 [1.31, 2.63] y `v2_esp_podar` bajo la base en péndulo (x0.68 [0.53, 0.85]) y Walker (x0.72 [0.56, 0.95]).
+Regla 3: ningún AOS supera a `v2_uni` (v2_ap x0.83 / 0.79 / 0.73; v2_apx x1.17 / 0.73 / 1.08, todos los IC incluyen 1).
+
+**Causa (defecto de diseño de los operadores, no evidencia sobre el AOS).** «podar» borra demasiado: con umbral 0.05 · w_max
+(magnitud < 1) y, si no hay nada bajo el umbral, borrando igual la conexión más débil, cada aplicación quita al menos una conexión
+con tasa 1/6, mientras «crecer» agrega una conexión con tasa 1/12. En el péndulo las redes pasan de 36 conexiones iniciales a 5–13
+en toda la corrida (el clásico 1/11 tiene 17–100 a la generación 2000); el especialista de crecer es el único que mantiene 20–60 y
+el de mejor récord de entrenamiento.
+
+**Vuelta 2 (`TANDA=p2`, binario `build/neat_snn_F4b`, md5 a0e60f93; por defecto idéntico a F4).** Flag nuevo `--prune-fallback 0`:
+si no hay peso muerto, «podar» no se aplica (se sortea otro operador). Tres umbrales de poda: `--prune-frac` 0.05, 0.01 y 0 (con 0
+sólo borra conexiones apagadas y neuronas sueltas). Brazos: `v2b_uni_p05 / _p01 / _p00` (1/6 fijo) y `v2b_ap_p05 / _p01 / _p00`
+(AP de la fase 1 desde 1/6). Camino 2, semillas 701–710, péndulo / Hopper / Walker, 180 corridas; los fijos corren primero.
+
+**Reglas.** (a) Portafolio sano: se elige el umbral con mejor peor robot de `v2b_uni` contra el 1/11 clásico (F1P20 `ref_uniforme`,
+mismas semillas); se considera sano si en ningún robot el IC de esa razón queda entero bajo 1. (b) Si ninguno es sano, la vuelta 3
+revisa las tasas relativas de crecer y sacudir antes de volver a medir AOS. (c) Con el umbral elegido vale la regla 3 de la sección 30
+para su brazo AP.
+
+### 30.2 Resultado parcial de la vuelta 2 y vuelta 3 (9 dic 2026, 19:40, escrita antes de lanzar)
+
+**Vuelta 2 (péndulo 60/60, Hopper 49/60, Walker 21/60).** Corregir «podar» no deja sano el portafolio: `v2b_uni` péndulo 4.8 / 5.2 /
+5.4 s (umbral 0.05 / 0.01 / 0; 1/11 clásico 14.1, Optuna 38.3), Hopper 5.6 / 5.8 / 8.8 m (clásico 12.8), Walker parcial 5.5–7.3 m
+(12.5). Regla (a): ningún umbral es sano (IC bajo el clásico en Hopper y Walker). La utilidad por operador no cambia con la etapa
+(correlación de rangos 1.00 en los tres robots). AP: péndulo 4.4–10.6 s, Hopper 1.6–4.1 m; **AP pone 75–85 % en «podar» desde el
+primer cuarto de la corrida** (el crédito por rango premia al operador que menos altera al hijo) y la red pierde conexiones (péndulo
+5–28 al final). En la mezcla uniforme las curvas se degradan después de la generación ~1000 (mejor de la generación 1296 -> 439) con
+7–11 neuronas ocultas y 17–25 conexiones; la mezcla clásica «pesos» mantiene 2 ocultas y 31–42 conexiones y llega a 36 s.
+
+**Vuelta 3 (una sola pregunta: ¿el portafolio v2 puede llegar al nivel clásico con una mezcla fija razonable?).** Brazo `v2b_pes_p00`:
+umbral 0, mezcla fija afinar 0.15, sacudir 0.40, recablear 0.12, crecer 0.04, podar 0.04, neuronas 0.25 (traducción de la mezcla
+clásica «pesos»), camino 2, semillas 701–710, 3 robots, 30 corridas. Regla: si en el péndulo queda al nivel de `ref_pesos` (IC de la
+razón incluye 1) el portafolio es viable y lo que falla es 1/6 como partida y el crédito; si no, el portafolio v2 se descarta.
+
+### 30.3 Resultado de las vueltas 2 y 3 (10 dic, 210/210, 0 fallos): el portafolio v2 se descarta
+
+Examen, 10 semillas (701–710), camino 2. Referencias clásicas (11 operadores, F1P20): péndulo 1/11 14.1 s, `ref_pesos` 35.0 s
+(mismas semillas), Optuna 38.3 s, AP 36.6 s; Hopper 1/11 12.8 m, Optuna 13.0, AP 11.1; Walker 1/11 12.5 m, AP 11.2.
+
+| brazo | péndulo (s de 50) | Hopper (m) | Walker (m) |
+|---|---|---|---|
+| `v2b_uni_p05` | 4.8 | 5.6 | 7.6 |
+| `v2b_uni_p01` | 5.2 | 5.8 | 8.5 |
+| `v2b_uni_p00` | 5.4 | 9.0 | 9.5 |
+| `v2b_ap_p05` | 4.8 | 5.1 | 5.9 |
+| `v2b_ap_p01` | 10.6 | 5.3 | 7.2 |
+| `v2b_ap_p00` | 4.4 | 6.5 | 7.7 |
+| `v2b_pes_p00` | 16.0 | 10.4 | 10.2 |
+
+- Regla de la 30.2: `v2b_pes_p00` en el péndulo debía llegar al nivel de `ref_pesos`. Queda en 16.0 s contra 35.0 s, y su curva
+  reservada se degrada durante la corrida (5.7 → 2.0 → 1.4 s). **El portafolio v2 se descarta.**
+- Corregir «podar» (sin respaldo, umbral 0) es la mejor variante y aun así queda bajo el 1/11 clásico en Hopper y Walker
+  (clásico / `v2b_uni_p00`: ×1.40 [0.97, 2.14] y ×1.45 [1.05, 1.98]).
+- El AP no supera a la mezcla uniforme del mismo portafolio en ninguna celda; en cuatro queda bajo ella con IC bajo 1
+  (Hopper p00 ×0.57, p01 ×0.59, p05 ×0.50; Walker p05 ×0.63). Pone 75–85 % en «podar» desde el primer cuarto.
+- La utilidad por operador no cambia con la etapa de la búsqueda (correlación de rangos entre el primer y el último cuarto: 1.00
+  en los tres robots). La condición que justificaba el rediseño (utilidad que cambie durante la corrida) no aparece.
+
+Con esto se cierran las secciones 29 (cambios de entorno) y 30 (operadores nuevos) como resultados negativos.
+
+## 31. Fase 2: crítico con estado de 4 variables (escrito antes de lanzar, 2026-12-10)
+
+**Pregunta del autor.** El crítico de la sección 23 ve 11 variables de estado. ¿Es un estado demasiado grande, que mete ruido? ¿Basta
+con las cuatro habituales de la literatura: avance, calidad, estancamiento y diversidad?
+
+**Prueba sin corridas** (mismos datos de la sección 23, validación cruzada por corrida, R² de «estado + mezcla -> progreso»):
+
+| estado | péndulo | Hopper | Walker |
+|---|---|---|---|
+| 11 variables | 0.48 | 0.37 | 0.26 |
+| 7 (avance, calidad, tendencia, tamaño, crecimiento, especies, mudas) | 0.46 | 0.34 | 0.21 |
+| 5 (avance, calidad, tendencia, especies, tamaño) | 0.46 | 0.31 | 0.20 |
+| 4 (avance, calidad, tendencia, especies) | 0.46 | 0.31 | 0.20 |
+| 1 (avance) | 0.24 | 0.18 | 0.13 |
+
+Quitar variables no mejora la predicción (no hay señal de ruido), pero con 4 se pierde poco. Lo que agrega la mezcla sobre el estado:
+péndulo +7 a +19 puntos según el estado, Hopper 0 a +3, Walker 0 o negativo, con cualquier tamaño de estado. Con 4 variables la
+recomendación cambia más entre el inicio y el final de la corrida (péndulo: coinciden 35 % de las 40 mejores mezclas, contra 57 % con
+11); no se sabe si eso es una política más reactiva o un modelo menos estable: se mide con corridas.
+
+**Diseño.** Mismo crítico y mismo binario (`build/neat_snn_F2d`, flag `--critic`, paso 0.5, margen 0.01), entrenado con las mismas
+corridas y las mismas mezclas candidatas, pero el modelo sólo puede usar 4 variables: fracción del presupuesto (avance), nivel en
+episodios reservados (calidad), tendencia de ese nivel en 4 tramos (estancamiento) y número de especies (diversidad). Las otras 7 se
+anulan al entrenar (`analysis/f2_critico_entrenar.py --estado frac,L,trend,species --tag _s4` -> `data/critic/<robot>_c2_s4.txt`); el
+binario no cambia. Brazos `crit4_<partida>` con partidas uni, opt (no en Walker), a1, a3, a5; camino 2, semillas 711–720, 140 corridas,
+carpetas `runs_cluster/F2P20_<robot>/<env>/crit4_*`, pareadas con `crit_*`, `mw_*` y `fija_*` de la sección 23 en mullo
+(`TANDA=crit4 bash scripts_f2.sh`).
+
+**Reglas.**
+1. La de la sección 23: el crítico de 4 variables pasa si su peor celda (robot × partida) contra el caso 2 supera a la peor celda del
+   AOS sin estado (0.25).
+2. Reemplaza al de 11 como AOS con estado de la tesis (por ser más simple) si además no queda bajo `crit` con el IC entero bajo 1 en
+   ninguna celda. Si queda bajo en alguna, se mantiene el de 11 y se reporta el de 4 como ablación.
+3. Se reporta, con `critico.csv`, cuántas veces mueve la mezcla y si la mezcla final depende de la partida y del momento, para saber
+   si el estado chico cambia la política o sólo la predicción.
+
+Expectativa escrita antes: empate con el crítico de 11.
+
+### 31.1 Resultado (14 dic 2026, 140/140, 0 fallos; `analysis/f2_crit_lectura.py`, última sección)
+
+Examen, 10 semillas por celda. crit4 / crit (11 variables): péndulo ×0.94 / 0.97 / 1.04 / 1.09 / **0.93 [0.88, 0.99]** (uni / opt /
+a1 / a3 / a5); Hopper ×0.97 / 1.09 / 1.02 / 1.08 / 0.93; Walker ×1.08 / — / 1.11 / 1.14 / 1.02. crit4 / caso 2: péndulo 0.94–1.00,
+Hopper 0.96–1.13, Walker 0.90–1.22; todos los IC incluyen 1. crit4 / sin estado con IC sobre 1 en 7 de 14 celdas (péndulo uni ×1.33,
+a1 ×1.51, a3 ×1.73; Hopper opt ×1.18, a1 ×1.28, a3 ×1.40; Walker a1 ×1.22).
+
+- Regla 1 (pasa): peor celda contra el caso 2 = 0.90 (Walker a3); el de 11 variables 0.79, el sin estado 0.25. Se cumple.
+- Regla 2 (reemplaza al de 11): no, por una celda (péndulo a5, IC entero bajo 1). Queda como ablación: con 4 variables de estado
+  el crítico rinde lo mismo que con 11 en 13 de 14 celdas. Las 7 variables quitadas no aportaban ni estorbaban.
+
+## 32. Fase 2 en el camino 1: crítico con estado de 4 variables (escrito antes de lanzar, 2026-12-10)
+
+**Motivo.** La tabla camino × caso × fase tenía un hueco: el AOS con estado que funciona (el crítico) sólo se había corrido en el
+camino 2. Decisión del autor: completarlo con el estado simple de la sección 31.
+
+**Crítico.** Mismo procedimiento de las secciones 23 y 31, entrenado con las corridas completas de población 150 × 1000 ya hechas en
+mullo (`results/f2_estado_c1.pkl`: péndulo 704, Hopper 647, Walker 640 corridas; 70–75 brazos; semillas 107–110, 401–420 y 501–510),
+estado de 4 variables (avance, calidad, tendencia, especies): `analysis/f2_critico_entrenar.py --camino 1 --holdout 521-530 --estado
+frac,L,trend,species --tag _s4` -> `data/critic/<robot>_c1_s4.txt`. R² por corrida 0.58 / 0.52 / 0.37. Binario `build/neat_snn_F2d` sin
+cambios; verificado con población 150 que predice igual que el modelo (diferencia 0 en péndulo y Hopper). Decide en cada sonda (cada
+50 generaciones), paso 0.5, margen 0.01, fija pasado el 80 %.
+
+**Tanda (mullo, `TANDA=crit4 CAMINO=1 S0=521 S1=530 bash scripts_f2.sh`).** Semillas nuevas 521–530 (ninguna corrida del
+entrenamiento las usa). Partidas: uni (caso 1), opt (caso 2 = Optuna v2 del camino 1; sus archivos están en xi, se agrega cuando
+lleguen), a1, a3, a5 (caso 3). Desde cada partida, en la misma máquina y semillas: `crit4_*` (crítico), `mw_*` (AOS sin estado,
+mw_ranklin_e2) y `fija_*` (mezcla fija). 360 corridas ahora (+ 90 de opt), carpetas `runs_cluster/F2P150_<robot>/<env>/`.
+
+**Reglas** (las de la sección 23, con el caso 1 como referencia mientras no esté el caso 2 en estas semillas; en el camino 1 los dos
+casos empatan, sección 17):
+1. El crítico pasa si su peor celda (robot × partida) contra la referencia supera a la peor celda del AOS sin estado.
+2. Rescate desde las aleatorias: crítico / fija y crítico / sin estado.
+3. No dañar desde 1/11 (y desde Optuna cuando esté): el IC de crítico / fija no queda entero bajo 1.
+
+Expectativa escrita antes: en el camino 1 las mezclas casi empatan, así que se espera que el crítico iguale a la referencia desde
+todas las partidas y que la diferencia con el AOS sin estado sea chica.
+
+### 32.1 Resultado (14 dic 2026, 360/360, 0 fallos; `analysis/f2_crit_c1_lectura.py`)
+
+Examen, 10 semillas por celda (521–530), sin la partida opt (faltan las tasas de Optuna v2, que están en xi).
+
+| robot | partida | fija | sin estado | crit4 | crit4 / fija | crit4 / sin estado | crit4 / caso 1 |
+|---|---|---|---|---|---|---|---|
+| péndulo (s de 50) | uni | 33.6 | 37.6 | 33.9 | ×1.01 [0.83, 1.21] | ×0.90 [0.78, 0.99] | ×1.01 |
+| | a1 | 18.2 | 34.0 | 31.3 | ×1.72 [1.23, 2.79] | ×0.92 [0.71, 1.25] | ×0.93 [0.78, 1.08] |
+| | a3 | 32.5 | 37.4 | 36.8 | ×1.13 [0.99, 1.36] | ×0.98 | ×1.09 |
+| | a5 | 35.2 | 37.5 | 36.8 | ×1.04 [0.98, 1.12] | ×0.98 | ×1.09 |
+| Hopper (m) | uni | 13.3 | 13.4 | 13.2 | ×0.99 | ×0.99 | ×0.99 |
+| | a1 | 13.2 | 14.4 | 14.4 | ×1.09 [0.99, 1.20] | ×1.00 | ×1.08 |
+| | a3 | 13.2 | 14.0 | 13.0 | ×0.99 | ×0.93 [0.85, 1.01] | ×0.98 |
+| | a5 | 14.1 | 13.9 | 14.0 | ×1.00 | ×1.01 | ×1.05 |
+| Walker (m) | uni | 12.6 | 14.1 | 12.2 | ×0.96 [0.87, 1.07] | ×0.86 [0.70, 1.05] | ×0.96 |
+| | a1 | 12.9 | 13.2 | 13.0 | ×1.01 | ×0.98 | ×1.03 |
+| | a3 | 12.0 | 12.7 | 13.2 | ×1.10 [0.95, 1.36] | ×1.04 | ×1.04 |
+| | a5 | 13.7 | 13.5 | 13.1 | ×0.96 | ×0.97 | ×1.04 |
+
+- Regla 1 (NO pasa): peor celda contra el caso 1: crítico 0.93 (péndulo a1), sin estado 1.01 (Walker a3), fija 0.54 (péndulo a1).
+  El AOS sin estado no queda bajo la referencia en ninguna celda; el crítico no lo supera.
+- Regla 2: el crítico rescata la única mezcla mala (péndulo a1, 18.2 → 31.3 s, ×1.72 [1.23, 2.79]), pero el sin estado la rescata
+  igual o mejor (34.0 s). En ninguna celda el crítico supera al sin estado; en una queda bajo él con IC bajo 1 (péndulo uni ×0.90
+  [0.78, 0.99]).
+- Regla 3 (se cumple): desde 1/11 crítico / fija ×1.01, ×0.99, ×0.96, todos con IC que incluye 1.
+
+Lectura: se cumple la expectativa. Con recursos amplios las mezclas casi empatan, el crítico iguala a la referencia desde todas las
+partidas y no aporta sobre el AOS sin estado, que aquí además mejora a 1/11 en el péndulo (×1.12 [1.02, 1.28]). El estado sólo
+muestra ventaja sobre el sin estado en el camino 2 (sección 31.1), donde el sin estado se hunde desde mezclas malas. Falta la
+partida opt (90 corridas) para comparar contra el caso 2 del camino 1.

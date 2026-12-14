@@ -1,10 +1,17 @@
-// Subida (docs/metodologia-aos.md, seccion 28): pendiente del piso en grados, fijada por el sufijo _sl<k> del nombre del entorno
-// (k = decimas de grado; _sl50 = 5.0 grados). Se implementa girando la gravedad del modelo MuJoCo: g = (-g sen a, 0, -g cos a),
-// es decir, avanzar en +x es subir. Observacion, termino y recompensa quedan en el marco del piso (velocidad a lo largo de la pendiente).
-// Con 0 (defecto) los modelos no se tocan: todo lo anterior es bit a bit identico.
+// Cambios del entorno a mitad de la evolucion (docs/metodologia-aos.md, secciones 28 y 29), fijados por sufijos del nombre del entorno
+// en pendulo (mjidp), Hopper (mjhopper*) y Walker (mjwalker*). Con todos en su valor neutro los modelos y las recompensas no se tocan:
+// todo lo anterior queda bit a bit identico.
+//   _sl<k>  subida: piso inclinado k/10 grados (gravedad girada: avanzar es subir)
+//   _gv<k>  gravedad baja: magnitud de la gravedad al k % (_gv40 = 0.4 g, como Marte)
+//   _inv    motor invertido (pendulo): la accion del carro cambia de signo
+//   _bk     caminar hacia atras (Hopper, Walker): el termino de avance de la recompensa cambia de signo
+//           (forward_reward_weight = -1, argumento del constructor de Gymnasium v5)
 #pragma once
 struct mjModel_;
 namespace neat {
 inline double g_slope_deg = 0.0;
-void applySlope(mjModel_* m);   // definida en mujoco_idp.cpp
+inline double g_gravity_scale = 1.0;
+inline double g_ctrl_sign = 1.0;
+inline double g_forward_sign = 1.0;
+void applySlope(mjModel_* m);   // definida en mujoco_idp.cpp; aplica pendiente y gravedad al cargar el modelo
 }

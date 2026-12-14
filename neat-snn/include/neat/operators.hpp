@@ -29,6 +29,8 @@ struct OperatorEntry {
     double static_prob;   // tasa del baseline "NEAT estático"
 };
 std::vector<OperatorEntry> makeOperatorPortfolio(double fine_rate = 0.0);
+// Portafolio v2: 6 operadores-estrategia (afinar, sacudir, recablear, crecer, podar, neuronas), todos a 1/6.
+std::vector<OperatorEntry> makeOperatorPortfolioV2();
 
 // Operadores individuales
 class AddNode          : public Operator { public: std::string name() const override { return "add_node"; }        bool apply(MutationContext&) override; };

@@ -20,6 +20,10 @@ std::unique_ptr<Environment> makeEnvironmentByName(const std::string& env_name, 
         auto sl = env_name.find("_sl");
         if (sl != std::string::npos && (env_name.rfind("mjidp", 0) == 0 || env_name.rfind("mjhopper", 0) == 0 || env_name.rfind("mjwalker", 0) == 0))
             neat::g_slope_deg = std::stoi(env_name.substr(sl + 3)) / 10.0;
+        const bool tesis = env_name.rfind("mjidp", 0) == 0 || env_name.rfind("mjhopper", 0) == 0 || env_name.rfind("mjwalker", 0) == 0;
+        auto gv = env_name.find("_gv"); if (tesis && gv != std::string::npos) neat::g_gravity_scale = std::stoi(env_name.substr(gv + 3)) / 100.0;
+        if (env_name.rfind("mjidp", 0) == 0 && env_name.find("_inv") != std::string::npos) neat::g_ctrl_sign = -1.0;
+        if ((env_name.rfind("mjhopper", 0) == 0 || env_name.rfind("mjwalker", 0) == 0) && env_name.find("_bk") != std::string::npos) neat::g_forward_sign = -1.0;
     }
     if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
     else if (env_name.rfind("mjip", 0) == 0 || env_name.rfind("mjswimmer", 0) == 0 || env_name.rfind("mjhalfcheetah", 0) == 0 || env_name.rfind("mjreacher", 0) == 0) {   // InvertedPendulum | Swimmer | HalfCheetah | Reacher (v5), [_p], [_fs<k>]

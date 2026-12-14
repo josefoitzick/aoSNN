@@ -57,8 +57,8 @@ MjIdpObs observe(const mjModel* m, mjData* d, bool after_step) {
 } // namespace
 
 void applySlope(mjModel_* m) {   // subida: gira la gravedad (ver neat/slope.hpp); con 0 no toca el modelo
-    if (g_slope_deg == 0.0) return;
-    const double a = g_slope_deg * 3.14159265358979323846 / 180.0, g = -m->opt.gravity[2];
+    if (g_slope_deg == 0.0 && g_gravity_scale == 1.0) return;
+    const double a = g_slope_deg * 3.14159265358979323846 / 180.0, g = -m->opt.gravity[2] * g_gravity_scale;
     m->opt.gravity[0] += -g * std::sin(a); m->opt.gravity[2] = -g * std::cos(a);
 }
 
@@ -82,7 +82,7 @@ MjIdpObs MjIdpSim::reset(const std::array<double, 3>& qpos, const std::array<dou
 
 MjIdpObs MjIdpSim::step(double ctrl) {
     const mjModel* m = model();
-    d->ctrl[0] = std::max(-1.0, std::min(1.0, ctrl));
+    d->ctrl[0] = std::max(-1.0, std::min(1.0, g_ctrl_sign == 1.0 ? ctrl : -ctrl));   // _inv: motor invertido
     for (int i = 0; i < frame_skip; i++) mj_step(m, d);   // mujoco.mj_step(model, data, nstep=frame_skip)
     mj_rnePostConstraint(m, d);                          // MujocoEnv._step_mujoco_simulation
     return observe(m, d, true);

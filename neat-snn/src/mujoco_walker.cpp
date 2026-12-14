@@ -48,7 +48,7 @@ MjWalkerObs MjWalkerSim::step(const std::array<double, NU>& ctrl) {
     o.x_velocity = (d->qpos[0] - x0) / (m->opt.timestep * frame_skip);
     bool h = healthy(d); o.terminated = !h;
     double cc = 0; for (int i = 0; i < NU; i++) cc += d->ctrl[i] * d->ctrl[i];
-    o.reward = (h ? healthy_reward : 0.0) + o.x_velocity - CTRL_COST * cc;
+    o.reward = (h ? healthy_reward : 0.0) + (g_forward_sign == 1.0 ? o.x_velocity : -o.x_velocity) - CTRL_COST * cc;   // _bk: hacia atras
     return o;
 }
 std::vector<double> MjWalkerSim::qposVec() const { const mjModel* m = model(); return std::vector<double>(d->qpos, d->qpos + m->nq); }

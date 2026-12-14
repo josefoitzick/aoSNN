@@ -22,6 +22,8 @@ if [ "$TANDA" = crit ]; then BIN=${BIN:-build/neat_snn_F2d}; S0=${S0:-711}; S1=$
   ARMS=${ARMS:-crit_uni crit_opt crit_a1 crit_a3 crit_a5 mw_uni mw_opt mw_a1 mw_a3 mw_a5 fija_a1 fija_a3 fija_a5}
 elif [ "$TANDA" = crit2 ]; then BIN=${BIN:-build/neat_snn_F2e}; S0=${S0:-711}; S1=${S1:-720}   # seccion 24: crítico de paso completo (crit1) y con decisión temprana (crite)
   ARMS=${ARMS:-crite_uni crite_opt crite_a1 crite_a3 crite_a5 crit1_uni crit1_opt crit1_a1 crit1_a3 crit1_a5}
+elif [ "$TANDA" = crit4 ]; then BIN=${BIN:-build/neat_snn_F2d}; S0=${S0:-711}; S1=${S1:-720}   # seccion 31: critico con estado de 4 variables (avance, calidad, estancamiento, diversidad)
+  ARMS=${ARMS:-crit4_uni crit4_opt crit4_a1 crit4_a3 crit4_a5}
 elif [ "$TANDA" = critico ]; then BIN=${BIN:-build/neat_snn_F1i}; ARMS=${ARMS:-q_propio q_ajeno q_comun}
 elif [ "$TANDA" = piso ]; then BIN=${BIN:-build/neat_snn_F1i}; ARMS=${ARMS:-mw_piso5 mw_piso7}
 elif [ "$TANDA" = islas ]; then BIN=${BIN:-build/neat_snn_F1i}; ARMS=${ARMS:-islas_ctrl islas_libre islas_mw}
@@ -37,7 +39,8 @@ UNI=$(printf '0.090909,%.0s' 1 2 3 4 5 6 7 8 9 10)0.090909
 start() {   # partida -> --probs
   case $1 in
     uni) echo "--probs $UNI" ;;
-    opt) case $R in idp) echo "--probs $(tr -d ' \n' < data/rates/idp_optuna20_r3.txt)" ;; hopper) echo "--probs $(tr -d ' \n' < data/rates/hopper_optuna20.txt)" ;; *) echo SKIP ;; esac ;;
+    opt) if [ "$CAMINO" = 1 ]; then f=data/rates/${R}_optuna2.txt; if [ -s "$f" ]; then echo "--probs $(tr -d ' \n' < "$f")"; else echo SKIP; fi; return; fi   # camino 1: caso 2 = Optuna v2 (archivos de xi)
+         case $R in idp) echo "--probs $(tr -d ' \n' < data/rates/idp_optuna20_r3.txt)" ;; hopper) echo "--probs $(tr -d ' \n' < data/rates/hopper_optuna20.txt)" ;; *) echo SKIP ;; esac ;;
     a[0-9]) echo "--probs $(tr -d ' \n' < data/rates/aleatoria_${1#a}.txt)" ;;
     *) echo "partida desconocida: $1" >&2; exit 1 ;;
   esac
@@ -68,6 +71,7 @@ arm_flags() {
     q_comun)       echo "--selector static --probs $(tr -d ' \n' < data/rates/q_comun.txt)" ;;       # una mezcla para todos
     # --- §23: crítico fuera de línea. Sufijo = partida: uni (1/11), opt (Optuna pob 20), a<k> (data/rates/aleatoria_<k>.txt) ---
     crit_*)        echo "--selector static --critic data/critic/${R}_c2.txt $(start "${1#crit_}")" ;;
+    crit4_*)       echo "--selector static --critic data/critic/${R}_c${CAMINO}_s4.txt $(start "${1#crit4_}")" ;;                                     # mismo critico, estado de 4 variables
     crit1_*)       echo "--selector static --critic data/critic/${R}_c2.txt --critic-alpha 1 $(start "${1#crit1_}")" ;;                       # paso completo en cada decisión
     crite_*)       echo "--selector static --critic data/critic/${R}_c2.txt --critic-early 25 --critic-early-alpha 1 $(start "${1#crite_}")" ;;  # decisión extra en la generación 25, paso completo; después igual que crit
     mw_uni|mw_opt|mw_a[0-9]) echo "--selector mw --eta 2 --credit rank --lineage 3 $(start "${1#mw_}")" ;;

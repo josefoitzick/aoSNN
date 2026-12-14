@@ -81,6 +81,9 @@ int main(int argc, char** argv) {
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();
     app.add_option("--max-spikes", cfg.max_spikes, "spikes por ventana = tasa 1.0")->capture_default_str();
     app.add_option("--fine-rate", cfg.fine_rate, "añade el operador perturb_w_fine con esta tasa estática (restada a perturb_w); 0 = portafolio clásico de 11")->capture_default_str();
+    app.add_option("--portfolio", cfg.portfolio, "clasico (11 operadores) | v2 (6: afinar, sacudir, recablear, crecer, podar, neuronas)")->capture_default_str();
+    app.add_option("--prune-fallback", cfg.prune_fallback, "v2, podar: 1 = sin peso muerto borra la conexión más débil (F4); 0 = no se aplica")->capture_default_str();
+    app.add_option("--prune-frac", cfg.prune_frac, "v2, podar: umbral de magnitud como fracción de w_max")->capture_default_str();
     app.add_option("--fine-sigma", cfg.fine_sigma, "σ del operador perturb_w_fine")->capture_default_str();
     app.add_option("--i-max", cfg.i_max, "corriente inyectada por observación normalizada 1.0 (ganancia de entrada)")->capture_default_str();
     app.add_option("--encoder", cfg.encoder, "codificador de entrada: current (corriente constante, histórico) | poisson (spikes con prob. |z|·i_max/100 por ms) | population (pop_n neuronas por variable, campos gaussianos)")->check(CLI::IsMember({"current", "poisson", "population"}))->capture_default_str();

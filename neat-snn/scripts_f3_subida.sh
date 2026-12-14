@@ -12,7 +12,7 @@ ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"; source fenotipo_congelado.sh
 BIN=${BIN:-build/neat_snn_F3}; GENS=7500; MID=3750; TE=375; ROBOTS=${ROBOTS:-idp hopper walker}; JOBS=${JOBS:-90}; TANDA=${TANDA:-piloto}
 [ -x "$BIN" ] || { echo "falta $BIN"; exit 1; }
 envof() { fenotipo "$1" | awk '{print $2}'; }
-flags() { local fl; fl=$(fenotipo "$1"); fl="${fl/--pop 150/--pop 20} --target-species 2 --crossover 0.75 --test-every $TE --checkpoint-every $TE --keep-checkpoints --selector static"
+flags() { local fl; fl=$(fenotipo "$1"); fl="${fl/--pop 150/--pop 20} --target-species 2 --crossover 0.75 --test-every $TE --checkpoint-every $TE --keep-checkpoints --reeval-top 10 --selector static"
   local e; e=$(envof "$1"); [ "$2" = 0 ] || fl=${fl/--env $e /--env ${e}_sl$2 }; echo "$fl"; }   # la calibracion de --obs-norm sigue siendo la del entorno plano
 mix() { awk -v n="$2" '$1==n{print $2}' data/rates/ramas_$1.txt; }
 cont_task() {   # robot angulo mezcla semilla brazo : continua la base de g3750 en subida con esa mezcla
