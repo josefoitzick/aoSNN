@@ -6,7 +6,7 @@ semillas 107-110, runs_cluster/C3P150_*). Camino 2 = F1N (AP y fijas uni/opt) + 
 Camino 1 = F0_casos (ap_caso1, ap_caso2v2, caso1, caso2v2, mw_ranklin_e2; 101-110) + C3P150 (alea<k>__ap/__fija/__aos; 101-110)."""
 import argparse, csv, glob, collections, numpy as np
 ap = argparse.ArgumentParser(); ap.add_argument("--csv", default="results/examenes_xi.csv"); a = ap.parse_args()
-ROB = [("idp", 187.0, "s"), ("hopper", 125.0, "m"), ("walker", 125.0, "m")]; rng = np.random.default_rng(0)
+ROB = [("idp", 187.0, "s"), ("hopper", 125.0, "m"), ("walker", 125.0, "m"), ("ant", 20.0, "m")]; rng = np.random.default_rng(0)
 D = collections.defaultdict(dict)
 for r in csv.DictReader(open(a.csv)): D[(r["carpeta"], r["brazo"])][int(r["semilla"])] = float(r["examen"])
 for f in glob.glob("runs_cluster/C3P150_*/*/*/s*/generalization.txt"):
@@ -30,6 +30,7 @@ def pool(pfx, r, arm): return {(k, s): v for k in range(1, 6) for s, v in D[(f"{
 for cam, tit in ((1, "CAMINO 1 (pob 150 x 1000 gens)"), (2, "CAMINO 2 (pob 20 x 7500 gens)")):
     print(f"\n===== {tit}")
     for r, u, un in ROB:
+        if not any(k[0].endswith("_" + r) and "ap" in k[1] for k in D): continue   # Ant: solo cuando haya corridas de AP
         if cam == 1:
             S = range(101, 111); cut = lambda A: {s: v for s, v in A.items() if s in S}
             c1 = cut(D[(f"F0_casos_{r}", "caso1")]); c2 = cut(D[(f"F0_casos_{r}", "caso2v2")])

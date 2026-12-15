@@ -1378,3 +1378,24 @@ Crítico / caso 2 por partida (uni / opt / a1 / a3 / a5): péndulo 0.91 / 1.07 /
 
 Peor celda contra el caso 2: crítico 0.84 (péndulo a1), sin estado 0.92 (péndulo a1), fija 0.49 (péndulo a1). La regla 1 no pasa:
 en el camino 1 el AOS sin estado queda igual o mejor que el crítico. Conclusión de la sección sin cambio.
+
+## 33. Ant en la tabla camino × caso, fases 0 y 1 (escrita el 15 dic 2026, antes de lanzar)
+
+Pedido del autor: completar Ant en todos los caminos, casos y fases, en xi. Lanzador `scripts_xi_ant.sh` (`TANDA=verif | todo`).
+Todo igual que en péndulo, Hopper y Walker: fenotipo congelado, AOS `ap_ranklin_b08`, binario F1s, 10 semillas por celda, examen de
+100 episodios, razón pareada con IC por remuestreo. Sólo cambia el número de hebras (4), que no altera el resultado.
+
+- **Camino 1** (semillas 101–110): AP desde los casos 1 y 2, y las cinco aleatorias fijas y con AP (120 corridas). Los casos 1 y 2
+  fijos ya están en xi (`F0_casos_ant`, confirmados: ×1.08 [0.97, 1.23], 20 semillas).
+- **Camino 2** (semillas 701–710): el caso 2 no existe; se hace el Optuna de población 20 con la receta de los otros robots (30
+  pruebas × 3 semillas, 3750 gens). Corridas: 1/11, Optuna y aleatorias, fijas y con AP (140). Las referencias de mullo (`F1P20_ant`) no
+  se mezclan: xi no reproduce a mullo semilla a semilla.
+
+Reglas, las mismas de la tabla: se informa AP / fija y AP / caso 2 por partida, y la peor celda. Ant no participó en la elección de AP:
+es una prueba limpia. Expectativa: en el camino 1, AP entre 0.85 y 1.05 del caso 2; en el camino 2, 1/11 no falla en Ant (63.4 m en
+mullo, la mejor o casi la mejor de las cuatro fijas), así que AP no debería superarlo; sí debería rescatar aleatorias malas.
+
+**Fase 2.** No se puede lanzar todavía: el crítico se entrena con corridas previas del mismo robot (531–704 en los otros) y en Ant habrá
+unas 200 por camino al terminar esta tanda. Se decide con el R² por corrida (validación cruzada) del crítico de 4 variables entrenado con
+ellas: si es ≤ 0.10 no se lanza y se informa que en Ant el costo de entrenarlo no se pagó; si es mayor, se corre con las semillas
+reservadas 711–720 (camino 2) y 521–530 (camino 1), con los mismos brazos y partidas de las secciones 23 y 32.
