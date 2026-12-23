@@ -1,0 +1,9 @@
+# Piloto, segunda versión del AOS con estado simple: la mezcla más parecida a la de partida que lleva la red al tamaño pedido, 1.1 veces las neuronas y 1.0 veces las conexiones iniciales (cuaderno, 23 dic 2026, 05:16). Exploratorio.
+# robots: hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R6
+uni__mantiene | --selector forma --forma-modo mantiene --probs @uniforme --op-mask
+a1__mantiene | --selector forma --forma-modo mantiene --probs @alea1 --op-mask
+a3__mantiene | --selector forma --forma-modo mantiene --probs @alea3 --op-mask

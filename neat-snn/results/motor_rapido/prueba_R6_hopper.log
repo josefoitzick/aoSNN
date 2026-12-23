@@ -1,0 +1,27 @@
+== hopper: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+== hopper: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO

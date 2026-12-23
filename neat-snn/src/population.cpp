@@ -58,7 +58,18 @@ const char* typeName(NeuronType t) {
 // ---------------------------------------------------------------- ctor
 
 Population::Population(Config c, std::unique_ptr<Environment> e)
-    : cfg(std::move(c)), rng(cfg.seed), ops(cfg.portfolio == "v2" ? makeOperatorPortfolioV2() : makeOperatorPortfolio(cfg.fine_rate)), env(std::move(e)) {
+    : cfg(std::move(c)), rng(cfg.seed), ops(!cfg.opprobe_menu.empty() ? makeOperatorPortfolioFile(cfg.opprobe_menu) : cfg.portfolio == "v2" ? makeOperatorPortfolioV2()
+          : cfg.portfolio == "clasico" ? makeOperatorPortfolio(cfg.fine_rate) : makeOperatorPortfolioFile(cfg.portfolio)), env(std::move(e)) {
+    if (!cfg.opprobe_menu.empty()) {               // sonda: sólo hace falta la población guardada
+        if (cfg.threads > 0) omp_set_num_threads(cfg.threads);
+        selector = std::make_unique<UniformSelector>(static_cast<int>(ops.size()));
+        cfg.adopt = true;                          // el resto del archivo es el estado del método con que corrió
+        if (!loadCheckpoint(cfg.opprobe_ckpt)) throw std::runtime_error("--opprobe: no se pudo abrir " + cfg.opprobe_ckpt);
+        return;
+    }
+    static const std::unordered_set<std::string> maskable = {"static", "uniform", "pm", "ap", "mw", "ppm", "forma"};
+    if (cfg.op_mask && (!maskable.count(cfg.selector) || !cfg.critic_file.empty() || cfg.islands > 1))
+        throw std::runtime_error("--op-mask sólo va con static, uniform, pm, ap, mw, ppm o forma (y con --policy)");
     std::vector<double> probs;
     for (const auto& o : ops) probs.push_back(o.static_prob);
     if (!cfg.static_probs.empty()) {
@@ -102,6 +113,23 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
         bp.grow = cfg.brake_grow; bp.delta = cfg.brake_delta; bp.release = std::max(1, cfg.brake_release);
         bp.two_way = cfg.selector == "timon"; bp.floor = cfg.aos_pmin / 2.0;
         selector = std::make_unique<BrakeSelector>(probs, groups, bp);
+    } else if (cfg.selector == "forma") {          // AOS con estado sobre la forma de la red (cuaderno, 23 dic 2026)
+        FormaParams fp;
+        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = env->numOutputs();
+        fp.n0 = ni + no; fp.c0 = static_cast<double>(ni) * no;
+        fp.n_hi = cfg.forma_n_hi; fp.n_lo = cfg.forma_n_lo; fp.c_lo = cfg.forma_c_lo; fp.c_hi = cfg.forma_c_hi; fp.eps = cfg.forma_eps; fp.alpha = cfg.forma_alpha; fp.explore = cfg.forma_explora; fp.per_child = cfg.forma_hijo;
+        if (cfg.forma_modo != "efectos" && cfg.forma_modo != "q" && cfg.forma_modo != "mantiene" && cfg.forma_modo != "sharpneat" && cfg.forma_modo != "individuo") throw std::runtime_error("--forma-modo debe ser efectos | q | mantiene | sharpneat | individuo");
+        fp.q_mode = cfg.forma_modo == "q"; fp.hold = cfg.forma_modo == "mantiene"; fp.n_obj = cfg.forma_n_obj; fp.c_obj = cfg.forma_c_obj; fp.gain = cfg.forma_paso;
+        if (fp.hold && !cfg.op_mask) throw std::runtime_error("--forma-modo mantiene pide --op-mask");
+        fp.sharp = cfg.forma_modo == "sharpneat"; fp.single = cfg.forma_modo == "individuo";   // rivales publicados
+        fp.hand = cfg.forma_tabla == "mano";
+        for (const auto& o : ops) {                // la tabla escrita a mano
+            const std::string nm = o.op->name();
+            fp.en.push_back(nm == "add_node" ? 1 : nm == "del_node" ? -1 : 0); fp.ec.push_back(nm == "add_node" ? 2 : nm == "del_node" ? -2 : nm == "add_conn" ? 1 : nm == "del_conn" ? -1 : 0);
+        }
+        if ((fp.sharp || fp.single || fp.hand) && !cfg.op_mask) throw std::runtime_error("--forma-modo sharpneat o individuo y --forma-tabla mano piden --op-mask");
+        if (fp.hand && !fp.hold) throw std::runtime_error("--forma-tabla mano sólo va con --forma-modo mantiene");
+        selector = std::make_unique<FormaSelector>(probs, fp);
     } else if (cfg.selector == "mwg") {            // fase 2, segunda vuelta: mw con compuerta por estancamiento
         int per = cfg.brake_period > 0 ? cfg.brake_period : std::max(1, static_cast<int>(std::lround(1000.0 / cfg.pop_size)));
         selector = std::make_unique<GatedMWSelector>(static_cast<int>(probs.size()), prm, probs, cfg.aos_eta, per, 0.25);
@@ -143,16 +171,19 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
             }
     }
 
-    if (!cfg.critic_file.empty()) {
-        if (cfg.islands > 1 || !sa_base.empty()) throw std::runtime_error("--critic no se combina con islas ni con sa");
-        if (cfg.test_every <= 0) throw std::runtime_error("--critic necesita --test-every");
-        loadCritic(cfg.critic_file);
+    if (!cfg.critic_file.empty() || !cfg.policy_file.empty()) {
+        if (cfg.islands > 1 || !sa_base.empty()) throw std::runtime_error("--critic y --policy no se combinan con islas ni con sa");
+        if (cfg.test_every <= 0) throw std::runtime_error("--critic y --policy necesitan --test-every");
+        if (!cfg.critic_file.empty() && !cfg.policy_file.empty()) throw std::runtime_error("--critic o --policy, no los dos");
+        if (!cfg.critic_file.empty()) loadCritic(cfg.critic_file); else loadPolicy(cfg.policy_file);
         crit_probs = probs;
     }
 
     std::filesystem::create_directories(cfg.out_dir);
     bool resumed = cfg.checkpoint_every > 0 && loadCheckpoint(cfg.out_dir + "/checkpoint.txt");
+    if (cfg.adopt && !resumed) throw std::runtime_error("--adopt: falta " + cfg.out_dir + "/checkpoint.txt (y --checkpoint-every > 0)");
     openLogs(resumed);
+    if (adopt_now && !crit_probs.empty()) rebuildCriticHistory();
 
     std::ofstream meta(cfg.out_dir + "/config.txt");
     meta << "env=" << env->name() << "\nselector=" << selector->name() << "\npop_size=" << cfg.pop_size
@@ -174,6 +205,20 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
          << "\nthreads=" << omp_get_max_threads() << "\n";
     if (cfg.selector == "ppm") meta << "ppm_k=" << cfg.ppm_k << "\nppm_temp=" << cfg.ppm_temp << "\n";
     if (cfg.max_evals > 0) meta << "max_evals=" << cfg.max_evals << "\n";
+    if (cfg.op_mask) meta << "op_mask=1\n";
+    if (cfg.init_conn < 1.0) meta << "init_conn=" << cfg.init_conn << (cfg.init_exacta ? " exacta" : "") << "\n";
+    if (cfg.tie_rule != "suma") meta << "tie_rule=" << cfg.tie_rule << "\n";
+    if (cfg.neuronas != "pulsos") meta << "neuronas=" << cfg.neuronas << "\ntasa_gan=" << cfg.tasa_gan << "\n";
+    if (cfg.talla > 0) meta << "talla=" << cfg.talla << "\ntalla_objetivo=" << cfg.forma_n_obj << "," << cfg.forma_c_obj << "\n";
+    if (cfg.selector == "forma") meta << "forma_modo=" << cfg.forma_modo << "\nforma_zona=" << cfg.forma_n_hi << "," << cfg.forma_c_lo << "," << cfg.forma_c_hi << (cfg.forma_n_lo > 0 ? "\nforma_n_lo=" + std::to_string(cfg.forma_n_lo) : std::string()) << (cfg.forma_hijo ? "\nforma_hijo=1" : "") << "\nforma_eps=" << cfg.forma_eps << "\nforma_alpha=" << cfg.forma_alpha << (cfg.forma_modo == "q" ? "\nforma_explora=" + std::to_string(cfg.forma_explora) : std::string())
+         << (cfg.forma_modo == "mantiene" ? "\nforma_objetivo=" + std::to_string(cfg.forma_n_obj) + "," + std::to_string(cfg.forma_c_obj) + "\nforma_paso=" + std::to_string(cfg.forma_paso) : std::string())
+         << (cfg.forma_modo == "sharpneat" ? "\nforma_techo_conexiones=" + std::to_string(cfg.forma_c_obj) : std::string()) << (cfg.forma_tabla == "mano" ? "\nforma_tabla=mano" : "") << "\n";
+    if (cfg.portfolio != "clasico" && cfg.portfolio != "v2")   // copia del portafolio usado, junto a la corrida
+        std::filesystem::copy_file(cfg.portfolio, cfg.out_dir + "/portafolio.txt", std::filesystem::copy_options::overwrite_existing);
+    if (!cfg.policy_file.empty()) meta << "policy=" << cfg.policy_file << "\npolicy_eps=" << pol.eps << "\n";
+    if (adopt_gen >= 0) meta << "adopt_gen=" << adopt_gen << "\n";
+    if ((adopt_gen >= 0 || !cfg.policy_file.empty()) && !cfg.static_probs.empty())
+        for (size_t i = 0; i < probs.size(); i++) meta << (i ? "," : "probs=") << probs[i] << (i + 1 < probs.size() ? "" : "\n");
     if (cfg.credit == "pardelay") meta << "credit_delay=" << cfg.credit_delay << "\n";
     meta << "operators=";
     for (size_t i = 0; i < ops.size(); i++) meta << ops[i].op->name() << ":" << ops[i].static_prob << (i + 1 < ops.size() ? "," : "\n");
@@ -214,6 +259,7 @@ void Population::run() {
         evaluate();
         assignCredit();
         selector->observeGeneration(genStats());
+        if (cfg.op_mask) selector->observeApplicable(mask_seen);
         selector->endGeneration();
         islandStep();
         speciate();
@@ -227,7 +273,8 @@ void Population::run() {
     }
     generation = cfg.generations;
     writeBestGenome();
-    if (cfg.test_episodes > 0) testGeneralization();
+    if (cfg.test_episodes > 0) testGeneralization(best_ever, "");
+    if (cfg.test_episodes > 0 && best_post.id >= 0) testGeneralization(best_post, "_post");
     if (cfg.reeval_top > 0) reevalChampion();
     if (cfg.verbose)
         std::cout << "Fin. Mejor: " << best_ever.summary() << "  (evaluaciones: " << evaluations
@@ -270,6 +317,7 @@ void Population::evaluate() {
 
     for (const auto& g : genomes) {
         if (best_ever.id < 0 || g.fitness > best_ever.fitness) best_ever = g;
+        if (adopt_gen >= 0 && (best_post.id < 0 || g.fitness > best_post.fitness)) best_post = g;
         if (!solved && g.fitness >= env->solvedThreshold()) { solved = true; solved_gen = generation; }
     }
 }
@@ -539,9 +587,20 @@ void Population::reproduce() {
         }
     }
     // Fitness ajustado (fitness sharing) con desplazamiento para admitir fitness negativo
-    double fmin = 1e300;
-    for (const auto& g : genomes) fmin = std::min(fmin, g.fitness);
-    for (auto& g : genomes) g.adjusted_fitness = (g.fitness - fmin + 1e-6);
+    // Con --talla, el fitness con que se eligen los padres lleva un castigo por alejarse del tamaño pedido
+    std::vector<double> sel; sel.reserve(genomes.size());
+    for (const auto& g : genomes) sel.push_back(g.fitness);
+    if (cfg.talla > 0) {
+        double m = 0, v = 0;
+        for (double x : sel) m += x / sel.size();
+        for (double x : sel) v += (x - m) * (x - m) / sel.size();
+        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = env->numOutputs();
+        for (size_t i = 0; i < genomes.size(); i++)
+            sel[i] -= cfg.talla * std::sqrt(v) * (std::fabs(std::log2(genomes[i].neurons.size() / (cfg.forma_n_obj * (ni + no))))
+                                                  + std::fabs(std::log2(std::max<size_t>(1, genomes[i].connections.size()) / (cfg.forma_c_obj * ni * no))));
+    }
+    const double fmin = *std::min_element(sel.begin(), sel.end());
+    for (size_t i = 0; i < genomes.size(); i++) genomes[i].adjusted_fitness = (sel[i] - fmin + 1e-6);
 
     // Especies estancadas (la que contiene al mejor global siempre sobrevive)
     double gbest = -1e300; int gbest_species = -1;
@@ -608,12 +667,17 @@ void Population::reproduce() {
         sa_mean_neurons /= genomes.size();
         sa_sum.assign(sa_base.size(), 0.0); sa_cnt = 0;
     }
+    if (cfg.op_mask) mask_seen.assign(ops.size(), 0);
+    {
+        double nn = 0, cc = 0; for (const auto& g : genomes) { nn += g.neurons.size(); cc += g.connections.size(); }
+        selector->observeShape(nn / genomes.size(), cc / genomes.size());
+    }
     std::vector<Genome> next;
     next.reserve(cfg.pop_size);
     for (Species* sp : alive) {
         if (sp->offspring == 0) continue;
         std::vector<size_t> sorted = sp->members;
-        std::sort(sorted.begin(), sorted.end(), [&](size_t a, size_t b) { return genomes[a].fitness > genomes[b].fitness; });
+        std::sort(sorted.begin(), sorted.end(), [&](size_t a, size_t b) { return sel[a] > sel[b]; });
         int n_off = sp->offspring;
 
         if (static_cast<int>(sorted.size()) >= cfg.elitism_min_size) {
@@ -766,7 +830,7 @@ std::vector<double> Population::saProbs(const Genome& g) const {
 
 Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool) {
     std::uniform_int_distribution<size_t> pick(0, pool.size() - 1);
-    std::bernoulli_distribution do_cross(cfg.crossover_prob), inter(cfg.interspecies_prob);
+    std::bernoulli_distribution do_cross(selector->crossoverAllowed() ? cfg.crossover_prob : 0.0), inter(cfg.interspecies_prob);
     const Genome& pa = genomes[pool[pick(rng)]];
     Genome child;
 
@@ -789,8 +853,10 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
     }
     if (pb) {
         bool equal = std::fabs(pa.fitness - pb->fitness) < 1e-12;
-        const Genome& fit = pa.fitness >= pb->fitness ? pa : *pb;
-        const Genome& oth = pa.fitness >= pb->fitness ? *pb : pa;
+        bool primero = pa.fitness >= pb->fitness;
+        if (equal && cfg.tie_rule == "chica") { primero = pa.connections.size() <= pb->connections.size(); equal = false; }
+        const Genome& fit = primero ? pa : *pb;
+        const Genome& oth = primero ? *pb : pa;
         child = crossover(fit, oth, equal, rng, cfg);
         child.sa = fit.sa;
         child.island = fit.island;
@@ -798,7 +864,7 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
         child.parent_a = fit.id; child.parent_b = oth.id;
         child.from_crossover = true;
         child.parent_fitness = std::max(pa.fitness, pb->fitness);
-        { const Genome& best = pa.fitness >= pb->fitness ? pa : *pb; child.parent_hidden = best.numHidden(); child.parent_conns = static_cast<int>(best.connections.size()); }
+        child.parent_hidden = fit.numHidden(); child.parent_conns = static_cast<int>(fit.connections.size());
     } else {
         child = pa;
         child.parent_a = pa.id; child.parent_b = -1;
@@ -829,11 +895,33 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
 
 void Population::applyOperator(Genome& child) {
     MutationContext ctx{child, rng, tracker, cfg};
+    const double n_b = static_cast<double>(child.neurons.size()), c_b = static_cast<double>(child.connections.size());   // tamaño antes del operador
+    auto done = [&](int k) {
+        if (selector->dropsOrphans())                  // sólo en el modo sharpneat
+            child.neurons.erase(std::remove_if(child.neurons.begin(), child.neurons.end(), [&](const NeuronGene& u) {
+                return u.role == Role::Hidden && std::none_of(child.connections.begin(), child.connections.end(), [&](const ConnectionGene& c) { return c.pre == u.id || c.post == u.id; }); }), child.neurons.end());
+        child.op = k; selector->applied(k, n_b, c_b, static_cast<double>(child.neurons.size()), static_cast<double>(child.connections.size()));
+    };
     std::vector<double> sp;
     if (!sa_base.empty()) {
         sp = saProbs(child);
         for (size_t i = 0; i < sp.size(); i++) sa_sum[i] += sp[i];
         sa_cnt++;
+    }
+    selector->observeChild(n_b, c_b);
+    if (cfg.op_mask) {                                 // sólo entre los operadores que este hijo puede recibir
+        std::vector<double> p = !crit_probs.empty() ? crit_probs : generation <= 1 && !case_probs.empty() ? case_probs : selector->probabilities(child.ctx);
+        std::vector<char> can(p.size(), 0);
+        for (size_t i = 0; i < p.size(); i++) if (ops[i].op->applicable(child, cfg)) { mask_seen[i]++; can[i] = 1; }
+        if (auto q = selector->probabilitiesFor(can); !q.empty() && crit_probs.empty() && !(generation <= 1 && !case_probs.empty())) p = q;
+        for (size_t i = 0; i < p.size(); i++) if (!can[i]) p[i] = 0.0;
+        while (std::accumulate(p.begin(), p.end(), 0.0) > 0.0) {
+            const int k = std::discrete_distribution<int>(p.begin(), p.end())(rng);
+            if (ops[k].op->apply(ctx)) { done(k); return; }
+            p[k] = 0.0;
+        }
+        child.op = -1;
+        return;
     }
     for (int t = 0; t < cfg.max_operator_tries; t++) {
         int k;
@@ -854,10 +942,72 @@ void Population::applyOperator(Genome& child) {
         } else {
             k = selector->select(rng, child.ctx);
         }
-        if (ops[k].op->apply(ctx)) { child.op = k; return; }
+        if (ops[k].op->apply(ctx)) { done(k); return; }
         selector->failed(k);
     }
     child.op = -1;
+}
+
+// ---------------------------------------------------------------- sonda de operadores (--opprobe)
+
+// Qué le hace cada operador del menú a los padres de una población guardada. Los padres se sortean como en reproduce() (especies por su
+// reparto de descendencia, padre al azar entre el tercio superior de la especie) y son LOS MISMOS para todos los operadores; cada hijo
+// recibe un solo operador, sin cruce previo (salvo el tipo `cruce`). Padres e hijos se evalúan en los mismos episodios, que no se usan en
+// ninguna otra parte. Escribe una fila por individuo: op = -1 para los padres. No evoluciona ni modifica la corrida.
+void Population::probeOperators() {
+    const int N = cfg.opprobe_children, E = cfg.opprobe_episodes;
+    double fmin = 1e300, gbest = -1e300; int gsp = -1;
+    for (const auto& g : genomes) { fmin = std::min(fmin, g.fitness); if (g.fitness > gbest) { gbest = g.fitness; gsp = g.species; } }
+    std::vector<const Species*> alive; std::vector<double> share; std::vector<std::vector<size_t>> pools;
+    for (int pass = 0; pass < 2 && alive.empty(); pass++)
+        for (const auto& sp : species) if (!sp.members.empty() && (pass || generation + 1 - sp.last_improved <= cfg.stagnation_gens || sp.id == gsp)) alive.push_back(&sp);
+    for (const Species* sp : alive) {
+        double s = 0; for (size_t m : sp->members) s += (genomes[m].fitness - fmin + 1e-6) / sp->members.size();
+        share.push_back(s);
+        std::vector<size_t> v = sp->members;
+        std::sort(v.begin(), v.end(), [&](size_t a, size_t b) { return genomes[a].fitness > genomes[b].fitness; });
+        v.resize(std::max<size_t>(1, static_cast<size_t>(std::ceil(cfg.survival_fraction * v.size()))));
+        pools.push_back(v);
+    }
+    Rng pr(mixSeed(cfg.seed, 888888u, generation));
+    std::vector<size_t> pa(N), pb(N);
+    for (int c = 0; c < N; c++) {
+        const size_t s = std::discrete_distribution<size_t>(share.begin(), share.end())(pr);
+        std::uniform_int_distribution<size_t> pick(0, pools[s].size() - 1);
+        pa[c] = pools[s][pick(pr)]; pb[c] = pools[s][pick(pr)];
+    }
+    struct Row { int op, rep, parent, ok; Genome g; std::vector<double> f; };
+    std::vector<Row> rows;
+    for (size_t i = 0; i < genomes.size(); i++) if (std::count(pa.begin(), pa.end(), i) > 0) rows.push_back({-1, -1, static_cast<int>(i), 1, genomes[i], {}});
+    for (size_t k = 0; k < ops.size(); k++)
+        for (int c = 0; c < N; c++) {
+            Rng cr(mixSeed(cfg.seed + 1000003ull * (k + 1), generation, c));
+            Row r{static_cast<int>(k), c, static_cast<int>(pa[c]), 1, genomes[pa[c]], {}};
+            if (ops[k].op->wantsMate() && pa[c] != pb[c]) {
+                const Genome &x = genomes[pa[c]], &y = genomes[pb[c]]; const bool xf = x.fitness >= y.fitness;
+                r.g = crossover(xf ? x : y, xf ? y : x, std::fabs(x.fitness - y.fitness) < 1e-12, cr, cfg);
+            }
+            MutationContext ctx{r.g, cr, tracker, cfg};
+            r.ok = ops[k].op->apply(ctx) ? 1 : 0;
+            rows.push_back(std::move(r));
+        }
+    #pragma omp parallel for schedule(dynamic)
+    for (size_t i = 0; i < rows.size(); i++) {
+        if (!rows[i].ok) continue;
+        Network net = buildNetwork(rows[i].g, cfg);
+        for (int e = 0; e < E; e++) rows[i].f.push_back(env->evaluate(net, cfg, mixSeed(cfg.seed, 666666u + generation, e), nullptr));
+    }
+    std::ofstream f(cfg.opprobe_out);
+    f << "gen,op,nombre,rep,padre,fit_guardado,aplicado,neuronas,conex";
+    for (int e = 0; e < E; e++) f << ",f" << e;
+    f << "\n";
+    for (const auto& r : rows) {
+        f << generation << "," << r.op << "," << (r.op < 0 ? "padre" : ops[r.op].op->name()) << "," << r.rep << "," << r.parent << "," << genomes[r.parent].fitness << "," << r.ok
+          << "," << r.g.neurons.size() << "," << r.g.connections.size();
+        for (int e = 0; e < E; e++) { f << ","; if (r.ok) f << r.f[e]; }
+        f << "\n";
+    }
+    if (!f) throw std::runtime_error("--opprobe: no se pudo escribir " + cfg.opprobe_out);
 }
 
 // Elimina (deshabilitando) conexiones que cierren ciclos; sólo en modo feed-forward.
@@ -891,8 +1041,20 @@ void Population::openLogs(bool resume) {
     const std::string gen_p = cfg.out_dir + "/gen.csv", op_p = cfg.out_dir + "/ops.csv", lin_p = cfg.out_dir + "/lineage.csv",
                       ctx_p = cfg.out_dir + "/ctx_probs.csv", test_p = cfg.out_dir + "/test.csv";
     const std::string crit_p = cfg.out_dir + "/critico.csv";
-    if (!crit_probs.empty()) {
-        if (resume) { truncateLog(crit_p, generation); crit_log.open(crit_p, std::ios::app); }
+    if (!cfg.policy_file.empty()) {
+        const std::string pol_p = cfg.out_dir + "/politica.csv";
+        const bool has = resume && !adopt_now;
+        if (has) truncateLog(pol_p, generation);
+        pol_log.open(pol_p, has ? std::ios::app : std::ios::trunc);
+        if (!has) {
+            pol_log << "gen,frac,L,trend,neur,grow,conns,best_neur,species,silent,Tb,Tm,celda,accion,prob,premio";
+            if (!pol.direct) for (size_t a = 0; a < pol.act.size(); a++) pol_log << ",pi_" << a;
+            for (const auto& o : ops) pol_log << ",p_" << o.op->name();
+            pol_log << "\n";
+        }
+        pol_log.precision(17);
+    } else if (!crit_probs.empty()) {
+        if (resume && !adopt_now) { truncateLog(crit_p, generation); crit_log.open(crit_p, std::ios::app); }
         else {
             crit_log.open(crit_p);
             crit_log << "gen,frac,L,trend,neur,grow,conns,best_neur,species,silent,Tb,Tm,q_cur,q_tgt,moved";
@@ -967,6 +1129,7 @@ void Population::saveCheckpoint() const {
             f << "pending " << pending.size() << "\n";
             for (const auto& [id, p] : pending) f << id << " " << p.op << " " << p.gen << " " << p.ctx << "\n";
         }
+        if (adopt_gen >= 0) { f << "adoptado " << adopt_gen << "\n"; writeGenomeRaw(f, best_post); }
         f << "selector\n"; selector->save(f);
         if (!sa_base.empty()) {
             f << "sa " << genomes.size() << " " << sa_base.size() * (1 + sa_feats) << " " << sa_rs << "\n";
@@ -1035,6 +1198,14 @@ bool Population::loadCheckpoint(const std::string& path) {
         for (size_t i = 0; i < n; i++) { long id; Pending p; f >> id >> p.op >> p.gen >> p.ctx; pending[id] = p; }
         f >> tag;
     }
+    if (tag == "adoptado") { f >> adopt_gen; best_post = readGenomeRaw(f); f >> tag; }
+    if (cfg.adopt && adopt_gen < 0) {            // primera vez: lo que queda del archivo es el estado de otro método de selección
+        while (tag != "end" && f >> tag) {}
+        if (tag != "end") throw std::runtime_error("checkpoint incompleto o corrupto: " + path);
+        ancestry.clear(); pending.clear();
+        adopt_gen = generation; adopt_now = true;
+        return true;
+    }
     selector->load(f);
     f >> tag;
     if (tag == "sa") {
@@ -1063,7 +1234,7 @@ bool Population::loadCheckpoint(const std::string& path) {
         crit_ring.assign(nr, {});
         for (auto& r : crit_ring) for (auto& x : r) { std::string a; f >> a; x = std::strtod(a.c_str(), nullptr); }
         f >> tag;
-    }
+    } else if (!crit_probs.empty()) throw std::runtime_error("checkpoint: no trae el estado del crítico o de la política (para continuar otra corrida: --adopt)");
     if (!f || tag != "end") throw std::runtime_error("checkpoint incompleto o corrupto: " + path);
     return true;
 }
@@ -1071,7 +1242,10 @@ bool Population::loadCheckpoint(const std::string& path) {
 // ---------------------------------------------------------------- dump
 
 static void dumpGenome(const Genome& g, const std::string& path);
-void Population::writeBestGenome() const { dumpGenome(best_ever, cfg.out_dir + "/best_genome.txt"); }
+void Population::writeBestGenome() const {
+    if (best_post.id >= 0) dumpGenome(best_post, cfg.out_dir + "/best_genome_post.txt");
+    dumpGenome(best_ever, cfg.out_dir + "/best_genome.txt");
+}
 static void dumpGenome(const Genome& best_ever, const std::string& path) {
     std::ofstream f(path);
     f << best_ever.summary() << "\nneurons (id role type i_offset tau_exc tau_inh):\n";
@@ -1087,24 +1261,24 @@ static void dumpGenome(const Genome& best_ever, const std::string& path) {
 // Generalización: el mejor genoma de la corrida sobre cfg.test_episodes episodios con semillas nunca usadas en el
 // entrenamiento (mixSeed con un marcador fijo). Útil cuando las condiciones del episodio son aleatorias (lunar, npcp):
 // el fitness de entrenamiento con pocos episodios fijos puede ser memorización.
-void Population::testGeneralization() {
+void Population::testGeneralization(const Genome& champ, const std::string& suffix) {
     const int n = cfg.test_episodes;
     std::vector<double> r(n);
     #pragma omp parallel for schedule(dynamic)
     for (int e = 0; e < n; e++) {
-        Network net = buildNetwork(best_ever, cfg);
+        Network net = buildNetwork(champ, cfg);
         r[e] = env->evaluate(net, cfg, mixSeed(cfg.seed, 777777u, 1000u + e), nullptr);
     }
     std::vector<double> sorted(r); std::sort(sorted.begin(), sorted.end());
     double mean = 0; for (double v : r) mean += v; mean /= n;
     int above = 0; for (double v : r) if (v >= env->solvedThreshold()) above++;
-    std::ofstream f(cfg.out_dir + "/generalization.txt");
-    f << "train_fitness=" << best_ever.fitness << "\ntest_episodes=" << n << "\ntest_mean=" << mean
+    std::ofstream f(cfg.out_dir + "/generalization" + suffix + ".txt");
+    f << "train_fitness=" << champ.fitness << "\ntest_episodes=" << n << "\ntest_mean=" << mean
       << "\ntest_median=" << sorted[n / 2] << "\ntest_min=" << sorted.front() << "\ntest_max=" << sorted.back()
       << "\ntest_solved_fraction=" << static_cast<double>(above) / n << "\n";
     if (cfg.verbose)
         std::cout << "Generalización del mejor (" << n << " episodios nuevos): media " << mean << " mediana " << sorted[n / 2]
-                  << " min " << sorted.front() << " max " << sorted.back() << " (entrenamiento " << best_ever.fitness << ")\n";
+                  << " min " << sorted.front() << " max " << sorted.back() << " (entrenamiento " << champ.fitness << ")\n";
 }
 
 // Media de n episodios reservados (semillas marker + e, nunca usadas en el entrenamiento ni en el test final).
@@ -1192,6 +1366,7 @@ void Population::criticStep(bool early) {
                               w[0] / crit_scale, w[0] != 0.0 ? w[1] / w[0] : nan };
     const size_t ns = x.size();
     if (!early) { crit_L.push_back(L); crit_neur.push_back(neur); }
+    if (!pol.act.empty() || pol.direct) { policyStep(x); return; }
     double q_cur = nan, q_tgt = nan; int moved = 0;
     std::vector<double> tgt(no, 0.0);
     if (k <= crit_kmax) {
@@ -1227,6 +1402,133 @@ void Population::criticStep(bool early) {
     }
 }
 
+// ---------------------------------------------------------------- política con estado (--policy) y ramas (--adopt)
+
+// Formato (texto, separado por espacios):
+//   politica 1
+//   escala S H 4 piso 0.005 paso 1 temp 0 eps 0 directa 0
+//   vars n i1..in                    índices del estado en el orden de critico.csv (0 = frac, 1 = L, ..., 5 = conns, ..., 10 = Tm)
+//   acciones nA                      una línea por acción: m p1..p11 | x f1..f11 | k   (con directa 1 van 0 líneas y hay 11 valores)
+//   tabla  nc c1..cnc (por variable)  y una fila de valores por celda       |  red h  media  desvio  W1 b1 W2 b2   (h = 0: lineal)
+//   end
+void Population::loadPolicy(const std::string& path) {
+    std::ifstream f(path);
+    std::string tag, kind; int ver = 0, direct = 0, nv = 0, na = 0;
+    if (!f || !(f >> tag >> ver) || tag != "politica" || ver != 1) throw std::runtime_error("política: no se pudo leer " + path);
+    const int no = static_cast<int>(ops.size());
+    f >> tag >> crit_scale >> tag >> crit_H >> tag >> pol.floor >> tag >> pol.step >> tag >> pol.temp >> tag >> pol.eps >> tag >> direct;
+    pol.direct = direct != 0;
+    if (cfg.policy_eps >= 0) pol.eps = cfg.policy_eps;
+    f >> tag >> nv; pol.vars.resize(nv); for (int& v : pol.vars) { f >> v; if (v < 0 || v > 10) throw std::runtime_error("política: variable de estado fuera de 0..10"); }
+    f >> tag >> na;
+    for (int a = 0; a < na; a++) {
+        Policy::Action ac; f >> ac.kind;
+        if (ac.kind != 'k') { ac.v.resize(no); for (double& x : ac.v) f >> x; }
+        pol.act.push_back(ac);
+    }
+    const int nout = pol.direct ? no : na;
+    auto read = [&](std::vector<double>& v, size_t n) { v.resize(n); for (double& x : v) f >> x; };
+    f >> kind;
+    if (kind == "tabla") {
+        size_t cells = 1;
+        pol.cuts.resize(nv);
+        for (auto& c : pol.cuts) { int nc; f >> nc; read(c, nc); cells *= nc + 1; }
+        pol.q.resize(cells); for (auto& r : pol.q) read(r, nout);
+    } else if (kind == "red") {
+        f >> pol.h; read(pol.mean, nv); read(pol.sd, nv);
+        const int in2 = pol.h > 0 ? pol.h : nv;
+        if (pol.h > 0) { read(pol.w1, static_cast<size_t>(pol.h) * nv); read(pol.b1, pol.h); }
+        read(pol.w2, static_cast<size_t>(nout) * in2); read(pol.b2, nout);
+    }
+    if (!(f >> tag) || tag != "end" || nout < 1) throw std::runtime_error("política: archivo incompleto " + path);
+}
+
+// Valor de cada acción (o de cada operador, con directa 1) en el estado x. Dato faltante: primera cubeta en la tabla, 0 en la red.
+std::vector<double> Population::policyScores(const std::vector<double>& x, int& cell) const {
+    cell = -1;
+    if (!pol.q.empty()) {
+        cell = 0;
+        for (size_t i = 0; i < pol.vars.size(); i++) {
+            int b = 0; while (b < static_cast<int>(pol.cuts[i].size()) && x[pol.vars[i]] > pol.cuts[i][b]) b++;
+            cell = cell * static_cast<int>(pol.cuts[i].size() + 1) + b;
+        }
+        return pol.q[cell];
+    }
+    std::vector<double> z(pol.vars.size());
+    for (size_t i = 0; i < z.size(); i++) { const double v = x[pol.vars[i]]; z[i] = std::isnan(v) ? 0.0 : (v - pol.mean[i]) / pol.sd[i]; }
+    auto layer = [](const std::vector<double>& w, const std::vector<double>& b, const std::vector<double>& in) {
+        std::vector<double> o(b);
+        for (size_t j = 0; j < o.size(); j++) for (size_t i = 0; i < in.size(); i++) o[j] += w[j * in.size() + i] * in[i];
+        return o;
+    };
+    if (pol.h > 0) { z = layer(pol.w1, pol.b1, z); for (double& v : z) v = std::tanh(v); }
+    return layer(pol.w2, pol.b2, z);
+}
+
+void Population::policyStep(const std::vector<double>& x) {
+    int cell; std::vector<double> pi = policyScores(x, cell);
+    const int na = static_cast<int>(pi.size()), k = static_cast<int>(crit_L.size()) - 1;
+    const double mx = *std::max_element(pi.begin(), pi.end());
+    if (pol.temp > 0) { for (double& v : pi) v = std::exp((v - mx) / pol.temp); }
+    else { const int g = static_cast<int>(std::max_element(pi.begin(), pi.end()) - pi.begin()); for (int a = 0; a < na; a++) pi[a] = a == g ? 1.0 : 0.0; }
+    const double z = std::accumulate(pi.begin(), pi.end(), 0.0);
+    for (double& v : pi) v = (1.0 - pol.eps) * v / z + pol.eps / na;
+    // Sorteo con un número que sólo depende de la semilla y la generación: no toca el RNG de la búsqueda ni hay estado que guardar.
+    const double u = (mixSeed(cfg.seed, 444444u, generation) >> 11) * (1.0 / 9007199254740992.0);
+    int a = -1;
+    std::vector<double> t = crit_probs;
+    if (pol.direct) t = pi;                                                      // la distribución sobre operadores ES la mezcla
+    else {
+        double c = 0; for (a = 0; a < na - 1; a++) { c += pi[a]; if (u < c) break; }
+        const auto& ac = pol.act[a];
+        for (size_t i = 0; i < t.size(); i++) if (ac.kind == 'm') t[i] = (1.0 - pol.step) * t[i] + pol.step * ac.v[i]; else if (ac.kind == 'x') t[i] *= ac.v[i];
+    }
+    if (pol.direct || pol.act[a].kind != 'k') {
+        for (int r = 0; r < 2; r++) {                                            // normaliza, aplica el piso y vuelve a normalizar
+            const double s = std::accumulate(t.begin(), t.end(), 0.0);
+            for (double& v : t) v = r == 0 ? std::max(pol.floor, v / s) : v / s;
+        }
+        crit_probs = t;
+    }
+    pol_log << generation;
+    for (double v : x) pol_log << "," << v;
+    pol_log << "," << cell << "," << a << "," << (a >= 0 ? pi[a] : 1.0) << "," << (k > 0 ? crit_L[k] - crit_L[k - 1] : std::numeric_limits<double>::quiet_NaN());
+    if (!pol.direct) for (double v : pi) pol_log << "," << v;
+    for (double v : crit_probs) pol_log << "," << v;
+    pol_log << "\n"; pol_log.flush();
+}
+
+// Al adoptar una corrida que no llevaba crítico ni política: rehace desde gen.csv y test.csv (ya recortados a esa generación) lo que
+// habrían acumulado y toma la primera decisión en ese mismo punto si hubo sonda.
+void Population::rebuildCriticHistory() {
+    auto row = [](const std::string& l) {
+        std::vector<double> v; const char* p = l.c_str();
+        while (*p) { char* e; v.push_back(std::strtod(p, &e)); p = e; while (*p && *p != ',') p++; if (*p) p++; }
+        return v;
+    };
+    std::ifstream g(cfg.out_dir + "/gen.csv"), t(cfg.out_dir + "/test.csv"); std::string l;
+    std::unordered_map<int, std::pair<double, double>> probe;
+    std::getline(t, l); while (std::getline(t, l)) { const auto v = row(l); if (v.size() >= 5) probe[static_cast<int>(v[0])] = {v[2], v[4]}; }
+    int last = -1;
+    std::getline(g, l);
+    while (last < generation && std::getline(g, l)) {
+        const auto v = row(l);
+        if (v.size() < 13) continue;
+        last = static_cast<int>(v[0]);
+        if (last == 0) { crit_n0 = v[9]; crit_c0 = std::max(1.0, v[10]); }
+        if (crit_ring.size() >= 50) crit_ring.erase(crit_ring.begin());
+        crit_ring.push_back({v[2], v[3], v[7], v[9], v[10], v[5], v[12]});
+        const auto it = probe.find(last);
+        if (it == probe.end()) continue;
+        crit_pg = it->second.first; crit_pe = it->second.second;
+        if (last == generation) break;                          // este punto lo procesa criticStep()
+        double m = 0; for (const auto& r : crit_ring) m += r[3];
+        crit_L.push_back(0.5 * (crit_pg + crit_pe) / crit_scale); crit_neur.push_back(m / crit_ring.size() / crit_n0);
+    }
+    if (crit_n0 <= 0 || last != generation) throw std::runtime_error("--adopt con --critic o --policy necesita el gen.csv completo de la corrida adoptada");
+    if (probe.count(generation)) criticStep();
+}
+
 // --reeval-top K: campeón elegido por reevaluación (Such et al. 2017). Los K mejores de la última población más el
 // mejor histórico se reevalúan en reeval_episodes episodios nuevos; el de mejor media es el campeón reevaluado, que se
 // examina en los mismos test_episodes del test estándar (comparable con generalization.txt).
@@ -1238,7 +1540,8 @@ void Population::reevalChampion() {
     for (size_t i = 0; i < idx.size() && static_cast<int>(i) < cfg.reeval_top; i++) cand.push_back(&genomes[idx[i]]);
     cand.push_back(&best_ever);
     const Genome* champ = nullptr; double champ_mean = -1e300;
-    std::ofstream f(cfg.out_dir + "/generalization_reeval.txt");
+    const std::string out = cfg.out_dir + "/generalization_reeval.txt";      // se arma aparte y aparece ya completo: quien espera el examen nunca lo ve a medias
+    std::ofstream f(out + ".tmp");
     f << "reeval_episodes=" << cfg.reeval_episodes << "\ncandidates=" << cand.size() << "\n";
     for (size_t i = 0; i < cand.size(); i++) {
         double m = heldOut(*cand[i], 888888u, cfg.reeval_episodes);
@@ -1262,6 +1565,8 @@ void Population::reevalChampion() {
           << "\ntest_min=" << sorted.front() << "\ntest_max=" << sorted.back() << "\n";
         if (cfg.verbose) std::cout << "Campeón reevaluado: reeval " << champ_mean << "  test " << mean << "\n";
     }
+    f.close();
+    std::filesystem::rename(out + ".tmp", out);
 }
 
 } // namespace neat

@@ -1,0 +1,2556 @@
+{
+ "version": 1,
+ "fecha": "2026-12-22 08:15",
+ "preguntas": [
+  {
+   "id": "aprende",
+   "nombre": "Así aprende"
+  },
+  {
+   "id": "amplios",
+   "nombre": "Recursos amplios"
+  },
+  {
+   "id": "limitados",
+   "nombre": "Recursos limitados"
+  },
+  {
+   "id": "mala",
+   "nombre": "Mezcla aleatoria"
+  },
+  {
+   "id": "estado",
+   "nombre": "AOS con estado"
+  }
+ ],
+ "robots": [
+  {
+   "id": "idp",
+   "env": "mjidp",
+   "nombre": "Doble péndulo",
+   "unidad": "s",
+   "div": 187.0,
+   "maximo": 50.0,
+   "eje": 50.0,
+   "medida": "segundos en equilibrio (máximo 50)"
+  },
+  {
+   "id": "hopper",
+   "env": "mjhopper_h0",
+   "nombre": "Hopper",
+   "unidad": "m",
+   "div": 125.0,
+   "maximo": 0.0,
+   "eje": 18.0,
+   "medida": "metros antes de caer (máximo 8 s)"
+  },
+  {
+   "id": "walker",
+   "env": "mjwalker_h0",
+   "nombre": "Walker2d",
+   "unidad": "m",
+   "div": 125.0,
+   "maximo": 0.0,
+   "eje": 18.0,
+   "medida": "metros antes de caer (máximo 8 s)"
+  },
+  {
+   "id": "ant",
+   "env": "mjant_h0",
+   "nombre": "Ant",
+   "unidad": "m",
+   "div": 20.0,
+   "maximo": 0.0,
+   "eje": 120.0,
+   "medida": "metros en 50 segundos, menos el gasto de los motores"
+  }
+ ],
+ "escenas": [
+  {
+   "robot": "idp",
+   "pregunta": "aprende",
+   "titulo": "¿Cómo aprende a equilibrarse?",
+   "contexto": "NEAT con los 11 operadores por igual (1/11) · 40 corridas",
+   "texto": [
+    "Nadie le enseña el movimiento. En cada generación se prueban 150 redes de neuronas y las mejores dejan hijos, a los que uno de los 11 operadores les cambia algo: un peso, una conexión, una neurona.",
+    "Se ve una misma corrida en cuatro momentos, siempre con la mejor red encontrada hasta ahí.",
+    "En la escena, un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
+   ],
+   "pistas": [
+    {
+     "nombre": "Generación 0",
+     "color": "gen:0.000",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/caso1/s129",
+     "genoma": "ckpt/gen_00000.txt#campeon",
+     "gen": 0,
+     "semilla": 129,
+     "examen": 6218.93,
+     "maquina": "xi",
+     "tray": "tray/idp_aprende_0.bin"
+    },
+    {
+     "nombre": "Generación 50",
+     "color": "gen:0.333",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/caso1/s129",
+     "genoma": "ckpt/gen_00050.txt#campeon",
+     "gen": 50,
+     "semilla": 129,
+     "examen": 6218.93,
+     "maquina": "xi",
+     "tray": "tray/idp_aprende_1.bin"
+    },
+    {
+     "nombre": "Generación 200",
+     "color": "gen:0.667",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/caso1/s129",
+     "genoma": "ckpt/gen_00200.txt#campeon",
+     "gen": 200,
+     "semilla": 129,
+     "examen": 6218.93,
+     "maquina": "xi",
+     "tray": "tray/idp_aprende_2.bin"
+    },
+    {
+     "nombre": "Generación 1000",
+     "color": "gen:1.000",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/caso1/s129",
+     "genoma": "ckpt/gen_01000.txt#campeon",
+     "gen": 1000,
+     "semilla": 129,
+     "examen": 6218.93,
+     "maquina": "xi",
+     "tray": "tray/idp_aprende_3.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "curva",
+    "titulo": "Segundos en equilibrio (máximo 50)",
+    "x": [
+     50,
+     100,
+     150,
+     200,
+     250,
+     300,
+     350,
+     400,
+     450,
+     500,
+     550,
+     600,
+     650,
+     700,
+     750,
+     800,
+     850,
+     900,
+     950,
+     1000
+    ],
+    "media": [
+     5.764,
+     13.8,
+     20.815,
+     26.751,
+     27.917,
+     30.227,
+     32.336,
+     33.517,
+     33.973,
+     34.178,
+     34.303,
+     35.433,
+     35.709,
+     35.257,
+     35.909,
+     35.514,
+     35.595,
+     35.566,
+     35.523,
+     35.54
+    ],
+    "lo": [
+     3.963,
+     7.643,
+     10.19,
+     19.092,
+     23.098,
+     26.594,
+     28.873,
+     29.175,
+     29.367,
+     29.367,
+     30.07,
+     32.27,
+     30.953,
+     31.121,
+     32.366,
+     31.977,
+     31.977,
+     31.121,
+     31.121,
+     31.977
+    ],
+    "hi": [
+     7.495,
+     18.937,
+     28.292,
+     34.052,
+     32.273,
+     34.944,
+     38.609,
+     38.682,
+     38.283,
+     38.283,
+     38.844,
+     40.068,
+     40.255,
+     40.048,
+     40.162,
+     40.222,
+     40.222,
+     40.222,
+     40.222,
+     40.222
+    ],
+    "marcas": [
+     0,
+     50,
+     200,
+     1000
+    ]
+   },
+   "lectura": "En promedio sube de 5.8 s en la generación 50 a 35.5 s en la 1000.",
+   "comparaciones": [],
+   "pie": "Las neuronas se comunican con impulsos (modelo de Izhikevich); buena parte de los hijos nace de cruzar dos redes. Curva: la mejor red de cada momento en 20 episodios nuevos, media de 40 corridas; la banda es la mitad central (cluster xi). El punto de la generación 0 es sólo de la corrida que se ve (semilla 129, la más cercana a la curva)."
+  },
+  {
+   "robot": "idp",
+   "pregunta": "amplios",
+   "titulo": "¿Importa la mezcla con recursos amplios?",
+   "contexto": "150 redes · 1000 generaciones · 10 corridas por barra",
+   "texto": [
+    "La mezcla es la probabilidad de usar cada operador. Se comparan tres: todos por igual (1/11), afinada antes con Optuna, y ajustada durante la corrida por un AOS sin estado (selección adaptativa de operadores que sólo mira lo que rinde cada uno).",
+    "En la escena, un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/caso1/s108",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 108,
+     "examen": 6918.72,
+     "maquina": "xi",
+     "tray": "tray/idp_amplios_0.bin"
+    },
+    {
+     "nombre": "Afinada",
+     "color": "4F9BFF",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/caso2v2/s104",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 104,
+     "examen": 7422.9,
+     "maquina": "xi",
+     "tray": "tray/idp_amplios_1.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F0_casos_idp/mjidp/ap_caso1/s104",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 104,
+     "examen": 7215.76,
+     "maquina": "xi",
+     "tray": "tray/idp_amplios_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Segundos en equilibrio (máximo 50)",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 36.371,
+      "valores": [
+       39.278,
+       43.136,
+       37.105,
+       41.273,
+       30.934,
+       30.158,
+       35.599,
+       36.999,
+       29.999,
+       39.233
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 39.459,
+      "valores": [
+       39.177,
+       40.396,
+       41.652,
+       39.695,
+       40.441,
+       35.862,
+       44.16,
+       41.444,
+       31.506,
+       40.257
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 38.407,
+      "valores": [
+       40.283,
+       42.056,
+       39.923,
+       38.587,
+       35.689,
+       39.18,
+       34.832,
+       39.733,
+       35.958,
+       37.831
+      ]
+     }
+    ]
+   },
+   "lectura": "Entre la uniforme y la afinada importa poco: un 8 %. Una mezcla al azar sí puede rendir mucho menos: la peor de cinco da el 56 % de la afinada. El AOS sin estado no se distingue de ninguna de las otras dos.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 1.06,
+     "lo": 1.0,
+     "hi": 1.13,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 0.97,
+     "lo": 0.91,
+     "hi": 1.03,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "afinada vs uniforme",
+     "r": 1.08,
+     "lo": 1.02,
+     "hi": 1.16,
+     "n": 10,
+     "veredicto": "más"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 101–110). La afinada es la que más rindió de 30 mezclas que probó Optuna. El AOS sin estado es AP (adaptive pursuit): no mira cómo va la búsqueda. Parte de 1/11.",
+   "aviso": ""
+  },
+  {
+   "robot": "idp",
+   "pregunta": "limitados",
+   "titulo": "¿Importa la mezcla con recursos limitados?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por barra",
+   "texto": [
+    "Lo limitado es la población: 20 redes por generación en vez de 150. Con más generaciones, el total de evaluaciones es el mismo.",
+    "La mezcla se afinó de nuevo para 20 redes.",
+    "En la escena, un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F1N_idp/mjidp/uni__fija/s707",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 707,
+     "examen": 3849.79,
+     "maquina": "xi",
+     "tray": "tray/idp_limitados_0.bin"
+    },
+    {
+     "nombre": "Afinada",
+     "color": "4F9BFF",
+     "corrida": "corridas/xi/F1N_idp/mjidp/opt__fija/s708",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 708,
+     "examen": 6501.58,
+     "maquina": "xi",
+     "tray": "tray/idp_limitados_1.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_idp/mjidp/uni__ap/s706",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 706,
+     "examen": 6865.23,
+     "maquina": "xi",
+     "tray": "tray/idp_limitados_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Segundos en equilibrio (máximo 50)",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 17.386,
+      "valores": [
+       34.099,
+       5.741,
+       2.674,
+       28.391,
+       34.058,
+       9.754,
+       20.587,
+       4.647,
+       31.532,
+       2.376
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 34.252,
+      "valores": [
+       41.742,
+       39.547,
+       33.433,
+       26.109,
+       33.652,
+       36.103,
+       24.157,
+       34.768,
+       35.741,
+       37.265
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 36.236,
+      "valores": [
+       41.038,
+       39.707,
+       41.346,
+       38.562,
+       10.004,
+       36.712,
+       36.82,
+       41.591,
+       41.207,
+       35.377
+      ]
+     }
+    ]
+   },
+   "lectura": "Aquí la mezcla importa mucho: la afinada casi duplica a la uniforme, y el AOS sin estado llega a ese nivel sin afinarla antes.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 2.08,
+     "lo": 1.27,
+     "hi": 3.91,
+     "n": 10,
+     "veredicto": "más"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 1.06,
+     "lo": 0.87,
+     "hi": 1.23,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "afinada vs uniforme",
+     "r": 1.97,
+     "lo": 1.31,
+     "hi": 3.66,
+     "n": 10,
+     "veredicto": "más"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 701–710). El AOS sin estado es AP (adaptive pursuit) y parte de 1/11. La misma mezcla da números algo distintos en otras tandas: sólo se comparan corridas de la misma tanda.",
+   "aviso": ""
+  },
+  {
+   "robot": "idp",
+   "pregunta": "mala",
+   "titulo": "¿Y si la mezcla se elige al azar?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "texto": [
+    "Se sortean cinco mezclas de operadores. Cada una se prueba de dos formas: fija hasta el final, y con el AOS sin estado, que puede cambiarla desde ahí.",
+    "En la escena, la peor de las cinco (aleatoria 1): un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/C3P20_idp/mjidp/alea1__fija/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 569.169,
+     "maquina": "xi",
+     "tray": "tray/idp_mala_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_idp/mjidp/a1__ap/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 6505.4,
+     "maquina": "xi",
+     "tray": "tray/idp_mala_1.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Segundos en equilibrio (máximo 50)",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       2.96,
+       36.51
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 2",
+      "valores": [
+       27.73,
+       37.59
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       13.78,
+       32.25
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 4",
+      "valores": [
+       5.48,
+       32.35
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       15.34,
+       34.88
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "afinada",
+     "valor": 34.25
+    }
+   },
+   "lectura": "El AOS sin estado rescata las cinco: todas terminan cerca de la afinada.",
+   "comparan": "AOS sin estado comparado con:",
+   "comparaciones": [
+    {
+     "texto": "fija, las cinco",
+     "r": 2.66,
+     "lo": 2.1,
+     "hi": 3.54,
+     "n": 50,
+     "veredicto": "más"
+    },
+    {
+     "texto": "fija, aleatoria 1",
+     "r": 12.34,
+     "lo": 10.11,
+     "hi": 14.69,
+     "n": 10,
+     "veredicto": "más"
+    },
+    {
+     "texto": "afinada, las cinco",
+     "r": 1.01,
+     "lo": 0.91,
+     "hi": 1.14,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Cada punto es la media de 10 corridas, medidas en 100 episodios nuevos (cluster xi, semillas 701–710). El AOS sin estado es AP (adaptive pursuit).",
+   "aviso": ""
+  },
+  {
+   "robot": "idp",
+   "pregunta": "estado",
+   "titulo": "¿Aporta un AOS con estado?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "texto": [
+    "El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con 602 corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
+    "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar.",
+    "En la escena, la aleatoria 1, la peor de las tres: un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/mullo/F2P20_idp/mjidp/fija_a1/s717",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 717,
+     "examen": 588.043,
+     "maquina": "mullo",
+     "tray": "tray/idp_estado_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_idp/mjidp/a1__ap/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 6505.4,
+     "maquina": "xi",
+     "tray": "tray/idp_estado_1.bin"
+    },
+    {
+     "nombre": "AOS con estado",
+     "color": "2FDC9B",
+     "corrida": "corridas/mullo/F2P20_idp/mjidp/crit4_a1/s714",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 714,
+     "examen": 6720.55,
+     "maquina": "mullo",
+     "tray": "tray/idp_estado_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Segundos en equilibrio (máximo 50)",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado",
+      "color": "FF8A3D"
+     },
+     {
+      "nombre": "AOS con estado",
+      "color": "2FDC9B"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       3.41,
+       36.51,
+       36.44
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       13.88,
+       32.25,
+       36.56
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       14.34,
+       34.88,
+       34.41
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "afinada",
+     "valor": 36.78
+    }
+   },
+   "lectura": "El AOS con estado no supera con claridad al AOS sin estado: ninguno de los dos se distingue de la afinada.",
+   "comparaciones": [
+    {
+     "texto": "AOS con estado vs sin estado",
+     "r": 1.04,
+     "lo": 0.95,
+     "hi": 1.14,
+     "n": 30,
+     "veredicto": "empate",
+     "r2": 0.97,
+     "lo2": 0.84,
+     "hi2": 1.12,
+     "directo": "empate"
+    },
+    {
+     "texto": "AOS con estado vs afinada",
+     "r": 0.97,
+     "lo": 0.92,
+     "hi": 1.04,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 1.01,
+     "lo": 0.89,
+     "hi": 1.14,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, 701–710) que los demás (mullo, 711–720). Cada uno se mide contra la afinada de su cluster: 34.3 s en xi y 36.8 s en mullo (la línea). No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la afinada."
+  },
+  {
+   "robot": "hopper",
+   "pregunta": "aprende",
+   "titulo": "¿Cómo aprende a moverse?",
+   "contexto": "NEAT con los 11 operadores por igual (1/11) · 40 corridas",
+   "texto": [
+    "Nadie le enseña el movimiento. En cada generación se prueban 150 redes de neuronas y las mejores dejan hijos, a los que uno de los 11 operadores les cambia algo: un peso, una conexión, una neurona.",
+    "Se ve una misma corrida en cinco momentos, siempre con la mejor red encontrada hasta ahí. Cada robot queda detenido donde termina su episodio: cuando se inclina o baja demasiado, o a los 8 s."
+   ],
+   "pistas": [
+    {
+     "nombre": "Generación 0",
+     "color": "gen:0.000",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso1/s128",
+     "genoma": "ckpt/gen_00000.txt#campeon",
+     "gen": 0,
+     "semilla": 128,
+     "examen": 1893.67,
+     "maquina": "xi",
+     "tray": "tray/hopper_aprende_0.bin"
+    },
+    {
+     "nombre": "Generación 50",
+     "color": "gen:0.250",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso1/s128",
+     "genoma": "ckpt/gen_00050.txt#campeon",
+     "gen": 50,
+     "semilla": 128,
+     "examen": 1893.67,
+     "maquina": "xi",
+     "tray": "tray/hopper_aprende_1.bin"
+    },
+    {
+     "nombre": "Generación 100",
+     "color": "gen:0.500",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso1/s128",
+     "genoma": "ckpt/gen_00100.txt#campeon",
+     "gen": 100,
+     "semilla": 128,
+     "examen": 1893.67,
+     "maquina": "xi",
+     "tray": "tray/hopper_aprende_2.bin"
+    },
+    {
+     "nombre": "Generación 300",
+     "color": "gen:0.750",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso1/s128",
+     "genoma": "ckpt/gen_00300.txt#campeon",
+     "gen": 300,
+     "semilla": 128,
+     "examen": 1893.67,
+     "maquina": "xi",
+     "tray": "tray/hopper_aprende_3.bin"
+    },
+    {
+     "nombre": "Generación 1000",
+     "color": "gen:1.000",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso1/s128",
+     "genoma": "ckpt/gen_01000.txt#campeon",
+     "gen": 1000,
+     "semilla": 128,
+     "examen": 1893.67,
+     "maquina": "xi",
+     "tray": "tray/hopper_aprende_4.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "curva",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "x": [
+     50,
+     100,
+     150,
+     200,
+     250,
+     300,
+     350,
+     400,
+     450,
+     500,
+     550,
+     600,
+     650,
+     700,
+     750,
+     800,
+     850,
+     900,
+     950,
+     1000
+    ],
+    "media": [
+     7.228,
+     9.619,
+     10.974,
+     11.815,
+     12.706,
+     12.625,
+     12.929,
+     13.336,
+     13.729,
+     13.754,
+     13.939,
+     14.002,
+     14.094,
+     14.118,
+     14.012,
+     14.279,
+     14.263,
+     14.162,
+     14.648,
+     14.597
+    ],
+    "lo": [
+     5.244,
+     8.229,
+     8.792,
+     10.307,
+     11.723,
+     11.05,
+     11.847,
+     11.941,
+     12.48,
+     12.672,
+     13.041,
+     12.965,
+     13.161,
+     13.07,
+     13.334,
+     13.522,
+     13.566,
+     13.093,
+     13.522,
+     13.423
+    ],
+    "hi": [
+     8.995,
+     11.519,
+     12.909,
+     13.563,
+     13.731,
+     14.015,
+     14.536,
+     14.733,
+     15.39,
+     15.117,
+     15.295,
+     15.527,
+     15.63,
+     15.39,
+     15.268,
+     15.471,
+     15.63,
+     15.669,
+     15.831,
+     15.68
+    ],
+    "marcas": [
+     0,
+     50,
+     100,
+     300,
+     1000
+    ]
+   },
+   "lectura": "En promedio sube de 7.2 m en la generación 50 a 14.6 m en la 1000.",
+   "comparaciones": [],
+   "pie": "Las neuronas se comunican con impulsos (modelo de Izhikevich); buena parte de los hijos nace de cruzar dos redes. Curva: la mejor red de cada momento en 20 episodios nuevos, media de 40 corridas; la banda es la mitad central (cluster xi). El punto de la generación 0 es sólo de la corrida que se ve (semilla 128, la más cercana a la curva). De cada red se ve, entre sus 100 episodios, el más parecido a su promedio."
+  },
+  {
+   "robot": "hopper",
+   "pregunta": "amplios",
+   "titulo": "¿Importa la mezcla con recursos amplios?",
+   "contexto": "150 redes · 1000 generaciones · 10 corridas por barra",
+   "texto": [
+    "La mezcla es la probabilidad de usar cada operador. Se comparan tres: todos por igual (1/11), afinada antes con Optuna, y ajustada durante la corrida por un AOS sin estado (selección adaptativa de operadores que sólo mira lo que rinde cada uno)."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso1/s102",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 102,
+     "examen": 1767.51,
+     "maquina": "xi",
+     "tray": "tray/hopper_amplios_0.bin"
+    },
+    {
+     "nombre": "Afinada",
+     "color": "4F9BFF",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/caso2v2/s108",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 108,
+     "examen": 1798.25,
+     "maquina": "xi",
+     "tray": "tray/hopper_amplios_1.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F0_casos_hopper/mjhopper_h0/ap_caso1/s106",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 106,
+     "examen": 1774.68,
+     "maquina": "xi",
+     "tray": "tray/hopper_amplios_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 14.126,
+      "valores": [
+       14.77,
+       14.14,
+       15.586,
+       15.456,
+       15.687,
+       13.824,
+       11.383,
+       14.947,
+       14.626,
+       10.84
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 14.35,
+      "valores": [
+       11.054,
+       15.092,
+       11.82,
+       15.885,
+       15.972,
+       15.876,
+       15.489,
+       14.386,
+       12.917,
+       15.005
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 14.079,
+      "valores": [
+       12.805,
+       13.116,
+       12.495,
+       16.411,
+       15.578,
+       14.197,
+       14.617,
+       14.686,
+       12.33,
+       14.557
+      ]
+     }
+    ]
+   },
+   "lectura": "No se ve que importe: hay un 2 % entre la mejor y la peor, dentro del ruido. El AOS sin estado no se distingue de ninguna de las otras dos.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 1.0,
+     "lo": 0.91,
+     "hi": 1.1,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 0.98,
+     "lo": 0.94,
+     "hi": 1.03,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "afinada vs uniforme",
+     "r": 1.02,
+     "lo": 0.9,
+     "hi": 1.14,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 101–110). La afinada es la que más rindió de 30 mezclas que probó Optuna. El AOS sin estado es AP (adaptive pursuit): no mira cómo va la búsqueda. Parte de 1/11. En la escena, una corrida de cada una, la más cercana a la media (promedian 14.1, 14.4 y 14.2 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado.",
+   "aviso": ""
+  },
+  {
+   "robot": "hopper",
+   "pregunta": "limitados",
+   "titulo": "¿Importa la mezcla con recursos limitados?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por barra",
+   "texto": [
+    "Lo limitado es la población: 20 redes por generación en vez de 150. Con más generaciones, el total de evaluaciones es el mismo.",
+    "La mezcla se afinó de nuevo para 20 redes."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F1N_hopper/mjhopper_h0/uni__fija/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 1475.42,
+     "maquina": "xi",
+     "tray": "tray/hopper_limitados_0.bin"
+    },
+    {
+     "nombre": "Afinada",
+     "color": "4F9BFF",
+     "corrida": "corridas/xi/F1N_hopper/mjhopper_h0/opt__fija/s706",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 706,
+     "examen": 1594.4,
+     "maquina": "xi",
+     "tray": "tray/hopper_limitados_1.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_hopper/mjhopper_h0/uni__ap/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 1231.72,
+     "maquina": "xi",
+     "tray": "tray/hopper_limitados_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 11.613,
+      "valores": [
+       15.183,
+       2.925,
+       12.259,
+       8.633,
+       13.161,
+       10.005,
+       16.297,
+       10.854,
+       15.012,
+       11.803
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 12.714,
+      "valores": [
+       13.087,
+       12.404,
+       12.068,
+       11.703,
+       10.51,
+       12.755,
+       16.718,
+       15.216,
+       12.633,
+       10.05
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 11.204,
+      "valores": [
+       4.73,
+       4.936,
+       13.174,
+       5.646,
+       13.161,
+       15.375,
+       16.665,
+       14.911,
+       13.589,
+       9.854
+      ]
+     }
+    ]
+   },
+   "lectura": "Con estas corridas ninguna se separa con claridad de las otras.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 0.96,
+     "lo": 0.74,
+     "hi": 1.18,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 0.88,
+     "lo": 0.67,
+     "hi": 1.06,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "afinada vs uniforme",
+     "r": 1.09,
+     "lo": 0.93,
+     "hi": 1.38,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 701–710). El AOS sin estado es AP (adaptive pursuit) y parte de 1/11. La misma mezcla da números algo distintos en otras tandas: sólo se comparan corridas de la misma tanda. En la escena, una corrida de cada una, la más cercana a la media (promedian 11.8, 12.8 y 9.9 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado.",
+   "aviso": ""
+  },
+  {
+   "robot": "hopper",
+   "pregunta": "mala",
+   "titulo": "¿Y si la mezcla se elige al azar?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "texto": [
+    "Se sortean cinco mezclas de operadores. Cada una se prueba de dos formas: fija hasta el final, y con el AOS sin estado, que puede cambiarla desde ahí.",
+    "En la escena, la peor de las cinco (aleatoria 3)."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/C3P20_hopper/mjhopper_h0/alea3__fija/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 1161.03,
+     "maquina": "xi",
+     "tray": "tray/hopper_mala_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_hopper/mjhopper_h0/a3__ap/s701",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 701,
+     "examen": 1611.62,
+     "maquina": "xi",
+     "tray": "tray/hopper_mala_1.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       7.59,
+       12.39
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 2",
+      "valores": [
+       11.58,
+       10.75
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       7.22,
+       12.59
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 4",
+      "valores": [
+       11.86,
+       9.92
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       14.1,
+       12.2
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "afinada",
+     "valor": 12.71
+    }
+   },
+   "lectura": "Con el AOS sin estado suben las dos peores y las otras tres bajan algo. En conjunto no hay diferencia clara. Parte es azar: la aleatoria 1 fija, repetida con otras diez semillas, dio 11.4 m en vez de 7.6.",
+   "comparan": "AOS sin estado comparado con:",
+   "comparaciones": [
+    {
+     "texto": "fija, las cinco",
+     "r": 1.11,
+     "lo": 0.94,
+     "hi": 1.31,
+     "n": 50,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "fija, aleatoria 3",
+     "r": 1.74,
+     "lo": 1.15,
+     "hi": 2.92,
+     "n": 10,
+     "veredicto": "más"
+    },
+    {
+     "texto": "afinada, las cinco",
+     "r": 0.91,
+     "lo": 0.79,
+     "hi": 1.05,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Cada punto es la media de 10 corridas, medidas en 100 episodios nuevos (cluster xi, semillas 701–710). El AOS sin estado es AP (adaptive pursuit). Los intervalos no están corregidos por comparar cinco mezclas a la vez. En la escena, una corrida de cada una, la más cercana a la media (promedian 9.3 y 12.9 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado.",
+   "aviso": ""
+  },
+  {
+   "robot": "hopper",
+   "pregunta": "estado",
+   "titulo": "¿Aporta un AOS con estado?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "texto": [
+    "El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con 556 corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
+    "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar.",
+    "En la escena, la aleatoria 3, la peor de las tres."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/mullo/F2P20_hopper/mjhopper_h0/fija_a3/s716",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 716,
+     "examen": 1090.3,
+     "maquina": "mullo",
+     "tray": "tray/hopper_estado_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_hopper/mjhopper_h0/a3__ap/s701",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 701,
+     "examen": 1611.62,
+     "maquina": "xi",
+     "tray": "tray/hopper_estado_1.bin"
+    },
+    {
+     "nombre": "AOS con estado",
+     "color": "2FDC9B",
+     "corrida": "corridas/mullo/F2P20_hopper/mjhopper_h0/crit4_a3/s712",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 712,
+     "examen": 1797.75,
+     "maquina": "mullo",
+     "tray": "tray/hopper_estado_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado",
+      "color": "FF8A3D"
+     },
+     {
+      "nombre": "AOS con estado",
+      "color": "2FDC9B"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       11.42,
+       12.39,
+       14.61
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       9.08,
+       12.59,
+       14.09
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       13.68,
+       12.2,
+       12.34
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "afinada",
+     "valor": 12.88
+    }
+   },
+   "lectura": "El AOS con estado no supera con claridad al AOS sin estado: ninguno de los dos se distingue de la afinada.",
+   "comparaciones": [
+    {
+     "texto": "AOS con estado vs sin estado",
+     "r": 1.1,
+     "lo": 0.97,
+     "hi": 1.27,
+     "n": 30,
+     "veredicto": "empate",
+     "r2": 1.09,
+     "lo2": 0.89,
+     "hi2": 1.37,
+     "directo": "empate"
+    },
+    {
+     "texto": "AOS con estado vs afinada",
+     "r": 1.06,
+     "lo": 0.96,
+     "hi": 1.2,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 0.97,
+     "lo": 0.81,
+     "hi": 1.15,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, 701–710) que los demás (mullo, 711–720). Cada uno se mide contra la afinada de su cluster: 12.7 m en xi y 12.9 m en mullo (la línea). No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la afinada. En la escena, una corrida de cada una, la más cercana a la media (promedian 8.7, 12.9 y 14.4 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
+  },
+  {
+   "robot": "walker",
+   "pregunta": "aprende",
+   "titulo": "¿Cómo aprende a moverse?",
+   "contexto": "NEAT con los 11 operadores por igual (1/11) · 40 corridas",
+   "texto": [
+    "Nadie le enseña el movimiento. En cada generación se prueban 150 redes de neuronas y las mejores dejan hijos, a los que uno de los 11 operadores les cambia algo: un peso, una conexión, una neurona.",
+    "Se ve una misma corrida en cinco momentos, siempre con la mejor red encontrada hasta ahí. Cada robot queda detenido donde termina su episodio: cuando se inclina o baja demasiado, o a los 8 s."
+   ],
+   "pistas": [
+    {
+     "nombre": "Generación 0",
+     "color": "gen:0.000",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso1/s140",
+     "genoma": "ckpt/gen_00000.txt#campeon",
+     "gen": 0,
+     "semilla": 140,
+     "examen": 1666.82,
+     "maquina": "xi",
+     "tray": "tray/walker_aprende_0.bin"
+    },
+    {
+     "nombre": "Generación 50",
+     "color": "gen:0.250",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso1/s140",
+     "genoma": "ckpt/gen_00050.txt#campeon",
+     "gen": 50,
+     "semilla": 140,
+     "examen": 1666.82,
+     "maquina": "xi",
+     "tray": "tray/walker_aprende_1.bin"
+    },
+    {
+     "nombre": "Generación 100",
+     "color": "gen:0.500",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso1/s140",
+     "genoma": "ckpt/gen_00100.txt#campeon",
+     "gen": 100,
+     "semilla": 140,
+     "examen": 1666.82,
+     "maquina": "xi",
+     "tray": "tray/walker_aprende_2.bin"
+    },
+    {
+     "nombre": "Generación 300",
+     "color": "gen:0.750",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso1/s140",
+     "genoma": "ckpt/gen_00300.txt#campeon",
+     "gen": 300,
+     "semilla": 140,
+     "examen": 1666.82,
+     "maquina": "xi",
+     "tray": "tray/walker_aprende_3.bin"
+    },
+    {
+     "nombre": "Generación 1000",
+     "color": "gen:1.000",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso1/s140",
+     "genoma": "ckpt/gen_01000.txt#campeon",
+     "gen": 1000,
+     "semilla": 140,
+     "examen": 1666.82,
+     "maquina": "xi",
+     "tray": "tray/walker_aprende_4.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "curva",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "x": [
+     50,
+     100,
+     150,
+     200,
+     250,
+     300,
+     350,
+     400,
+     450,
+     500,
+     550,
+     600,
+     650,
+     700,
+     750,
+     800,
+     850,
+     900,
+     950,
+     1000
+    ],
+    "media": [
+     6.333,
+     8.229,
+     9.225,
+     9.601,
+     10.421,
+     10.773,
+     10.815,
+     11.058,
+     11.441,
+     11.568,
+     12.02,
+     12.134,
+     12.414,
+     12.203,
+     12.185,
+     12.501,
+     12.791,
+     12.66,
+     13.027,
+     13.042
+    ],
+    "lo": [
+     4.121,
+     6.084,
+     7.182,
+     7.836,
+     8.727,
+     8.998,
+     8.998,
+     8.968,
+     10.293,
+     10.046,
+     10.745,
+     10.549,
+     10.719,
+     10.728,
+     9.966,
+     10.848,
+     11.077,
+     11.128,
+     11.732,
+     11.732
+    ],
+    "hi": [
+     8.295,
+     10.251,
+     11.326,
+     11.753,
+     12.259,
+     12.999,
+     12.952,
+     13.078,
+     12.876,
+     13.075,
+     13.233,
+     13.865,
+     14.171,
+     14.039,
+     14.093,
+     14.292,
+     14.738,
+     14.737,
+     14.885,
+     14.759
+    ],
+    "marcas": [
+     0,
+     50,
+     100,
+     300,
+     1000
+    ]
+   },
+   "lectura": "En promedio sube de 6.3 m en la generación 50 a 13.0 m en la 1000.",
+   "comparaciones": [],
+   "pie": "Las neuronas se comunican con impulsos (modelo de Izhikevich); buena parte de los hijos nace de cruzar dos redes. Curva: la mejor red de cada momento en 20 episodios nuevos, media de 40 corridas; la banda es la mitad central (cluster xi). El punto de la generación 0 es sólo de la corrida que se ve (semilla 140, la más cercana a la curva). De cada red se ve, entre sus 100 episodios, el más parecido a su promedio."
+  },
+  {
+   "robot": "walker",
+   "pregunta": "amplios",
+   "titulo": "¿Importa la mezcla con recursos amplios?",
+   "contexto": "150 redes · 1000 generaciones · 10 corridas por barra",
+   "texto": [
+    "La mezcla es la probabilidad de usar cada operador. Se comparan tres: todos por igual (1/11), afinada antes con Optuna, y ajustada durante la corrida por un AOS sin estado (selección adaptativa de operadores que sólo mira lo que rinde cada uno)."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso1/s106",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 106,
+     "examen": 1730.92,
+     "maquina": "xi",
+     "tray": "tray/walker_amplios_0.bin"
+    },
+    {
+     "nombre": "Afinada",
+     "color": "4F9BFF",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/caso2v2/s102",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 102,
+     "examen": 1799.55,
+     "maquina": "xi",
+     "tray": "tray/walker_amplios_1.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F0_casos_walker/mjwalker_h0/ap_caso1/s107",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 107,
+     "examen": 1702.92,
+     "maquina": "xi",
+     "tray": "tray/walker_amplios_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 13.771,
+      "valores": [
+       13.591,
+       11.335,
+       12.628,
+       13.544,
+       16.527,
+       13.847,
+       13.608,
+       14.922,
+       14.2,
+       13.504
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 14.34,
+      "valores": [
+       16.846,
+       14.396,
+       16.339,
+       13.418,
+       12.622,
+       16.353,
+       11.086,
+       13.309,
+       12.944,
+       16.086
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 13.266,
+      "valores": [
+       15.262,
+       14.707,
+       15.115,
+       14.267,
+       15.686,
+       9.977,
+       13.623,
+       12.449,
+       10.201,
+       11.377
+      ]
+     }
+    ]
+   },
+   "lectura": "No se ve que importe: hay un 8 % entre la mejor y la peor, dentro del ruido. El AOS sin estado no se distingue de ninguna de las otras dos.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 0.96,
+     "lo": 0.85,
+     "hi": 1.07,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 0.93,
+     "lo": 0.81,
+     "hi": 1.05,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "afinada vs uniforme",
+     "r": 1.04,
+     "lo": 0.92,
+     "hi": 1.16,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 101–110). La afinada es la que más rindió de 30 mezclas que probó Optuna. El AOS sin estado es AP (adaptive pursuit): no mira cómo va la búsqueda. Parte de 1/11. En la escena, una corrida de cada una, la más cercana a la media (promedian 13.8, 14.4 y 13.6 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado.",
+   "aviso": ""
+  },
+  {
+   "robot": "walker",
+   "pregunta": "limitados",
+   "titulo": "¿Importa la mezcla con recursos limitados?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por barra",
+   "texto": [
+    "Lo limitado es la población: 20 redes por generación en vez de 150. Con más generaciones, el total de evaluaciones es el mismo.",
+    "Con 20 redes, la uniforme fue la mejor de las 30 mezclas que probó Optuna: por eso hace también de afinada."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F1N_walker/mjwalker_h0/uni__fija/s703",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 703,
+     "examen": 1782.27,
+     "maquina": "xi",
+     "tray": "tray/walker_limitados_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_walker/mjwalker_h0/uni__ap/s705",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 705,
+     "examen": 1294.76,
+     "maquina": "xi",
+     "tray": "tray/walker_limitados_1.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11) = afinada",
+      "color": "A9B4C2",
+      "media": 14.428,
+      "valores": [
+       16.948,
+       11.202,
+       14.258,
+       13.643,
+       15.45,
+       17.349,
+       9.647,
+       13.56,
+       15.671,
+       16.552
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 10.358,
+      "valores": [
+       14.819,
+       8.184,
+       13.389,
+       14.788,
+       10.358,
+       9.465,
+       10.118,
+       8.662,
+       10.648,
+       3.147
+      ]
+     }
+    ]
+   },
+   "lectura": "Aquí el AOS sin estado pierde: se aleja de una mezcla que ya era buena.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 0.72,
+     "lo": 0.56,
+     "hi": 0.87,
+     "n": 10,
+     "veredicto": "menos"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 701–710). El AOS sin estado es AP (adaptive pursuit) y parte de 1/11. La misma mezcla da números algo distintos en otras tandas: sólo se comparan corridas de la misma tanda. En la escena, una corrida de cada una, la más cercana a la media (promedian 14.3 y 10.4 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado.",
+   "aviso": ""
+  },
+  {
+   "robot": "walker",
+   "pregunta": "mala",
+   "titulo": "¿Y si la mezcla se elige al azar?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "texto": [
+    "Se sortean cinco mezclas de operadores. Cada una se prueba de dos formas: fija hasta el final, y con el AOS sin estado, que puede cambiarla desde ahí.",
+    "En la escena, la peor de las cinco (aleatoria 3)."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/C3P20_walker/mjwalker_h0/alea3__fija/s710",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 710,
+     "examen": 1008.83,
+     "maquina": "xi",
+     "tray": "tray/walker_mala_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_walker/mjwalker_h0/a3__ap/s705",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 705,
+     "examen": 1208.93,
+     "maquina": "xi",
+     "tray": "tray/walker_mala_1.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       11.13,
+       9.32
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 2",
+      "valores": [
+       12.59,
+       9.88
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       7.59,
+       9.35
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 4",
+      "valores": [
+       11.71,
+       12.08
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       12.24,
+       10.91
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "uniforme (= afinada)",
+     "valor": 14.43
+    }
+   },
+   "lectura": "Con el AOS sin estado ninguna de las cinco mejora con claridad, y todas quedan bajo la uniforme.",
+   "comparan": "AOS sin estado comparado con:",
+   "comparaciones": [
+    {
+     "texto": "fija, las cinco",
+     "r": 0.93,
+     "lo": 0.82,
+     "hi": 1.06,
+     "n": 50,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "fija, aleatoria 3",
+     "r": 1.23,
+     "lo": 0.85,
+     "hi": 1.96,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "uniforme, las cinco",
+     "r": 0.71,
+     "lo": 0.63,
+     "hi": 0.81,
+     "n": 10,
+     "veredicto": "menos"
+    }
+   ],
+   "pie": "Cada punto es la media de 10 corridas, medidas en 100 episodios nuevos (cluster xi, semillas 701–710). El AOS sin estado es AP (adaptive pursuit). Los intervalos no están corregidos por comparar cinco mezclas a la vez. En la escena, una corrida de cada una, la más cercana a la media (promedian 8.1 y 9.7 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado.",
+   "aviso": ""
+  },
+  {
+   "robot": "walker",
+   "pregunta": "estado",
+   "titulo": "¿Aporta un AOS con estado?",
+   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "texto": [
+    "El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con 531 corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
+    "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar.",
+    "En la escena, la aleatoria 3, la peor de las tres."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/mullo/F2P20_walker/mjwalker_h0/fija_a3/s712",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 712,
+     "examen": 834.395,
+     "maquina": "mullo",
+     "tray": "tray/walker_estado_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_walker/mjwalker_h0/a3__ap/s705",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 705,
+     "examen": 1208.93,
+     "maquina": "xi",
+     "tray": "tray/walker_estado_1.bin"
+    },
+    {
+     "nombre": "AOS con estado",
+     "color": "2FDC9B",
+     "corrida": "corridas/mullo/F2P20_walker/mjwalker_h0/crit4_a3/s712",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 712,
+     "examen": 1368.21,
+     "maquina": "mullo",
+     "tray": "tray/walker_estado_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Metros antes de caer (máximo 8 s)",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado",
+      "color": "FF8A3D"
+     },
+     {
+      "nombre": "AOS con estado",
+      "color": "2FDC9B"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       9.41,
+       9.32,
+       14.82
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       5.81,
+       9.35,
+       10.84
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       13.64,
+       10.91,
+       12.9
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "uniforme",
+     "valor": 12.11
+    }
+   },
+   "lectura": "Aquí el AOS con estado sí ayuda: rinde un 30 % más que el AOS sin estado y no se distingue de la uniforme.",
+   "comparaciones": [
+    {
+     "texto": "AOS con estado vs sin estado",
+     "r": 1.3,
+     "lo": 1.12,
+     "hi": 1.5,
+     "n": 30,
+     "veredicto": "más",
+     "r2": 1.55,
+     "lo2": 1.22,
+     "hi2": 1.99,
+     "directo": "más"
+    },
+    {
+     "texto": "AOS con estado vs uniforme",
+     "r": 1.06,
+     "lo": 0.88,
+     "hi": 1.28,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 0.68,
+     "lo": 0.57,
+     "hi": 0.79,
+     "n": 10,
+     "veredicto": "menos"
+    }
+   ],
+   "pie": "Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, 701–710) que los demás (mullo, 711–720). Cada uno se mide contra la uniforme de su cluster: 14.4 m en xi y 12.1 m en mullo (la línea). No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la uniforme. En la escena, una corrida de cada una, la más cercana a la media (promedian 6.7, 9.7 y 10.9 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
+  },
+  {
+   "robot": "ant",
+   "pregunta": "aprende",
+   "titulo": "¿Cómo aprende a moverse?",
+   "contexto": "NEAT con los 11 operadores por igual (1/11) · 20 corridas",
+   "texto": [
+    "Nadie le enseña el movimiento. En cada generación se prueban 150 redes de neuronas y las mejores dejan hijos, a los que uno de los 11 operadores les cambia algo: un peso, una conexión, una neurona.",
+    "Se ve una misma corrida en cinco momentos, siempre con la mejor red encontrada hasta ahí."
+   ],
+   "pistas": [
+    {
+     "nombre": "Generación 0",
+     "color": "gen:0.000",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso1/s119",
+     "genoma": "ckpt/gen_00000.txt#campeon",
+     "gen": 0,
+     "semilla": 119,
+     "examen": 1385.06,
+     "maquina": "xi",
+     "tray": "tray/ant_aprende_0.bin"
+    },
+    {
+     "nombre": "Generación 50",
+     "color": "gen:0.250",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso1/s119",
+     "genoma": "ckpt/gen_00050.txt#campeon",
+     "gen": 50,
+     "semilla": 119,
+     "examen": 1385.06,
+     "maquina": "xi",
+     "tray": "tray/ant_aprende_1.bin"
+    },
+    {
+     "nombre": "Generación 100",
+     "color": "gen:0.500",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso1/s119",
+     "genoma": "ckpt/gen_00100.txt#campeon",
+     "gen": 100,
+     "semilla": 119,
+     "examen": 1385.06,
+     "maquina": "xi",
+     "tray": "tray/ant_aprende_2.bin"
+    },
+    {
+     "nombre": "Generación 300",
+     "color": "gen:0.750",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso1/s119",
+     "genoma": "ckpt/gen_00300.txt#campeon",
+     "gen": 300,
+     "semilla": 119,
+     "examen": 1385.06,
+     "maquina": "xi",
+     "tray": "tray/ant_aprende_3.bin"
+    },
+    {
+     "nombre": "Generación 1000",
+     "color": "gen:1.000",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso1/s119",
+     "genoma": "ckpt/gen_01000.txt#campeon",
+     "gen": 1000,
+     "semilla": 119,
+     "examen": 1385.06,
+     "maquina": "xi",
+     "tray": "tray/ant_aprende_4.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "curva",
+    "titulo": "Metros en 50 segundos, menos el gasto de los motores",
+    "x": [
+     50,
+     100,
+     150,
+     200,
+     250,
+     300,
+     350,
+     400,
+     450,
+     500,
+     550,
+     600,
+     650,
+     700,
+     750,
+     800,
+     850,
+     900,
+     950,
+     1000
+    ],
+    "media": [
+     30.124,
+     39.063,
+     43.221,
+     47.53,
+     49.316,
+     52.418,
+     53.429,
+     55.142,
+     57.512,
+     58.567,
+     57.261,
+     59.48,
+     60.15,
+     61.304,
+     62.066,
+     62.738,
+     64.662,
+     66.48,
+     67.273,
+     66.962
+    ],
+    "lo": [
+     24.493,
+     31.821,
+     37.592,
+     43.791,
+     43.259,
+     45.483,
+     48.156,
+     47.426,
+     49.424,
+     51.44,
+     50.39,
+     51.393,
+     50.07,
+     56.593,
+     57.014,
+     57.986,
+     58.584,
+     58.698,
+     58.819,
+     59.776
+    ],
+    "hi": [
+     35.239,
+     42.558,
+     47.346,
+     50.916,
+     53.565,
+     59.736,
+     59.579,
+     60.902,
+     64.84,
+     67.583,
+     66.164,
+     67.763,
+     68.157,
+     69.079,
+     72.359,
+     70.091,
+     72.531,
+     73.858,
+     76.567,
+     74.821
+    ],
+    "marcas": [
+     0,
+     50,
+     100,
+     300,
+     1000
+    ]
+   },
+   "lectura": "En promedio sube de 30.1 m en la generación 50 a 67.0 m en la 1000.",
+   "comparaciones": [],
+   "pie": "Las neuronas se comunican con impulsos (modelo de Izhikevich); buena parte de los hijos nace de cruzar dos redes. Curva: la mejor red de cada momento en 20 episodios nuevos, media de 20 corridas; la banda es la mitad central (cluster xi). El punto de la generación 0 es sólo de la corrida que se ve (semilla 119, la más cercana a la curva). De cada red se ve, entre sus 100 episodios, el más parecido a su promedio. El puntaje de Ant descuenta el gasto de los motores: al final es unos 7 m menor que la distancia que se ve en la pista."
+  },
+  {
+   "robot": "ant",
+   "pregunta": "amplios",
+   "titulo": "¿Importa la mezcla con recursos amplios?",
+   "contexto": "150 redes · 1000 generaciones · 10 corridas por barra",
+   "texto": [
+    "La mezcla es la probabilidad de usar cada operador. Se comparan tres: todos por igual (1/11), afinada antes con Optuna, y ajustada durante la corrida por un AOS sin estado (selección adaptativa de operadores que sólo mira lo que rinde cada uno)."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso1/s104",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 104,
+     "examen": 1256.87,
+     "maquina": "xi",
+     "tray": "tray/ant_amplios_0.bin"
+    },
+    {
+     "nombre": "Afinada",
+     "color": "4F9BFF",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/caso2v2/s108",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 108,
+     "examen": 1421.97,
+     "maquina": "xi",
+     "tray": "tray/ant_amplios_1.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F0_casos_ant/mjant_h0/ap_caso1/s109",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 109,
+     "examen": 1444.52,
+     "maquina": "xi",
+     "tray": "tray/ant_amplios_2.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Metros en 50 segundos, menos el gasto de los motores",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 64.874,
+      "valores": [
+       55.308,
+       68.86,
+       87.076,
+       62.843,
+       60.823,
+       72.167,
+       57.903,
+       61.796,
+       62.344,
+       59.623
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 70.83,
+      "valores": [
+       111.395,
+       75.604,
+       60.479,
+       65.02,
+       66.308,
+       64.163,
+       75.566,
+       71.099,
+       64.378,
+       54.285
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 71.102,
+      "valores": [
+       74.172,
+       68.191,
+       91.304,
+       48.097,
+       73.234,
+       85.999,
+       61.325,
+       55.383,
+       72.226,
+       81.085
+      ]
+     }
+    ]
+   },
+   "lectura": "No se ve que importe: hay un 10 % entre la mejor y la peor, dentro del ruido. El AOS sin estado no se distingue de ninguna de las otras dos.",
+   "comparaciones": [
+    {
+     "texto": "AOS sin estado vs uniforme",
+     "r": 1.1,
+     "lo": 0.99,
+     "hi": 1.2,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "AOS sin estado vs afinada",
+     "r": 1.0,
+     "lo": 0.84,
+     "hi": 1.2,
+     "n": 10,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "afinada vs uniforme",
+     "r": 1.09,
+     "lo": 0.92,
+     "hi": 1.32,
+     "n": 10,
+     "veredicto": "empate"
+    }
+   ],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 101–110). La afinada es la que más rindió de 30 mezclas que probó Optuna. El AOS sin estado es AP (adaptive pursuit): no mira cómo va la búsqueda. Parte de 1/11. En la escena, una corrida de cada una, la más cercana a la media (promedian 62.8, 71.1 y 72.2 m), en su episodio más parecido a ese promedio. El puntaje de Ant descuenta el gasto de los motores: es entre 6 y 9 m menor que la distancia que se ve en la pista.",
+   "aviso": ""
+  },
+  {
+   "robot": "ant",
+   "pregunta": "limitados",
+   "titulo": "¿Importa la mezcla con recursos limitados?",
+   "contexto": "20 redes · 7500 generaciones · 4 corridas por barra",
+   "texto": [
+    "Lo limitado es la población: 20 redes por generación en vez de 150. Con más generaciones, el total de evaluaciones es el mismo.",
+    "Hasta ahora la uniforme va en 63.5 m y el AOS sin estado en 61.4 m. La mezcla afinada para 20 redes todavía se está buscando."
+   ],
+   "pistas": [
+    {
+     "nombre": "Uniforme",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/F1N_ant/mjant_h0/uni__fija/s701",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 701,
+     "examen": 1054.13,
+     "maquina": "xi",
+     "tray": "tray/ant_limitados_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/F1N_ant/mjant_h0/uni__ap/s702",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 702,
+     "examen": 1306.02,
+     "maquina": "xi",
+     "tray": "tray/ant_limitados_1.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "barras",
+    "titulo": "Metros en 50 segundos, menos el gasto de los motores",
+    "series": [
+     {
+      "nombre": "Uniforme (1/11)",
+      "color": "A9B4C2",
+      "media": 63.519,
+      "valores": [
+       52.707,
+       76.196,
+       44.692,
+       80.482
+      ]
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 61.441,
+      "valores": [
+       56.138,
+       65.301,
+       55.777,
+       68.547
+      ]
+     }
+    ]
+   },
+   "lectura": "Todavía no se puede concluir nada: van 4 de 10 corridas.",
+   "comparaciones": [],
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos (cluster xi, semillas 701–704). El AOS sin estado es AP (adaptive pursuit) y parte de 1/11. La misma mezcla da números algo distintos en otras tandas: sólo se comparan corridas de la misma tanda. En la escena, una corrida de cada una, la más cercana a la media (promedian 52.7 y 65.3 m), en su episodio más parecido a ese promedio. El puntaje de Ant descuenta el gasto de los motores: es entre 6 y 9 m menor que la distancia que se ve en la pista.",
+   "aviso": "En curso: 4 de 10 corridas"
+  },
+  {
+   "robot": "ant",
+   "pregunta": "mala",
+   "titulo": "¿Y si la mezcla se elige al azar?",
+   "contexto": "150 redes · 1000 generaciones · 9 corridas por punto",
+   "texto": [
+    "Se sortean cinco mezclas de operadores. Cada una se prueba de dos formas: fija hasta el final, y con el AOS sin estado, que puede cambiarla desde ahí.",
+    "En Ant esto se hizo con 150 redes; en los otros robots, con 20.",
+    "En la escena, la peor de las cinco (aleatoria 3)."
+   ],
+   "pistas": [
+    {
+     "nombre": "Fija",
+     "color": "A9B4C2",
+     "corrida": "corridas/xi/C3P150_ant/mjant_h0/alea3__fija/s102",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 102,
+     "examen": 1079.26,
+     "maquina": "xi",
+     "tray": "tray/ant_mala_0.bin"
+    },
+    {
+     "nombre": "AOS sin estado",
+     "color": "FF8A3D",
+     "corrida": "corridas/xi/C3P150_ant/mjant_h0/alea3__ap/s106",
+     "genoma": "campeon.txt",
+     "gen": -1,
+     "semilla": 106,
+     "examen": 1337.73,
+     "maquina": "xi",
+     "tray": "tray/ant_mala_1.bin"
+    }
+   ],
+   "grafico": {
+    "tipo": "puntos",
+    "titulo": "Metros en 50 segundos, menos el gasto de los motores",
+    "series": [
+     {
+      "nombre": "fija",
+      "color": "A9B4C2"
+     },
+     {
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D"
+     }
+    ],
+    "filas": [
+     {
+      "nombre": "Aleatoria 1",
+      "valores": [
+       75.43,
+       60.23
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 2",
+      "valores": [
+       67.43,
+       70.13
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 3",
+      "valores": [
+       55.16,
+       68.46
+      ],
+      "elegida": true
+     },
+     {
+      "nombre": "Aleatoria 4",
+      "valores": [
+       66.31,
+       66.93
+      ],
+      "elegida": false
+     },
+     {
+      "nombre": "Aleatoria 5",
+      "valores": [
+       71.44,
+       70.56
+      ],
+      "elegida": false
+     }
+    ],
+    "referencia": {
+     "nombre": "afinada",
+     "valor": 72.67
+    }
+   },
+   "lectura": "Con el AOS sin estado sube la peor mezcla y baja la mejor. En conjunto no hay diferencia clara.",
+   "comparan": "AOS sin estado comparado con:",
+   "comparaciones": [
+    {
+     "texto": "fija, las cinco",
+     "r": 1.0,
+     "lo": 0.93,
+     "hi": 1.08,
+     "n": 45,
+     "veredicto": "empate"
+    },
+    {
+     "texto": "fija, aleatoria 3",
+     "r": 1.24,
+     "lo": 1.08,
+     "hi": 1.44,
+     "n": 9,
+     "veredicto": "más"
+    },
+    {
+     "texto": "fija, aleatoria 1",
+     "r": 0.8,
+     "lo": 0.7,
+     "hi": 0.92,
+     "n": 9,
+     "veredicto": "menos"
+    }
+   ],
+   "pie": "Cada punto es la media de 9 corridas, medidas en 100 episodios nuevos (cluster xi, semillas 101–109). El AOS sin estado es AP (adaptive pursuit). Los intervalos no están corregidos por comparar cinco mezclas a la vez. En la escena, una corrida de cada una, la más cercana a la media (promedian 54.0 y 66.9 m), en su episodio más parecido a ese promedio. El puntaje de Ant descuenta el gasto de los motores: es entre 6 y 9 m menor que la distancia que se ve en la pista.",
+   "aviso": "En curso: 9 de 10 corridas"
+  }
+ ]
+}

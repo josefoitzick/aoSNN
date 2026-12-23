@@ -1,0 +1,11 @@
+# Sin afinar nada: repartir parejo con un AOS encima (docs/metodologia-aos.md, sección 42.1). Mismas semillas, máquina y presupuesto que la sección 42; las bases (tasas estándar y Optuna) corren en P10ref y la uniforme sola, en P10.
+# Todos parten de la mezcla uniforme. uni_mantiene = AOS con estado simple (si la regla de adopción deja la primera versión, quitar «--forma-modo mantiene» y llamarlo uni_aprende); uni_ap = AOS sin estado; uni_congelar = sin los cinco operadores que cambian la estructura.
+# robots: idp hopper walker
+# semillas: 851-890
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R6
+uni_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @uniforme
+uni_ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme
+uni_congelar | --selector static --probs 0.166667,0.166667,0.000000,0.000000,0.000000,0.166667,0.166667,0.166667,0.166667,0.000000,0.000000

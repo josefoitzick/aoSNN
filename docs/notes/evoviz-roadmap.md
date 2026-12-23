@@ -1,6 +1,6 @@
 ---
 name: evoviz-roadmap
-description: Futuro de la app evoviz: qué está hecho (2.0 del 2026-11-14: biblioteca, conexión SSH, pantallas nuevas) y las ideas que le gustaron al autor, en orden
+description: Futuro de la app evoviz: qué está hecho (4.0 del 2026-12-22: cinco pestañas, tabla de la tesis, 18 gráficos y todos los datos en local; 3.0 del 21 dic: Explicar) y las ideas que le gustaron al autor, en orden
 metadata:
   type: project
 ---
@@ -43,10 +43,58 @@ cosas y los posibles fallos. Trabajó siempre desde el notebook. Detalle de uso 
   (actualizar, descargar y abrir). La versión con ventana pasa la comprobación de sintaxis con `-Wall -Wextra`.
   **Falta estrenarla en el notebook** (conexión SSH real, HiDPI, ratón): pedirle al autor qué ve mal y anotarlo aquí.
 
+## Hecho (2026-12-21): evoviz 3.0, «Explicar»
+
+Pedido del autor antes de la reunión del 22 dic: "da como demasiadas opciones de todo", "se ha vuelto emborrosa", "algo más ordenado",
+que sirva para explicar los avances, con los colores originales de MuJoCo y como único agregado la distancia que recorren los robots.
+
+- La app abre en **Explicar**: 4 robots × 5 preguntas (19 escenas), con la escena, un gráfico y la lectura en una frase. Las pantallas de
+  trabajo quedan detrás de «Avanzado». Reproducir, repetir, velocidad, video y pantalla completa; todo con el teclado o con un control de
+  presentación.
+- Datos en `evoviz/historia/` (viajan con el repositorio, no usa red): `tools/evoviz_historia.py` lee los exámenes por ssh, elige las
+  corridas por regla, calcula las razones y escribe los textos; `evoviz_historia` repite los 100 episodios del examen de cada robot y
+  guarda el que se muestra. (Corregido el 22 dic: las corridas de mullo se repiten idénticas sólo con la red completa, `campeon.txt`; con
+  `best_genome.txt`, que está redondeado, no, y algunas de xi difieren un poco por el procesador.)
+- Colores y luces del modelo de MuJoCo, sin tinte por brazo; piso con regla en metros y rótulo por robot.
+- `evoviz --probar`: autoprueba con la ventana real (60 cuadros por segundo en el notebook). Encontró que el video salía inclinado con
+  alturas impares: corregido en `video.cpp`.
+- En Ant los «metros» de los exámenes son el puntaje dividido por 20: descuentan el gasto de los motores (6 a 9 m menos que la distancia
+  recorrida). En Hopper y Walker puntaje y distancia coinciden.
+- Revisión final (21 dic, noche): teclas sin repetición, el `+` del teclado latinoamericano, pantalla completa que no se minimiza al hacer
+  clic en otra ventana, aviso cuando una grabación se corta o falla y videos que nunca se pisan. Falta probar a mano: pantalla completa en
+  un proyector y la tecla `+`.
+- Pregunta 5 corregida (22 dic, lo notó el autor): el AOS sin estado era MW, el que corrió junto al crítico; ahora es AP, el definitivo, con el
+  aviso de que usó otras semillas y otro cluster. Los intervalos de «con estado vs AP» se remuestrean sin pares (`razon_sin_pares`).
+- Al terminar las corridas de Ant (~24 dic): volver a correr los dos programas para completar sus escenas.
+
+## Hecho (2026-12-22): evoviz 4.0, la tesis entera en local
+
+Pedidos del autor la noche antes de la reunión: que Explicar sea una pestaña más y no tape las demás; que la Biblioteca sirva para mirar los
+resultados por camino, fase, caso y robot, no para vigilar corridas; que cada casilla tenga su propio estudio, con las redes reales; todos los
+datos en el notebook y ordenados; los gráficos importantes de la tesis, fáciles de digerir; icono nuevo.
+
+- **Cinco pestañas siempre a la vista**: Explicar, Gráficos, Biblioteca, Estudio y Visor. El catálogo de los clusters quedó en `--avanzado`; sin esa
+  opción la app no se conecta a nada.
+- **Datos**: `/home/jose/Escritorio/aoSNN/datos_tesis` (fuera del repositorio) tiene las 32 600 corridas terminadas de xi y mullo con la red final, el
+  examen, las curvas y los operadores: 2 GB. `tabla/` las ordena por camino, fase, caso y robot; `indice.csv` tiene una fila por corrida.
+  Se actualiza con `python3 evoviz/tools/evoviz_datos.py`. El linaje y los puntos de control siguen sólo en los clusters.
+- **Biblioteca**: la tabla camino × caso × fase × robot, con la media, la razón contra la mezcla afinada de su tanda y si la diferencia es clara; al lado,
+  las 40 campañas en 9 secciones, con el nombre de cada brazo en palabras, qué se probó y qué mostró. Las frases de resultado salen de
+  `tools/evoviz_resultados.py`, que comprueba cada afirmación contra las corridas y avisa «REVISAR» si deja de ser cierta.
+- **Estudio**: una casilla por dentro, con sus robots (el examen de cada corrida repetido aquí con la red real), el examen, el aprendizaje, los
+  operadores y la red con sus disparos.
+- **Gráficos**: 18, ordenados por fase; 9 son los esenciales. Las respuestas salen de los datos.
+- **Colores por tipo de método en toda la app**: gris mezcla fija, azul afinada, naranjo AOS sin estado, verde AOS con estado. Nunca «AOS» a secas.
+- **Escena**: desde cinco péndulos van en varias filas, para que se vean grandes (`Scene::frame`).
+- **Prueba de resistencia**: `evoviz_shot --mono` hace miles de clics y teclas al azar, también con revisión de memoria (compilar aparte con
+  `-fsanitize=address,undefined`). Encontró que cada simulación dejaba 4 MB por hilo sin liberar: los entornos de `neat-snn` guardan sus datos de
+  MuJoCo por hilo. La app ahora reutiliza un grupo fijo de hilos (`src/workers.hpp`); el simulador de la tesis no se tocó.
+- **Icono**: el Ant de MuJoCo en metal líquido, dibujado por un programa propio (`assets/icon/fuente/`); el anterior quedó en `assets/icon/anterior/`.
+
 ## Pendiente, en el orden acordado
 
-1. **Pulir lo existente** según lo que el autor vea al estrenar la versión 2.0 en el notebook (la lista del 9 nov quedó
-   cubierta en lo general por el rediseño; pedirle la concreta).
+1. **Pulir la 4.0** según lo que el autor vea al usarla (pedirle la lista concreta). Al terminar Ant (~24–25 dic): los cuatro comandos de
+   «Los datos» del README completan sus casillas, sus gráficos y sus escenas.
 2. **Carrera de generaciones con campañas reales**: las fases 1 y 2 deben lanzarse con `--checkpoint-every 50 --keep-checkpoints`
    (la grilla P0 sólo guarda al campeón final). En Hopper y Walker2d pista recta; en Ant vista cenital con la estela de cada
    generación en su color (idea del autor: "un radio según el avance").

@@ -1,0 +1,105 @@
+# Trabajos relacionados: elegir operadores según el tamaño de la red (23 dic 2026, 07:42; ampliada a las 11:28)
+
+Para el capítulo de trabajo relacionado. Cinco búsquedas por separado y dos revisiones que intentaron refutar cada ficha abriendo el texto. Sólo quedan aquí las
+fichas comprobadas; donde no se leyó el texto completo, se dice. Escribir siempre «no encontramos», nunca «no existe».
+
+## En una frase
+
+Las tres piezas de nuestro AOS con estado simple ya existían por separado: elegir el operador según el tamaño, aprender en la corrida qué hace cada operador, y volver
+a un valor pedido. Lo nuestro es juntarlas para el tamaño de la red en NEAT, y mostrar con medidas por qué hacen falta en corridas largas.
+
+## Párrafo que se sostiene, para la tesis
+
+> Cambiar las tasas de mutación durante la corrida ya se hizo en NEAT (Green 2004; Behjat et al. 2019; Pretsel y Shuvar 2024) y en redes de pulsos evolucionadas (Howard et al. 2014). Que la relación entre agregar y borrar decide
+> si las redes crecen ya lo señalan Hadjiivanov y Blair (2016). Aplicar los operadores según el tamaño ya se hizo en programación genética (Kennedy y Giraud-Carrier 1999; Stevens et al. 2005; Silva y Vanneschi 2009). No encontramos
+> un trabajo que, dentro de NEAT, aprenda en la misma corrida cuánto agrega o quita cada operador y mueva la mezcla lo justo para volver a un tamaño pedido.
+
+Apoyo del «no encontramos»: la revisión de los sucesores de NEAT de Papavasileiou, Cornelis y Jansen (2021), Evolutionary Computation 29(1):1–73, [doi](https://doi.org/10.1162/evco_a_00282), reúne 61 métodos hasta fines de 2017 y, en
+las 67 de 73 páginas leídas, ninguno hace eso. Los más cercanos alternan fases de largo fijo o adaptan por puntaje operadores que sólo agregan. La revisión avisa que no es exhaustiva y no cubre desde 2018.
+
+## Los más cercanos
+
+| trabajo | qué hace | en qué se diferencia lo nuestro |
+|---|---|---|
+| **Kennedy y Giraud-Carrier (1999)**, *A Depth Controlling Strategy for Strongly Typed Evolutionary Programming*, GECCO-99, pp. 879–885 ([texto](https://gpbib.pmacs.upenn.edu/gecco1999/Kennedy_GECCO1999.pdf)) | Programación genética: cada programa elige su operador según su propia profundidad. Muy hondo, uno que achica; muy bajo, uno que agranda; si no, cualquiera. No mira el fitness | Miramos el tamaño medio de la población y no cada individuo; aprendemos qué hace cada operador; corregimos de a poco; neuronas y conexiones por separado. Ellos sólo probaron el máximo, en tres problemas chicos y hasta 60 generaciones. **Es rival en la tabla principal (secciones 42 y 49, `individuo`)** |
+| **Green (2004)**, *Phased Searching with NEAT* ([página de SharpNEAT](https://sharpneat.sourceforge.io/phasedsearch.html), sin revisión de pares; la regla está en el [código](https://github.com/colgreen/sharpneat/blob/main/src/SharpNeat/Neat/ComplexityRegulation/AbsoluteComplexityRegulationStrategy.cs) de SharpNEAT y también en MultiNEAT) | Si el tamaño medio pasa un techo, apaga lo que agrega y el cruce y prende lo que borra, hasta que deja de bajar. En el SharpNEAT de hoy el techo lo puede poner el usuario y el fitness no entra | Es un interruptor, con lo que hace cada operador escrito a mano, y sólo corrige hacia abajo. Probado con 3 corridas en un problema. **Es rival en la tabla principal, tal como está en su código (secciones 42 y 49, `sharpneat`)** |
+| **James y Tucker (2004)**, *A Comparative Analysis of Simplification and Complexification in the Evolution of Neural Network Topologies*, GECCO 2004, Late Breaking Papers ([texto](https://gpbib.pmacs.upenn.edu/gecco2004/LBP019.pdf)) | NEAT que sólo agrega, que sólo borra, y con tasas equilibradas. Con tasas equilibradas el tamaño medio queda casi igual en 200 generaciones, mientras el máximo sube y el mínimo baja | Es el antecedente de la mezcla fija equilibrada, y de que el balance entre agregar y borrar fija el tamaño. No dan una cuenta, nadie mide el tamaño ni corrige. **Nuestra `equilibrada` del piloto es esta idea: 19.7, 31.0, 13.4 y 12.0 s en el péndulo, contra 32 a 36 del AOS con estado simple** |
+| **Maturana y Saubion (2008)**, *From parameter control to search control*, Constraint Programming Letters 4:39–65 ([texto](https://webusers.i3s.unice.fr/~regin/Cpl/Papers/v4/Paper3%28pp39-65%29.pdf)); **di Tollo et al. (2015)**, Applied Soft Computing 35:359–372, [doi](https://doi.org/10.1016/j.asoc.2015.06.016) (leída la versión de arXiv, 1409.1715) | Aprenden qué diversidad de la población produce cada mezcla de tres operadores y después usan la que da la diversidad pedida. El segundo mide en la corrida el efecto de 20 operadores y sigue un rumbo | Mismo esquema, con la diversidad en vez del tamaño y en problemas de permutaciones y lógica. El primero gasta 55 % de las generaciones en aprender, y en su comparación la tabla salió de 15 corridas previas. Nosotros medimos en los hijos que igual se crean |
+| **Zhu y Liu (2004)**, GECCO 2004, LNCS 3103, pp. 420–421, [doi](https://doi.org/10.1007/978-3-540-24855-2_53) | En cada generación sube o baja las tasas de cruce y mutación para mantener la diversidad pedida | Mismo lazo, otra medida. Supone que los dos operadores empujan en el mismo sentido; no aprende qué hace cada uno |
+| **Poli y McPhee (2008)**, *Parsimony Pressure Made Easy*, GECCO 2008, pp. 1267–1274, [doi](https://doi.org/10.1145/1389095.1389340); **Poli, Salvaris y Cinel (2011)**, [doi](https://doi.org/10.1007/978-1-4614-1770-5_5) | Programación genética: llevan el tamaño medio a uno pedido castigando el tamaño al elegir padres; el segundo ajusta el castigo en cada generación | La meta es la misma, por el lado de la selección. **Lo cubre nuestra sección 45 (`--talla`)**. No se puede decir que ese camino falle cuando el crecimiento viene de los operadores: en Poli et al. funcionó |
+| **McPhee y Poli (2002)**, *Using schema theory to explore interactions of multiple operators*, GECCO 2002, pp. 853–860 ([texto](https://gpbib.pmacs.upenn.edu/gecco2002/GP139.pdf)) | Calculan con teoría 66 mezclas fijas de tres operadores y buscan las que dejan el tamaño medio igual al inicial | Antecedente de elegir la mezcla para que el tamaño no cambie, pero antes de correr y en un problema de juguete |
+| **Dignum y Poli (2008)**, *Operator Equalisation and Bloat Free GP*, EuroGP 2008, pp. 110–121, [doi](https://doi.org/10.1007/978-3-540-78671-9_10) | Aceptan o rechazan cada hijo según su tamaño para tener la distribución de tamaños pedida | Pese al nombre, no cambia las probabilidades de los operadores: bota hijos. Con un operador por hijo se parece a cambiar la mezcla, y conviene decirlo |
+| **Hiraga et al. (2024)**, PLOS ONE 19(7):e0307084, [doi](https://doi.org/10.1371/journal.pone.0307084) | Redes hechas de módulos en HalfCheetah y Ant: baja la mutación de estructura de cada módulo a medida que la red tiene más | Sólo frena; no hay operadores que borren ni un tamaño pedido. En Ant, al reexaminar, rindió más la versión sin freno |
+| **Singh, Lyu y Desell (2026)**, EvoApplications 2026, pp. 518–533, [doi](https://doi.org/10.1007/978-3-032-23604-3_32); **Tan, Pu y Zheng (2014)**, Cancer Informatics 13(S1):17–27, [doi](https://doi.org/10.4137/CIN.S13885) | Alternan por calendario fases de agregar y fases de borrar | Van por reloj: no miran el tamaño |
+| **Stevens, Heckendorn y Soule (2005)**, GECCO 2005, pp. 1605–1612, [doi](https://doi.org/10.1145/1068009.1068281) ([texto](https://gpbib.pmacs.upenn.edu/gecco2005/docs/p1605.pdf)) | Programación genética: si los padres pasan de un tamaño elegido por el usuario, hace más cruces. «Individuals can be encouraged to remain smaller than a given size» | Es el antecedente más claro de un tamaño elegido y sostenido con los operadores. Sólo frena desde arriba, la dosis es fija y no aprende |
+| **AGENT: Behjat, Chidambaran y Chowdhury (2019)**, ICRA 2019, [doi](https://doi.org/10.1109/ICRA.2019.8793613) ([texto](https://arxiv.org/pdf/1903.07107)) | **Dentro de NEAT**, con operadores que borran. Sube o baja las tasas en la corrida según cuánto mejora el promedio frente a la mejor red. Borrar queda siempre en 0.8 veces agregar | Mira el puntaje y no el tamaño; mueve cuánto se muta y no el balance. Con 0.8 fijo, por la cuenta la red crece siempre. Hay que citarlo. Falta leer su versión de revista (2023, [doi](https://doi.org/10.1109/TAI.2022.3214181)) |
+| **Howard et al. (2014)**, Evolutionary Computation 22(1):79–103, [doi](https://doi.org/10.1162/EVCO_a_00103) ([texto](https://arxiv.org/pdf/1505.04357)) | **Redes de pulsos** en un robot simulado: cada red hereda, con un cambio al azar, su propia probabilidad de agregar o de quitar una neurona | No se puede decir que nadie adapta en la corrida el balance entre agregar y quitar. No miran el tamaño, no aprenden qué hace cada operador y no piden un tamaño |
+| **Silva y Vanneschi (2009)**, GECCO 2009, pp. 1115–1122, [doi](https://doi.org/10.1145/1569901.1570051) (sólo resumen y tutorial de la autora) | Programación genética: muta cada programa, agrandando o achicando, hasta que calza en la distribución de tamaños buscada | Programa por programa, sin cambiar tasas ni aprender |
+| **Ni y Spector (2024)**, GECCO 2024, [doi](https://doi.org/10.1145/3638529.3654135) ([texto](https://arxiv.org/pdf/2406.15976)) | Un bandido ajusta la tasa de un operador que agrega y después borra a la tasa que lo compensa | Conserva el largo por fórmula, sin medirlo, y con un solo operador. **Dato útil:** con premio inmediato, «the lower the mutation rate the better»: es lo mismo que vimos en AP, que favorece a lo que casi no cambia la red |
+| **Pretsel y Shuvar (2024)**, Electronics and Information Technologies 25:93–101, [doi](https://doi.org/10.30970/eli.25.8) | NEAT: baja las tasas estructurales cada vez que el puntaje se estanca, hasta dejar sólo el ajuste de pesos | Antecedente de nuestro rival «no tocar la estructura» (`congelar`). No borra ni mide el tamaño |
+| **NeatapticTS** (2025, [biblioteca](https://reicek.github.io/NeatapticTS/neat/mutation/flow/index.html), sin artículo) | Cuenta en la corrida qué operadores hacen crecer la red y repite los que más crecen | Es el único que encontramos que aprende eso sin mirar el fitness, pero lo usa para crecer |
+| **Oh, Suh y Ahn (2021)**, Symmetry 13(4):709, [doi](https://doi.org/10.3390/sym13040709) | Recalculan las tasas de cruce y mutación según cuánto cambió el largo medio de una generación a otra | No hay tamaño pedido ni distinguen operadores que agrandan de los que achican |
+
+## El crecimiento: quién dijo qué
+
+| trabajo | qué dice | cómo nos toca |
+|---|---|---|
+| **Stanley y Miikkulainen (2004)**, JAIR 21:63–100, [doi](https://doi.org/10.1613/jair.1338) | Comparan NEAT normal con NEAT con puntaje al azar (500 generaciones, 5 corridas) y concluyen que las redes crecen porque conviene | Posición contraria a la nuestra. Con puntaje al azar sólo informan la red más chica (~1 oculta) y la más grande (~14), no el promedio. Agregar 0.01 por 500 generaciones da 5, y la suya termina cerca de 6: sus datos no contradicen nuestra cuenta |
+| **Hadjiivanov y Blair (2016)**, Cortex, IEEE CEC 2016, pp. 3092–3101, [doi](https://doi.org/10.1109/CEC.2016.7744180) ([texto](https://arxiv.org/pdf/2010.05176)) | «By setting the respective rates of neuron addition and deletion, it is possible to evolve an ecosystem of networks whose complexity increases, decreases or 'spreads out' evenly in both directions» | **La idea detrás de nuestra cuenta ya está dicha en palabras y hay que citarla.** No dan una fórmula ni miden qué tamaño sale de qué tasas; las ponen a mano |
+| **Trujillo et al. (2014, 2016)**, EuroGP 2014, [doi](https://doi.org/10.1007/978-3-662-44303-3_15) (sólo resumen); Information Sciences 333:21–43, [doi](https://doi.org/10.1016/j.ins.2015.11.010) (leído, [texto](https://mural.maynoothuniversity.ie/id/eprint/12330/1/Galvan_neat_2016.pdf)) | «NEAT, There's No Bloat» engaña: con la configuración estándar **sí** se infla, y no lo hace «only if it is configured appropriately». Su NEAT sólo agrega: los hijos son «of equal or larger size than their parents» | No citarlo como prueba de que NEAT no se infla. Actúan por la supervivencia de los hijos, sin tamaño pedido, hasta 500 generaciones, en XOR y paridad |
+| **Luke y Panait (2006)**, Evolutionary Computation 14(3):309–344, [doi](https://doi.org/10.1162/evco.2006.14.3.309) ([texto](https://people.cs.gmu.edu/~sean/papers/parsimony.pdf)) | Comparan 10 formas de frenar el crecimiento en programación genética: «these methods all punish the individual, in one way or another, for being large». Elegir operadores por tamaño lo nombran entre lo que no comparan | Ayuda: la comparación de referencia dejó fuera el camino de los operadores. Pero ya le pone nombre, así que el camino no es nuevo |
+| **Silva, Dignum y Vanneschi (2012)**, [doi](https://doi.org/10.1007/s10710-011-9150-5) (sólo resumen y referencias; además el tutorial de la autora en GECCO 2010) | Ordenan los métodos según dónde actúan: evaluación, selección, reproducción, supervivencia. El tutorial no menciona ajustar tasas según el tamaño | Es donde más probablemente aparezca un antecedente que se nos escapó. **Pedirla en la biblioteca antes de imprimir el «no encontramos»** |
+| **Brameier (2004)**, tesis, cap. 5 y 9 ([texto](https://eldorado.tu-dortmund.de/bitstream/2003/20098/2/Brameierunt.pdf)); **Helmuth, McPhee y Spector (2018)**, GECCO 2018, pp. 1127–1134, [doi](https://doi.org/10.1145/3205455.3205603) | En programas, el balance entre insertar y borrar manda en el largo; y lo que no afecta el fitness crece por deriva neutral | Antecedente directo de nuestra explicación. Las tasas van a mano y nadie corrige |
+| **Lehman y Stanley (2011)**, [doi](https://doi.org/10.1162/EVCO_a_00025); **Woolley y Stanley (2011)**, [doi](https://doi.org/10.1145/2001576.2001707); **Clune et al. (2013)**, [doi](https://doi.org/10.1098/rspb.2012.2863); **Auerbach y Bongard (2014)**, [doi](https://doi.org/10.1371/journal.pcbi.1003399) | Casos en que el tamaño sí depende de la tarea o de cómo se elige | La cuenta no vale «sea cual sea la tarea». Decir sus condiciones: tasa fija por red, un elemento por operador, redes de 30 conexiones o más |
+| **Igel y Kreutz (2003)**, Neurocomputing 55:347–361, [doi](https://doi.org/10.1016/S0925-2312%2802%2900628-8); **Kohl y Miikkulainen (2012)**, SNAP-NEAT, [doi](https://doi.org/10.1109/TEVC.2011.2150755) | AOS sin estado para agregar y borrar en redes, con premio por fitness. Si el número de pesos está dentro del fitness, el AOS termina podando | «Lo que la selección no puede ver» vale sólo si el tamaño no está en el fitness |
+
+## Lo que se puede afirmar
+
+1. No encontramos un trabajo que, dentro de NEAT, aprenda en la misma corrida cuánto agrega o quita cada operador, con neuronas y conexiones por separado, y mueva la mezcla lo justo para volver al
+   tamaño pedido, desde arriba y desde abajo, sin usar el fitness. Las piezas existen; lo nuevo es la combinación.
+2. No encontramos escrita como fórmula ni medida en NEAT la cuenta *neuronas ocultas = (agregar − borrar) × generaciones*. La idea sí está dicha en palabras (Hadjiivanov y Blair 2016), y James y Tucker (2004) muestran el caso particular en que el promedio queda quieto.
+   Escribirla con sus condiciones: es por cada hijo que recibe un operador (en otras bibliotecas hay que multiplicar por la fracción de hijos que se mutan; ver la tabla de abajo).
+3. La explicación medida de por qué la selección no lo frena: las redes de una misma población son casi iguales de grandes (cuaderno, punto 28).
+4. En NEAT no encontramos otro control que también empuje a crecer hasta un tamaño pedido: los que hay ponen un techo o un calendario.
+5. No encontramos un trabajo que mida un AOS partiendo de cien mezclas sorteadas.
+
+## Lo que no se puede afirmar
+
+- Que somos los primeros en elegir operadores según el tamaño, en hacerlo sin fitness, en controlar el tamaño de NEAT con los operadores, o en volver a un tamaño pedido.
+- Que cambiar las tasas durante la corrida sea nuevo en NEAT (Behjat et al. 2019; Pretsel y Shuvar 2024), ni en redes de pulsos (Howard et al. 2014).
+- Que sea idea nuestra que el balance entre agregar y borrar decide si la red crece (Hadjiivanov y Blair 2016).
+- Acortar la frase a «mantiene un tamaño pedido cambiando los operadores»: eso ya lo hacen Stevens et al. (2005) en programación genética.
+- Que somos los primeros en aprender en la corrida qué le hace cada operador a la población (di Tollo et al. 2015), o en llevarla a un valor pedido (Maturana y Saubion 2008).
+- Que NEAT se infle sea novedad, ni que la deriva neutral como causa sea idea nuestra.
+- Que es el primer AOS con estado con tabla aprendida en la corrida: Kee, Airey y Cyre (2001, GECCO, pp. 391–397) usan una de 27 estados, con premio por fitness.
+- «Las primeras corridas largas de NEAT»: Woolley y Stanley (2011) llegan a 30 000 generaciones y Green (2004) a más de 100 000, fuera de los robots.
+
+## Las tasas que traen las bibliotecas: ¿cuánto crece la red si nadie las toca?
+
+Leído en el código de cada una, en versiones fijas, sin instalar nada; diez de los archivos los volví a bajar y coinciden. Probabilidades por hijo. La última parte es una cuenta nuestra: *fracción de hijos que se mutan × (agregar − borrar) × generaciones*, sin contar
+lo que frenen las copias intactas de los mejores ni los topes.
+
+| biblioteca y ejemplo | + neurona | − neurona | + conexión | − conexión | hijos que se mutan | neuronas de más en 1000 generaciones | en 7500 | ¿trae freno? |
+|---|---|---|---|---|---|---|---|---|
+| NEAT de Stanley, C++ ([polos y XOR](https://github.com/f3270/NEAT/blob/abab42c9583523630f39576de9d80d5f98095621/pole2_markov.ne)), y artículo de 2002 | 0.03 | no hay | 0.05 | no hay | 0.85 | +26 | +191 | no |
+| neat-python, [Hopper](https://github.com/CodeReclaimers/neat-python/blob/7d9acae0a1e5d7ed6199ffbd525dd15c5c87a86f/examples/hopper/config-feedforward), Bipedal Walker y [péndulo doble](https://github.com/CodeReclaimers/neat-python/blob/7d9acae0a1e5d7ed6199ffbd525dd15c5c87a86f/examples/inverted-double-pendulum/config-feedforward) | 0.3 | 0.2 | 0.3 | 0.2 | 1 | +100 | +750 | no |
+| neat-python, [XOR](https://github.com/CodeReclaimers/neat-python/blob/7d9acae0a1e5d7ed6199ffbd525dd15c5c87a86f/examples/xor/config-feedforward) | 0.2 | 0.2 | 0.5 | 0.5 | 1 | 0 en promedio | 0 en promedio | no |
+| [prettyNEAT](https://github.com/google/brain-tokyo-workshop/blob/67c73645121d599f855714788db8a5c44e329c29/WANNRelease/prettyNEAT/p/default_neat.json) (Google) | 0.03 | no hay | 0.05 | no hay | 1 | +30 | +225 | ordena también por menos conexiones |
+| [MultiNEAT](https://github.com/peter-ch/MultiNEAT/blob/18d6b71ba647a1c64e099809b9cf8359bf149e9f/src/Parameters.cpp) | 0.01 | 0 | 0.03 | 0 | 0.825 | +8 | +62 | trae uno, apagado |
+| [SharpNEAT](https://github.com/colgreen/sharpneat/blob/ce70e51fead0d7d77f4906d62c1a1074bf0768de/src/SharpNeat/Neat/Reproduction/Asexual/NeatAsexualReproductionSettings.cs) | 0.01 | no hay directo | 0.025 | 0.025 | 0.5 | +5 | +37 | apagado en la biblioteca, prendido en 9 de sus 11 ejemplos |
+| [TensorNEAT](https://github.com/adstastic/tensorneat/blob/f17f31bb2a52572d2b3d424c1466e6ae3e6dbf1d/src/tensorneat/genome/operations/mutation/default.py) | 0.1 | 0.1 | 0.2 | 0.2 | 1 | 0 en promedio | 0 en promedio | tope duro de 50 nodos y 100 conexiones |
+| Neataptic | 1 de 8 | 1 de 8 | 1 de 8 | 1 de 8 | 0.3 | 0 en promedio | 0 en promedio | topes, apagados |
+| **Nuestras tasas estándar** | 0.05 | 0.01 | 0.12 | 0.02 | 1 | +40 | +300 | no |
+
+**Para qué sirve.**
+
+- *Nuestra línea base no es un caso inventado para perder.* Con +40 neuronas cada 1000 generaciones, las tasas estándar de la tesis quedan entre las del NEAT original (+26) y las que neat-python propone justamente para Hopper, Walker y el péndulo doble (+100).
+- *El problema es la corrida larga.* Los ejemplos de estas bibliotecas duran de 100 a 1000 generaciones. En las 100 del NEAT de Stanley son 3 neuronas de más; en 7500, 191.
+- *Las bibliotecas no son iguales, y no se puede decir «todas inflan la red».* XOR de neat-python, TensorNEAT y Neataptic agregan y borran con la misma probabilidad. De 18 configuraciones de ejemplo de neat-python, 12 están equilibradas y 6 no: las de los robots, entre ellas.
+- El manual de neat-python dice qué hacer si las redes crecen de más: bajar a mano las tasas de agregar y subir las de borrar. Es lo que el AOS con estado hace solo.
+
+## Pendiente antes de escribir el capítulo
+
+- Pedir en la biblioteca, por orden de importancia: Silva, Dignum y Vanneschi (2012); la versión de revista de AGENT (2023); Niehaus y Banzhaf (2001), *Adaption of Operator Probabilities in Genetic Programming*, [doi](https://doi.org/10.1007/3-540-45355-5_26), del que sólo se
+  vio el resumen y no se sabe si usa el tamaño; y el texto de «NEAT, There's No Bloat» (2014).
+- Medida del trabajo de la red: NeuroBench (arXiv 2304.04640, v5) define las *synaptic operations* como lo hacemos en el punto 27 del cuaderno. No citar cifras de energía de chips: no se comprobaron.

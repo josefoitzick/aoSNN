@@ -1,0 +1,23 @@
+# Otras malas configuraciones (metodología, sección 39; cuaderno, 23 dic 2026): ¿el mismo AOS con estado también protege cuando lo mal puesto no es la mezcla?
+# sinborrar = NEAT sin operadores que borren, como el original de 2002. rala = red inicial con una sola entrada conectada (FS-NEAT, Whiteson y otros 2005).
+# uni = uniforme sobre los operadores que hay; neat2002 = las tasas que eligieron a mano los autores de NEAT; ap = AOS sin estado; estado = AOS con estado que aprende solo qué le hace cada operador a la red (cuaderno, 23 dic, 02:46), con el mismo comando siempre.
+# fija = el rival sin estado: sin borrar, la uniforme sin «agregar neurona»; red rala, la uniforme que agrega 3 conexiones por cada una que borra y borra 3 neuronas por cada una que agrega.
+# congelar = el rival más simple (agregado el 23 dic, 03:45, 0 corridas): la uniforme sin los operadores que cambian la estructura.
+# mantiene = segunda versión del AOS con estado simple (cuaderno, 23 dic 2026, 05:16), con el mismo comando siempre. El AOS sin estado va aparte (MALCONFa.txt): espera a H5, que decide si lleva la corrección.
+# robots: idp hopper walker
+# semillas: 1371-1380
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R6
+sinborrar_uni | {h=4} --selector static --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_neat2002 | {h=4} --selector static --probs 0.81,0.045,0.06,0.04,0,0.045,0,0,0 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_estado | --selector forma --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt --op-mask
+sinborrar_fija | --selector static --probs 0.125,0.125,0.125,0,0.125,0.125,0.125,0.125,0.125 --portfolio data/portafolios/sin_borrar.txt --op-mask
+rala_uni | --selector static --probs @uniforme --init-conn 0
+rala_neat2002 | {h=4} --selector static --probs 0.81,0.045,0.06,0.04,0,0.045,0,0,0,0,0 --init-conn 0
+rala_fija | --selector static --probs 0.090909,0.090909,0.136364,0.045455,0.090909,0.090909,0.090909,0.090909,0.090909,0.045455,0.136364 --init-conn 0 --op-mask
+rala_estado | --selector forma --probs @uniforme --init-conn 0 --op-mask
+sinborrar_congelar | --selector static --probs 0.166667,0.166667,0,0,0,0.166667,0.166667,0.166667,0.166667 --portfolio data/portafolios/sin_borrar.txt
+rala_congelar | --selector static --probs 0.166667,0.166667,0.000000,0.000000,0.000000,0.166667,0.166667,0.166667,0.166667,0.000000,0.000000 --init-conn 0
+sinborrar_mantiene | --selector forma --forma-modo mantiene --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt --op-mask
+rala_mantiene | --selector forma --forma-modo mantiene --probs @uniforme --init-conn 0 --op-mask

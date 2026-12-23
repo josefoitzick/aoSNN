@@ -1,0 +1,16 @@
+# El mismo portafolio de 14, cargado a los pesos: 0.15 cada paso, 0.04 el resto
+# nombre tasa tipo parámetros (formato en include/neat/operators.hpp)
+pesos_s2        0.15  pesos frac=0.90 sigma=2
+pesos_s1        0.15  pesos frac=0.90 sigma=1
+pesos_s05       0.15  pesos frac=0.90 sigma=0.5
+pesos_s025      0.15  pesos frac=0.90 sigma=0.25
+w1_azar         0.04  reasignar n=1
+mas_conex_1     0.04  mas_conex n=1
+mas_neurona_1   0.04  mas_neurona n=1
+toggle_1        0.04  toggle n=1
+signo_1         0.04  signo n=1
+tipo_1          0.04  tipo n=1
+corr_1_s1       0.04  corriente n=1 sigma=1
+tau_1_s03       0.04  tau n=1 sigma=0.3
+menos_conex_1   0.04  menos_conex n=1
+menos_neur_1    0.04  menos_neurona n=1

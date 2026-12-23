@@ -1,6 +1,7 @@
 // evoviz: repite un episodio con la red REAL (SNN de Izhikevich) y el entorno REAL (MuJoCo) de una corrida, con la misma
 // configuración del controlador que registró su config.txt, y devuelve la postura del robot (qpos) en cada paso.
 #pragma once
+#include <atomic>
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -52,6 +53,7 @@ Trajectory replay(const Run& r, const neat::Genome& g, const std::string& root, 
 neat::Telemetry telemetry(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed);
 
 // Elige el episodio mediano (o el mejor) entre `candidates` semillas consecutivas: lo honesto para mostrar un campeón.
-Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best = false, bool with_diag = true);
+// Si `stop` pasa a verdadero, corta entre un episodio y otro y devuelve una trayectoria vacía.
+Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best = false, bool with_diag = true, const std::atomic<bool>* stop = nullptr);
 
 } // namespace evoviz

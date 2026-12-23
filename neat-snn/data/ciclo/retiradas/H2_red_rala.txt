@@ -1,0 +1,17 @@
+# H2: ¿partir con pocas conexiones (opción estándar de NEAT) hace que importe qué operador se usa, y que un AOS sirva?
+# (rehecha el 22 dic 20:30, antes de partir: hasta g3750, semillas nuevas, sólo los robots de locomoción)
+# robots: hopper walker
+# semillas: 901-910
+# gens: 3750
+# te: 375
+# reeval: 10
+# contra: control=AR_H4_grande_{robot}/{env}/control
+# pares: uni_r0/control uni_r25/control mas_r0/uni_r0 mas_r25/uni_r25 ap_r0/uni_r0 ap_r25/uni_r25 ap_r0/control ap_r25/control
+# r0 = una entrada al azar conectada a todas las salidas (fs_neat); r25 = cada par entrada-salida con probabilidad 0.25 (partial_direct).
+# mas = add_conn 0.40 y el resto 0.06: la mezcla fija que debería ganar si al principio falta agregar conexiones.
+uni_r0  | --selector static --probs @uniforme --init-conn 0
+uni_r25 | --selector static --probs @uniforme --init-conn 0.25
+mas_r0  | --selector static --probs 0.06,0.06,0.40,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06 --init-conn 0
+mas_r25 | --selector static --probs 0.06,0.06,0.40,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06 --init-conn 0.25
+ap_r0   | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --op-mask --init-conn 0
+ap_r25  | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --op-mask --init-conn 0.25

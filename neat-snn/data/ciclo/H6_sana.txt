@@ -1,0 +1,16 @@
+# H6, red sana: ¿el daño de la red cambia qué operadores conviene usar? (si no cambia, el estado no puede aportar en un rescate)
+# robots: hopper walker
+# semillas: 841-850
+# gens: 3750
+# te: 375
+# desde: runs_cluster/SONDA_{robot}/{env}/uniforme/s{s}@1875
+# Cada población de la generación 1875 (corrida hasta ahí con la mezcla uniforme) sigue con cuatro mezclas fijas y con el AOS sin estado. Las tres redes (sana, inflada, pelada) reciben las mismas.
+# ap = el AOS sin estado (AP corregido) partiendo de la uniforme: el rival de cualquier AOS con estado.
+# El péndulo entra el 22 dic, 22:58 (ROBOTS=idp), con las mismas mezclas y un brazo más: la mezcla de Optuna, porque ahí la uniforme es mala.
+# pares: podar/uniforme crecer/uniforme ajustar/uniforme ap/uniforme
+uniforme | --selector static --probs @uniforme
+podar    | --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+crecer   | --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+ajustar  | --selector static --probs 0.137143,0.137143,0.01,0.01,0.137143,0.137143,0.137143,0.137143,0.137143,0.01,0.01
+optuna   | [idp] --selector static --probs @optuna
+ap       | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --op-mask

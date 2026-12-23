@@ -1,0 +1,2 @@
+# El AOS con estado simple de la tesis (fijado el 23 dic 2026, 02:58, sin leer ninguna corrida). La segunda línea, su gemela sin estado, se agrega al leer el piloto.
+aprende

@@ -1,0 +1,100 @@
+R11: batería de scripts_probar_binario.sh contra R10 en mullo, 2026-12-23 10:49:55; md5 578fbdcdc5acd4b191e3ba917c08504a; fuentes en ~/aoSNN_r11src
+== idp: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+== idp: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+== hopper: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+== hopper: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+== walker: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+== walker: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO

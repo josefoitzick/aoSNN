@@ -1,0 +1,9 @@
+# Piloto, el AOS con estado que cuida la forma de la red, aprendiendo con Q-learning tabular de un paso (6 estados × 11 operadores; cuaderno, 23 dic 2026, 02:46 y 03:45). Exploratorio.
+# robots: hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R3
+uni__aprendeq | --selector forma --forma-modo q --probs @uniforme --op-mask
+a1__aprendeq | --selector forma --forma-modo q --probs @alea1 --op-mask
+a3__aprendeq | --selector forma --forma-modo q --probs @alea3 --op-mask

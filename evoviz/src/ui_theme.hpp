@@ -5,6 +5,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <algorithm>
+#include <cctype>
 #include <string>
 #include <vector>
 #include <imgui.h>
@@ -85,7 +86,7 @@ inline const ImWchar* textRanges() {
     static ImVector<ImWchar> r;
     if (r.empty()) {
         ImFontGlyphRangesBuilder b; b.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
-        b.AddText(u8"·–—…→←↑↓≥≤×±−σμτΔ•°²≈∞✓");
+        b.AddText(u8"·–—…→←↑↓≥≤×±−σμτΔ•°²≈∞✓αβγδεηθλπρφω");
         b.BuildRanges(&r);
     }
     return r.Data;
@@ -97,14 +98,14 @@ inline const ImWchar* iconRanges() {
         b.AddText(ICON_FA_HOUSE ICON_FA_PLAY ICON_FA_PAUSE ICON_FA_GEAR ICON_FA_DOWNLOAD ICON_FA_ROTATE ICON_FA_CHART_LINE ICON_FA_ROBOT ICON_FA_SERVER
                   ICON_FA_CIRCLE_CHECK ICON_FA_TRIANGLE_EXCLAMATION ICON_FA_CIRCLE_XMARK ICON_FA_MAGNIFYING_GLASS ICON_FA_FOLDER_OPEN ICON_FA_CUBE
                   ICON_FA_DIAGRAM_PROJECT ICON_FA_STETHOSCOPE ICON_FA_VIDEO ICON_FA_CAMERA ICON_FA_BACKWARD_STEP ICON_FA_FORWARD_STEP ICON_FA_ROTATE_LEFT
-                  ICON_FA_ARROW_LEFT ICON_FA_CHEVRON_RIGHT ICON_FA_CHEVRON_DOWN ICON_FA_XMARK ICON_FA_CHECK ICON_FA_CLOCK ICON_FA_DATABASE ICON_FA_BOLT
+                  ICON_FA_ARROW_LEFT ICON_FA_CHEVRON_LEFT ICON_FA_CHEVRON_RIGHT ICON_FA_CHEVRON_DOWN ICON_FA_XMARK ICON_FA_CHECK ICON_FA_CLOCK ICON_FA_DATABASE ICON_FA_BOLT
                   ICON_FA_LAYER_GROUP ICON_FA_EYE ICON_FA_TRASH ICON_FA_PLUG ICON_FA_CIRCLE ICON_FA_SLIDERS ICON_FA_TABLE_CELLS ICON_FA_WAVE_SQUARE
                   ICON_FA_MICROCHIP ICON_FA_FLAG_CHECKERED ICON_FA_LOCATION_CROSSHAIRS ICON_FA_ARROWS_ROTATE ICON_FA_CIRCLE_INFO ICON_FA_TERMINAL
                   ICON_FA_COPY ICON_FA_HARD_DRIVE ICON_FA_LIST ICON_FA_BARS_PROGRESS ICON_FA_FLASK ICON_FA_SITEMAP ICON_FA_CLOUD_ARROW_DOWN ICON_FA_STOP
                   ICON_FA_FILM ICON_FA_CROSSHAIRS ICON_FA_BINOCULARS ICON_FA_GAUGE_HIGH ICON_FA_TIMELINE ICON_FA_REPEAT ICON_FA_LINK ICON_FA_KEY ICON_FA_PEN
                   ICON_FA_BUG ICON_FA_CODE_BRANCH ICON_FA_NETWORK_WIRED ICON_FA_HEART_PULSE ICON_FA_PERSON_RUNNING ICON_FA_EXPAND ICON_FA_HOURGLASS_HALF
                   ICON_FA_BAN ICON_FA_CIRCLE_PAUSE ICON_FA_CIRCLE_PLAY ICON_FA_ANGLES_RIGHT ICON_FA_RANKING_STAR ICON_FA_TROPHY ICON_FA_SCALE_BALANCED
-                  ICON_FA_DNA ICON_FA_BRAIN ICON_FA_FILTER ICON_FA_SATELLITE_DISH ICON_FA_TOWER_BROADCAST ICON_FA_SIGNAL ICON_FA_WIFI ICON_FA_SHUFFLE);
+                  ICON_FA_DNA ICON_FA_BRAIN ICON_FA_FILTER ICON_FA_SATELLITE_DISH ICON_FA_TOWER_BROADCAST ICON_FA_SIGNAL ICON_FA_WIFI ICON_FA_SHUFFLE ICON_FA_COMPRESS);
         b.BuildRanges(&r);
     }
     return r.Data;
@@ -149,7 +150,7 @@ inline void loadFonts(const std::string& dir, float scale) {
                 unsigned char* q = tex + (static_cast<size_t>(rc->Y + y) * tw + rc->X + x) * 4; const bool in = x >= 1 && y >= 1 && x <= n && y <= n;
                 const unsigned char* s = in ? &img[(static_cast<size_t>(y - 1) * n + (x - 1)) * 4] : nullptr;
                 q[0] = in ? s[0] : 0; q[1] = in ? s[1] : 0; q[2] = in ? s[2] : 0;
-                q[3] = in ? static_cast<unsigned char>(255.f * std::pow(s[3] / 255.f, 0.6f) + 0.5f) : 0;       // a este tamaño el trazo es de ~2 px: se refuerza
+                q[3] = in ? s[3] : 0;
             }
             LOGO.ok = true; LOGO.size = static_cast<float>(n);
             LOGO.uv0 = ImVec2((rc->X + 1.f) / tw, (rc->Y + 1.f) / th); LOGO.uv1 = ImVec2((rc->X + 1.f + n) / tw, (rc->Y + 1.f + n) / th);
@@ -209,7 +210,30 @@ inline std::string ellipsize(ImFont* f, const std::string& s, float w) {
 }
 // Línea de texto en el flujo de ImGui con fuente y color dados
 inline void text(ImFont* f, unsigned col, const std::string& s) { ImGui::PushFont(f); ImGui::PushStyleColor(ImGuiCol_Text, hex(col)); ImGui::TextUnformatted(s.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
-inline void textWrapped(ImFont* f, unsigned col, const std::string& s) { ImGui::PushFont(f); ImGui::PushStyleColor(ImGuiCol_Text, hex(col)); ImGui::TextWrapped("%s", s.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
+// Reparte un texto en líneas de ancho `w` cortando sólo en los espacios, sin separar un número de su unidad. (ImGui corta también después
+// de un punto o una coma: dejaba «14.» en un renglón y «6 m» en el siguiente)
+inline std::string wrapLines(ImFont* f, const std::string& s, float w) {
+    std::string out; size_t i = 0;
+    while (i <= s.size()) {
+        const size_t e = std::min(s.find('\n', i), s.size()); std::vector<std::string> words;
+        for (size_t j = i; j < e;) {
+            const size_t b = std::min(s.find(' ', j), e); std::string t = s.substr(j, b - j); j = b + 1; if (t.empty()) continue;
+            std::string u = t; while (!u.empty() && std::string(".,;:)").find(u.back()) != std::string::npos) u.pop_back();
+            if (!words.empty() && std::isdigit(static_cast<unsigned char>(words.back().back())) && (u == "m" || u == "s" || u == "%")) words.back() += " " + t; else words.push_back(t);
+        }
+        std::string line;
+        for (auto& t : words) { const std::string c = line.empty() ? t : line + " " + t; if (!line.empty() && textSize(f, c).x > w) { out += line + "\n"; line = t; } else line = c; }
+        out += line; if (e < s.size()) out += "\n"; i = e + 1;
+    }
+    return out;
+}
+// Texto centrado que se reparte en varias líneas si no cabe en `w`; crece hacia abajo. Devuelve el alto usado
+inline float drawTextBlock(ImDrawList* dl, ImFont* f, ImVec2 c, ImU32 col, const std::string& s, float w) {
+    const std::string t = wrapLines(f, s, w); float y = c.y; size_t p = 0;
+    while (p <= t.size()) { size_t e = t.find('\n', p); if (e == std::string::npos) e = t.size(); drawTextCentered(dl, f, ImVec2(c.x, y), col, t.substr(p, e - p)); y += f->FontSize * 1.2f; p = e + 1; }
+    return y - c.y;
+}
+inline void textWrapped(ImFont* f, unsigned col, const std::string& s) { ImGui::PushFont(f); ImGui::PushStyleColor(ImGuiCol_Text, hex(col)); ImGui::TextWrapped("%s", wrapLines(f, s, ImGui::GetContentRegionAvail().x - 1.f).c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
 // Rótulo de grupo (encabezado pequeño, en negrita)
 inline void caption(const std::string& s) { ImGui::PushFont(F.smallM); ImGui::PushStyleColor(ImGuiCol_Text, hex(TEXT2)); ImGui::TextUnformatted(s.c_str()); ImGui::PopStyleColor(); ImGui::PopFont(); }
 inline void vspace(float h) { ImGui::Dummy(ImVec2(0, px(h))); }
@@ -407,11 +431,14 @@ inline void emptyState(const char* icon, const std::string& title, const std::st
 
 // Gráfico de ImPlot con el estilo de la casa: sin marco, sin menús, rejilla tenue
 inline bool beginPlot(const char* id, ImVec2 size, ImPlotFlags extra = 0) {
-    ImGui::PushFont(F.small);
+    ImGui::PushFont(F.small); ImPlot::PushStyleVar(ImPlotStyleVar_PlotPadding, ImVec2(px(20), px(8)));          // que el último número del eje no se corte (ImPlot lo lee al dibujar: se quita en endPlot)
     const bool ok = ImPlot::BeginPlot(id, size, ImPlotFlags_NoTitle | ImPlotFlags_NoMenus | ImPlotFlags_NoBoxSelect | ImPlotFlags_NoMouseText | extra);
-    if (!ok) ImGui::PopFont();
+    if (!ok) { ImPlot::PopStyleVar(); ImGui::PopFont(); }
     return ok;
 }
-inline void endPlot() { ImPlot::EndPlot(); ImGui::PopFont(); }
+inline void endPlot() { ImPlot::EndPlot(); ImPlot::PopStyleVar(); ImGui::PopFont(); }
+inline bool checkbox(const char* label, bool* v) {          // con borde: sobre el fondo casi negro la casilla vacía no se veía
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.f); ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(px(3), px(3))); ImGui::PushStyleColor(ImGuiCol_Border, hex(LINE2)); const bool r = ImGui::Checkbox(label, v); ImGui::PopStyleColor(); ImGui::PopStyleVar(2); return r;
+}
 
 } // namespace ui

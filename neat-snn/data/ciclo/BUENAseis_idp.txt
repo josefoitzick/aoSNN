@@ -1,0 +1,18 @@
+# Segunda parte de la sección 36.2: las seis mezclas que más bajaron con el AOS con estado simple encima (de las cien, dos semillas), otra vez con semillas nuevas, con y sin él. ¿Fue azar o les hace daño?
+# robots: idp
+# semillas: 1551-1560
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R11
+m063_fija | --selector static --probs @m063
+m063_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @m063
+m078_fija | --selector static --probs @m078
+m078_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @m078
+m028_fija | --selector static --probs @m028
+m028_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @m028
+m081_fija | --selector static --probs @m081
+m081_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @m081
+m064_fija | --selector static --probs @m064
+m064_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @m064
+m077_fija | --selector static --probs @m077
+m077_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @m077

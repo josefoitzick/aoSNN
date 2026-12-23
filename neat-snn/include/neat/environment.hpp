@@ -8,6 +8,8 @@
 #include <utility>
 #include "core/network.hpp"
 #include "neat/config.hpp"
+#include "neat/fast_net.hpp"
+#include "neat/rate_net.hpp"
 
 namespace neat {
 
@@ -33,6 +35,10 @@ class SnnController {
     EvalStats           stats;
     std::mt19937        rng;            // encoder=poisson: realización congelada por episodio (se resiembra en reset())
     std::vector<double> spike_prob;     // encoder=poisson: probabilidad de disparo por ms de cada neurona de entrada
+    FastNet             fast;           // la misma red en arreglos contiguos: mismos números que net.step(), mucho más rápido
+    RateNet             tasa;           // --neuronas tasa: la misma red sin pulsos
+    std::vector<int>    in_ids, out_ids;
+    std::vector<double> actTasa();
 public:
     SnnController(Network& n, const Config& c);
     static int inputNeuronsFor(int obs_dim, const Config& c) {
@@ -182,6 +188,9 @@ std::unique_ptr<Environment> makeMjPusher(const MjGymSpec& spec);       // Pushe
 // dm_control: dmc_cartpole_{swingup,swingup_sparse,balance,balance_sparse} | dmc_pointmass_{easy,hard} | dmc_reacher_{easy,hard} [_p]
 struct DmcSpec { std::string task; bool pos_only = false; int max_steps = 1000; };
 std::unique_ptr<Environment> makeDmc(const DmcSpec& spec);
+
+// Sin robot: puntaje al azar (deriva neutral), neutro_<observaciones>_<salidas>[_e<k>: k % de empates]; ver src/env_neutro.cpp.
+std::unique_ptr<Environment> makeNeutro(const std::string& name);
 
 std::unique_ptr<Environment> makeEnvironment(const std::string& name);
 

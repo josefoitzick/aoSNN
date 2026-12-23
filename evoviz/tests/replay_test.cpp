@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
     if (ptrs.empty()) return 1;
     Scene sc; std::string err;
     if (!sc.load(EVOVIZ_ROOT, ptrs[0]->model, static_cast<int>(ptrs.size()), err)) { std::printf("escena: %s\n", err.c_str()); return 1; }
-    sc.frame(ptrs, 1.0, true);
+    sc.frame(ptrs, 1.0, SceneView());
     double p[3]; sc.robotAnchor(0, p);
     std::printf("escena ok: %zu robots, ancla del robot 0 en (%.2f, %.2f, %.2f), cámara dist %.1f lookat x %.2f\n", ptrs.size(), p[0], p[1], p[2], sc.cam.distance, sc.cam.lookat[0]);
     return 0;

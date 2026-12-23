@@ -29,6 +29,9 @@ struct Config {
     double compat_adjust_step  = 0.1;
 
     // ---- Topología ----
+    double init_conn           = 1.0;    // red inicial: 1 = entradas x salidas completa; (0,1) = cada par con esa probabilidad; 0 = una entrada a todas las salidas
+    bool   init_exacta         = false;  // con init_conn entre 0 y 1: exactamente esa parte de los pares, sorteados sin repetir (en cada red, otro sorteo)
+    std::string tie_rule       = "suma"; // cruce entre padres con el mismo fitness: suma = genes disjuntos y excedentes de los dos (histórico); chica = sólo los de la red con menos conexiones (código original de NEAT)
     bool   recurrent           = true;   // la SNN tiene memoria de membrana; permitir ciclos
     int    max_hidden          = 64;
 
@@ -39,7 +42,23 @@ struct Config {
     double perturb_fraction    = 0.9;    // fracción de conexiones tocadas por PerturbWeights
     double fine_rate           = 0.0;    // >0: añade el operador perturb_w_fine (12.º) con esta tasa estática, restada a perturb_w
     double fine_sigma          = 0.5;    // σ del ajuste fino (1 o 2 pesos)
-    std::string portfolio      = "clasico"; // clasico (11 operadores) | v2 (6 operadores-estrategia)
+    std::string portfolio      = "clasico"; // clasico (11 operadores) | v2 (6 operadores-estrategia) | ruta a un archivo (makeOperatorPortfolioFile)
+    bool   op_mask             = false;  // sortear sólo entre los operadores que el hijo puede recibir (static, uniform, pm, ap, mw, ppm, forma)
+    // forma (AOS con estado sobre la forma de la red): modo de la tabla, zona buena en veces la red inicial completa, fracción de hijos que fuera de forma sigue la
+    // mezcla de partida, paso mínimo de los promedios y, en el modo q, fracción de hijos que prueba un operador al azar
+    std::string forma_modo     = "efectos";
+    double forma_n_hi          = 1.1, forma_c_lo = 0.8, forma_c_hi = 1.5, forma_n_lo = 0.0;
+    bool   forma_hijo          = false;  // elegir el operador que más acerca entre los que ese hijo puede recibir
+    double forma_eps           = 0.5, forma_alpha = 0.05, forma_explora = 0.01;
+    double forma_n_obj         = 1.1, forma_c_obj = 1.0, forma_paso = 0.2;   // modo mantiene: tamaño pedido (veces la inicial) y fracción de lo que falta que se corrige por generación
+    std::string forma_tabla    = "aprende";   // modo mantiene: aprende lo que cada operador le hace al tamaño, o «mano»: escrito de antemano (ablación)
+    // Cuidar el tamaño en la selección y no en los operadores (rival del AOS con estado, metodología, sección 45): al elegir padres, el fitness lleva un castigo de
+    // talla * desvío del fitness de la población * duplicaciones de distancia al tamaño pedido (forma_n_obj, forma_c_obj). Los campeones y los registros usan el fitness de siempre.
+    double talla               = 0.0;    // 0 = sin castigo (histórico)
+    // Sonda de operadores (--opprobe): no evoluciona; aplica cada operador del archivo a los padres de la población de un punto de control
+    std::string opprobe_menu, opprobe_ckpt, opprobe_out;
+    int    opprobe_children    = 60;
+    int    opprobe_episodes    = 8;
     bool   prune_fallback      = true;   // v2, podar: si no hay nada que podar borra la conexión más débil (false: el operador no se aplica)
     double prune_frac          = 0.05;   // v2, podar: borra conexiones con magnitud < prune_frac · w_max
     double p_excitatory        = 0.7;    // prob. de que una conexión nueva sea excitatoria
@@ -80,6 +99,9 @@ struct Config {
     std::string decode         = "count"; // decodificación de salida: count (spikes/max_spikes), trace (conteo con traza
                                           // exponencial tau = window_ms, persiste entre decisiones), membrane (potencial medio
                                           // de la salida en la ventana, (v+65)/95), latency (1 - t_primer_spike/window)
+    // Modelo de neurona (--neuronas): pulsos = Izhikevich, lo de siempre; tasa = la misma red con neuronas de tasa (include/neat/rate_net.hpp), con ganancia --tasa-gan
+    std::string neuronas       = "pulsos";
+    double tasa_gan            = 1.0;
     int    episodes_per_eval   = 1;      // episodios (semillas distintas) promediados por genoma
     bool   reseed_each_gen     = false;  // false: mismas condiciones iniciales toda la corrida (crédito limpio)
     int    test_episodes       = 0;      // >0: al final, evaluar el mejor genoma en N episodios nuevos (generalization.txt)
@@ -158,6 +180,11 @@ struct Config {
     double critic_margin       = 0.01;
     int    critic_early        = 0;      // generación de una decisión temprana extra (0 = no hay)
     double critic_early_alpha  = 1.0;
+    // Política con estado aprendida fuera de la corrida (--policy; tabla o red chica en un archivo de texto): en cada punto de sonda
+    // toma el mismo estado que el crítico, elige una acción, corrige la mezcla y registra estado, acción, probabilidad y premio en
+    // politica.csv. Vacío = apagado.
+    std::string policy_file;
+    double policy_eps          = -1.0;   // probabilidad de acción al azar; < 0 = la del archivo
     bool   aos_extreme         = false;  // crédito por valor extremo en vez de media
     bool   aos_init_static     = true;   // PM/AP arrancan en la distribución estática
     std::string aos_prior      = "static"; // prior del AOS (mw/mwctx/pm/ap/ucb): static = tasas del portafolio (histórico);
@@ -180,6 +207,9 @@ struct Config {
     // comando. Con keep_checkpoints se conserva además una copia por generación en <out>/ckpt/gen_NNNNN.txt (evoviz).
     int    checkpoint_every    = 0;
     bool   keep_checkpoints    = false;
+    // --adopt: el checkpoint.txt de la carpeta es de OTRA corrida (p. ej. tasas fijas). Se toman su población, especies, innovaciones,
+    // RNG y contadores; el método de selección parte de cero con la mezcla de --probs y el campeón posterior al cambio se lleva aparte.
+    bool   adopt               = false;
     int    threads             = 0;      // 0 = todos
     bool   verbose             = true;
 };

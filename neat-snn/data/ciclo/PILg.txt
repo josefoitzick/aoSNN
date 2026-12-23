@@ -1,0 +1,8 @@
+# Piloto, el rival más simple del AOS con estado: la mezcla propia de cada partida sin los cinco operadores que cambian la estructura (cuaderno, 23 dic 2026, 03:45). Exploratorio.
+# robots: hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+uni__congelar | --selector static --probs 0.166667,0.166667,0.000000,0.000000,0.000000,0.166667,0.166667,0.166667,0.166667,0.000000,0.000000
+a1__congelar | --selector static --probs 0.365144,0.009248,0.000000,0.000000,0.000000,0.099119,0.216807,0.283841,0.025841,0.000000,0.000000
+a3__congelar | --selector static --probs 0.165865,0.047316,0.000000,0.000000,0.000000,0.079306,0.204534,0.239232,0.263746,0.000000,0.000000

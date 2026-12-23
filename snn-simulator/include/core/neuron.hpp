@@ -117,6 +117,13 @@ public:
 
     double getIOffset() const { return i_offset; }
     double getNoise() const { return noise; }
+    // Parámetros de las ecuaciones, para el motor vectorial de neat-snn (include/neat/fast_net.hpp)
+    double getA() const { return a; }
+    double getB() const { return b; }
+    double getC() const { return c; }
+    double getD() const { return d; }
+    double getTauExc() const { return tau_exc; }
+    double getTauInh() const { return tau_inh; }
 };
 
 #endif

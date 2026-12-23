@@ -1,0 +1,64 @@
+robot,partida,metodo,maquina,fija,aos,gana,dice,n_fija,c_fija,n_aos,c_aos
+idp,uniforme,AOS sin estado (AP),xi,17.386,36.236,18.851,16.459,3.918,2.79,1.002,1.002
+idp,uniforme,AOS con estado (árboles),mullo,14.103,35.599,21.495,17.719,4.764,3.941,1.104,1.074
+idp,uniforme,AOS sin estado (variante MW),mullo,14.103,26.675,12.572,11.034,4.764,3.941,1.009,1.044
+idp,Optuna,AOS sin estado (AP),xi,34.252,32.095,-2.157,-5.834,1.06,1.167,1.002,0.987
+idp,Optuna,AOS con estado (árboles),mullo,38.257,36.827,-1.43,-4.457,1.04,1.17,1.049,0.89
+idp,Optuna,AOS sin estado (variante MW),mullo,38.257,39.401,1.144,2.261,1.04,1.17,1.056,1.374
+idp,aleatoria 1,AOS sin estado (AP),xi,2.959,36.506,33.547,23.727,1.305,0.258,1.004,0.976
+idp,aleatoria 1,AOS sin estado (variante MW),xi,2.959,21.026,18.067,12.198,1.305,0.258,1.042,0.532
+idp,aleatoria 1,AOS con estado (árboles),mullo,3.411,36.436,33.025,21.639,1.277,0.278,1.105,1.078
+idp,aleatoria 1,AOS sin estado (variante MW),mullo,3.411,24.16,20.749,13.254,1.277,0.278,1.016,0.41
+idp,aleatoria 2,AOS sin estado (AP),xi,27.73,37.593,9.863,10.087,2.168,2.174,1.002,1.023
+idp,aleatoria 2,AOS sin estado (variante MW),xi,27.73,33.625,5.895,4.522,2.168,2.174,1.026,1.079
+idp,aleatoria 3,AOS sin estado (AP),xi,13.785,32.248,18.464,31.356,26.59,24.138,1.004,1.022
+idp,aleatoria 3,AOS sin estado (variante MW),xi,13.785,15.171,1.386,3.087,26.59,24.138,22.675,22.208
+idp,aleatoria 3,AOS con estado (árboles),mullo,13.881,36.562,22.681,29.825,26.584,24.044,1.145,1.149
+idp,aleatoria 3,AOS sin estado (variante MW),mullo,13.881,21.172,7.291,7.349,26.584,24.044,26.583,24.323
+idp,aleatoria 4,AOS sin estado (AP),xi,5.477,32.352,26.875,12.997,1.05,0.269,1.022,1.022
+idp,aleatoria 4,AOS sin estado (variante MW),xi,5.477,37.592,32.115,18.928,1.05,0.269,1.004,0.971
+idp,aleatoria 5,AOS sin estado (AP),xi,15.336,34.88,19.545,16.583,1.018,0.222,1.005,0.997
+idp,aleatoria 5,AOS sin estado (variante MW),xi,15.336,34.417,19.081,14.153,1.018,0.222,1.07,0.85
+idp,aleatoria 5,AOS con estado (árboles),mullo,14.34,34.411,20.071,19.744,1.041,0.238,1.085,1.089
+idp,aleatoria 5,AOS sin estado (variante MW),mullo,14.34,31.978,17.638,16.672,1.041,0.238,1.064,0.831
+hopper,uniforme,AOS sin estado (AP),xi,11.613,11.204,-0.409,1.343,1.196,0.41,1.003,1.032
+hopper,uniforme,AOS con estado (árboles),mullo,12.757,13.545,0.788,0.722,1.171,0.429,1.039,0.59
+hopper,uniforme,AOS sin estado (variante MW),mullo,12.757,12.985,0.228,0.498,1.171,0.429,1.139,1.165
+hopper,Optuna,AOS sin estado (AP),xi,12.714,13.792,1.077,-0.176,1.0,1.224,1.004,1.076
+hopper,Optuna,AOS con estado (árboles),mullo,13.007,13.755,0.748,0.242,1.0,1.226,1.025,1.094
+hopper,Optuna,AOS sin estado (variante MW),mullo,13.007,11.651,-1.356,-0.527,1.0,1.226,1.096,1.39
+hopper,aleatoria 1,AOS sin estado (AP),xi,7.587,12.388,4.801,3.772,1.154,0.086,1.003,1.124
+hopper,aleatoria 1,AOS sin estado (variante MW),xi,7.587,12.997,5.41,1.974,1.154,0.086,1.005,0.227
+hopper,aleatoria 1,AOS con estado (árboles),mullo,11.419,14.61,3.191,1.659,1.287,0.114,1.05,0.256
+hopper,aleatoria 1,AOS sin estado (variante MW),mullo,11.419,11.443,0.024,1.561,1.287,0.114,1.002,0.207
+hopper,aleatoria 2,AOS sin estado (AP),xi,11.584,10.754,-0.83,0.993,1.581,0.979,1.008,1.097
+hopper,aleatoria 2,AOS sin estado (variante MW),xi,11.584,8.818,-2.766,-1.474,1.581,0.979,2.647,1.84
+hopper,aleatoria 3,AOS sin estado (AP),xi,7.224,12.595,5.371,10.255,19.274,7.679,1.002,1.128
+hopper,aleatoria 3,AOS sin estado (variante MW),xi,7.224,7.965,0.742,0.949,19.274,7.679,15.65,6.563
+hopper,aleatoria 3,AOS con estado (árboles),mullo,9.081,14.088,5.006,10.043,19.272,7.708,1.055,0.699
+hopper,aleatoria 3,AOS sin estado (variante MW),mullo,9.081,10.064,0.982,1.063,19.272,7.708,15.258,6.196
+hopper,aleatoria 4,AOS sin estado (AP),xi,11.86,9.925,-1.935,1.521,1.02,0.175,1.012,1.143
+hopper,aleatoria 4,AOS sin estado (variante MW),xi,11.86,13.504,1.645,2.458,1.02,0.175,1.002,1.127
+hopper,aleatoria 5,AOS sin estado (AP),xi,14.099,12.202,-1.897,-0.306,1.0,0.196,2.189,1.533
+hopper,aleatoria 5,AOS sin estado (variante MW),xi,14.099,12.383,-1.716,2.139,1.0,0.196,1.009,0.842
+hopper,aleatoria 5,AOS con estado (árboles),mullo,13.679,12.341,-1.339,1.449,1.0,0.21,1.037,0.71
+hopper,aleatoria 5,AOS sin estado (variante MW),mullo,13.679,13.426,-0.254,2.043,1.0,0.21,1.008,0.827
+walker,uniforme,AOS sin estado (AP),xi,14.428,10.358,-4.07,0.298,1.223,0.723,1.052,0.946
+walker,uniforme,AOS con estado (árboles),mullo,12.486,13.244,0.758,0.414,1.266,0.677,1.073,0.835
+walker,uniforme,AOS sin estado (variante MW),mullo,12.486,12.155,-0.33,0.214,1.266,0.677,1.295,0.871
+walker,aleatoria 1,AOS sin estado (AP),xi,11.13,9.324,-1.806,4.568,1.108,0.027,1.067,0.909
+walker,aleatoria 1,AOS sin estado (variante MW),xi,11.13,10.991,-0.139,2.928,1.108,0.027,1.003,0.175
+walker,aleatoria 1,AOS con estado (árboles),mullo,9.411,14.817,5.406,4.447,1.071,0.026,1.03,0.511
+walker,aleatoria 1,AOS sin estado (variante MW),mullo,9.411,12.154,2.743,2.543,1.071,0.026,1.003,0.128
+walker,aleatoria 2,AOS sin estado (AP),xi,12.594,9.876,-2.718,0.217,1.745,0.856,1.252,0.95
+walker,aleatoria 2,AOS sin estado (variante MW),xi,12.594,9.355,-3.239,-0.729,1.745,0.856,1.807,1.144
+walker,aleatoria 3,AOS sin estado (AP),xi,7.586,9.349,1.763,7.288,12.128,3.367,1.012,0.787
+walker,aleatoria 3,AOS sin estado (variante MW),xi,7.586,6.997,-0.589,0.539,12.128,3.367,12.08,3.356
+walker,aleatoria 3,AOS con estado (árboles),mullo,5.814,10.839,5.025,5.966,12.116,3.35,3.369,1.278
+walker,aleatoria 3,AOS sin estado (variante MW),mullo,5.814,8.295,2.481,0.068,12.116,3.35,12.066,3.332
+walker,aleatoria 4,AOS sin estado (AP),xi,11.709,12.08,0.371,-0.04,1.006,0.592,1.006,1.009
+walker,aleatoria 4,AOS sin estado (variante MW),xi,11.709,8.804,-2.906,0.502,1.006,0.592,1.003,0.858
+walker,aleatoria 5,AOS sin estado (AP),xi,12.238,10.906,-1.332,-0.082,1.0,0.668,1.13,0.82
+walker,aleatoria 5,AOS sin estado (variante MW),xi,12.238,11.765,-0.472,0.257,1.0,0.668,1.006,0.797
+walker,aleatoria 5,AOS con estado (árboles),mullo,13.639,12.898,-0.741,0.138,1.0,0.672,1.067,0.762
+walker,aleatoria 5,AOS sin estado (variante MW),mullo,13.639,13.246,-0.393,0.102,1.0,0.672,1.002,0.734

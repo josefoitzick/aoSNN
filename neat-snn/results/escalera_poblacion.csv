@@ -1,0 +1,13 @@
+# Escalera de poblacion (docs/metodologia-aos.md, seccion 12): cuatro mezclas fijas (uniforme, defecto, pesos, estructura), 20 semillas (601-620),
+# mismas 150 000 evaluaciones. mejor_sobre_peor = examen medio de la mejor mezcla / examen medio de la peor, con 717 de 720 corridas terminadas.
+# Las corridas quedaron en el cluster ranokau; estos numeros son los anotados en CLAUDE.md el 2026-11-23 09:30.
+robot,redes,generaciones,mejor_sobre_peor
+idp,150,1000,1.05
+idp,30,5000,1.42
+idp,20,7500,1.94
+hopper,150,1000,1.07
+hopper,30,5000,1.18
+hopper,20,7500,1.22
+walker,150,1000,1.16
+walker,30,5000,1.46
+walker,20,7500,1.18

@@ -1,0 +1,11 @@
+# ¿Población chica o corrida larga? 150 redes por 7500 generaciones en el doble péndulo (docs/metodologia-aos.md, sección 43).
+# Sin el brazo de la uniforme desde el 23 dic 2026, 05:46 (precisión de la sección 43).
+# robots: idp
+# semillas: 1381-1390
+# gens: 7500
+# te: 250
+# camino: amplios
+# binario: build/neat_snn_R6
+estandar | {h=6} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_mantiene | {h=6} --selector forma --forma-modo mantiene --op-mask --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_congelar | {h=6} --selector static --probs 0.649351,0.129870,0.000000,0.000000,0.000000,0.051948,0.064935,0.064935,0.038961,0.000000,0.000000

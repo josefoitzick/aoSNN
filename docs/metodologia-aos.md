@@ -1304,9 +1304,35 @@ a1 / a3 / a5); Hopper ×0.97 / 1.09 / 1.02 / 1.08 / 0.93; Walker ×1.08 / — / 
 Hopper 0.96–1.13, Walker 0.90–1.22; todos los IC incluyen 1. crit4 / sin estado con IC sobre 1 en 7 de 14 celdas (péndulo uni ×1.33,
 a1 ×1.51, a3 ×1.73; Hopper opt ×1.18, a1 ×1.28, a3 ×1.40; Walker a1 ×1.22).
 
-- Regla 1 (pasa): peor celda contra el caso 2 = 0.90 (Walker a3); el de 11 variables 0.79, el sin estado 0.25. Se cumple.
+- Regla 1 (pasa): peor celda contra el caso 2 = 0.90 (Walker a3); el de 11 variables 0.79, el sin estado 0.58 [0.30, 0.87] (péndulo a3, 21.2 contra 36.8 s;
+  el 0.25 de la regla venía de una lectura parcial). Se cumple.
 - Regla 2 (reemplaza al de 11): no, por una celda (péndulo a5, IC entero bajo 1). Queda como ablación: con 4 variables de estado
   el crítico rinde lo mismo que con 11 en 13 de 14 celdas. Las 7 variables quitadas no aportaban ni estorbaban.
+
+### 31.2 Contra AP, el AOS sin estado definitivo (22 dic 2026; `analysis/figs_critico_ap.py`)
+
+El «sin estado» de las secciones 23, 31 y 32 es MW (mw_ranklin_e2): el crítico se lanzó el 30 nov y AP se eligió el 1 dic (sección 26).
+Las tandas del 10 dic repitieron MW; debieron llevar AP. Aquí se compara con las corridas de AP de la fase 1, que no están pareadas: AP en
+xi con semillas 701–710 (camino 2) y en xi y mullo con 101–110 (camino 1); crítico en mullo con 711–720 y 521–530. Por eso se remuestrea
+cada lado por separado y la lectura es indicativa.
+
+| crit4 / AP | uni | opt | a1 | a3 | a5 | todas |
+|---|---|---|---|---|---|---|
+| camino 2, péndulo | ×0.98 | ×1.15 | ×1.00 | ×1.13 | ×0.99 | ×1.05 [0.97, 1.14] |
+| camino 2, Hopper | ×1.21 | ×1.00 | **×1.18 [1.03, 1.38]** | ×1.12 | ×1.01 | ×1.10 [1.00, 1.21] |
+| camino 2, Walker | **×1.28 [1.01, 1.67]** | — | **×1.59 [1.30, 2.03]** | ×1.16 | ×1.18 | **×1.30 [1.14, 1.47]** |
+| camino 1, péndulo | ×0.88 | ×1.03 | **×0.79 [0.66, 0.92]** | ×0.95 | ×1.00 | **×0.93 [0.87, 0.98]** |
+| camino 1, Hopper | ×0.94 | ×1.03 | ×1.06 | ×0.98 | ×0.98 | ×1.00 [0.94, 1.06] |
+| camino 1, Walker | ×0.92 | ×1.07 | ×0.97 | ×0.92 | ×1.02 | ×0.98 [0.91, 1.05] |
+
+En negrita, los IC que no incluyen el 1. Peor celda contra el caso 2 de cada tanda: camino 1 AP 0.90 (0.86 con las siete partidas de la
+fase 1), crítico 0.84; camino 2 AP 0.65 (Walker a1), crítico 0.90.
+
+Lectura: frente a AP, el crítico sólo gana con claridad en Walker con recursos limitados, donde AP se aleja de una mezcla (1/11) que ya era
+la mejor de Optuna. En el péndulo y Hopper los dos quedan al nivel del caso 2, y con recursos amplios el crítico no aporta. La regla 1
+(peor celda sobre la del sin estado) se sigue cumpliendo en el camino 2 y sigue sin cumplirse en el camino 1.
+
+Para cerrarlo falta AP con las semillas del crítico y en la misma máquina: camino 2, 140 corridas. Sin lanzar; espera visto bueno del autor.
 
 ## 32. Fase 2 en el camino 1: crítico con estado de 4 variables (escrito antes de lanzar, 2026-12-10)
 
@@ -1399,3 +1425,1221 @@ mullo, la mejor o casi la mejor de las cuatro fijas), así que AP no debería su
 unas 200 por camino al terminar esta tanda. Se decide con el R² por corrida (validación cruzada) del crítico de 4 variables entrenado con
 ellas: si es ≤ 0.10 no se lanza y se informa que en Ant el costo de entrenarlo no se pagó; si es mayor, se corre con las semillas
 reservadas 711–720 (camino 2) y 521–530 (camino 1), con los mismos brazos y partidas de las secciones 23 y 32.
+
+**Lanzamiento (2026-12-15 15:44, xi).** Comprobación del binario correcta en las dos particiones. Optuna 1328000 (60 núcleos, 2 hebras por corrida en vez de 4: sólo cambia la velocidad), camino 2 1328001 (batch), camino 1 1328019 (GPU). Las 20 corridas del caso 2 del camino 2 se lanzan a mano cuando exista `data/rates/ant_optuna20.txt`.
+
+**Reanudación del Optuna (2026-12-20, xi).** 1328000 se cortó por el límite de 5 días con 12 de 30 pruebas completas y 10 a medias. Las 10 siguen desde su punto de control con su mismo número, mezcla y semillas (1328177), y después el coordinador corre las 8 que faltan, 8 a la vez en lugar de 10 (1328178). No cambian las pruebas, las semillas, las generaciones ni el objetivo.
+
+
+**Reparto con mullo (2026-12-21, escrito antes de lanzar; visto bueno del autor).** mullo quedó libre y xi está al tope (la reserva `cpu1` le quita la mitad de batch hasta el 24). Se cambia dónde corre lo que no había partido; no cambian comandos, mezclas, semillas, generaciones ni reglas de lectura.
+- *Camino 2, por bloques de semilla:* xi corre 701–705 y mullo 706–710, con los 14 brazos de cada semilla en una sola máquina, incluido el caso 2. Es lo mismo que se hizo con el caso 3 del camino 1 (semillas 101–106 y 107–110). La frase de arriba sobre no mezclar las referencias de mullo sigue valiendo: `F1P20_ant` no entra a la tabla; mullo corre sus propias fijas 706–710. *Declarado el 21 de diciembre a las 22:36, un minuto después de lanzar y sin haber visto resultados:* las cinco de 1/11 (706–710) tienen el mismo comando y binario que corridas de noviembre (`F1P20_ant/ref_uniforme`) y su examen ya se conoce y es alto (55.0, 79.0, 70.7, 97.8 y 72.9 m; media 75.1, contra 63.4 en las diez semillas). Esa parte no es ciega: si AP rindiera lo mismo en todas las semillas, en este bloque AP / fija saldría bajo 1 sin que AP dañe nada. Sirven de validación: deben repetir bit a bit. *Comprobado a las 22:41:* las cinco son iguales a las de noviembre en las 40 a 42 generaciones que llevaban.
+- *Optuna:* el estudio completo sigue en mullo desde sus puntos de control, otra vez con 10 pruebas a la vez como en el diseño original. Sólo elige una mezcla; su medición es el caso 2, con semillas aparte.
+- *xi:* las seis corridas más atrasadas (aleatoria 3 fija, 701–705, y aleatoria 5 con AP, 705) siguen desde su punto de control con 10 núcleos: con redes de unas 580 neuronas no caben en el límite de 5 días con 4.
+- *¿La máquina sesga?* En las 83 celdas ya corridas en las dos (péndulo, Hopper y Walker): mullo / xi ×0.99 [0.97, 1.01], con 8 de 83 bajo p 0.05 (por azar se esperan unas 4). Sin sesgo medio. Límites: de Ant sólo hay 3 pares (×0.91 [0.65, 1.32]); en el camino 2 la razón AOS / fija podría variar algo entre máquinas (×1.06 [0.98, 1.16]); y dos de esas 8 son la mezcla de Optuna del péndulo, con signos contrarios: ×1.16 [1.04, 1.31] en 701–710 (×1.08 [1.01, 1.16] con 20 semillas) y ×0.92 [0.85, 0.97] en 721–740, a 3750 generaciones. Las dos máquinas corrieron la misma mezcla; lo más probable es azar. No se repiten semilla a semilla; por eso el reparto es por bloques.
+- *Punto de control entre máquinas:* una corrida de xi retomada con otro binario da la primera generación casi idéntica (mejor 940.94 contra 940.96) y después se separa por redondeo.
+- *Lectura (fijada el 21 de diciembre a las 22:36, con 32 corridas de xi ya terminadas y sus exámenes extraídos, semillas 701–703; de mullo sólo se conocían las cinco de 1/11):* se informa el conjunto de 10 semillas y además cada bloque de 5; si una corrida existe en las dos máquinas, vale la de xi. AP / caso 2 no se lee hasta tener la mezcla de Optuna fija en las 10 semillas. Si en Ant el caso 2 no supera al caso 1 (posible: la prueba que va ganando se eligió con 3 semillas), AP se informa contra los dos.
+- *Tope de hebras en mullo (21 de diciembre, 23:56):* otro usuario necesita la máquina y se baja de 420 a 250 hebras poniendo corridas en pausa, sin cortarlas. No cambia ningún resultado: cada corrida sigue donde iba y es determinista. Sólo cambia el orden en que terminan (primero el Optuna, después el camino 2 semilla por semilla) y la columna de tiempo de `gen.csv`, que incluye la espera.
+
+## 34. Cien mezclas al azar: ¿sirve cualquier mezcla?, y las 10 peores (escrita el 22 dic 2026, antes de lanzar)
+
+**Origen.** Pedido del profesor en la reunión del 22 de diciembre: sortear 100 mezclas en Hopper y Walker2d, quedarse con las 10 peores y
+comparar ahí con los AOS, para que la diferencia se note; y mirar las 100 para saber si «cualquier cosa es válida». Recursos limitados
+(población 20, 7500 generaciones), que es donde la mezcla importa.
+
+**Sorteo.** `data/rates/azar100.txt` (md5 5bc26a5b…): Dirichlet(1) sobre los 11 operadores con piso 0.005, semilla 20261222, la misma
+distribución de las cinco mezclas aleatorias de la fase 1. Las mismas 100 en los dos robots. Con esta distribución todas las mezclas son
+igual de probables; con otra, las 10 peores serían otras.
+
+**Filtro, en dos vueltas, a media corrida (3750 generaciones), examen de 100 episodios, todo en xi, binario F1s.**
+
+1. Las 100 mezclas con 2 semillas (801–802). En las mismas semillas, la uniforme (1/11) y, en Hopper, la de Optuna; las dos se completan
+   hasta 40 semillas (803–840) como referencia.
+2. Las 25 de menor examen medio reciben 4 semillas más (803–806).
+3. Se eligen las 10 de menor examen medio con esas 6 semillas, por robot.
+
+La selección la hace `analysis/azar100_elegir.py` sin intervención (`scripts_azar100_coord.sh` encadena las vueltas). No se excluye ninguna
+corrida: si una se corta, sigue desde su punto de control. La regla no cambia después de ver datos.
+
+**Por qué así.** Entre semillas hay más dispersión que entre mezclas (Hopper 3.8 contra 2.8 m, Walker2d 3.3 contra 1.8 m), de modo que las
+10 peores de 100 con 4 semillas se verían unos 2 m peores de lo que son. Simulado con la varianza medida, el filtro en dos vueltas elige 8 y
+7 mezclas que están de verdad entre las 20 peores, igual que 5 semillas para todas, con el 60 % del costo. A media corrida el orden de las
+mezclas, descontado el ruido de semilla, es casi el final (correlación 0.95 a 1.0 con las corridas ya hechas).
+
+**Las corridas del filtro no se usan en ninguna comparación, ni alargadas.** Las 10 elegidas se repiten con semillas nuevas.
+
+**Qué se informa de las 100.** La distribución completa, con la mediana, la uniforme y la de Optuna marcadas. Como las medias crudas exageran
+las colas, se usan medias corregidas: media general + B × (media de la mezcla − media general), con B = √(varianza entre mezclas / (varianza
+entre mezclas + varianza entre semillas / número de semillas)) y las varianzas estimadas sólo con las semillas 801–802. Se cuenta qué fracción
+queda a menos de 10 % y de 20 % de la uniforme y bajo 70 %, con IC por remuestreo de mezclas y de la referencia.
+
+**Predicciones, escritas antes.** (a) Entre 33 y 41 % de las mezclas a menos de 10 % de la uniforme, 54 a 62 % a menos de 20 % y una de cada
+cuatro con más de 30 % de pérdida (a corrida entera; a media corrida, 17 y 36 % en Hopper y 22 y 47 % en Walker2d contra una mezcla del
+percentil 95). Es decir: muchas mezclas sirven, pero no cualquiera. (b) Las 10 peores según su composición: Hopper m016, m006, m049, m070,
+m025, m039, m060, m055, m024 y m017; Walker2d m016, m049, m024, m004, m070, m006, m044, m087, m025 y m080. (c) El filtro mostrará a las 10
+elegidas cerca de 4.7 m (Hopper) y 4.9 m (Walker2d); repetidas con semillas nuevas deberían dar cerca de 6.2 y 6.5 m, también a media corrida.
+
+**Comparación (los detalles se fijan en la sección 35 antes de lanzarla).** Para cada una de las 10 mezclas, a corrida entera, con semillas
+nuevas y todos los brazos en la misma máquina: la mezcla fija, el AOS sin estado y el AOS con estado, los dos partiendo de esa mezcla. La
+unidad es la mezcla: el IC remuestrea mezclas y semillas (remuestrear sólo semillas da 10 a 29 % de falsos positivos). La afirmación posible
+es «rescata mezclas malas», no «es mejor que una mezcla al azar»; al lado se muestran las cinco aleatorias de la fase 1, que no se eligieron
+por malas.
+
+**Cotas de los gráficos.** Abajo, la mezcla mala fija, vuelta a medir; arriba, la mejor mezcla fija conocida, vuelta a medir (Hopper
+`sube_del_node`, 14.3 m [13.6, 15.0], n 20; Walker2d aleatoria 5, 13.8 m [13.0, 14.6], n 40); al medio, la uniforme. No son cotas
+matemáticas: un AOS puede cruzarlas. El eje parte de 0; una red sin evolucionar avanza 0.7 m en Hopper y 0.3 m en Walker2d.
+
+**Cambio de máquina, 22 dic 2026, 21:10, con 0 corridas de Walker2d empezadas.** El filtro de Walker2d pasa entero de xi a mullo: las dos vueltas y la
+uniforme con 40 semillas. En las corridas viejas, la misma corrida de Walker2d hasta la generación 3750 tarda 10.7 h de mediana en xi y 4.5 h en mullo;
+Hopper, 6.3 y 2.9 h. Así los dos filtros avanzan a la vez y no uno detrás del otro. Hopper sigue en xi, donde ya llevaba dos horas. Cada robot queda
+completo en una sola máquina, también para la comparación de la sección 35 (Hopper en xi, Walker2d en mullo): las razones son siempre dentro de una
+máquina y nunca se compara un robot con otro. Todo lo demás queda igual: mezclas, semillas, binario F1s, 25 y 10 elegidas por el mismo programa
+(`scripts_azar100_cola.sh` hace en la cola de mullo lo que `scripts_azar100_coord.sh` hace en xi).
+
+**El péndulo entra, 22 dic 2026, 22:41, con 0 corridas del péndulo empezadas** (visto bueno del autor esa noche: las 100 mezclas van en los tres robots). Las mismas 100
+mezclas y la misma regla: media corrida, semillas 801–802 para todas, 803–806 para las 25 peores, 10 elegidas por el mismo programa, examen en segundos (tope 50). Referencias
+con 40 semillas: la uniforme y la de Optuna (prueba 25, `data/rates/idp_optuna20_r3.txt`). Todo en mullo, binario F1s. A media corrida el orden de las mezclas ya es casi el final
+también aquí: con 21 mezclas fijas viejas y 390 corridas, correlación de rangos 0.89.
+
+*Predicciones del péndulo, escritas antes* (`logs/diseno_aos_estado_22dic/prediccion_azar100/`, modelo del crítico corregido con esas 21 mezclas):
+
+- Aquí la uniforme es de las malas: 15 s a media corrida, contra 37 de la de Optuna. Sólo unas 23 de las 100 mezclas [17, 29] quedarían bajo la uniforme, y la mediana de las 100
+  estaría en 22 s. En Hopper y Walker2d se espera lo contrario, con la uniforme por encima de la mayoría.
+- Cualquier mezcla no sirve: unas 21 de 100 [15, 28] llegarían al 80 % de la de Optuna.
+- Las 10 elegidas mostrarían 6 s en el filtro y 7.4 s repetidas con semillas nuevas. Las candidatas según el modelo: m095, m026, m029, m050, m055, m058, m016, m061, m049 y m027.
+
+Para la pregunta «¿cualquier cosa es válida?» se cuenta, además de lo dicho arriba, qué fracción de las mezclas llega al 80 % de la de Optuna, en los tres robots.
+
+**Hopper: la semilla 802 corre en mullo, 22 dic 2026, 22:41, con 0 corridas de Hopper terminadas.** mullo quedó libre y ahí cada corrida tarda menos de la mitad. En vez de «todo un robot
+en una sola máquina», en Hopper queda una semilla entera en cada máquina: la 801 en xi y la 802 en mullo, las 100 mezclas y las dos referencias en ambas. Así cada mezcla tiene una corrida
+de cada lado y ninguna sale favorecida, que es lo que pide la regla D1 (todos los brazos de una semilla en la misma máquina). Lo que xi haya empezado de la 802 antes de que mullo lo termine se
+queda en xi. En la segunda vuelta, igual: 803 y 804 en xi, 805 y 806 en mullo.
+
+**Hopper pasa completo a mullo, 23 dic 2026, 05:07, sin haber leído ningún examen del filtro de Hopper.** Con el motor rápido (binario R5, sección 41, mismos números bit a bit) una vuelta
+completa de Hopper toma en mullo cerca de una hora y media; en xi a la semilla 801 le faltaban de seis a diez horas. Las dos semillas de la primera vuelta, las cuatro de la segunda, las
+referencias con 40 semillas y la comparación de la sección 35 corren en mullo, como en los otros dos robots, y las encadena el mismo programa (`scripts_azar100_cola.sh`). Así desaparece la
+diferencia de máquina dentro del filtro. **La semilla 801 de xi se deja terminar y no entra en ninguna elección:** es una repetición independiente (con la misma semilla las dos máquinas no
+dan la misma corrida) y sirve para medir cuánto cambia la nota de una mezcla de una vez a otra. Binario del filtro: F1s hasta el 23 dic, 04:30, y R5 desde entonces, también dentro de una
+misma corrida (sigue desde su punto de control); la comprobación de que son idénticos está en la sección 41.
+
+*Corregido el 23 dic, 12:27:* la semilla 801 de xi no se terminó. A las 05:52 se cancelaron las 58 corridas que faltaban, para usar xi en otras pruebas; quedan 42 con examen y no entran en nada.
+
+### 34.1 Primera vuelta del péndulo y de Hopper (leída el 23 dic 2026: el péndulo a las 05:08, Hopper a las 12:18; 200 de 200 medias corridas en cada robot, 0 fallos)
+
+Todas las lecturas usan las reglas escritas antes (arriba, y en el cuaderno para la forma de la red, los operadores, el crítico y las etapas). Entre corchetes, el intervalo de 95 %.
+
+| 100 mezclas, semillas 801 y 802 | péndulo | Hopper |
+|---|---|---|
+| promedio; la peor y la mejor | 18.4 s; 2.0 y 39.3 | 11.8 m; 3.9 y 15.7 |
+| desvío entre mezclas, y entre semillas de una misma mezcla | 10.1 y 9.4 s | 1.6 y 2.8 m |
+| terminan fuera de su tamaño | 69 de 100 | 63 de 100 |
+| rinden: las que se salen / las que lo conservan | 12.9 / 30.6 s, ×2.37 [1.98, 2.89] | 10.9 / 13.2 m, ×1.21 [1.13, 1.30] |
+| de cada 100 corridas, terminan mal: fuera de su tamaño en g750 / en su tamaño | 62 / 6 | 16 / 1 |
+| la forma de la red, con la recta congelada, explica de lo que no es azar | 100 % [86, 100]: pasa | 50 % [23, 100]: **no pasa** |
+| la forma calculada sin correr el robot explica | 91 % [71, 100]: pasa | 75 % [43, 100]: **no pasa** |
+| las 10 mejor puestas sin robot, menos el promedio de las cien | +13.4 s [+10.7, +16.2] | +1.2 m [+0.1, +2.2] |
+| operadores que se relacionan con el nivel | borrar conexión −0.55, agregar conexión +0.49, agregar neurona −0.32 | borrar conexión −0.31 (99.7 %: [−0.59, +0.01]) y agregar neurona −0.22 [−0.39, −0.03] |
+| ¿sabe el AOS con estado (árboles) qué mezclas son malas? | sí, +0.59 [0.45, 0.70] | no concluye, +0.29 [0.10, 0.46] |
+
+1. *En Hopper la mezcla importa bastante menos.* Entre dos mezclas al azar hay menos distancia que entre dos semillas de la misma mezcla. En el péndulo son parecidas, y las dos son grandes.
+2. *La relación con el tamaño de la red se repite, más débil.* Las mezclas que deforman la red caminan 10.9 m y las que la conservan 13.2, y salirse de tamaño temprano anuncia un mal final. Pero dos predicciones no llegan a su mínimo (piso sobre 50 %): con dos semillas por mezcla, sólo 39 % de lo que separa a las mezclas de Hopper no es azar, y así no se puede afirmar cuánto explica la forma.
+3. *Falta para responder «¿cualquier mezcla sirve?» en Hopper:* las 40 semillas de la uniforme y de la de Optuna, que corren a continuación. Con las 2 que hay (10.7 y 14.5 m) la cuenta no sirve: llegarían al 80 % de Optuna 66 de 100, con intervalo [15, 94].
+4. *El nivel de referencia viejo de Hopper a media corrida (11.6 m) está bajo:* el promedio de las cien mezclas al azar ya es 11.8. Se reemplaza por el de esas 40 semillas en todas las secciones que lo usan (36, 39 y 42), igual que se hizo en el péndulo.
+5. *Exploratorio, sin regla, hecho después de ver el punto 2* (`analysis/azar100_forma_cv.py`): si la recta se ajusta con las mismas cien mezclas, prediciendo siempre las que no vio, los tres números de la forma explican 95 % [31, 100] en Hopper y 100 % [80, 100] en el péndulo, y agregar cuánto lleva la mezcla de cada operador no mejora nada (+4 y −9 puntos). O sea, en Hopper los datos son
+   compatibles con que todo pase por la forma de la red, pero con dos semillas por mezcla no alcanzan para afirmarlo. La prueba de verdad es la intervención: fijar la forma y ver si la mezcla deja de importar (secciones 36 y 40).
+
+## 35. Rescate: las 10 peores mezclas contra los dos AOS (escrita el 22 dic 2026, 20:55, con 0 corridas del filtro terminadas)
+
+**Pregunta.** Si alguien parte con una mezcla mala sin saberlo, ¿cuánto recupera cada AOS? ¿Y recupera más de lo que se consigue gratis, que es
+olvidar la mezcla y repartir los operadores parejo?
+
+**Por qué el rival es la uniforme.** Con las dos mezclas malas de noviembre (aleatorias 1 y 3; recursos limitados, corrida entera, promedio de las
+dos) ya se ve el problema:
+
+| | mezcla mala | uniforme | AOS sin estado (AP) | AOS con estado (crítico) | mezcla de Optuna |
+|---|---|---|---|---|---|
+| Doble péndulo (s de 50) | 8.5 | 14.7 | 34.4 | 36.5 | 36.8 |
+| Hopper (m) | 8.8 | 12.4 | 12.5 | 14.3 | 13.3 |
+| Walker2d (m) | 8.5 | 13.3 | 9.3 | 12.8 | la uniforme |
+
+En Hopper y Walker2d, repartir parejo llega casi al mismo nivel que el AOS con estado (AOS con estado / uniforme ×1.16 [1.06, 1.27], o ×1.12
+[1.02, 1.27] sólo con corridas de la misma máquina, y ×0.96 [0.83, 1.09]). Contando las cuatro variantes del crítico, ×1.11 [1.03, 1.21] y ×0.86
+[0.78, 0.95]. Ganarle a la mezcla mala no demuestra nada si la uniforme hace lo mismo. En el péndulo no lo hace: ahí los dos AOS llegan a más
+del doble.
+
+*Corrección del 22 dic, 22:00.* Ese ×1.16 de Hopper es la lectura más favorable: toma las dos partidas en que el AOS con estado salió mejor. Con sus cinco
+partidas es ×1.10 [1.02, 1.21], y contra las uniformes de sus mismas semillas y máquina, ×1.01 [0.94, 1.08]. En Walker2d, ×0.97 [0.88, 1.08] y ×1.07
+[0.91, 1.29]. Recalculado desde `datos_tesis/indice.csv`; lo advirtió la revisión de esa noche.
+
+**Diseño.** Por robot, las 10 mezclas que elija el filtro (sección 34) y cuatro brazos:
+
+1. seguir con la mezcla mala (cota inferior);
+2. la uniforme desde el inicio (rival principal);
+3. el AOS sin estado consolidado, AP, partiendo de la mezcla mala; lleva la corrección de H5 si H5 la adopta;
+4. el AOS con estado consolidado, el crítico de 4 variables de la sección 31 sin cambios, partiendo de la mezcla mala.
+
+Población 20, 7500 generaciones, examen de 100 episodios, binario R1, todos los brazos de un robot en la misma máquina. Cada mezcla lleva sus
+propias semillas: la mezcla k (0 es la peor del filtro) usa de 1001 + 15k a 1015 + 15k, nunca usadas antes. Líneas del gráfico, 40 semillas
+(851–890): la mejor mezcla fija conocida (Hopper `sube_del_node`, Walker2d aleatoria 5, péndulo la de Optuna) y la de Optuna en Hopper. En
+Walker2d la mejor de las 30 trials de Optuna fue la uniforme, que iba entre las cuatro que se le dieron de partida.
+
+No va el gemelo sin estado del crítico. Mirar el estado cambia 4 a 6 de cada 100 hijos, y con ese cambio la diferencia entre los dos no se
+vería con estas semillas. Por eso esta comparación **no puede decir que el estado ayude**; eso se busca en H6 (cuaderno).
+
+**Quinto brazo, sólo en Hopper: el AOS con estado partiendo de la uniforme** (agregado el 22 dic, 22:00, con 0 corridas del filtro terminadas). Las 10
+peores dicen cuánto rescata, pero no si le sirve a quien parte sin saber nada, que es el caso 1 de la tesis. Con corridas viejas desde la uniforme no se sabe:
+×1.09 [0.99, 1.21] con todas las uniformes y ×1.00 [0.91, 1.09] con las de sus mismas semillas. Va el mismo crítico de 4 variables, sin cambios, con las semillas,
+la máquina y el binario de la uniforme de esta sección. Todas las corridas parten de la misma mezcla, así que la unidad es la corrida.
+*Cambio del 23 dic, 12:37, con 0 corridas de este brazo:* cede su lugar a la corrida larga con población normal en Hopper y Walker2d (sección 43.1). Si esa prueba no se lanza, porque en el péndulo la ventaja no crece con las generaciones, este brazo se corre como está escrito aquí.
+
+- Etapa 1, 50 semillas: se cierra si la razón contra la uniforme es menor que 1.03.
+- Etapa 2, 150 semillas: «supera» si la razón es 1.10 o más y el intervalo de 98.75 % queda sobre 1 (es una de cuatro pruebas; regla 5 del cuaderno); «cerrado» si el
+  tope del de 95 % es menor que 1.10; si no, «no concluye» y se escribe el intervalo.
+- Si supera, todavía no se sabe si es por adaptarse: se repite con 100 semillas nuevas (1151–1250) al lado de su mezcla promedio, fija.
+- Cuánto acierta, remuestreando corridas viejas: sin ventaja queda cerrado en 96 de 100 ensayos y nunca dice «supera»; con 10 % de ventaja dice «supera» en 51 y con 15 %, en 97.
+- Predicción: ×1.04, y 0.15 de probabilidad de que supere. En Walker2d no se corre, porque con las corridas viejas el tope ya queda bajo 10 %.
+
+**Línea base: NEAT con las tasas estándar** (agregada el 22 dic, 22:13, con 0 corridas del filtro terminadas). La tesis partió preguntando cuánto mejora NEAT al
+ponerle un AOS. Para eso el rival natural no es una mezcla sorteada, sino la que usa quien no afina nada: las tasas de la fase 0 (`ref_defecto`: 60 % de los hijos cambia
+pesos, 12 % agrega una conexión, 5 % agrega una neurona y 23 % el resto). *Corregido el 23 dic, 00:06:* no son «las que traen las bibliotecas de NEAT», como decía aquí. No hay una sola
+mezcla estándar: el linaje de NEAT 2002 pone 85 a 96 % en los pesos y las bibliotecas nuevas (neat-python, TensorNEAT) 36 a 38 %; la nuestra, 64 %, queda entre las dos. Por eso entra también la de
+2002 (sección 35.1). Con corridas viejas de recursos limitados, todas
+las partidas juntas (`logs/diseno_aos_estado_22dic/estandar/`, sólo en el notebook):
+
+| | NEAT estándar (n 20) | AOS sin estado, AP (n 70–80) | AOS con estado, crítico de 4 (n 40–50) |
+|---|---|---|---|
+| Doble péndulo (s de 50) | 24.7 | 34.8, ×1.41 [1.13, 1.87] | 36.0, ×1.46 [1.18, 1.92] |
+| Hopper (m) | 10.1 | 11.7, ×1.16 [0.99, 1.40] | 13.7, ×1.35 [1.17, 1.61] |
+| Walker2d (m) | 8.8 | 10.4, ×1.19 [1.03, 1.42] | 12.9, ×1.48 [1.27, 1.77] |
+
+- Se corre la mezcla estándar fija con 40 semillas (851–890, como las otras líneas del gráfico). No hay brazos nuevos de AOS: se comparan los que ya van, que parten de las
+  10 peores mezclas. Es una comparación exigente, porque el AOS parte de más atrás que la mezcla estándar.
+- «Supera a NEAT estándar» si el intervalo de 97.5 % (son dos AOS) queda entero sobre 1; «queda debajo» si queda entero bajo 1; si no, «no concluye». Con 5 semillas por
+  mezcla, si la ventaja verdadera es de 35 % lo dice en 80 a 100 de cada 100 ensayos; si es de 20 %, en 36 a 68; si no hay ventaja, en 3 a lo más.
+- Predicción: AOS con estado ×1.35 en Hopper y ×1.45 en Walker2d; AOS sin estado ×1.15 en los dos (es probable que éste no concluya).
+- *Qué no dice.* Que un AOS le gane a cualquier mezcla fija: la uniforme también supera a NEAT estándar en Hopper (×1.22) y en Walker2d (×1.52), y queda bajo ella en el
+  péndulo (×0.60). Por eso el rival principal de esta sección sigue siendo la uniforme.
+
+**El AOS con estado simple entra en los tres robots** (precisado el 23 dic, 03:45, con 0 corridas de la comparación hechas y el piloto sin leer). Es `aprende`, partiendo de la mezcla mala, con las semillas de cada mezcla. Entra pase lo que pase en el piloto y se informa aunque salga mal: así el piloto no sirve para elegir qué se muestra. Con él los
+AOS son tres (el sin estado, el de árboles y el simple) y valen los intervalos de 98.3 % de la sección 36. El gráfico lleva un panel por robot, sin promedio, y la comparación que lo titula es contra la uniforme.
+
+**Dos etapas.** Etapa 1: 5 semillas por mezcla, 200 corridas por robot más las líneas. Etapa 2: 10 semillas más por mezcla para la uniforme y para
+el método que no haya quedado decidido. No hay etapa 3.
+
+**Lectura** (`analysis/peores10.py leer`). La unidad es la mezcla: se promedian sus semillas y se prueba el promedio de los 10 logaritmos de la
+razón (t de Student). Así el intervalo incluye el azar de las corridas, el de la uniforme y el de qué mezclas salieron.
+
+0. *Puerta.* Repetida con semillas nuevas, la mezcla mala debe rendir a lo más 0.80 de la uniforme. Si no, en ese robot no hay nada que
+   rescatar y se informa sólo la distribución de las 100.
+1. *Principal: cada AOS contra la uniforme.* Etapa 1: «supera» si el intervalo de 99 % queda entero sobre 1; «queda debajo» si el tope del de
+   95 % es menor que 1; «no supera» si ese tope es menor que 1.10; en otro caso, etapa 2. Etapa 2: lo mismo con el intervalo de 95 %, y si no
+   cae en ninguno, «no concluye».
+2. *AOS con estado contra AOS sin estado*, intervalo de 95 %.
+3. *Cada uno contra la mezcla mala*: cuánto rescata.
+4. *AOS con estado contra Optuna.* El crítico usó más de 500 corridas previas por robot y Optuna 45. Si no la supera, se escribe que es otra forma
+   de afinar, más cara (criterio del autor, sección 25).
+5. *Medida de la tesis: el peor de los tres robots, como fracción de la mezcla de Optuna.* Con las dos mezclas de noviembre: uniforme 0.40, AOS
+   sin estado 0.79 y AOS con estado 0.93 (juntando sus cuatro variantes). Sólo si está el péndulo. Con todas las partidas viejas (22 dic, 22:07): AOS con estado de 4
+   variables 0.95 [0.87, 0.99], AOS sin estado 0.79 [0.71, 0.86], NEAT estándar 0.65 [0.50, 0.72], uniforme 0.39 [0.30, 0.49]. De las diez mezclas fijas probadas en los tres
+   robots, la mejor llega a 0.81 [0.69, 0.92] y se sacó de más de 500 corridas por robot (`q_comun`); entre las que no usan corridas previas, 0.74 [0.59, 0.83].
+
+Se informan y no deciden: el campeón elegido con 30 episodios nuevos entre los 10 mejores de la última población y el histórico (en corridas
+viejas sube Hopper 1.0 m y Walker2d 0.3 m a todos los brazos), el promedio de la curva de toda la corrida (rapidez), el tamaño de la red y
+las corridas previas que pidió cada método.
+
+**Frases, escritas antes.** El programa imprime la que corresponda (el 23 dic, 12:05, «rescata» pasó a «protege» en lo que imprime, porque los AOS van puestos desde la primera generación; la regla no cambia, y de Hopper y Walker2d no había ninguna corrida de esta sección):
+
+- supera: «Rescata mejor que repartir parejo: X % más [a, b].»
+- no supera: «No rescata mejor que repartir parejo: a lo más b %.»
+- queda debajo: «Rescata menos que repartir parejo: X % [a, b].»
+- no concluye: «No se puede decir si rescata mejor que repartir parejo: entre a y b %.»
+
+**Cuánto acierta la regla** (`peores10.py simular`: remuestrea corridas ya hechas, con un efecto que varía 10 % entre mezclas). Si un AOS rinde
+igual que la uniforme, dice «supera» en 2 a 3 de cada 100 ensayos. Si rinde 20 % más, lo detecta en 9 de 10 en Hopper y Walker2d y en 6 a 7 de
+10 en el péndulo; si rinde 10 % más, la mitad de las veces en los dos primeros. Un empate exacto termina en «no supera» o en «no concluye» casi
+por partes iguales. Es decir: ventajas de menos de 10 % no se van a poder afirmar ni descartar.
+
+**Predicciones.** Mezcla mala entre 6 y 8 m en los dos robots. AOS con estado / uniforme cerca de ×1.06 en Hopper y ×0.98 en Walker2d; AOS sin
+estado / uniforme ×0.97 y ×0.77. Probabilidad de que el AOS con estado supere a la uniforme: 0.15 en Hopper y 0.07 en Walker2d; de que supere al
+AOS sin estado: 0.3 y 0.7. En el péndulo, los dos AOS deberían superar a la uniforme casi con seguridad (×2.3 y ×2.5).
+
+**Qué no se va a afirmar.** Que el AOS con estado gane porque mira el estado. Que la ventaja en las 10 peores sea la típica. Que las cotas sean
+límites: un método puede cruzarlas. Que «no concluye» quiera decir «sin efecto»: siempre se escribe el intervalo.
+
+**El péndulo** entra con el visto bueno del autor (22 dic, 22:41): mismos brazos, mismas etapas y misma lectura, en mullo. Es el robot donde se nota para qué sirve un AOS y sin él no
+hay medida 5. Ojo con el rival: aquí la uniforme es una mezcla mala (15 s de 50; la de Optuna, 37), así que superarla dice poco. En el péndulo la lectura que importa es la 4, contra
+Optuna, y la línea de NEAT estándar. La puerta (la mezcla mala rinde a lo más 0.80 de la uniforme) se aplica igual.
+
+**El AOS sin estado se lanza aparte** (22 dic, 23:05, con 0 corridas de la comparación hechas). Los otros brazos parten apenas estén elegidas las 10 mezclas; el del AOS sin estado espera a H5, que decide
+si lleva la corrección. Son las mismas semillas, la misma máquina y las mismas tareas que en un lanzamiento único (`peores10.py prueba <robot> --sin-ap` y `--solo-ap`).
+
+**Cuándo.** Hopper en xi y Walker2d en mullo, al terminar el filtro de cada uno (hacia el 24 de diciembre; ver el cambio de máquina al final de la
+sección 34), con `analysis/peores10.py prueba <robot>` y `scripts_ciclo.sh`. Parte sola si existe `data/ciclo/permiso_P10.txt`, que se escribe con
+H5 leída y el binario R1 validado en esa máquina.
+
+**Los tres robots en mullo y dos versiones del AOS con estado simple** (escrito el 23 dic 2026, 05:24, con 0 corridas de la comparación hechas en los tres robots; ya leídas la primera vuelta del filtro del péndulo y el piloto del péndulo).
+
+- *Máquina.* Los tres robots corren en mullo, también Hopper (cambio del final de la sección 34). Dentro de un robot, todos los brazos siguen en la misma máquina. El binario es R5 para los brazos de antes y R6 para la segunda versión; dan los mismos números bit a bit (sección 41).
+- *Quinto brazo desde cada mezcla mala: `mantiene`*, la segunda versión del AOS con estado simple (cuaderno, «Lectura del piloto en el péndulo y segunda versión», 23 dic, 05:16). Va en los tres robots, con las mismas 5 semillas por mezcla que los otros brazos, y se informa aunque salga mal, igual que la primera.
+  En cada generación usa la mezcla más parecida a la de partida que lleva la red al tamaño pedido: 1.1 veces las neuronas y 1.0 veces las conexiones iniciales, lo mismo en los tres robots.
+- *Cuál se muestra como «el AOS con estado simple».* La que quede elegida con la regla 1 del cuaderno, que se aplica con el piloto de los tres robots. No se elige con estas corridas. La otra queda en la tabla, con su nombre.
+- *Intervalos.* Los AOS pasan a ser cuatro (sin estado, árboles y las dos versiones del simple): contra NEAT estándar, y en la cuenta de fracasos de la sección 35.1, cada uno se decide con el intervalo de 98.75 %. Contra la uniforme sigue la regla de dos etapas de esta sección, método por método.
+- *Lo que hay que declarar.* La segunda versión se diseñó mirando el piloto del péndulo. En ese robot una ventaja suya sobre la primera no confirma nada; lo que la pone a prueba son Hopper y Walker2d, y en el péndulo, las 10 peores mezclas, que no estaban en el piloto.
+- *Predicción.* En el péndulo, de 3 a 6 s las mezclas malas, 14 la uniforme y de 33 a 37 los cuatro AOS. En Hopper y Walker2d, `mantiene` entre 0.95 y 1.05 veces la uniforme; que la supere en alguno de los dos, 0.10 de probabilidad.
+
+### 35.1 ¿Cuántas corridas fracasan? (escrita el 23 dic 2026, 00:06, con 0 corridas de la comparación hechas y sin leer ninguna del filtro)
+
+**Por qué.** El promedio por robot esconde lo que le pasa a quien corre una sola vez, sin saber si su mezcla sirve. La pregunta de esta lectura es: *de cada 100 corridas, ¿cuántas terminan mal?* No pide
+corridas nuevas del AOS; se lee en las de la sección 35, con los tres robots juntos.
+
+**Definición.** Una corrida fracasa si su examen queda bajo la mitad del promedio de la mezcla de Optuna en ese robot (en Walker2d, de la uniforme, que fue lo que eligió Optuna). Se cuenta por robot y se
+promedian los tres con el mismo peso.
+
+**Con las corridas viejas** (`python3 analysis/fracasos.py viejas`; recursos limitados, corrida entera). Con ellas se eligió la medida, así que no confirman nada:
+
+| de cada 100 corridas, cuántas fracasan | Doble péndulo | Hopper | Walker2d | promedio |
+|---|---|---|---|---|
+| Mezcla al azar (las cinco de noviembre) | 72 | 19 | 19 | 37 [24, 49] |
+| NEAT con las tasas estándar de la tesis | 40 | 15 | 25 | 27 [17, 37] |
+| Uniforme | 65 | 5 | 2 | 24 [18, 30] |
+| Cargada a los pesos | 0 | 15 | 15 | 10 [3, 18] |
+| AOS sin estado (AP) | 9 | 16 | 17 | 14 [8, 19] |
+| AOS con estado (crítico de 4) | 0 | 2 | 5 | 2 [0, 7] |
+| Optuna | 0 | 2 | 2 | 2 [0, 4] |
+
+**Controles nuevos** (`data/ciclo/P10ctl_<robot>.txt`, 40 semillas, 851–890, corrida entera, binario R1, en la misma máquina que los demás brazos de esas semillas):
+
+- *NEAT 2002*: las tasas con que Stanley y Miikkulainen presentaron NEAT, las mismas en todos sus problemas y sin afinar, llevadas a un operador por hijo: 0.81 a perturbar pesos, 0.045 a reasignar uno, 0.06
+  a agregar conexión, 0.04 a agregar neurona y 0.045 a cambiar de signo. Es la línea base que se cita.
+- *Cargada a los pesos* (`ref_pesos`, de noviembre): la mezcla fija que menos fracasa de las que no se afinaron.
+
+**Regla** (`analysis/fracasos.py leer`). *Protege* el AOS cuya diferencia de fracasos tenga el intervalo de 97.5 % (son dos AOS) entero bajo 0 contra **cada uno** de los tres rivales de quien no afina nada: la
+uniforme, las tasas estándar de la tesis y las de NEAT 2002. El intervalo remuestrea mezclas de partida, corridas y la propia referencia de Optuna.
+
+- La medida se retira si los tres rivales fracasan a lo más 10 de cada 100: no habría de qué proteger.
+- No se usa como titular si el AOS mismo fracasa 10 o más de cada 100.
+- Contra «cargada a los pesos» se informa el intervalo de 95 % y no decide. Si no se distinguen, se escribe al lado.
+- Siempre se dice de qué robots sale la diferencia. Los límites de 40 y 60 % en vez de la mitad se muestran como apoyo.
+
+**Cuánto acierta** (`analysis/fracasos.py simular`, sacando muestras de las corridas viejas). Un método que fracasa tanto como la uniforme o como la estándar no pasa en ninguno de 200 ensayos. El AOS con estado pasa en
+todos si NEAT 2002 resulta tan malo como nuestras tasas estándar, y en 62 (etapa 1) a 79 (etapa 2) de cada 100 si resulta tan bueno como «cargada a los pesos». El AOS sin estado, en 26 a 53, o en ninguno.
+
+**Predicciones.** Desde las 10 peores mezclas: AOS con estado 5 de cada 100; AOS sin estado 15; uniforme 24; tasas estándar 27; NEAT 2002 15; cargada a los pesos 10; Optuna 2. El AOS con estado protege con
+probabilidad 0.65 y el AOS sin estado con 0.10.
+
+**Qué no se va a afirmar.** Que sea por mirar el estado: una mezcla fija sacada de las más de 500 corridas con que se entrenó el AOS con estado (`q_propio`) fracasa igual de poco (1 de 30). La frase posible es
+«es tan seguro como afinar en cada robot», con el costo de esas corridas previas al lado.
+
+### 35.2 Resultado en el péndulo, etapa 1 (leído el 23 dic 2026, 10:08, y completo a las 11:10; 380 de 380 corridas enteras, 0 fallos; `results/peores10_mullo.csv`)
+
+A las 10:08 al AOS sin estado le faltaban 2 de sus 50 corridas; su fila se decidió a las 11:10, con todas.
+
+| con 10 de las peores de las 100 mezclas, elegidas por la regla | segundos en pie | menos la uniforme, s (99 %) | la regla: razón por mezcla contra la uniforme (promedio geométrico, 99 %) | contra la mezcla de Optuna | de 100 corridas, bajo la mitad de Optuna | neuronas de la mejor red de la última generación: mediana, y corridas con más de 60 |
+|---|---|---|---|---|---|---|
+| seguir con la mezcla mala | 2.8 [2.5, 3.3] | −13.7 [−21.1, −6.2] | | | 100 | 102; 26 de 50 |
+| uniforme | 16.5 [11.6, 21.8] | | | | 56 | 395; 48 de 50 |
+| AOS sin estado (AP) | 36.9 [33.4, 39.4] | +20.3 [11.0, 29.7] | ×2.47 [1.44, 4.24]: supera | ×1.02 [0.93, 1.11] | 4 | 20; 5 de 50 |
+| AOS con estado (árboles) | 34.4 [31.3, 36.6] | +17.8 [10.9, 24.8] | ×2.29 [1.47, 3.58]: supera | ×0.95 [0.86, 1.03] | 2 | 23; 3 de 50 |
+| AOS con estado simple, `mantiene` | 35.8 [32.9, 38.2] | +19.3 [11.7, 26.8] | ×2.39 [1.47, 3.90]: supera | ×0.99 [0.91, 1.07] | 2 | 22; 0 de 50 |
+| AOS con estado simple, `aprende` | 32.3 [27.6, 36.0] | +15.7 [7.8, 23.7] | ×2.12 [1.38, 3.25]: supera | ×0.90 [0.76, 1.01] | 10 | 23; 0 de 50 |
+| *líneas:* mezcla de Optuna (40 semillas) | 36.0 [34.4, 37.6] | | | | 0 | 21 |
+| *líneas:* NEAT con las tasas estándar (40 semillas) | 25.4 [21.8, 28.8] | | | | 25 | 380 |
+
+La red parte con 20 neuronas. *La mitad de las corridas de los cuatro AOS, con y sin estado, y de la mezcla de Optuna termina con 20 a 23 o menos; con la uniforme y las tasas estándar, con unas 390.* Es una descripción de cómo terminan las corridas, no una prueba de causa.
+
+**Recalculado el 23 dic, entre las 11:00 y las 11:45, por otro programa desde las 380 corridas crudas: todos los números salen iguales.** Lo que se corrigió o se agregó con esa revisión:
+
+- *Las razones no calzan con los segundos de su fila* porque son promedios geométricos por mezcla, que es lo que pide la regla. Con los segundos de la tabla: AP ×2.23, árboles ×2.08, `mantiene` ×2.17, `aprende` ×1.95. En láminas se muestran los segundos y la diferencia, no la razón.
+- *Contra seguir con la mezcla mala* (lectura 3; razón de promedios, 95 %): AP ×13.0 [11.2, 14.9], `mantiene` ×12.6 [11.3, 14.0], árboles ×12.1 [10.9, 13.3], `aprende` ×11.4 [10.4, 12.4], uniforme ×5.8 [4.6, 7.2].
+- *Contra Optuna* (lectura 4): el de árboles no la supera, y como manda la regla se escribe que es otra forma de afinar, más cara: 602 corridas previas contra 45.
+- *Con el otro campeón* (elegido con 30 episodios nuevos; se informa y no decide), contra la uniforme: AP ×2.47 [1.43, 4.28], árboles ×2.31 [1.43, 3.73], `mantiene` ×2.42 [1.45, 4.06], `aprende` ×2.09 [1.32, 3.30]. Ahí `aprende` queda bajo Optuna, ×0.86 [0.73, 0.97].
+- *El décimo lugar se decidió por centésimas* (m050, 3.14 s; la siguiente, 3.25). Se dice «10 de las peores, elegidas por la regla». Sacando una mezcla cada vez, el piso del 99 % contra la uniforme no baja de 1.27.
+- *Los AOS van puestos desde la primera generación.* Esto mide cuánto protegen de una mala mezcla, no un rescate a mitad de camino (sección 47). Y AP abandona la mezcla mala casi de inmediato: después de la primera generación ya cambió el 57 % de ella.
+- *Una diferencia más, además del selector:* las dos versiones del simple llevan la opción que evita operadores que no se pueden aplicar. Al AOS sin estado 40 de cada 100 hijos le nacen sin operador, contra 2 o 3 en los demás; corregírselo no lo ayuda (H5: ×0.85 [0.67, 1.00]).
+
+- *Puerta:* se cumple (la mezcla mala rinde 0.17 de la uniforme).
+- *Contra NEAT con las tasas estándar* (98.75 %): el AOS sin estado ×1.45 [1.19, 1.82], el de árboles ×1.35 [1.12, 1.68] y `mantiene` ×1.41 [1.17, 1.76] lo superan aun partiendo de las 10 peores mezclas; `aprende` ×1.27 [0.98, 1.62] no concluye.
+- *Entre los AOS no hay diferencia que se pueda afirmar:* `mantiene` / AP ×0.97 [0.87, 1.08]; `mantiene` / árboles ×1.04 [0.96, 1.14]; `mantiene` / `aprende` ×1.13 [0.97, 1.31]. En el péndulo el AOS sin estado y el AOS con estado simple no se distinguen: la diferencia está entre 13 % menos y 8 % más. Que `mantiene` quede sobre `aprende` no confirma nada en este robot, porque se diseñó mirando su piloto.
+- *Rapidez* (promedio de la curva, con las mismas generaciones en todos, cada 375): AP 27.7, `mantiene` 26.8, árboles 21.8, `aprende` 19.8, uniforme 7.7, la mezcla mala 1.4.
+- *Predicción:* de 3 a 6 s las mezclas malas (2.8), 14 la uniforme (16.5) y de 33 a 37 los cuatro AOS (32.3 a 36.9). Se cumple casi entera.
+- *No hay etapa 2 en este robot:* los cuatro AOS quedaron decididos en la primera.
+- *Corridas previas por robot nuevo:* AOS sin estado 0, los dos simples 0, Optuna 45, árboles 602. Para diseñarlos sí se miraron corridas de estos tres robots: AP se eligió entre 37 variantes, y las reglas de los simples salieron de corridas viejas y del piloto del péndulo.
+
+## 36. Las cien mezclas con un AOS encima (escrita el 23 dic 2026, 00:23, con 0 corridas de esta sección y sin leer ni el filtro ni el piloto)
+
+**Pregunta.** La sección 34 dice cuánto importa con qué mezcla se parte. Ésta pregunta si *deja de importar* cuando se le pone un AOS encima. Las 10 peores (sección 35) muestran un rescate; las cien, qué le pasa a
+cualquiera que parte sin saber si su mezcla sirve.
+
+**Método nuevo: AOS con estado simple.** Lo pidió el autor el 22 dic: el crítico de árboles de la sección 31 es «demasiado rebuscado». Éste mira una sola cosa, el tamaño de la red, y funciona como un termostato: si la red
+creció, se inclina hacia borrar; si se quedó sin conexiones, hacia agregar; si está en su tamaño, no toca la mezcla. La regla exacta, de dónde sale y su piloto están en el cuaderno (`docs/notes/autoresearch-aos.md`,
+23 dic, 00:14; archivo `data/politica/tamano.txt`). Es la búsqueda por fases de Green (2004, incluida en SharpNEAT) hecha con las probabilidades de los operadores. No usa corridas previas de ningún robot, y es la misma en los tres.
+
+**Precisión del 23 dic, 01:21 (0 corridas de esta sección).** El termostato acumula sus correcciones y no las deshace (sección 37). Por eso el AOS con estado simple que corre aquí es la tabla aprendida de la sección 37, con su gemela sin
+estado sacada de las mismas corridas. Si esa prueba no alcanza a leerse, entra la que gane el piloto. La lectura de abajo no cambia.
+
+**Precisión del 23 dic, 02:56 (0 corridas de esta sección, sin leer el piloto).** Hay un candidato más, y con preferencia: el AOS con estado que aprende solo qué le hace cada operador a la red (`--selector forma`, cuaderno, 23 dic, 02:46). Si en su peor robot queda a menos de
+0.05 del mejor brazo con estado del piloto, es el que corre aquí. La gemela es la mejor mezcla fija del piloto (`equilibrada`, `cuidar` o `reparar`). La lectura no cambia.
+
+**Precisión del 23 dic, 03:45 (0 corridas de esta sección; leído hasta aquí: sólo la mezcla uniforme de la sección 38).** Sale de la revisión crítica del diseño. Reemplaza a la lectura de abajo donde se contradigan.
+
+- *El AOS con estado simple es `aprende`* (fijado a las 02:58). Su zona (hasta 1.1 veces las neuronas, 0.8 a 1.5 veces las conexiones) se eligió mirando corridas viejas de estos mismos tres robots. O sea, no pide corridas previas para usarse, pero su diseño sí las tuvo, y así hay que decirlo. Las
+  pruebas limpias son las cien mezclas y Ant.
+- *La gemela sin estado* es la de mejor peor robot entre `cuidar`, `reparar` y `congelar`. Esta última es nueva y es la más simple de todas: la mezcla propia sin los cinco operadores que cambian la estructura (agregar y borrar conexión, agregar y borrar neurona, encender y apagar). Conserva la red inicial
+  sin mirar nada. En corridas viejas, las mezclas que dejan la red en su forma inicial llegan a 0.96, 1.00 y 0.88 de la referencia y fracasan 5 de 180 veces. «Equilibrada» sale: deja la red con pocas conexiones.
+- *Lectura 1, por robot.* «Protege» si las corridas malas bajan con su intervalo de 95 % bajo 0 en al menos dos robots y en ninguno suben con el intervalo sobre 0. El promedio de los tres se informa y no decide: con corridas viejas, el AOS sin estado aprobaba la regla del promedio sólo por el péndulo.
+- *Lectura 4, por nivel y no por fracasos.* La gemela casi no fracasa, así que contar fracasos no puede mostrar que haga falta el estado. «Hace falta mirar la red» si `aprende` le saca 0.05 o más de la referencia, con el intervalo de 95 % sobre 0, en al menos un robot, y en ninguno queda debajo con el intervalo bajo 0. Con 200 pares por
+  robot el intervalo mide ±0.02 (péndulo) y ±0.045 (Hopper y Walker2d).
+- *Orden.* Las tres lecturas van en cadena: contra la mezcla propia, contra la gemela y contra el AOS sin estado. Cada una confirma sólo si pasó la anterior; si no, es informativa.
+
+**Precisión del 23 dic, 05:37 (0 corridas de esta sección; leídos el piloto y la primera vuelta del filtro, sólo en el péndulo).** El péndulo va primero y con las dos versiones del AOS con estado simple, `aprende` y `mantiene`: con el motor rápido cuesta minutos y la regla que elige versión (cuaderno, 05:16) necesita el piloto de
+Hopper y Walker2d. En esos dos robots corre sólo la elegida. La lectura de la sección se hace una vez, con los tres robots y la versión elegida; antes de eso el péndulo se puede mostrar con las dos, diciendo que falta el resto. La gemela sin estado se elige con el piloto completo.
+
+**Condición.** El método nuevo y su gemela entran sólo si el piloto pasa su regla. El AOS sin estado (AP) entra igual, con la corrección de H5 si H5 la adopta.
+
+**Diseño.** Cien mezclas × semillas 801 y 802 × tres robots, media corrida (g3750), examen de 100 episodios. Cada corrida se compara con la del filtro que tiene la misma mezcla y la misma semilla, en la misma máquina (en Hopper,
+la 801 en xi y la 802 en mullo). Brazos, cada uno con 600 medias corridas:
+
+1. la mezcla fija (ya está: es el filtro);
+2. AOS con estado simple;
+3. su gemela sin estado, «equilibrada»: la mezcla corregida una sola vez al partir (del total de agregar y borrar neurona, un tercio agrega y dos tercios borran; conexiones, mitad y mitad). Lleva `--op-mask`, igual que el brazo 2,
+   para que la única diferencia sea mirar el estado (en el piloto no lo lleva);
+4. AOS sin estado (AP).
+
+**Lectura** (`analysis/azar100_aos.py`). La unidad es la mezcla; las mismas mezclas se remuestrean en los tres robots.
+
+1. *Principal: corridas malas.* Una media corrida es mala si su examen queda bajo la mitad de la mejor referencia del filtro (40 semillas: la mezcla de Optuna; en Walker2d, la uniforme). Se promedian los tres robots. Un método
+   «protege» si la diferencia con la mezcla fija tiene su intervalo de 95 % entero bajo 0.
+2. *Cuánto pesa la partida.* Desvío entre mezclas, descontado el azar de las semillas, con el método y sin él. «Casi da lo mismo con qué mezcla se parta» sólo si queda menos de la mitad (tope del intervalo de 95 % bajo 0.5).
+3. *Promedio.* Razón de los promedios de las cien mezclas, por robot.
+4. *¿Sirve mirar el estado?* AOS con estado simple contra su gemela: promedio de los tres logaritmos de la razón. «Ayuda» si el intervalo de 95 % queda sobre 1; «no hace falta mirar nada» si queda entero dentro de 0.90 a 1.10 o
+   bajo 1; si no, «no concluye». Con 600 pares, el intervalo mide cerca de ±7 %.
+5. *AOS con estado simple contra AOS sin estado*, igual que 4.
+
+**La pregunta práctica: ¿qué debería usar quien no sabe nada?** Partir de la uniforme con el AOS con estado simple encima. Va aparte, en corrida entera y con las semillas y la máquina de las líneas de la sección 35 (851–890), 40 por
+robot (`data/ciclo/P10simuni_<robot>.txt`), contra Optuna, NEAT estándar, NEAT 2002, la uniforme y la gemela desde la uniforme.
+
+- «Llega al nivel de Optuna sin afinar» si, en los tres robots, el piso del intervalo de 95 % contra Optuna (en Walker2d, la uniforme) queda en 0.85 o más.
+- «Supera a NEAT sin afinar» si, promediando los tres robots, el intervalo de 97.5 % queda sobre 1 contra la estándar y contra la de 2002.
+- Si la gemela desde la uniforme cumple lo mismo, la frase es «basta con borrar más neuronas de las que se agregan» y no se habla de estado.
+
+**En las 10 peores** (sección 35) entra como quinto método, con las semillas de cada mezcla, 5 por mezcla y corrida entera. Se lee con la misma regla de esa sección. En la 35.1 los AOS pasan a ser tres y el intervalo que decide sube a
+98.3 % para los tres. El mismo 98.3 % se usa contra NEAT estándar (precisado a las 00:43, con 0 corridas de la comparación hechas). El de la sección 31 se llama entonces «AOS con estado (árboles)» en tablas y gráficos.
+
+**Predicciones** (sólo con corridas viejas). Corridas malas: mezcla fija 40 de cada 100, AOS sin estado 25, AOS con estado simple 15 y su gemela 17. Peso de la partida: queda la mitad con el AOS con estado simple. Contra la gemela: ×1.03,
+con 0.25 de probabilidad de decir «ayuda». Desde la uniforme: péndulo 30 s, Hopper 12.5 m, Walker2d 12.5 m; probabilidad de llegar al nivel de Optuna en los tres robots, 0.35.
+
+**Qué no se va a afirmar.** Que el tamaño de la red sea lo único que hace mala a una mezcla. Que el método haya aprendido algo: la tabla está escrita a mano, desde un libro y desde corridas viejas de estos robots. Si pasa, el paso
+siguiente es que la tabla se aprenda sola (Q-learning tabular con el mismo estado y las mismas acciones) y se pruebe en Ant, que no se usó para nada de esto.
+
+**Costo.** Unas 3500 horas-hebra por brazo de 600 medias corridas (6 a 7 horas de mullo entero) y 2400 por los 120 enteros desde la uniforme.
+
+### 36.1 El AOS con estado simple, paso a paso, tal como lo hace el programa (escrita el 23 dic 2026, 11:50)
+
+El párrafo «Método nuevo» de arriba describe el termostato, que ya no corre. Las dos versiones que corren están en el cuaderno (23 dic, 02:46 y 05:16), pero con ese texto no se podía rehacer el programa: faltaban dos números. Un segundo programa, escrito primero sólo con el texto y después con el código, reproduce las probabilidades de 15 corridas del péndulo con error de redondeo (menos de una millonésima). Lo que
+sigue es la segunda versión, `mantiene` (`--selector forma --forma-modo mantiene --op-mask`), igual en los tres robots.
+
+**En una frase:** a cada hijo se le sortea el operador con la mezcla más parecida a la tuya que acerca la red al tamaño pedido.
+
+```
+b      la mezcla propia (11 probabilidades);  N0, C0  neuronas y conexiones de la red inicial
+dn, dc lo que cada operador le agrega a la red (neuronas, conexiones); parten en 0 y se aprenden
+en cada generación:
+  N, C = neuronas y conexiones promedio de la población
+  pN = 0.2 · (1.1 · N0 − N),  sin pasar de media neurona por hijo hacia ningún lado
+  pC = 0.2 · (1.0 · C0 − C),  sin pasar de media conexión por hijo
+  para cada hijo (los campeones de especie pasan sin cambios):
+    m = la mezcla propia repartida entre los operadores que ese hijo puede recibir
+    q = la mezcla más parecida a m que en promedio agrega pN neuronas y pC conexiones:  q_i ∝ m_i · exp(x · dn_i + y · dc_i)
+    si q cambia el operador de más de la mitad de los hijos, se queda a mitad de camino (tope 0.5)
+    se sortea el operador con q, se aplica, y se anota cuánto cambió la red:  dn, dc = promedio de los usos, con más peso en los últimos (paso 0.05)
+evaluar, separar en especies y elegir padres por puntaje, como en NEAT
+```
+
+x e y se calculan en cada decisión; no se ajustan. «Más parecida» es en divergencia de Kullback-Leibler, y se resuelve de forma aproximada (hasta 25 vueltas; difiere menos de 0.01 en promedio de la solución exacta). Es la misma fórmula de la variante MW del AOS sin estado; lo que cambia es que el exponente sale del tamaño de la red y no del premio.
+
+**Los números del método y de dónde salieron:**
+
+| número | valor | ¿se eligió mirando corridas de robots? |
+|---|---|---|
+| neuronas pedidas | 1.1 veces la inicial (2, 2.8 y 4.6 ocultas) | sí: corridas viejas de los tres robots |
+| conexiones pedidas | 1.0 veces la inicial | sí: es conservar las conexiones con que parte la red, y se fijó después del piloto del péndulo. En las corridas viejas de Hopper y Walker2d rendían más con algo menos de 1 (cuaderno, 02:46) |
+| parte de lo que falta que se pide por generación | un quinto | no: sólo mirando tamaños, sin robot |
+| hijos que cambian de operador, a lo más | la mitad | no |
+| cambio pedido por hijo, a lo más | media neurona y media conexión | no; estaba sólo en el código |
+| paso con que se olvida lo aprendido | 0.05 | no; estaba sólo en el código |
+
+**Lo que hace, medido en las 200 corridas del péndulo** (sección 36): la red queda en 1.10 veces las neuronas y 1.00 veces las conexiones; cambia de operador el 19 % de los hijos [18, 21] y el tope de la mitad actúa en 2 de cada 100 generaciones. *Lo que hay que decir:* (a) «corrige un quinto de lo que falta» es lo que se les pide a los operadores; la red se acerca más o menos rápido según qué padres tienen hijos. (b) Aprender qué
+hace cada operador es casi trivial aquí: diez de los once dan siempre el mismo cambio, y sólo varía cuántas conexiones se lleva borrar una neurona (de 1.9 a 10.9, mediana 3.8). La ventaja de aprenderlo es no tener que escribir la tabla si cambian los operadores; cuánto vale lo dice el brazo `mano` de la sección 49. (c) Un operador que parte en 0 no aparece nunca. (d) La columna `prob` de `ops.csv` es
+la mezcla antes de descontar los operadores que cada hijo no puede recibir. (e) `config.txt` escribe `forma_zona`, que este modo no usa.
+
+*Corrige a «Qué no se va a afirmar» de la sección 36:* la tabla ya no está escrita a mano, se aprende; lo que se eligió mirando corridas de estos robots es el tamaño pedido.
+
+### 36.2 ¿Empeora una mezcla que ya era buena? (escrita el 23 dic 2026, 11:50, con 0 corridas)
+
+**Por qué.** En las cien mezclas del péndulo el AOS con estado simple sube el promedio de 18.4 a 32.6 s, pero 16 de las cien bajan. Por azar, con dos semillas, se verían bajar 17 [11, 24] aunque no dañara a ninguna, así que no es una señal. Tampoco contesta la pregunta de quien ya afinó su mezcla: ¿pierdo algo si le pongo esto encima? El promedio de las cien queda en 0.90 [0.85, 0.95] de Optuna, y la duda es
+legítima.
+
+**Diseño.** Péndulo, media corrida, `mantiene`, binario R11.
+
+1. `data/ciclo/BUENAopt_idp.txt`: la mezcla de Optuna con el AOS con estado simple encima, con las mismas 40 semillas (801–840) de su referencia sin AOS. 40 corridas.
+2. `data/ciclo/BUENAseis_idp.txt`: las seis mezclas que más bajaron (m063, m078, m028, m081, m064 y m077), con y sin él, 10 semillas nuevas (1551–1560). 120 corridas.
+
+**Lectura** (`analysis/mezcla_buena.py`), pareada por semilla, t de Student, margen de 0.10 del nivel de Optuna a media corrida (3.6 s).
+
+1. *Optuna, con menos sin,* 95 %. Tope bajo 0: «le quita entre X y Z s a una mezcla afinada». Si no, piso sobre −3.6 s: «no se ve que empeore una mezcla afinada; a lo más pierde X s». Lo demás: no alcanza para decidir.
+2. *Las seis, con menos sin,* promedio de las seis en cada semilla, 95 %. Tope bajo 0: «a esas mezclas les hace daño». Piso sobre −3.6 s: «las caídas eran azar». Cada mezcla suelta es descripción; se nombra una como dañada sólo si su intervalo de 99.2 % queda bajo 0.
+
+**Predicciones.** (1) −0.5 s; que pierda menos de 3.6 s, 0.9; que se vea una pérdida, 0.1. (2) +2 s; que se vea daño en el promedio de las seis, 0.07.
+
+**Costo.** 470 horas-hebra, una hora de mullo entero. En Hopper y Walker2d la misma pregunta la contesta la sección 48 (partidas de Optuna y uniforme, corrida entera).
+
+## 37. Un AOS con estado que aprende su tabla (escrita el 23 dic 2026, 00:33; rediseñada a las 01:21, con 0 corridas en las dos ocasiones)
+
+**Retirada de la cola el 23 dic, 03:41, con 0 de sus 243 corridas empezadas.** `aprende` (sección 36) ya aprende solo qué hace cada operador, dentro de la misma corrida, y contesta la objeción que motivaba esta prueba. Vuelve sólo si `aprende` no pasa el piloto en dos robots. La pregunta del autor, si sirve el
+Q-learning tabular, se contesta con el mismo AOS con estado aprendiendo de esa forma (`--forma-modo q`, brazo `aprendeq` del piloto, 100 medias corridas). De paso se corrigió el lector, antes de usarlo: no contaba la generación 0, y en su propio mundo inventado elegía mal una casilla en 29 de 40 ensayos; corregido, en 1 de 40.
+
+**Por qué.** El AOS con estado simple de la sección 36 tiene la regla escrita a mano. La objeción es inmediata: eso es configurar, no aprender. Aquí la tabla sale de los datos, y de paso se ve si hace falta mirar el estado.
+
+**Qué cambió a las 01:21 y por qué.** En la primera versión cada respuesta multiplicaba las tasas vigentes, así que se iban acumulando y nunca se deshacían: con la mezcla aleatoria 3, el termostato terminaba dando 57 % de los hijos a borrar
+neurona para siempre, aunque la red ya estuviera en su tamaño. Ahora la tabla no tiene memoria: lo que se hace depende sólo de cómo está la red en ese momento. También baja de seis casillas a cinco.
+
+**Estado y respuestas.** Una frase: *según la forma de la red, cuánto se agrega por cada cosa que se borra*.
+
+| | casilla 1 | casilla 2 | casilla 3 |
+|---|---|---|---|
+| Neuronas, sobre las iniciales | en su tamaño (hasta 1.05) | creció (más de 1.05) | |
+| Conexiones, sobre las iniciales | pocas (menos de 2/3) | normales (hasta 1.5) | muchas (más de 1.5) |
+
+En cada casilla caben tres respuestas: *borrar* (1 que agrega por 3 que borran), *parejo* (1 por 1) y *agregar* (3 por 1). Se reparte lo que la mezcla ya le daba a ese par de operadores; el resto de la mezcla no se mueve. Se decide cada 75
+generaciones con el promedio de las últimas 50. En corridas viejas, los cortes dejan dentro de «en su tamaño» y «normales» a las redes que rinden, en los tres robots. Con `--op-mask`.
+
+**Cómo aprende.** Cada corrida de entrenamiento lleva una tabla sorteada, fija de principio a fin, y al terminar se mira a dónde llegó. En cada casilla se queda la respuesta que rindió más en promedio. Es aprendizaje por refuerzo de Monte
+Carlo explorando en la tabla y no en cada decisión (como PGPE; Sehnke y otros, 2010): una sola decisión cambia muy poco el resultado y el ruido la tapa, pero una tabla entera se nota.
+
+**Diseño.** 81 tablas de las 243 posibles, por arreglo ortogonal: cada par y cada trío de respuestas aparece el mismo número de veces. Cada tabla parte de su propia mezcla al azar, sorteada aparte (ninguna es de las 100 del profesor, que
+quedan para probar). Las mismas 81 tablas con las mismas mezclas en los tres robots: 243 medias corridas, semillas 1401–1481, `data/ciclo/TABLAS.txt`. Sólo aquí el tope de neuronas ocultas es 128 y no 512, para que las tablas que inflan la red
+no tarden diez veces más.
+
+**Lectura** (`analysis/tablas_sorteadas.py leer`). Examen como fracción de la mejor referencia del filtro, promediado en los tres robots. El efecto de una casilla se mide sólo entre las corridas que pasaron por ella antes de la generación 2250:
+la respuesta se sorteó y no influye en entrar por primera vez, así que la comparación es justa. IC remuestreando tablas.
+
+1. *Tabla aprendida:* en cada casilla, la respuesta de mejor promedio. El intervalo de 90 % se informa, no decide: en cinco mundos inventados, exigirlo sacaba tablas iguales o peores que quedarse con el mejor promedio.
+2. *Su gemela sin estado:* la mejor respuesta siempre igual, sacada de las mismas 243 corridas.
+3. *¿Depende del estado?* Se compara lo que vale borrar en vez de agregar en la primera casilla y en la última de cada par. «Depende» si el intervalo de 95 % de la diferencia no incluye 0.
+4. *¿Hace falta mirarlo?* Si la tabla le saca a su gemela menos de 0.05 de la referencia, se escribe que no hace falta, aunque 3 diga que depende. Pueden pasar las dos cosas: que borrar convenga mucho cuando la red creció y no moleste cuando
+   está en su tamaño. Entonces basta con borrar siempre.
+5. *Q-learning tabular con las mismas decisiones* (6 casillas × 9 respuestas, premio = lo que sube el nivel hasta la decisión siguiente). Se informa qué tabla saca y cuánto cambia al repetir el sorteo de corridas. No decide nada: es para mostrar
+   con datos propios si sirve o no el método que propuso el autor.
+
+**La prueba.** La tabla aprendida y su gemela se congelan y entran a las 100 mezclas del profesor (sección 36), en lugar de la escrita a mano y de «equilibrada». Si las dos responden igual en todas las casillas, corre una sola y se escribe que no es
+un AOS con estado. Después, Ant: ninguna de estas corridas lo usa, así que ahí se ve si lo aprendido sirve en un robot nuevo.
+
+**Predicciones.** Neuronas: borrar cuando la red creció, y parejo o borrar cuando está en su tamaño. Conexiones: agregar cuando hay pocas y parejo cuando son normales; con muchas no apuesto, porque la recta congelada de las 01:03 dice que el péndulo pide
+una cosa y Walker2d la contraria. Probabilidad de que la respuesta dependa del estado: 0.5 en neuronas y 0.4 en conexiones. Probabilidad de que además haga falta mirarlo (punto 4): 0.25. Q-learning tabular: tabla distinta, que cambia mucho al repetir
+el sorteo.
+
+**Cuánto ve** (`ensayo`, un mundo inventado donde inflarse y quedarse sin conexiones hacen daño, cuatro sorteos): encuentra «si creció, borra» las cuatro veces (+0.13 a +0.17 de la referencia, intervalo de ±0.09). Las casillas de pocas y muchas
+conexiones las visitan sólo unas 65 de las 243 corridas y quedan con ±0.25: ahí la tabla puede salir mal. Si eso termina importando, se agregan otras 81 tablas partiendo de mezclas que las visiten.
+
+**Costo.** 1900 horas-hebra, unas 4 horas y media de mullo entero.
+
+## 38. Empates en el cruce: ¿explican lo mal que rinde la mezcla uniforme en el péndulo? (escrita el 23 dic 2026, 00:55, con 0 corridas)
+
+**Qué encontré.** Al cruzar dos redes, los genes que tiene una sola de ellas se heredan de la de mejor fitness. Falta decidir qué pasa si las dos tienen exactamente el mismo fitness, y ahí hay tres versiones:
+
+| versión | en un empate, el hijo recibe |
+|---|---|
+| nuestro programa, desde siempre | los genes sobrantes de las dos redes |
+| artículo de NEAT (2002), figura 4 | los sobrantes se heredan «al azar», y el hijo dibujado los trae todos |
+| código original de NEAT, en C++ | sólo los sobrantes de la red más chica («If they are the same, use the smaller one's disjoint and excess genes only») |
+
+En casi todos los casos da lo mismo, porque los empates son raros: 4 a 6 % de los cruces en Hopper, 1 a 3 % en Walker2d y 0.6 a 3 % en Ant. La excepción es el péndulo con la mezcla uniforme: 9 % al principio y 50 % al final. Cada
+cruce empatado agrega entre 0.16 y 0.34 neuronas y los demás no agregan ninguna, así que la red crece aunque agregar y borrar neurona tengan la misma probabilidad. Con las otras mezclas del péndulo los empates son 2 a 4 %.
+
+**Por qué importa.** Buena parte de lo que mostramos con recursos limitados se apoya en que la uniforme rinde mal en el péndulo (14.1 s contra 36.8 s de Optuna). Si la causa fuera esta regla, el efecto sería en parte de nuestra versión
+del cruce y no de la mezcla.
+
+**Qué se corre.** Péndulo, recursos limitados, corridas enteras, con la regla del código original (`--tie-rule chica`, binario `neat_snn_R2`, que sin esa opción da lo mismo que los anteriores bit a bit): la uniforme en las semillas
+701–720 y las aleatorias 1 y 3 en 711–720. Se comparan semilla a semilla con las corridas que ya existen, de la misma máquina. La aleatoria 1 deja la red casi sin conexiones y la 3 la infla por su cuenta (31 % de agregar neurona): son
+las dos formas de mezcla mala.
+
+**Regla.** Examen, razón regla original / regla nuestra con IC de 95 % pareado por semilla, en la uniforme.
+
+- *Lo explica:* todo el intervalo sobre 1 y promedio de 29.4 s o más (80 % de Optuna).
+- *Lo explica en parte:* todo el intervalo sobre 1 y promedio menor.
+- *No lo explica:* el intervalo incluye 1.
+
+**Qué se hace en cada caso.** Si no lo explica, la diferencia con el código original se declara en la tesis con esta prueba al lado. Si lo explica, entero o en parte, se le dice al autor de inmediato y con los números: cambiar la
+regla obliga a repetir en el péndulo el filtro de las 100 mezclas y la comparación de las 10 peores, y eso lo decide el autor. En las aleatorias 1 y 3 se informa la misma razón; no deciden.
+
+**Predicciones.** Lo explica 0.35, en parte 0.20, no 0.45. En contra pesa que, entre las 20 corridas viejas de la uniforme, las de red inflada no son las peores (las 6 con
+más de 100 neuronas ocultas en su mejor red promedian 15.5 s y las otras 14, 13.5 s). La red final con la regla original: menos de 40 neuronas. Aleatoria 1: igual o peor, porque en los empates ganaría la red más pelada. Aleatoria 3: igual.
+
+### 38.1 Resultado con la mezcla uniforme (leído el 23 dic 2026, 03:34, 20 de 20 corridas, 0 fallos)
+
+**No lo explica.** Con la regla del código original la uniforme da 14.9 s y con la nuestra 14.1 s: razón 1.05 [0.69, 1.66], mejor en 9 de 20 semillas, y fracasan 14 de 20 en los dos casos. El péndulo no se repite y la diferencia con el código
+original se declara en la tesis con esta prueba al lado.
+
+**Lo que sí cambia es la red.** Al final de la corrida (mediana, partiendo de 20 neuronas y 36 conexiones):
+
+| regla de empates | neuronas | conexiones | examen |
+|---|---|---|---|
+| nuestra | 406 | 753 | 14.1 s |
+| código original | 25 | 13 | 14.9 s |
+
+La regla original evita que la red se infle, pero la deja con un tercio de sus conexiones. Son dos deformaciones contrarias con el mismo resultado, y es lo que decía la recta de la forma, congelada a la 01:03 con otras corridas: 17.3 s con la regla
+original y 17.0 con la nuestra a media corrida (curva reservada en esa generación, 13.6 y 14.1). O sea, la uniforme rinde mal en el péndulo porque saca a la red de su forma, para el lado que sea.
+
+Las aleatorias 1 y 3 (informativas, no deciden; leídas a las 06:51, 20 de 20, 0 fallos) tampoco cambian: 3.1 contra 3.4 s (0.90 [0.59, 1.30]) y 16.1 contra 13.9 s (1.16 [0.58, 2.54]), con la red igual de pelada (7 y 12 conexiones) y de inflada (532 neuronas las dos). De las predicciones: «no lo explica» llevaba 0.45, la más alta de las tres; la red final de menos de 40 neuronas se cumplió.
+
+## 39. Otras malas configuraciones: ¿el mismo AOS con estado protege cuando lo mal puesto no es la mezcla? (escrita el 23 dic 2026, 01:43, con 0 corridas)
+
+**Por qué.** La sección 36 pone el AOS con estado encima de cien mezclas mal elegidas. Queda la respuesta fácil: «use la uniforme y listo». Pero la uniforme anda bien porque nuestra lista de operadores está balanceada: por cada uno que
+agrega hay uno que borra. El NEAT original no trae ninguno que borre, y por eso sus autores tuvieron que bajar a mano las tasas de agregar neurona y conexión a 3 y 5 %. Esas tasas cuidan la forma de la red, que es lo que mira el AOS con
+estado. Si es así, el mismo método tiene que servir también cuando lo que está mal puesto es otra cosa.
+
+**Dos configuraciones, las dos sacadas de la literatura.**
+
+| | qué cambia | de dónde sale | qué le hace a la red |
+|---|---|---|---|
+| Sin operadores que borren | quedan 9 de los 11 operadores | NEAT (Stanley y Miikkulainen, 2002) | sólo puede crecer |
+| Red inicial rala | parte con una sola entrada, al azar, conectada a todas las salidas | FS-NEAT (Whiteson y otros, 2005) | parte con 3 a 6 % de las conexiones de siempre |
+
+**Cuatro brazos en cada una:** la uniforme sobre los operadores que hay; las tasas que eligieron a mano los autores de NEAT (0.81 a los pesos, 0.06 y 0.04 a agregar conexión y neurona); el AOS sin estado (AP); y el AOS con estado, que es la
+tabla de rescate del cuaderno (23 dic, 01:25) sin afinarle nada. Dos cosas se adaptan porque la configuración obliga: sin operadores que borren, «reparar» es dejar de agregar; con la red rala, el tamaño se mide contra la red inicial
+completa (todas las entradas con todas las salidas) y no contra la rala. Ahí parte ya en la casilla «pelada», porque la primera mirada es en la generación 0. El AOS sin estado lleva la corrección de H5
+si H5 la adopta.
+
+**Dos cambios antes de lanzar** (23 dic, 02:56, 0 corridas de esta sección, sin leer el piloto ni H6).
+
+1. *El AOS con estado es ahora el que aprende solo qué le hace cada operador a la red* (cuaderno, 23 dic, 02:46; `--selector forma --op-mask`). La tabla de rescate había que escribirla distinta en cada configuración, y eso contradecía la pregunta. Éste corre con el mismo
+   comando en las dos configuraciones y en los tres robots, sin adaptarle nada: descubre que no tiene con qué borrar y mide siempre contra la red inicial completa.
+2. *Quinto brazo, `fija`, el rival sin estado* (cuaderno, 23 dic, 02:28): sin operadores que borren, la uniforme sin «agregar neurona»; con red rala, la uniforme que agrega tres conexiones por cada una que borra y borra tres neuronas por cada una que agrega. Es lo
+   que haría a mano alguien que ya entendió el problema.
+
+3. *Sexto brazo, `congelar`* (03:45): la uniforme sin los operadores que cambian la estructura. Es lo más simple que cualquiera propondría. Sin operadores que borren debería andar bien; con la red rala no puede funcionar, porque se queda para siempre con una sola entrada conectada. Es lo que separa a «no tocar la red» de «cuidar la red».
+
+4. *Las dos versiones del AOS con estado* (05:37, 0 corridas): se agrega `mantiene` (cuaderno, 05:16) en las dos configuraciones, con el mismo comando de siempre y sin adaptarle nada. Decide la que quede elegida; la otra se informa. Los dos brazos del AOS sin estado van en un archivo aparte (`MALCONFa.txt`), porque esperan a H5. El péndulo corre primero.
+   Sin robot, `mantiene` lleva la red rala a su tamaño normal en los tres robots, y sin operadores que borren la deja en su tamaño inicial.
+
+**Diseño.** Tres robots × 10 semillas nuevas (1371–1380) × 12 brazos = 360 medias corridas (g3750), examen de 100 episodios, `data/ciclo/MALCONF.txt`, binario R3. Reemplaza a H2 (red inicial rala con la uniforme sola, 60 corridas, ninguna partió).
+
+**Lectura** (`analysis/malconf.py`). Examen como fracción de la mejor referencia del filtro a media corrida, promediando los tres robots, pareado por semilla. Son dos configuraciones, así que decide el intervalo de 97.5 %.
+
+1. *Principal:* AOS con estado menos uniforme. «Protege» si el intervalo queda entero sobre 0.
+2. *AOS con estado menos AOS sin estado,* igual.
+3. *AOS con estado menos las tasas de NEAT 2002.* Si la diferencia es menor que 0.05, se escribe que las tasas de sus autores también bastan.
+4. *AOS con estado menos la mezcla fija que empuja a la red inicial* (`fija`). «Hace falta mirar la red» si el intervalo queda entero sobre 0. Si la diferencia es menor que 0.05: «basta una mezcla fija, si uno ya sabe qué está mal».
+5. *¿Llega?* Si en los tres robots alcanza 0.85 del nivel de la configuración normal.
+6. *Mecanismo:* neuronas y conexiones al final, en veces la red inicial completa.
+7. *AOS con estado menos no tocar la estructura* (`congelar`; agregada el 23 dic, 10:36, sin leer ningún examen de esta sección). Con la red inicial rala, «ahí no basta con no tocar la estructura» si el intervalo queda entero sobre 0. Sin operadores que borren se espera un empate: si la diferencia es menor que 0.05, «ahí basta con no tocarla».
+
+**Qué se dice en cada caso.** Si protege en las dos: el mismo AOS con estado corrige tres errores de configuración distintos (la mezcla, la lista de operadores y la red inicial), porque los tres dañan lo mismo, la forma de la red. Si protege en una,
+se dice cuál. Si en ninguna, el método sólo sirve para mezclas malas.
+
+**Qué no se va a afirmar.** Que estas configuraciones sean mejores que la normal: se usan porque son razonables y salen mal. Sin operadores que borren hay una respuesta sin estado igual de simple, no agregar nunca (en el péndulo da 34 a 36 s,
+corridas del 24 de noviembre); lo que se prueba es que un solo método, sin saber cuál es el problema, sirva para los tres.
+
+**Predicción sin robot** (23 dic, 03:45, 0 corridas). Se corrió cada brazo en un NEAT donde el puntaje es un número al azar (4 semillas, tarda minutos), se midió la forma que toma la red y la recta congelada del cuaderno la convirtió en nivel. En fracción de la configuración normal (péndulo / Hopper / Walker2d):
+
+| | uniforme | NEAT 2002 | mezcla fija que empuja a la red inicial | sin tocar la estructura | AOS con estado |
+|---|---|---|---|---|---|
+| Sin operadores que borren | 0.38 / 0.36 / 0.40 | 0.65 / 0.58 / 0.57 | 0.88 / 0.90 / 0.71 | 0.86 / 0.94 / 0.79 | 0.92 / 0.85 / 0.67 |
+| Red inicial rala | 0.24 / 0.65 / 0.48 | 0.54 / 0.63 / 0.63 | 0.82 / 0.88 / 0.67 | 0 / 0.58 / 0.40 | 0.72 / 0.90 / 0.74 |
+
+O sea: el AOS con estado y la mezcla fija que empuja a la red inicial deberían empatar en las dos (0.81 y 0.83; 0.79 y 0.79). La diferencia es que la mezcla fija hubo que escribirla distinta en cada configuración, sabiendo cuál era el problema. «Sin tocar la estructura» debería empatar en la primera y fallar en la segunda. Y las tasas
+de NEAT 2002 deberían quedar en 0.60 y no en el 0.75 de abajo, porque agregan 0.04 neuronas por generación y eso, a media corrida, son 150 neuronas ocultas. El AOS sin estado no se puede predecir así, porque aprende del puntaje.
+
+**Predicciones.** Sin borrar: uniforme 0.45, NEAT 2002 0.75, AOS sin estado 0.5, AOS con estado 0.85. Rala: 0.4, 0.7, 0.45 y 0.8. Probabilidad de «protege»: 0.8 en cada una; de llegar a 0.85 en los tres robots, 0.35. Con 10 semillas se ve una
+diferencia de 0.25 en 87 de cada 100 casos y una de 0.15 en 46.
+
+**Costo.** 1700 horas-hebra, unas cuatro horas de mullo entero.
+
+**Precisión del 23 dic, 06:04 (leídos sólo los tamaños de una semilla, a los 10 minutos; ningún examen).** La parte del péndulo corre completa en xi (trabajo 1328390, 120 medias corridas, binario R6 compilado ahí, md5 80b83cae…, con su batería aprobada), y los dos brazos del AOS sin estado, cuando H5 esté leída, también. Hopper y Walker2d corren en
+mullo, cada robot entero en una sola máquina, y sólo con la versión del AOS con estado que quede elegida en el piloto.
+
+**Cambios antes de lanzar Hopper y Walker2d** (23 dic, 11:17; leído el péndulo, que está en 39.1; 0 corridas de esta sección en los otros dos robots).
+
+1. *Las dos versiones del AOS con estado simple corren también en Hopper y Walker2d,* para no esperar al piloto que elige una. Sigue decidiendo la elegida; la otra se informa. Son 40 medias corridas más.
+2. *Además del promedio de los tres robots, se lee cada robot por separado,* porque la pregunta del autor es dónde sirve un AOS en Hopper y en Walker2d. Dos comparaciones por configuración: AOS con estado menos uniforme y menos AOS sin estado. Con 10 semillas decide el intervalo de 99 %. Si no decide y la diferencia es de 0.10 o más, se agregan 10 semillas (1531–1540) y decide el de 95 %.
+3. *Lectura 8, «¿hay un solo método que no se hunda?»* Tres situaciones: las 10 peores mezclas (sección 35, corrida entera, contra Optuna), sin operadores que borren y red inicial rala. Un método se hunde en una situación si su promedio queda bajo la mitad de la referencia, que es el corte de «fracasa» de toda la tesis. Se escribe «el AOS con estado es el único que no se hunde en ninguna» sólo si se mantiene en 0.50 o más en las nueve
+   casillas (tres situaciones por tres robots) y cada uno de los otros (uniforme, AOS sin estado, tasas de NEAT 2002 y no tocar la estructura) cae en alguna. Las mezclas `fija` no cuentan como un método: hubo que escribir una distinta para cada problema.
+4. Los brazos que inflan la red llevan 4 hebras en vez de 2. El resultado no cambia.
+
+*Predicción para Hopper y Walker2d*, en fracción del nivel sano. Sin operadores que borren: uniforme 0.55 y 0.60, NEAT 2002 0.55 y 0.60, AOS sin estado 0.45 y 0.45, sin tocar la estructura 0.95 y 0.85, AOS con estado 0.95 y 0.85. Red rala: 0.50 y 0.40, 0.50 y 0.45, 0.45 y 0.35, 0.35 y 0.25, 0.85 y 0.75. Probabilidad de que el AOS con estado supere al AOS sin estado en el promedio de los tres
+robots: 0.97 y 0.93. De que además lo supere en Hopper solo y en Walker2d solo, en las dos configuraciones: 0.55. De que sea «el único que no se hunde»: 0.45; lo más dudoso es que los otros se hundan también en esos dos robots, donde la forma de la red pesa menos.
+
+### 39.1 Resultado en el péndulo (leído el 23 dic 2026, 11:15; 140 de 140 medias corridas en xi, 0 fallos; `results/malconf.csv`)
+
+Segundos en pie (fracción de los 36.4 s de la mezcla de Optuna con la configuración normal); 10 semillas; entre paréntesis, cuántas de las 10 corridas fracasan (bajo 18.2 s).
+
+| | uniforme | NEAT 2002 | sin tocar la estructura | mezcla fija hecha para el problema | AOS sin estado (AP) | AOS con estado, `aprende` | AOS con estado, `mantiene` |
+|---|---|---|---|---|---|---|---|
+| Sin operadores que borren | 24.9 (2) | 13.1 (7) | 34.7 (0) | 32.4 (1) | **6.3 (9)** | 37.2 (0) | **35.0 (0)** |
+| Red inicial rala | 2.1 (10) | 2.6 (10) | 0.6 (10) | 31.0 (1) | **11.6 (8)** | 27.1 (2) | **27.9 (3)** |
+
+Diferencias en fracción del nivel sano, con intervalo de 97.5 % (`aprende` / `mantiene`):
+
+| AOS con estado menos… | sin operadores que borren | red inicial rala |
+|---|---|---|
+| uniforme | +0.34 [0.12, 0.55] / +0.28 [0.02, 0.50]: protege | +0.69 [0.45, 0.89] / +0.71 [0.51, 0.88]: protege |
+| AOS sin estado | +0.85 [0.70, 0.97] / +0.79 [0.60, 0.95] | +0.43 [0.17, 0.67] / +0.45 [0.09, 0.76] |
+| NEAT 2002 | +0.66 [0.43, 0.85] / +0.60 [0.39, 0.79] | +0.67 [0.42, 0.89] / +0.69 [0.52, 0.86] |
+| sin tocar la estructura | +0.07 [−0.06, 0.18] / +0.01 [−0.19, 0.16]: basta con no tocarla | +0.73 [0.48, 0.94] / +0.75 [0.56, 0.92]: ahí no basta |
+| mezcla fija hecha para el problema | +0.13 [−0.02, 0.32] / +0.07 [−0.14, 0.28] | −0.11 [−0.46, 0.24] / −0.08 [−0.34, 0.23] |
+
+- *Es la primera vez que los dos AOS se separan con claridad en el péndulo.* El AOS sin estado queda debajo en las 10 semillas sin operadores que borren, y en 8 de 10 con la red rala.
+- *Por qué falla el AOS sin estado.* Con la lista completa de operadores, su premio favorece borrar neuronas, y eso le deja la red chica sin que lo busque. Sin operadores que borren no tiene cómo: la red termina en 451 neuronas y 1370 conexiones, y además deja `perturb_w` en 2 %. La uniforme infla la red igual (437 neuronas) y rinde 24.9 s, así que no todo es tamaño: ahí el AOS sin estado empeora a la mezcla de la que
+  parte. Con la red rala hace lo contrario de lo que hace falta: gasta 23 % en borrar neurona y la red se queda con la mitad de las conexiones.
+- *Qué hace el AOS con estado.* Sin que se le diga cuál es el problema, en un caso deja de agregar (0 % en los dos operadores que agregan) y en el otro agrega conexiones hasta completar la red (36 conexiones es la inicial normal; termina con 32 a 35).
+- *Con la red rala no recupera todo:* 0.74 y 0.77 del nivel normal, bajo el 0.85 que se pedía.
+- *Lo que hay que decir al lado:* quien ya sabe cuál es el problema puede armar una mezcla fija para él, y rinde lo mismo. Lo que el AOS con estado ahorra es saberlo. Y sin operadores que borren también basta con no tocar la estructura.
+- *Predicciones.* Acertó en quién gana; subestimó cuánto daña la red rala a la uniforme (0.4 previsto, 0.06 medido) y a las tasas de NEAT 2002 (0.7 y 0.07).
+- Es un robot. No decide hasta tener los tres.
+- *Precisión del 23 dic, 11:33.* Los intervalos de arriba salen de remuestrear 10 semillas, que los deja algo angostos. Con la t de Student todas las conclusiones se mantienen menos una: sin operadores que borren, `mantiene` contra la uniforme
+  queda en [−0.03, 0.58], o sea que con esta versión y un solo robot «protege» no está del todo decidido ahí (con `aprende` sí, [0.07, 0.61]). La sección 39.2 lo repite con semillas nuevas en la otra máquina. Desde ahora, en cada robot por separado se usa la t.
+
+### 39.2 ¿Es cosa de AP, o de cualquier AOS sin estado? ¿Y las reglas publicadas que miran el tamaño? (escrita el 23 dic 2026, 11:34, con 0 corridas; la tabla sin robot, 11:43)
+
+**Por qué.** 39.1 dice «el AOS sin estado se hunde», pero ese AOS es uno, AP. Y compara al nuestro con mezclas fijas, no con las reglas publicadas que también miran el tamaño (sección 49). Las dos preguntas las va a hacer cualquiera que lea la tabla.
+
+**Diseño.** Péndulo, las mismas dos configuraciones, media corrida, 10 semillas nuevas (1541–1550), en mullo, 10 brazos en cada una: 200 medias corridas (`data/ciclo/MALOTROS.txt`, binario R11).
+
+- *Repetición de 39.1 en otra máquina y con otras semillas:* uniforme, AP y AOS con estado (`mantiene`).
+- *Otros tres AOS sin estado,* uno de cada familia de la fase 1 y con los parámetros de entonces: la variante MW, PM y el bandido FRRMAB.
+- *Reglas publicadas que miran el tamaño:* la de Kennedy y Giraud-Carrier, red por red (`individuo`), y la que trae SharpNEAT (`sharpneat`).
+- *Cuidar el tamaño al elegir padres,* con castigo suave y fuerte (`talla10`, `talla100`).
+
+El AOS con estado de árboles no puede ir. Su crítico está entrenado con la lista completa de operadores y no se puede cargar con otra: habría que volver a correr y entrenar. Se dice en la tesis como una diferencia entre los dos.
+
+**Lectura** (`analysis/malconf.py otros`). Pareada por semilla, con la t de Student, en fracción de los 36.4 s.
+
+1. *¿Es cosa de AP?* AOS con estado menos cada uno de los cuatro AOS sin estado, intervalo de 98.75 %. Si en las dos configuraciones los cuatro intervalos quedan sobre 0: «ninguno de los cuatro AOS sin estado que probamos protege». Si alguno no se separa, se nombra. Si alguno llega a 0.85 en las dos, el problema era AP y el titular cambia.
+2. *Las reglas publicadas y el castigo al tamaño.* Un método aguanta si su promedio es 0.50 o más en las dos configuraciones, que es el corte de la lectura 8. De los dos castigos cuenta el mejor. Si alguno aguanta, «el único que no se hunde» deja de ser cierto entre todos los métodos y queda sólo entre los que no miran el tamaño, y se escribe así: lo que
+   protege es mirar el tamaño de la red, y no nuestro algoritmo en particular. Se informa además la diferencia con cada uno, con intervalo de 95 %; con 10 semillas no alcanza para decir que son iguales.
+3. *Repetición.* AOS con estado menos uniforme y menos AP, intervalo de 97.5 %. Después se juntan las 20 semillas de las dos máquinas, cada una pareada con las suyas.
+
+**Predicción sin robot** (puntaje al azar, 4 semillas, recta congelada; no vale para los AOS sin estado, que aprenden del puntaje):
+
+| | sin operadores que borren | red inicial casi sin conexiones |
+|---|---|---|
+| uniforme | 0.40 (392 neuronas, 1161 conexiones) | 0.25 (29 y 12) |
+| `individuo` | 0.37 (411 y 1168) | 0.81 (21 y 35) |
+| `sharpneat` | 0.81 (32 y 72) | 0.31 (23 y 11) |
+| `talla10` | 0.69 (238 y 834) | 0.58 (28 y 34) |
+| `talla100` | 0.85 (25 y 55) | 0.68 (22 y 35) |
+| AOS con estado, `mantiene` | 0.86 (20 y 36) | 0.78 (22 y 35) |
+
+Una red normal tiene 20 a 22 neuronas y 36 conexiones. Con cientos de conexiones de más la recta queda fuera de lo que vio al ajustarse y no es de fiar: en 39.1 la uniforme sin operadores que borren dio 0.68, no 0.40.
+
+- *`individuo` sin operadores que borren* no tiene con qué achicar la red, y su regla no dice qué hacer entonces: se comporta como la uniforme. Con la red rala debería andar tan bien como el nuestro.
+- *`sharpneat`* deja de agregar cuando pasa el doble de las conexiones iniciales, así que sin operadores que borren se queda quieta ahí. Con la red rala no hace nada: sólo pone un techo.
+- *`talla100`* podría aguantar las dos.
+
+**Predicciones, en fracción del nivel sano** (sin borrar / rala): uniforme 0.60 / 0.07, AP 0.20 / 0.30, MW 0.35 / 0.20, PM 0.40 / 0.25, FRRMAB 0.35 / 0.25, `individuo` 0.62 / 0.80, `sharpneat` 0.60 / 0.10, el mejor castigo al tamaño 0.75 / 0.60, AOS con estado 0.93 / 0.78. Probabilidad de «ninguno de los cuatro AOS sin
+estado protege»: 0.6. De que alguna regla publicada o el castigo aguante las dos: 0.7.
+
+**Costo.** 600 horas-hebra, algo más de una hora de mullo entero. Va después de las 10 peores de Hopper y Walker2d y de los pilotos.
+
+## 40. Tamaño a pedido: el AOS con estado convierte el tamaño de la red en una decisión (escrita el 23 dic 2026, 04:01, con 0 corridas)
+
+**Por qué.** Con una mezcla fija el tamaño de la red es un accidente: lo decide la cuenta «(agregar − borrar) × generaciones» y la evolución no lo nota. Hasta aquí el AOS con estado sólo se usó para defender el tamaño inicial, y ahí tiene un rival fácil: no tocar la estructura. Esta sección le pide algo que una mezcla fija no puede hacer,
+**mantener el tamaño que uno elija**. Sirve para dos cosas.
+
+1. *Como herramienta.* Hasta ahora la relación entre forma y nivel se vio comparando mezclas distintas, que también difieren en otras cosas. Aquí todos los brazos llevan la misma mezcla debajo (la uniforme) y sólo cambia el tamaño que se le pide a la red. Si el nivel cambia, la causa es el tamaño.
+2. *Como uso propio del AOS.* Un controlador de neuronas con impulsos interesa en hardware neuromórfico, donde las neuronas y las sinapsis son pocas. Poder decir «dame una red de 100 sinapsis» es útil aunque no camine más lejos.
+
+**El método.** Es el mismo AOS con estado simple (`--selector forma --op-mask`), con otra zona. Binario `build/neat_snn_R4` = R3 más dos opciones: `--forma-n-lo`, un mínimo de neuronas, y `--forma-hijo`, que elige el operador que más acerca **entre los que ese hijo puede recibir**. Esa segunda opción corrige un defecto que sólo aparece al
+pedir menos conexiones: el mejor operador según la tabla era borrar neurona, que no se puede aplicar si no quedan ocultas. En la zona normal las dos versiones dan corridas idénticas bit a bit (12 de 12 sin robot), así que es un solo método.
+
+**Lo que ya se sabe sin robot** (puntaje al azar, tarda minutos). Desde cuatro mezclas muy distintas (uniforme, tasas estándar, aleatorias 1 y 3), Hopper y Walker2d pasan entre 90 y 100 % de las generaciones a menos de 15 % de las conexiones pedidas. De las cien mezclas fijas, ninguna mantiene ninguno de los cinco tamaños en ninguno de los tres robots; el AOS con estado, partiendo de esas cien, los mantiene en las cien (Hopper y Walker2d).
+
+**Diseño** (`data/ciclo/PEDIDO.txt`). Tres robots × cinco tamaños × 10 semillas = 150 medias corridas (g3750), examen de 100 episodios. Semillas 1361–1370, las del piloto, porque el control ya corre ahí: el mismo AOS desde la uniforme con su zona normal (`uni__aprende`).
+
+| brazo | qué se le pide | péndulo | Hopper | Walker2d |
+|---|---|---|---|---|
+| `c012` | 0.12 veces las conexiones, neuronas en su tamaño | 4 | 16 | 49 conexiones |
+| `c025` | 0.25 veces | 9 | 33 | 102 |
+| `c050` | 0.5 veces | 18 | 66 | 204 |
+| control | 0.8 a 1.5 veces | 36 | 132 | 408 |
+| `n2` | 2 veces las neuronas, 0.8 veces las conexiones o más | 20 | 28 | 46 neuronas ocultas |
+| `n4` | 4 veces | 60 | 84 | 138 |
+
+**Dos versiones** (precisado el 23 dic, 05:37, con 0 corridas de esta sección). En el péndulo corren las dos versiones del AOS con estado simple, cada una con su control del piloto (`uni__aprende` y `uni__mantiene`), y las semillas son las mismas. La segunda pide el tamaño directo (`--forma-n-obj`, `--forma-c-obj`; `data/ciclo/PEDIDOm.txt`). En Hopper y Walker2d corre sólo
+la elegida con la regla del cuaderno, y con ella se hace la lectura. Sin robot, la segunda versión cumple los cinco tamaños en Hopper y Walker2d (86 a 100 % del tiempo) y tres de los cinco en el péndulo: al pedir 0.12 y 0.25 veces las conexiones (4 y 9) se queda en 0.18 y 0.31, porque ahí el cruce agrega conexiones por su cuenta. Se espera entonces que en esas dos
+casillas la regla 1 diga «no obedece»; el nivel se lee igual, contra el tamaño que de verdad tuvo la red.
+
+**Lectura** (`analysis/pedido.py`), examen como fracción de la mejor referencia a media corrida (34.0 s, 11.6 m, 11.0 m), pareado por semilla:
+
+1. *¿Obedece?* Fracción de las generaciones desde la 750 a menos de 15 % de lo pedido, o de una conexión si 15 % es menos que eso (precisado a las 04:08 con 0 corridas: en el péndulo 0.12 veces son 4 conexiones), por casilla. «Obedece» si la mediana de las semillas es 80 % o más en las 15 casillas; si no, se dice en cuáles.
+2. *Principal, ¿el tamaño es la causa del nivel?* En cada robot, control menos el promedio de los dos extremos (`c012` y `n4`). «En este robot el tamaño de la red causa el nivel» si el intervalo de 98.3 % (son tres robots) queda entero sobre 0. Si queda entre −0.10 y +0.10, «aquí el tamaño no importa», y hay que corregir la explicación de por qué
+   fallan las mezclas malas. Cualquier otra cosa, «no alcanza para decidir».
+3. *¿Acierta la recta congelada?* Correlación entre lo que predijo y lo que salió en las 18 casillas (con el control). Acierta si es 0.7 o más.
+4. *¿Cuánto se puede achicar?* El tamaño más chico cuyo nivel queda a menos de 0.10 del control. Exploratorio.
+5. *¿Hay un tamaño mejor que el normal?* Si algún brazo supera al control con su intervalo de 99 % sobre 0, no se afirma nada todavía: se repite con 20 semillas nuevas (1501–1520), corrida entera, al lado de la uniforme y de la mezcla de Optuna.
+
+**Predicciones** (recta congelada sobre la forma que toma la red sin robot, dos semillas):
+
+| | c012 | c025 | c050 | control | n2 | n4 |
+|---|---|---|---|---|---|---|
+| Péndulo | 0.03 | 0.31 | 0.55 | 0.74 | 0.36 | 0.23 |
+| Hopper | 0.69 | 0.77 | 0.85 | 0.91 | 0.81 | 0.64 |
+| Walker2d | 0.58 | 0.65 | 0.71 | 0.77 | 0.71 | 0.55 |
+
+Probabilidades: que obedezca, 0.9. Que el tamaño sea la causa: péndulo 0.95, Hopper 0.5, Walker2d 0.45. Que la recta acierte, 0.75. Mi apuesta contra la recta: en Walker2d `c050` queda igual o mejor que el control, porque las redes peladas de H6 van mejor que la uniforme a esa altura (cuaderno, 23 dic, 03:58). Que algún tamaño supere al control en Hopper o Walker2d y se
+confirme: 0.15.
+
+**El rival.** Un tope de neuronas (`--max-hidden`) también mantiene la red bajo un límite, si la mezcla la infla. Es la versión más tosca de lo mismo: también mira la red, hijo por hijo, y sólo sirve hacia arriba. Castigar el tamaño en el puntaje es la otra respuesta conocida; pide ajustar el castigo por robot y no entrega un tamaño elegido. Los dos se mencionan;
+no se corren salvo que esta sección resulte. En programación genética hay un método parecido en el fin, que acepta o rechaza hijos según su tamaño (Dignum y Poli 2008; Silva, Dignum y Vanneschi 2012); aquí no se bota ningún hijo, se elige el operador.
+
+**Qué no se va a afirmar.** Que una red más chica sea mejor, si sólo queda igual. Ni que esto mejore a Optuna: eso lo dice sólo la lectura 5 con su confirmación.
+
+**Costo.** 1000 horas-hebra, unas dos horas y media de mullo entero. Va detrás del piloto en Hopper y Walker2d.
+
+**Rediseño del 23 dic, 10:17 (0 corridas de esta sección en los tres robots). Reemplaza al diseño y a la lectura de arriba.** Sale de la revisión del diseño, que encontró dos problemas.
+
+- *Tamaño y forma iban mezclados.* Los dos extremos de la lectura principal (`c012` y `n4`) también bajan las conexiones que hay por neurona. Si caen, no se sabe si importa el tamaño o la forma. En las cien mezclas del péndulo, las redes que crecieron con sus conexiones dan 18.9 s (15 mezclas) y las que crecieron sin ellas, 10.8 s (38).
+- *Faltaba el rival más simple a igual tamaño:* partir con la red del tamaño que uno quiere, con las conexiones sorteadas, y no tocar nunca la estructura. Ahí también «se pide» un tamaño, y no hace falta ningún AOS.
+
+*Archivo* `data/ciclo/TAMANO.txt`: 540 corridas **enteras** (g7500), semillas nuevas 1401–1420, mullo, binario R11, siempre con la mezcla uniforme debajo. Corre con la versión del AOS con estado simple que quede adoptada (está escrito con `mantiene`; si queda `aprende`, se cambia antes de lanzar).
+
+| brazo | conexiones, en veces la inicial | neuronas | quién cuida el tamaño |
+|---|---|---|---|
+| `normal` | 1 | 1.1 | AOS con estado |
+| `c050`, `c025`, `c012` | 0.5, 0.25 y 0.12 | 1.1 | AOS con estado |
+| `q050`, `q025`, `q012` | 0.5, 0.25 y 0.12, sorteadas al partir | 1 | nadie: la mezcla no trae los operadores que cambian la estructura (cómo parten, abajo) |
+| `n4` | 1 | 4 | AOS con estado |
+| `n4c4` (péndulo y Hopper), `n2c2` (Walker2d) | 4 (2 en Walker2d) | 4 (2 en Walker2d) | AOS con estado |
+
+*Cómo parten los brazos `q`* (corregido a las 10:36, con 0 corridas). Cada una de las 20 redes sortea exactamente la cantidad pedida de conexiones (`--init-exacta`), y el hijo de dos padres empatados hereda la estructura de uno solo (`--tie-rule chica`, como el NEAT original). Así la red tiene siempre el tamaño pedido, y el rival conserva su ventaja: la selección puede quedarse con el mejor de 20 sorteos. Con el sorteo por par y nuestro cruce, el péndulo se iba de 0.5 a entre 0.44 y 0.97 veces las conexiones, porque dos padres empatados suman sus genes.
+
+*Lectura* (`analysis/tamano.py`), por robot, examen en fracción de la mezcla de Optuna a corrida entera (en Walker2d, de la uniforme; las 40 semillas de la sección 35), pareado por semilla, con t de Student. Cuando una regla tiene un margen de ±0.10, primero se mira si el intervalo cabe entero en él («en la práctica dan lo mismo») y sólo si no cabe se pregunta de qué lado queda.
+
+1. *¿Obedece?* Igual que arriba: mediana de 80 % o más de las generaciones a menos de 15 % de lo pedido, casilla por casilla. En el péndulo se espera que `c012` no obedezca (sin robot queda en 0.18).
+2. *Principal: a igual tamaño, ¿vale la pena buscar qué conexiones tener?* Promedio de `c012`, `c025` y `c050` menos el de `q012`, `q025` y `q050`, intervalo de 98.3 % (son tres robots). Sobre 0: «el AOS con estado entrega redes del tamaño pedido que rinden más que una red sorteada de ese tamaño». Dentro de ±0.10: «basta con sortear la red del tamaño que se quiere y no tocarla».
+3. *¿Cambiar el tamaño cambia el nivel?* `normal` menos el promedio de `c012` y `n4`, intervalo de 98.3 %. Sobre 0: «sacar a la red de su forma baja el nivel».
+4. *¿Es el tamaño o la forma?* `normal` menos la red agrandada con sus conexiones, y esa red menos `n4` (en Walker2d la agrandada es de 2 veces y `n4` de 4, así que sólo vale la primera resta), intervalos de 95 %. Si la primera cabe en ±0.10: «agrandar la red sin cambiarle la forma no cuesta: lo que importa es cuántas conexiones hay por neurona». Si la primera queda sobre 0 y la segunda cabe en ±0.10: «importa el tamaño». Si las dos
+   quedan sobre 0: «importan las dos cosas». Lo demás: no se sabe.
+5. *¿Cuánto se puede achicar?* El tamaño más chico en que el piso del intervalo de 95 % contra `normal` queda sobre −0.10. Se dice con sus conexiones y con los eventos de sinapsis por segundo.
+6. *¿Hay un tamaño mejor que el normal?* Igual que la lectura 5 de arriba: si alguno lo supera con el intervalo de 99 %, se repite con las semillas 1501–1520 antes de decirlo.
+
+*Predicciones.* Lectura 2: péndulo +0.25, Hopper +0.15, Walker2d +0.10; que quede sobre 0: 0.75, 0.6 y 0.45. Lectura 3: que quede sobre 0: 0.95, 0.4 y 0.35 (a corrida entera el efecto del tamaño se achica en los dos robots). Lectura 4: la recta congelada dice 0.44 para la red agrandada con sus conexiones en el péndulo, contra 0.79 la normal y menos de 0.1 `n4`, o sea «importan las dos cosas»; en Hopper
+y Walker2d dice lo contrario que en el péndulo, 0.47 y 0.50 contra 0.73 y 0.67 de `n4`: ahí sobran las conexiones y no las neuronas. *Costo:* unas 7200 horas-hebra, catorce horas de mullo. Va después de las 10 peores y de la sección 42.
+
+**El péndulo parte antes (23 dic, 11:50, 0 corridas de esta sección).** Sus 180 corridas pasan delante de la sección 42, con `mantiene`, que es la versión que ganó el piloto en ese robot. Dos de los revisores que rehicieron hoy los cálculos llegaron por separado a lo mismo: ninguna prueba terminada cambia sólo el tamaño de la red, y mientras eso falte se puede escribir «va junto con», no «porque». Ésta es la que lo decide. Se
+lee sola cuando esté completa, porque las reglas ya son por robot. Si al final queda adoptada `aprende`, el péndulo se repite con ella. Hopper y Walker2d siguen donde estaban.
+
+## 41. Motor rápido de la red (binario R5): mismos números, menos tiempo (escrita el 23 dic 2026, 05:18)
+
+**Por qué.** En el péndulo y en Ant casi todo el tiempo de una corrida se iba en integrar la red neurona por neurona. Hacerlo más rápido no cambia ninguna pregunta de la tesis, pero permite correr las cien mezclas con el AOS con estado encima, que antes no cabían.
+
+**Qué cambió.** `include/neat/fast_net.hpp` y `src/fast_net.cpp` hacen el mismo cálculo que el simulador, en el mismo orden y con la misma precisión, con los datos en arreglos contiguos: integra 8 neuronas por instrucción y calcula una sola vez por episodio el decaimiento de cada sinapsis, que el simulador recalculaba dos veces por neurona en cada
+milisegundo. El modelo de Izhikevich, el paso de 1 ms, las sinapsis, el codificador, el lector y la física no se tocaron. En el simulador del colega sólo se agregaron funciones para leer datos. La aplicación `evoviz` y el codificador de Poisson siguen por el camino de siempre.
+
+**Cómo se comprobó que da lo mismo, bit a bit** (evidencia en `neat-snn/results/motor_rapido/`):
+
+| comprobación | resultado |
+|---|---|
+| `test_fast_net`: voltajes, disparos y conductancias en cada milisegundo, redes al azar | iguales en el notebook, mullo y xi |
+| Batería corta en los tres robots, 11 métodos (`scripts_probar_binario.sh`), mullo | todos los archivos iguales |
+| Lo mismo contra el binario de xi (F1s), en Hopper | todos los archivos iguales |
+| Diez medias corridas del filtro del péndulo repetidas de principio a fin (3750 generaciones, redes de 20 a 534 neuronas) | iguales en las diez |
+| Ant: seis corridas en marcha, repetidas 15 generaciones desde su punto de control | iguales en las seis |
+| Ant: cada corrida que cambió de motor a mitad de camino repite las generaciones que ya había hecho | iguales en todas (0 a 180 generaciones cada una) |
+| Una misma corrida con 2, 5 y 10 hebras | iguales: el resultado no depende de cuántas hebras se usen |
+
+**Cuánto gana** (por generación, mismas hebras): de 2 veces a cerca de 10 en el péndulo, según el tamaño de la red; de 1.1 a 2.3 en Hopper y Walker2d, donde manda la física; cerca de 2 en Ant.
+
+**Desde cuándo.** En mullo, todo lo que partió desde el 23 de diciembre a las 04:30 usa R5, y las corridas que estaban a medias siguieron desde su punto de control con R5 (la lista línea por línea queda en `runs_cluster/R5_PROVENANCE.txt` de mullo). Ant en mullo, desde las 04:46; tres de sus corridas, ya por terminar, siguen con F1s. En xi, sólo las corridas 93 a 101 del
+filtro de Hopper, desde las 05:05. Una campaña puede tener corridas de los dos binarios, y hasta una corrida puede empezar en uno y seguir en el otro, sin que cambie ningún número.
+
+**R6** es R5 más el modo `mantiene` del AOS con estado simple (cuaderno, 23 dic, 05:16). Con los modos anteriores da lo mismo que R5, comprobado con la misma batería en los tres robots (VALIDADO a las 05:34; `results/motor_rapido/prueba_R6_*.log`), incluida la corrida cortada y reanudada de las dos versiones del AOS con estado simple.
+
+## 42. NEAT tal como se usa, con y sin AOS (escrita el 23 dic 2026, 05:37, con 0 corridas de los brazos nuevos)
+
+**Por qué.** La tesis partió preguntando cuánto mejora NEAT si se le pone un AOS. Las secciones 35 y 36 responden desde mezclas sorteadas, que nadie usaría a propósito. Aquí se parte de las mezclas que sí se usan. Todo lo demás es igual: los operadores, la población, las generaciones, el controlador y las semillas. Es la comparación más simple de contar:
+NEAT, NEAT con AOS sin estado y NEAT con AOS con estado.
+
+**Qué se espera y por qué.** La mezcla estándar de la tesis agrega 0.05 neuronas por generación y borra 0.01. Por la cuenta del tamaño (cuaderno, 02:46), en 7500 generaciones son unas 300 neuronas ocultas de más, en una red que parte con ninguna. En corridas viejas da 24.7 s, 10.1 m y 8.8 m; Optuna, 36.8 s, 13.3 m y 13.3 m. Si el tamaño es la causa, un AOS que sólo
+cuida el tamaño debería recuperar casi toda esa distancia.
+
+**Diseño** (`data/ciclo/USUAL_<robot>.txt`). Corrida entera, 40 semillas (851–890), examen de 100 episodios, tres robots, mullo. Los dos brazos de base ya van en las secciones 35 y 35.1, con las mismas semillas y máquina.
+
+| brazo | qué es |
+|---|---|
+| `estandar` (sección 35) | NEAT con las tasas estándar de la tesis |
+| `est_ap` | lo mismo, con el AOS sin estado (AP), con la corrección de H5 si H5 la adopta |
+| `est_estado` | lo mismo, con el AOS con estado simple: en el péndulo las dos versiones, en Hopper y Walker2d la elegida |
+| `est_congelar` | lo mismo, sin los cinco operadores que cambian la estructura: el rival más simple |
+| `est_sharpneat` y `est_individuo` (agregados el 23 dic, 10:31, con 0 corridas) | lo mismo, con las reglas publicadas que cuidan el tamaño: la de SharpNEAT y la de Kennedy y Giraud-Carrier (sección 49; binario R11, `data/ciclo/USUALr.txt`) |
+| `neat2002` (sección 35.1) y `n02_estado` | NEAT con las tasas de 2002, sin y con el AOS con estado |
+
+**Lectura** (`analysis/usual.py`). Razón de los promedios, pareada por semilla, con intervalos por remuestreo.
+
+1. *Principal: NEAT con AOS con estado contra NEAT.* «Mejora a NEAT» en un robot si el intervalo de 98.3 % (son tres robots) queda entero sobre 1. Se usa como titular sólo si pasa en los tres.
+2. *NEAT con AOS sin estado contra NEAT*, igual.
+3. *AOS con estado contra AOS sin estado*, intervalo de 95 %.
+4. *AOS con estado contra no tocar la estructura*, intervalo de 95 %. Si no se distinguen, se escribe al lado del resultado principal: «lo mismo se consigue sin tocar la estructura».
+5. *Con las tasas de 2002*, lo mismo que 1. Es secundaria.
+6. *Fracción de Optuna* que alcanza cada brazo, y el tamaño final de la red.
+7. *Cuánto trabaja la red final* (agregada el 23 dic a las 07:29, con corridas de esta sección en curso y ninguna leída). Sinapsis activadas por segundo de robot, contadas en 5 episodios nuevos de cada campeón (`analysis/costo_red.cpp`). NEAT dividido por NEAT con AOS con estado, razón de medianas pareada por semilla, intervalo de 98.3 %: entero sobre 1 en un robot, «deja redes más livianas». Si las lecturas 1 y 7 pasan en los tres, el titular es «rinde más y trabaja menos». Predicción: 12 veces menos en el péndulo, 3.5 en Hopper y 1.9 en Walker2d (el AOS con estado simple conserva las conexiones iniciales; el de árboles dejaba menos).
+
+8. *Contra las reglas publicadas* (agregada el 23 dic a las 10:31, con 0 corridas de esos brazos). AOS con estado simple menos `est_individuo`, y menos `est_sharpneat`, en fracción de Optuna y **promediando los tres robots**: por robot, 40 semillas no alcanzan para decir que dos cosas dan lo mismo; los tres juntos sí. Intervalo de 97.5 % (son dos rivales). Entero dentro de ±0.10: «en la práctica da lo mismo». Si no cabe, sobre 0: «rinde más que la regla publicada»; bajo 0: «la regla publicada rinde más». Por robot se muestra la diferencia con su intervalo de 95 %, como descripción.
+
+**Si no tocar la estructura empata en los tres robots** (escrito el 23 dic, 10:31, con corridas del péndulo en la cola y ninguna leída). El titular deja de ser el AOS y pasa a ser la causa: «en NEAT con las tasas estándar, lo que arruina una corrida larga es que la red crece sin control. El AOS con estado lo corrige solo, sin afinar nada; dejar la estructura quieta también lo corrige». Y se agrega cuándo no basta con dejarla quieta, sólo si las secciones 39 (redes que parten casi sin conexiones) y 40 (tamaño pedido) lo muestran.
+
+**Predicciones.** Contra las reglas publicadas, promedio de los tres robots en fracción de Optuna: `individuo` da lo mismo, 0.75; `sharpneat` queda bajo el nuestro, 0.6. AOS con estado contra NEAT: ×1.45 en el péndulo, ×1.22 en Hopper y ×1.38 en Walker2d; probabilidad de pasar 0.95, 0.55 y 0.80, y 0.45 en los tres a la vez. AOS sin estado: ×1.4, ×1.10 y ×1.15 (0.9, 0.2 y 0.3). Contra no tocar la estructura, entre 0.95 y 1.05 en los tres. Con 40 pares, en Hopper y Walker2d se ve una mejora de 25 % en unas dos de cada tres veces.
+
+*Predicción más fina para Hopper y Walker2d* (23 dic, 12:41, sin haber leído ninguna corrida de esta sección; punto 29 del cuaderno). Una mezcla que conserva el tamaño no llega sola al nivel de la uniforme: la cargada a los pesos lo conserva y queda 2 a 3 m abajo. El AOS con estado simple cambia lo menos posible la mezcla de la que parte, y las tasas estándar también van cargadas a los pesos. Así que
+debería terminar cerca de esa mezcla (11.0 y 9.5 m) y no de la uniforme (12.4 y 13.3): ×1.10 sobre NEAT estándar en Hopper y ×1.15 en Walker2d. Probabilidad de que la lectura 1 pase, 0.35 y 0.45; en los tres robots, 0.25 (decía 0.45). Si sale así, se escribe que cuidar el tamaño hace falta pero no alcanza en esos dos robots.
+
+**Qué no se va a afirmar.** Que la mejora venga de evolucionar mejor la estructura: si «no tocar la estructura» da lo mismo, lo que se arregla es un daño. Que las tasas estándar sean malas en general: se eligieron para corridas de unas decenas de generaciones, y aquí son 7500.
+
+**Costo.** 160 a 240 corridas enteras por robot nuevo; unas 9 horas de mullo entero en total. El péndulo, primero.
+
+### 42.1 Sin afinar nada: repartir parejo con el AOS con estado encima (escrita el 23 dic 2026, 12:51, con 0 corridas)
+
+**Por qué.** Un AOS se inventó para no tener que elegir las tasas. La sección 42 lo pone sobre las tasas estándar, que alguien eligió. Quien no sabe nada parte repartiendo parejo. En corridas viejas (20 semillas), repartir parejo rinde más que las tasas estándar en Hopper (12.8 contra 10.1 m) y en Walker2d (12.5 contra 8.8), y menos en el péndulo doble (14.1 contra 24.7 s), donde infla la red.
+Si el AOS con estado evita eso, la receta «repartir parejo con el AOS con estado encima» serviría en los tres robots sin elegir ni una tasa.
+
+**Qué se había leído al escribirla.** El piloto del péndulo desde la uniforme a media corrida (`mantiene` 35.3 s y no tocar la estructura 35.9, 10 semillas) y la primera vuelta de las cien mezclas en Hopper. Del AOS con estado simple en Hopper y Walker2d, nada.
+
+**Diseño** (`data/ciclo/PAREJO.txt`). Corrida entera, semillas 851–890, examen de 100 episodios, tres robots, mullo: lo mismo que la sección 42. Tres brazos, los tres desde la mezcla uniforme.
+
+| brazo | qué es |
+|---|---|
+| `uni_estado` | con el AOS con estado simple (la versión que deje la regla de adopción) |
+| `uni_ap` | con el AOS sin estado (AP) |
+| `uni_congelar` | sin los cinco operadores que cambian la estructura, y nada más |
+
+Las tasas estándar y la mezcla de Optuna ya van con esas semillas. La uniforme sola va en la sección 35, con 50 corridas por robot en otras semillas.
+
+**Lectura** (`analysis/parejo.py leer`, una sola vez, con los tres robots completos). Razones de promedios; intervalos por remuestreo, pareados por semilla cuando las semillas son las mismas.
+
+1. *Principal: contra NEAT con las tasas estándar.* «Sin afinar nada, rinde más que NEAT con las tasas estándar» sólo si el intervalo de 98.3 % queda entero sobre 1 en los tres robots.
+2. *Qué pone el AOS:* contra repartir parejo solo, por robot, intervalo de 95 %. Donde no se distingan se escribe al lado de la lectura 1: «en ese robot la mejora la pone repartir parejo, no el AOS».
+3. *¿Hace falta mirar la red?* Contra `uni_congelar`, por robot, 95 %. Sí, si queda sobre 1 en algún robot y bajo 1 en ninguno.
+4. *Contra el AOS sin estado*, por robot, 95 %.
+5. *El peor de los tres robots*, en fracción de Optuna, de los cinco métodos que no piden afinar: tasas estándar, repartir parejo y los tres brazos. En cada remuestreo se toma el mínimo de los tres robots. «No falla en ningún robot» si el piso del intervalo de 95 % queda sobre 0.80. «Es el que mejor protege» si su diferencia con cada uno de los otros cuatro queda sobre 0 con intervalo de 98.75 %.
+
+**Qué se escribe.** Si se cumplen la lectura 1 y la 5, y repartir parejo solo falla en algún robot: «sin afinar ni una tasa, NEAT con el AOS con estado rinde más que NEAT con las tasas estándar en los tres robots, y no falla en ninguno». Siempre con la lectura 2 al lado. Si `uni_congelar` tampoco falla, la frase cambia: «repartir parejo y cuidar el tamaño de la red, de cualquier manera».
+
+**Qué no se va a afirmar.** Que el AOS con estado mejore a repartir parejo en Hopper o Walker2d: ahí lo esperable es que no agregue nada. Lo que hace es que esa receta no se caiga en el péndulo.
+
+**Predicciones.** Lectura 1: ×1.43, ×1.25 y ×1.45; pasa con probabilidad 0.97, 0.75 y 0.95, y en los tres, 0.70. Lectura 2: ×2.2 en el péndulo y entre 0.95 y 1.08 en los otros dos. Lectura 3: iguales en el péndulo, ×1.1 en Hopper y ×1.2 en Walker2d; que pase, 0.55. Lectura 5: 0.92 en el peor robot; que no falle, 0.75; que sea el que mejor protege, 0.35.
+
+**Costo.** 360 corridas enteras, unas 10 horas de mullo entero. Van después de la sección 42 y antes de las cien mezclas en Hopper y Walker2d.
+
+## 43. ¿Población chica o corrida larga? (escrita el 23 dic 2026, 05:37, con 0 corridas)
+
+**Por qué.** La tesis tiene dos caminos con las mismas 150 000 evaluaciones: 150 redes por 1000 generaciones y 20 redes por 7500. En el primero la mezcla casi no importa; en el segundo, en el péndulo, lo cambia todo. Los llamamos «recursos amplios» y «recursos limitados», como si la causa fuera la población. La cuenta del tamaño dice otra cosa: cuánto se aleja la red de su
+tamaño depende de las generaciones y no de la población. Con datos viejos calza: la mezcla estándar deja la red en 2.8 veces las neuronas con 150 redes (1000 generaciones) y en 18.7 con 20 redes (7500). Pero ahí cambian las dos cosas a la vez. Falta la casilla que las separa: **150 redes por 7500 generaciones**.
+
+**Diseño** (`data/ciclo/HORIZONTE.txt`). Doble péndulo, 150 redes y 10 especies, 7500 generaciones (7.5 veces las evaluaciones de siempre), semillas nuevas 1381–1390, mullo, binario R6. Cuatro brazos, 40 corridas: la uniforme; la estándar; la estándar con el AOS con estado (segunda versión, la única con tamaño fijo en este robot); y la estándar sin tocar la estructura. Cada 250
+generaciones se examina al mejor en 20 episodios reservados.
+
+**Medida.** Nivel de la población en una generación: el promedio de las tres sondas más cercanas. *Ventaja*: nivel con el AOS con estado / nivel con la estándar, misma semilla.
+
+**Lectura** (`analysis/horizonte.py`).
+
+1. *¿El tamaño depende de la población?* Neuronas de la red media con la estándar en la generación 7500, contra las 18.7 veces de siempre con 20 redes. «No depende» si queda entre 0.8 y 1.25 veces eso.
+2. *Principal: ¿la ventaja crece con las generaciones?* Ventaja en la 7500 contra ventaja en la 1000 (diferencia de logaritmos, pareada). «Lo que hay que cuidar es la corrida larga» si el intervalo de 95 % queda sobre 0.
+3. *¿Qué le pasa a NEAT estándar?* Nivel en la 7500 contra nivel en la 1000: cae, se queda o sube.
+4. *¿Y al AOS con estado?* Lo mismo: si sigue mejorando, la corrida larga sirve de algo sólo cuando se cuida el tamaño.
+
+**Qué se dice.** Si 2 pasa: el AOS con estado hace falta en las corridas largas, con cualquier población, y los dos caminos de la tesis se distinguen por sus generaciones. Si no pasa y 1 dice «no depende»: con 150 redes la selección tolera redes infladas, y el daño necesita las dos cosas, población chica y corrida larga. Si 1 dice «depende», la cuenta del tamaño vale sólo para poblaciones chicas y
+hay que corregirla.
+
+**Predicciones.** Tamaño: 16 a 19 veces las neuronas (0.85 de probabilidad de «no depende»). Ventaja ×1.0 en la generación 1000 y ×1.4 en la 7500; que la regla 2 pase, 0.8. NEAT estándar baja de 37 a 28 s; el AOS con estado sube de 36 a 41.
+
+**Qué no se va a afirmar.** Que pase igual en Hopper y Walker2d: es un solo robot, y ahí la red inflada daña menos.
+
+**Costo.** Unas 500 horas-hebra, una hora de mullo entero, en corridas de 3 a 6 horas.
+
+**Precisión del 23 dic, 05:46 (0 corridas).** (a) *Sin robot, con 150 redes* (`logs/diseno_aos_estado_23dic/neutro/horizonte/`): la mezcla estándar llega a 85 neuronas en la generación 3000 si no hay empates y a 291 en la 1540 si uno de cada cuatro cruces es un empate, que es lo medido en el péndulo con 20 redes. La cuenta daría 140 y 82. O sea, con 150 redes el programa sin
+robot no reproduce la cuenta, y la predicción 1 queda más insegura de lo que se escribió: baja de 0.85 a 0.6. El robot de verdad, a 1000 generaciones, sí la cumple (56 neuronas contra 60). El AOS con estado (segunda versión) mantiene 1.12 veces las neuronas y 1.02 las conexiones durante las 7500 generaciones, aun en el caso con empates.
+(b) *Sale el brazo de la uniforme*: no entra en ninguna de las cuatro lecturas y cuesta tanto como la estándar. Quedan tres brazos y 30 corridas. (c) *Costo corregido:* con redes de 300 neuronas y 150 redes por generación son unas 1000 horas-hebra, el doble de lo escrito. Va al final de la cola.
+(d) *Máquina* (06:04, 0 corridas): xi y no mullo, las 30 en la misma máquina (trabajo 1328443, 6 hebras por corrida, binario R6 de xi).
+
+### 43.1 Lo mismo en Hopper y Walker2d, sólo si en el péndulo se cumple (escrita el 23 dic 2026, 12:37, con 0 corridas; la prueba del péndulo va a la mitad y no se ha leído ningún puntaje suyo)
+
+**Por qué.** 150 redes es la población con que se usa NEAT, y a las 1000 generaciones Walker2d todavía iba subiendo. Seguir evolucionando es lo que haría cualquiera. Según la cuenta del tamaño, con las tasas estándar eso agrega unas 300 neuronas en 7500 generaciones, con la población que sea. Si ese daño aparece, el AOS con estado haría falta en Hopper y Walker2d *con la población
+normal*, que es algo que ninguna prueba ha mostrado hasta ahora: en esos robots, con 150 redes y 1000 generaciones, la mezcla casi no importa.
+
+**Cuándo se lanza.** Sólo si en el péndulo pasa la lectura 2 de la sección 43 (la ventaja crece con las generaciones). Si no pasa, no se lanza y se escribe así.
+
+**Qué reemplaza.** La regla 5 del cuaderno deja a lo más cuatro pruebas para Hopper y Walker2d, y una nueva sólo entra por una que no haya partido. Sale el quinto brazo de Hopper de la sección 35 (AOS con estado de árboles partiendo de la uniforme, 0 corridas). Si ésta no se lanza, el quinto brazo se corre como estaba.
+
+**Diseño.** Hopper y Walker2d, 150 redes y 10 especies, 7500 generaciones, semillas 1381–1390, todo en mullo. Cuatro brazos, 80 corridas: NEAT con las tasas estándar, lo mismo con el AOS con estado simple (la versión adoptada), lo mismo sin tocar la estructura, y la uniforme. La uniforme entra aquí porque en estos dos robots, con 20 redes, sola ya rinde más que las tasas estándar. Sonda cada
+250 generaciones y examen final de 100 episodios.
+
+**Lectura, por robot, con la t sobre 10 pares** (niveles como en la sección 43).
+
+1. *Principal:* AOS con estado simple / NEAT estándar en la generación 7500, intervalo de 97.5 % (son dos robots) entero sobre 1: «con la población normal y una corrida larga, el AOS con estado simple mejora a NEAT en este robot».
+2. *¿Aparece con las generaciones?* La misma razón en la 7500 contra la de la 1000, intervalo de 95 %.
+3. *Contra la uniforme*, intervalo de 95 %. Sobre 1: «repartir parejo no basta». Si incluye el 1 se escribe al lado del resultado principal: «repartir parejo también lo evita».
+4. *Contra no tocar la estructura*, igual.
+5. *¿Sirve la corrida larga?* El AOS con estado simple en la 7500 contra él mismo en la 1000, intervalo de 95 %: «seguir evolucionando mejora al robot si se cuida el tamaño de la red».
+6. *Tamaño* de la red al final, en veces la inicial.
+
+Se informan los dos robots, salga como salga. Si 1 no pasa en ninguno: «en Hopper y Walker2d la corrida larga no estropea a NEAT aunque la red crezca», o «no se pudo ver», según el tope del intervalo quede bajo 1.10 o no.
+
+**Predicciones.** NEAT estándar termina con 9 a 11 veces las neuronas en Hopper y 6 a 8 en Walker2d. Ventaja en la 7500: ×1.15 y ×1.25. Probabilidad de que pase la principal: 0.45 y 0.6. De que la uniforme no baste: 0.15 en cada uno.
+
+**Costo.** Unas 9000 horas-hebra, 18 horas de mullo entero, en corridas de 12 a 30 horas. Va después de las secciones 36, 40, 42 y 50, y tiene que partir antes del 29 de diciembre para alcanzar el cierre de los datos (6 de enero).
+
+## 44. Ant: el AOS con estado simple en un robot que no se usó para diseñarlo (escrita el 23 dic 2026, 06:07, con 0 corridas)
+
+**Por qué.** La zona de tamaño del AOS con estado simple y su segunda versión salieron de mirar corridas del péndulo, de Hopper y de Walker2d. Ant no se usó para nada de eso. Además ya se sabe, sin correrlo, a qué mezclas les cambia el tamaño la red en Ant (cuaderno, punto 25): la aleatoria 1 la deja con 5 % de sus conexiones, la aleatoria 3 la lleva a 8 veces las neuronas y la aleatoria 2 al doble.
+Las otras cuatro partidas (uniforme, Optuna y aleatorias 4 y 5) la conservan. Si la explicación es correcta, el AOS con estado tiene que servir en las primeras y no hacer nada en las segundas.
+
+**Diseño.** Recursos limitados (20 redes por 7500 generaciones), las siete partidas de la tabla, 10 semillas, las mismas de sus corridas fijas y con AOS sin estado (701–705 en xi y 706–710 en mullo), 4 hebras, binario R6. El fenotipo y todo lo demás, sin cambios.
+
+- *AOS con estado simple*, la versión que quede elegida con el piloto, desde las siete partidas: 70 corridas.
+- *Su gemela sin estado*, la que salga del piloto, sólo desde las aleatorias 1, 2 y 3, que son las que tienen algo que arreglar: 30 corridas.
+
+**Lectura.** Razón del examen con el AOS con estado / la misma mezcla fija, misma semilla y misma máquina. Se remuestrean las semillas dentro de cada partida.
+
+1. *Principal.* «Rescata en un robot nuevo» si el promedio de los logaritmos de la razón en las cinco aleatorias tiene su intervalo de 95 % sobre 0.
+2. *¿Sirve justo donde la mezcla le cambia el tamaño a la red?* Promedio en las aleatorias 1, 2 y 3 menos promedio en las otras cuatro partidas; intervalo de 95 % sobre 0.
+3. *¿Daña?* Desde la uniforme y desde Optuna juntas: no daña si el piso del intervalo queda en 0.90 o más.
+4. *Contra el AOS sin estado:* promedio de las siete partidas, y la peor partida de cada uno como fracción de la mezcla de Optuna fija.
+5. *Contra la gemela,* en las tres partidas en que corre. Si no se distinguen, se escribe que la mezcla fija corregida hace lo mismo.
+6. *Tamaño* de la red a media corrida y al final, en veces la inicial.
+
+**Qué se sabe de Ant al escribir esto.** Con 150 redes, todo (entregado el 22 de diciembre): ahí la aleatoria 1 es la mejor partida (75.3 m) y la 3 la peor (56.0). Con 20 redes, el tamaño de todas las redes; los exámenes de 32 corridas (semillas 701–703) se extrajeron el 21 de diciembre y no se usaron ni para el método ni para esta regla.
+
+**Predicciones** (con las rectas de Hopper y Walker2d, que no se ajustaron con Ant): ×1.6 desde la aleatoria 1, ×1.8 desde la 3, ×1.1 desde la 2 y ×1.0 desde las otras cuatro. Probabilidad de que pase la lectura 1, 0.7; la 2, 0.75; la 3, 0.8. Contra la gemela, 0.1 de probabilidad de superarla.
+
+**Qué no se va a afirmar.** Que el tamaño pedido (1.1 veces las neuronas y las mismas conexiones) sea el mejor para Ant: es el mismo de los otros robots, a propósito.
+
+**Costo.** Entre 40 y 65 horas-hebra por corrida; unas 5000 en total. Va después de la comparación de las 10 peores en Hopper y Walker2d.
+
+## 45. ¿Y si el tamaño de la red se cuida al elegir padres y no con los operadores? (escrita el 23 dic 2026, 06:39, con 0 corridas en robots)
+
+**Por qué.** Es la primera pregunta de cualquier lector: si el problema es que la red se infla o se pela, ¿no basta con castigar el tamaño en el fitness? Es lo habitual en programación genética. Si eso rinde igual, la tesis no puede decir que el AOS con estado es *la* forma de cuidar el tamaño.
+
+**Lo que ya se midió sin correr el robot** (puntaje al azar, 1500 generaciones, 4 semillas, cinco mezclas en los tres robots). La opción nueva `--talla λ` elige padres por *fitness − λ × desvío del fitness × duplicaciones de distancia al tamaño pedido*; los récords y el examen siguen siendo con el fitness de siempre.
+
+- Un castigo moderado (λ de 0.3 a 3) casi no hace nada: desde la aleatoria 3 el péndulo termina en 18 a 21 veces las neuronas en vez de 27. La razón se ve en las corridas de verdad: las 20 redes de una población son casi del mismo tamaño. El desvío entre ellas es de media neurona y de una a dos conexiones (200 medias corridas del filtro y 24 grupos de corridas viejas). Hay muy poca diferencia de
+  tamaño para que el fitness pueda castigarla.
+- Un castigo que manda sobre el fitness sí funciona: con λ = 100 la red está en el tamaño pedido entre 98 y 100 % del tiempo en las 15 combinaciones. Con λ de 10 a 50 falla en algunas (la aleatoria 1 en Hopper y Walker2d).
+
+O sea, la selección puede cuidar el tamaño, pero sólo si el tamaño pasa por delante del fitness al elegir padres. Lo que no se sabe es cuánto cuesta eso con un robot de verdad.
+
+**Diseño y lectura** (cambiados el 23 dic, 10:31, con 0 corridas). Se junta con los rivales publicados en una sola tanda: mismas partidas (uniforme y aleatorias 1, 3 y 4), semillas nuevas 1421–1440, media corrida, con dos fuerzas, λ = 10 y λ = 100. El tamaño pedido es el mismo del AOS con estado (1.1 veces las neuronas, las mismas conexiones). El diseño completo y la regla están en la sección 49 (lectura 2). El
+rival es la λ que quede arriba en ese robot: elegirla con los mismos datos la favorece a ella, no a nosotros. Si en el péndulo no cuesta nivel, λ = 100 entra como un brazo más en la sección 42, con los tres robots.
+
+**Qué se dice.** Si da lo mismo, el resultado de la tesis es que hay que cuidar el tamaño, y el AOS con estado es una de dos formas; la otra no usa los operadores. Si cuesta, el lugar para cuidarlo son los operadores, porque al elegir padres compite con el fitness. Si es mejor en la selección, se escribe así.
+
+**Predicciones.** Péndulo: λ = 100 llega a 0.95 del nivel sano; «cuesta» 0.25 de probabilidad, «da lo mismo» 0.35, «mejor en la selección» 0.05. En Hopper y Walker2d, donde el fitness distingue mejor a las redes, «cuesta» 0.35 en cada uno.
+
+**Qué no se va a afirmar.** Que ninguna otra forma de castigar el tamaño funcione: se prueba una, con dos fuerzas.
+
+## 46. ¿Es cosa de las neuronas de pulsos? (escrita el 23 dic 2026, 06:51, con 0 corridas)
+
+**Por qué.** Todo lo de la tesis se midió con neuronas de Izhikevich. La cuenta del tamaño de la red no las usa: vale igual con el puntaje al azar y en neat-python. Pero que una red fuera de su tamaño *rinda* menos podría ser propio de las redes de pulsos, donde cada neurona agregada retrasa y filtra la señal. Las dos respuestas sirven: si pasa igual con neuronas
+comunes, el resultado es de NEAT; si no, explica por qué en redes de pulsos hace falta un AOS que cuide el tamaño.
+
+**Qué cambia.** Sólo la neurona (`--neuronas tasa`, `include/neat/rate_net.hpp`): en vez de disparar pulsos entrega un número entre 0 y 1, *tasa = max(0, tanh(ganancia × (entrada excitatoria − entrada inhibitoria + corriente de base) / 10))*, y sus dos entradas olvidan con las constantes de tiempo que ya tiene en el genoma. Se actualiza cada 10 ms (8 en Hopper y Walker2d).
+Genoma, operadores, cruce, especies, episodios, sensores y lector quedan iguales. El operador que cambia el tipo de neurona no hace nada en esta red; se deja para no cambiar las mezclas.
+
+**Calibración** (`data/ciclo/TASAcal.txt`). La ganancia se elige una vez por robot, como en la fase 0: 0.25, 0.5, 1 y 2, con la mezcla cargada a los pesos (la que mejor conserva el tamaño), 1000 generaciones, semillas 1391–1395. Queda la de mayor examen. Esas corridas no se usan para nada más.
+
+**Prueba** (`data/ciclo/TASA.txt`). Media corrida, las cuatro partidas del piloto (uniforme y aleatorias 1, 3 y 4), semillas 1361–1370, tres brazos: la mezcla fija, el AOS con estado (segunda versión) y la mezcla sin los operadores de estructura. 120 corridas por robot.
+
+**Lectura, por robot.**
+
+1. *¿La red toma el mismo tamaño?* Neuronas y conexiones de la mezcla fija en la generación 3750, contra las del piloto con pulsos (misma mezcla): dentro de 0.8 a 1.25 veces.
+2. *Principal: ¿el AOS con estado protege también aquí?* Promedio, sobre las cuatro partidas, del logaritmo de la razón AOS con estado / mezcla fija, pareado por semilla. «Pasa con neuronas comunes» si el intervalo de 95 % queda sobre 0 y la razón es 1.2 o más; «es cosa de los pulsos» si el intervalo queda entero bajo 1.2; lo demás, no se sabe.
+3. *Contra no tocar la estructura:* la misma razón, informativa.
+4. Si con la mejor ganancia los tres brazos pasan de 45 s en el péndulo, ese robot no se lee: la tarea quedó resuelta y no queda nada que proteger.
+
+**Predicciones.** El tamaño, igual (0.9). El AOS con estado protege en el péndulo con 0.55 de probabilidad, en Hopper 0.5 y en Walker2d 0.45. El péndulo resuelto por los tres brazos, 0.3: en una prueba de 200 generaciones una red de tasa ya llegó al tope de entrenamiento.
+
+**Qué no se va a afirmar.** Que una red de tasa sea mejor o peor que una de pulsos: la ganancia se calibra con mucho menos trabajo que el fenotipo de la tesis.
+
+**Costo.** Unas 50 horas-hebra la calibración y unas 700 la prueba en los tres robots.
+
+## 47. Rescate a mitad de la carrera (escrita el 23 dic 2026, 07:07, con 0 corridas)
+
+**Por qué.** En las 10 peores mezclas (sección 35) el AOS está puesto desde la primera generación, cuando la red todavía está sana: mide cuánto *protege*. Rescatar es otra cosa: la corrida va por la mitad, va mal y la red ya está dañada. ¿Qué conviene hacer? H6 (cuaderno, 23 dic, 07:02, pregunta 4) muestra que, en el péndulo, depende de cómo está la red: volver a la mezcla de Optuna salva a
+una red que perdió sus conexiones (22.4 s contra 2.3 de la uniforme) y no a una inflada (11.9 contra 21.5). Ninguna de esas cinco mezclas sirve para las dos (la que empuja hacia la red inicial, `reparar`, es la sexta y no se ha leído), y por eso la regla de H6, escrita antes, pide esta comparación. Aquella prueba usó sólo dos mezclas de origen; aquí van 25.
+
+**Poblaciones.** Las que dejó el filtro de las cien mezclas en la generación 3750: las 25 peores, semillas 803 y 804, 50 poblaciones por robot. En el péndulo, mirando sólo tamaños, de las 100 de esas 25 mezclas 72 están infladas, 26 peladas y 2 en forma. Las 25 se eligieron por su resultado con estas mismas semillas; no importa, porque todos los brazos parten de las mismas
+poblaciones y se comparan entre sí.
+
+**Diseño** (`data/ciclo/RESCATE_<robot>.txt`, `analysis/rescate_media.py`). Desde cada población, 3750 generaciones más, hasta completar la corrida. El campeón se busca sólo entre los posteriores al cambio, examen de 100 episodios, binario R6, mullo.
+
+| brazo | qué se hace en la generación 3750 |
+|---|---|
+| `seguir` | nada: sigue la mezcla mala |
+| `uniforme` | se olvida la mezcla y se reparte parejo |
+| `optuna` | se cambia a la mezcla de Optuna |
+| `reparar` | se cambia a una mezcla fija que empuja hacia la red inicial (un cuarto agrega conexión, un cuarto borra neurona) |
+| `ap` | se pone el AOS sin estado (AP) sobre la mezcla mala |
+| `estado` | se pone el AOS con estado simple (segunda versión, `mantiene`) sobre la mezcla mala |
+| `optuna_estado` | se cambia a la mezcla de Optuna y encima va el AOS con estado simple |
+
+Si la regla de adopción deja la primera versión (`aprende`), se corre también. *Empezar de nuevo con lo que queda* es el rescate más simple y va como línea: media corrida desde cero con la mezcla de Optuna (40 semillas, ya en la cola) y con el AOS con estado desde la uniforme (piloto, 10 semillas).
+
+**Lectura.** Segundos o metros. La unidad es la mezcla: se promedian sus dos semillas y se remuestrean las 25.
+
+1. *Principal A, ¿aporta mirar la red?* `optuna_estado` menos `optuna`: misma mezcla y misma población, sólo cambia el AOS con estado. Intervalo de 97.5 %. Sobre 0: «a la mejor mezcla conocida le conviene llevar encima un AOS con estado cuando la red está dañada».
+2. *Principal B, ¿rescata sin haber afinado nada?* `estado` menos `optuna`. Intervalo de 97.5 %. Primero se mira si cabe entero entre −2 y +2 s (±0.7 m): «rescata lo mismo». Si no cabe: sobre 0, «el AOS con estado rescata más que volver a la mezcla de Optuna, sin corridas previas»; bajo 0, «rescata menos»; con el piso sobre −2 s (−0.7 m), «no rescata menos». (Orden de las frases corregido el 23 dic, 10:31, con 0 corridas.)
+3. *¿Hace falta mirar la red?* `estado` menos la mejor mezcla fija (uniforme, Optuna o reparar), elegida con la mitad de las mezclas y medida en la otra. Intervalo de 95 %. Si incluye 0, se escribe al lado de lo anterior: «una mezcla fija que empuja hacia la red inicial hace lo mismo».
+4. *Contra el AOS sin estado:* `estado` menos `ap`, 95 %.
+5. *¿Vale la pena rescatar?* `estado` contra empezar de nuevo con lo que queda. Si empezar de nuevo llega más alto, se dice: «no conviene rescatar; conviene haberlo puesto desde el principio».
+6. *Mecanismo:* de cada 100 corridas, cuántas terminan con la red en forma. Y todo separado en redes infladas y peladas, como descripción.
+
+**Predicciones** (péndulo). `seguir` 5 s; `uniforme` 14; `optuna` 17; `ap` 14; `reparar` 24; `estado` 25; `optuna_estado` 27. Principal A sobre 0: 0.75. Principal B sobre 0: 0.6. Que haga falta mirar la red (lectura 3): 0.15. Empezar de nuevo llega más alto que cualquier rescate: 0.8.
+
+**Hopper y Walker2d.** Corren sólo si en la lectura del rescate de H6, con los tres robots juntos, algún brazo con estado queda sobre la mejor mezcla fija, aunque su intervalo incluya 0. En Walker2d no hay brazo `optuna` (es la uniforme) y `optuna_estado` pasa a ser la uniforme con el AOS con estado.
+
+**Qué no se va a afirmar.** Que rescatar sea mejor que prevenir. Que la mezcla de Optuna sea mala: se afinó desde redes sanas.
+
+**Costo.** 350 medias corridas en el péndulo. Las redes infladas son caras: entre 1000 y 1600 horas-hebra, dos o tres horas de mullo entero.
+
+## 48. La tabla de la tesis con el AOS con estado simple (escrita el 23 dic 2026, 07:09, con 0 corridas)
+
+**Por qué.** La tabla camino × caso × robot tiene hoy el AOS con estado de árboles, que pide más de 500 corridas previas por robot y cuesta explicar, y un AOS sin estado (AP) que corrió con otras semillas y en otra máquina. Esta sección llena la misma tabla con el AOS con estado simple y con AP, en las mismas semillas y la misma máquina que el de árboles. Contesta dos cosas: si el simple
+puede ocupar su lugar, y cuánto le saca al AOS sin estado sin mezclar máquinas.
+
+**Qué se sabe antes.** En corridas viejas, el de árboles termina con 1.0 a 1.2 veces las neuronas iniciales en los tres robots (cuaderno, punto 26 de «Por qué tiene sentido mirar el tamaño»): aprendió solo a hacer lo que el simple hace con una regla. En recursos amplios las redes cambian menos de tamaño (1000 generaciones en vez de 7500), así que ahí se espera poca diferencia entre todos.
+
+**Diseño** (`data/ciclo/TABLAap_{lim,amp}.txt` y `TABLAes_{lim,amp}.txt`). Corrida entera, examen de 100 episodios, mullo, 10 semillas: 711–720 con recursos limitados y 521–530 con amplios. Partidas: uniforme, Optuna y aleatorias 1, 3 y 5 (en Walker2d con recursos limitados no hay Optuna aparte: es la uniforme). Dos brazos por partida: `ap` (AP, sin cambios) y `estado` (la versión del AOS con estado simple que deje
+la regla de adopción). Son 290 corridas por brazo. La mezcla fija, el de árboles y la variante MW ya corrieron con esas semillas y no se repiten.
+
+**Lectura** (`analysis/tabla_tesis.py`). Razones de promedios pareadas por semilla. Resumen por camino: promedio de los logaritmos de las celdas, remuestreando semillas dentro de cada celda.
+
+1. *¿El simple puede ocupar el lugar del de árboles?* Sí en un camino, si el intervalo de 97.5 % de simple / árboles queda sobre 0.90. Si además queda entero sobre 1, se escribe «lo supera». Si no pasa, el de árboles se queda en la tabla y el simple va al lado.
+2. *Simple contra AP*, por robot y camino, intervalo de 95 %.
+3. *Cada uno contra su mezcla fija*, celda por celda: dónde ayuda, dónde da lo mismo y dónde daña.
+4. *Medida de la tesis:* la peor celda como fracción de la mezcla de Optuna del mismo camino, para la mezcla fija, AP, el de árboles y el simple. Con intervalo, y sin elegir la celda antes de remuestrear.
+
+**Predicciones.** Con recursos limitados, simple / árboles 1.02 y sobre 0.90 con probabilidad 0.8; simple / AP 1.0 en el péndulo, 1.10 en Hopper y 1.20 en Walker2d. Con amplios, todo entre 0.95 y 1.08. Peor celda, limitados: fija 0.09, AP 0.65, árboles 0.84, simple 0.85.
+
+**Qué hay que declarar.** El simple se diseñó mirando corridas viejas de estos tres robots, y su segunda versión, el piloto del péndulo desde la uniforme y las aleatorias 1, 3 y 4. Tres de esas partidas están aquí. Lo que sostiene la afirmación general son las cien mezclas (sección 36), las 10 peores (sección 35) y Ant (sección 44); esta tabla ordena lo que ya se tenía.
+
+**Cuándo.** Después de las 10 peores de los tres robots y antes de Ant. Costo: entre 6000 y 7000 horas-hebra, medio día de mullo entero.
+
+## 49. Los rivales publicados del AOS con estado simple (escrita el 23 dic 2026, 07:24; ampliada a las 07:41 y corregida a las 10:31 y 10:41, con 0 corridas de la prueba y ningún examen leído; sólo 10 corridas cortas para ver el tamaño)
+
+**Por qué.** Mirar el tamaño de la red para decidir si agregar o borrar no es idea nuestra. Es lo primero que va a pedir quien revise la tesis, así que las reglas publicadas corren como rivales, con las mismas partidas y semillas.
+
+*Cambio de las 07:41.* La primera versión traía sólo a Green (2004). La revisión de literatura (cuaderno, «Trabajos más cercanos») mostró dos rivales más fuertes: la regla que SharpNEAT trae hoy y la de Kennedy y Giraud-Carrier (1999), que decide red por red. Entraron los dos, y también nuestro método sin aprender, para saber qué agrega aprender.
+
+*Cambio de las 10:31.* Una revisión del diseño encontró que los rivales iban con ajustes nuestros que los debilitaban. Se corrigen antes de correr:
+
+- La regla de Kennedy usaba la zona de nuestra primera versión (0.8 a 1.5 veces las conexiones), que deja a la red pegada al borde de abajo. Ahora pide el mismo tamaño que nuestro método.
+- La de SharpNEAT era una adaptación: contaba también las neuronas, apagaba lo que borra mientras crecía, conservaba al podar la parte de estructura de la mezcla y ponía el techo en el tamaño pedido, cuando en lo publicado es un máximo. Se reemplaza por la regla tal como está en su código, con el techo en 2 veces las conexiones iniciales.
+- Sale `fases30`, nuestra adaptación de Green (2004) con los valores más bajos que menciona y sin su espera. SharpNEAT es el programa de Green, así que la idea queda representada.
+- Los dos rivales van directo a la sección 42, la comparación que se va a contar, en los tres robots. Antes tenían que ganarse el lugar en el péndulo.
+- Se junta con la sección 45: las tres formas de cuidar el tamaño se comparan en la misma tanda, con semillas nuevas.
+
+| brazo | qué hace | de dónde sale |
+|---|---|---|
+| `sharpneat` | crece con la mezcla de siempre; cuando la red media pasa de 2 veces las conexiones iniciales, poda: 40 de cada 100 hijos pierden una conexión, los demás reciben un cambio que no toca la estructura, y no hay cruce. Vuelve a crecer tras más de 10 generaciones, bajo el techo y con el promedio de 100 generaciones sin bajar | SharpNEAT, leído en su código (`AbsoluteComplexityRegulationStrategy` y `NeatReproductionAsexualSettings`) |
+| `individuo` | mira a cada hijo: si le sobran neuronas borra una (más de 1.1 veces las iniciales), si le sobran conexiones borra una (más de 1.05), si le faltan agrega una (menos de 0.95); si está bien, usa la mezcla | Kennedy y Giraud-Carrier (1999), de programación genética, llevada a NEAT |
+| `talla10`, `talla100` | la mezcla no cambia; el tamaño se cuida al elegir padres | sección 45, lo habitual en programación genética |
+| `mano` | nuestro método, con lo que hace cada operador escrito de antemano (agregar conexión +1; agregar neurona +1 y +2 conexiones; borrar, lo contrario; en verdad borrar una neurona quita de 2 a 3 conexiones). Sin robot deja la red en el mismo tamaño que aprendiendo | ablación: mide qué agrega aprender |
+| `mantiene` | nuestro método: el AOS con estado simple, segunda versión. Si queda adoptada la primera, va ésa | sección 36 |
+
+**Cómo se llevan a nuestro NEAT** (binario R11). `--selector forma --op-mask` con `--forma-modo sharpneat --forma-c-obj 2`; con `--forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05`; o con `--forma-modo mantiene --forma-tabla mano`. En `sharpneat`, una neurona que se queda sin conexiones desaparece, como allá. Quedan tres diferencias con el SharpNEAT publicado, que se dicen: aquí son 20 redes y una élite por especie (allá, 150 o más y 20 % de élite), el puntaje cambia de episodios en cada generación, y una conexión apagada cuenta como conexión.
+
+**Qué se sabe antes** (NEAT sin robot, puntaje al azar, 3750 generaciones). `individuo` y `mano` cuidan el tamaño: 99 a 100 y 87 a 100 de cada 100 generaciones dentro del pedido, con la tolerancia del lector. `sharpneat` sólo sabe frenar: desde la uniforme y las aleatorias 1 y 4, que sin robot pierden conexiones solas, no se activa nunca y las conexiones quedan en 0.4, 0.1 y 0.2 veces las iniciales. Con robot, desde la uniforme sí le toca actuar: en las corridas viejas del péndulo la red pasa de 2 veces sus conexiones antes de la generación 3750 en 16 de 30 (desde las aleatorias 1 y 4, en ninguna de 30). Por eso a las 10:41 se le agregó esa partida. Desde las tasas estándar y la aleatoria 3 sí actúa: poda entre 17 y 80 de cada 100 generaciones y las conexiones van de casi nada a 2 veces las iniciales, con la mediana entre 0.9 y 1.7. Con robot, 10 corridas cortas del péndulo hechas sólo para ver el tamaño, con el techo en 1 vez las conexiones: también podó hasta dejar 1 a 3 de 36. Es propio de la regla en este NEAT; no prueba que falle como se publicó.
+
+**Diseño.**
+
+- *Desde mezclas malas, en el péndulo* (`data/ciclo/RIVAL_idp.txt`): media corrida, examen de 100 episodios, mullo, semillas nuevas 1421–1440. `mantiene`, `individuo`, `mano`, `talla10` y `talla100` desde la uniforme y las aleatorias 1, 3 y 4; `sharpneat` desde la uniforme y la aleatoria 3, las dos en que le toca actuar. Son 440 corridas.
+- *Desde las tasas estándar, en los tres robots:* `est_sharpneat` y `est_individuo` son dos brazos más de la sección 42, con sus 40 semillas y corridas enteras. `est_talla100` se suma si en el péndulo no «cuesta nivel».
+
+**Lectura en el péndulo** (`analysis/rivales.py`). La unidad es la semilla: promedio de las cuatro partidas en fracción del nivel sano, diferencias pareadas, intervalo de t de Student. En cada comparación se mira primero si el intervalo cabe entero en ±0.10 («en la práctica da lo mismo»), y sólo si no cabe se pregunta de qué lado de 0 queda. Si no se cumple nada de eso, no se sabe.
+
+1. *AOS con estado simple − `individuo`*, 97.5 %. «Rinde más que la regla de Kennedy», «la regla de Kennedy rinde más: es el método simple que hay que usar» o «basta la regla de Kennedy».
+2. *AOS con estado simple − la mejor de `talla10` y `talla100`*, 97.5 %. «Cuidar el tamaño al elegir padres cuesta nivel», «es mejor cuidarlo al elegir padres» o «da lo mismo dónde se cuide».
+3. *AOS con estado simple − `mano`*, 95 %. «Aprender qué hace cada operador agrega nivel» o «aprender no agrega nivel: ahorra escribir la tabla».
+4. *Desde la uniforme y la aleatoria 3, AOS con estado simple − `sharpneat`*, 95 %.
+5. De cada 100 generaciones desde la 750, en cuántas la red está dentro del tamaño pedido.
+
+**Lectura en los tres robots:** es la 8 de la sección 42.
+
+**Qué cambia según salga.** Si en la sección 42 `individuo` da lo mismo o rinde más, la tesis dice que la idea de 1999 basta, y nuestro aporte es mostrar por qué en NEAT hace falta y cuánto vale. Esto no abre una tercera versión de nuestro método (regla de las 05:16): son reglas de otros.
+
+**Predicciones.** En el péndulo, fracción del nivel sano: `mantiene` 0.95, `individuo` 0.93, `mano` 0.95, la mejor `talla` 0.90, `sharpneat` 0.55 desde la aleatoria 3 y 0.65 desde la uniforme. Que `individuo` dé lo mismo: 0.6; que rinda más el nuestro: 0.15. Que `mano` dé lo mismo: 0.75. Que cuidar el tamaño al elegir padres cueste nivel: 0.25.
+
+## 50. La suite MuJoCo de Gymnasium sin los humanoides (escrita el 23 dic 2026, 07:57, con 0 corridas)
+
+**Por qué.** El AOS con estado simple se diseñó mirando el péndulo doble, Hopper y Walker2d. Falta saber si sirve en tareas que no se miraron. Para que nadie pueda decir que se eligieron, van **todas** las demás tareas MuJoCo de Gymnasium salvo las dos de humanoides (348 entradas y un costo que no cabe): InvertedPendulum, Swimmer, HalfCheetah, Reacher, Pusher y Ant. Son de librería y se usan como vienen, con su recompensa; Ant sin el bono por seguir en pie, como en toda la tesis.
+
+**Qué se sabe antes, para declararlo.** De las sondas de noviembre, con otro controlador: InvertedPendulum llega al tope en 44 a 63 generaciones; Swimmer, a 345–356 puntos de unos 360; HalfCheetah seguía subiendo; Reacher y Pusher no avanzaban. En Ant ya se sabe que las redes se inflan con las tasas estándar (sección 44).
+
+**Fenotipo: la receta de la fase 0, sin decidir nada a mano** (`scripts_suite.sh`; todo con NEAT estándar, que favorece a la base; población 150 por 150 generaciones). Ventana igual al periodo de control de la librería (40 ms en InvertedPendulum y Swimmer, 50 en HalfCheetah y Pusher, 20 en Reacher).
+
+1. *Piloto* sin normalizar, ganancias 28, 57 y 113, semillas 1–10. Los 10 campeones de mayor examen dan la primera calibración.
+2. *Escalera* de ganancias 10, 14, 20, 28, 40, 57 y 80, semillas 1–10. Los 10 campeones de mayor examen entre la mejor ganancia y sus dos vecinas dan la calibración definitiva.
+3. *Vecinas:* esa ganancia y las dos de al lado, semillas 1–20. Queda la de mayor examen medio. Si cae en un extremo se anota y no se sigue buscando.
+
+*Tres cambios del 23 dic, 10:31, con 0 corridas.* (a) En estas tres vueltas el campeón de cada corrida se elige reevaluando a los 10 mejores en 30 episodios nuevos, y no por el récord de entrenamiento. En InvertedPendulum la primera red que toca el tope queda de campeona para siempre, y el puntaje mide quién tuvo suerte primero. (b) La calibración definitiva usa los 10 mejores de 30 corridas (de 20 si la mejor ganancia queda en un extremo) y no 10 de 10, que era no elegir a nadie; en la fase 0 eran 10 de 20. (c) Si dos ganancias empatan, queda la más cercana a 28, el centro de la escalera.
+
+**Comparación.** Recursos limitados (20 redes, 7500 generaciones), los mismos cuatro brazos de la sección 42: NEAT estándar, con AOS sin estado (AP), con AOS con estado simple (la versión que quede adoptada) y sin tocar la estructura (`congelar`). Semillas 851–890 en las cinco tareas (800 corridas) y 851–870 en Ant (80 corridas, porque cada una cuesta unas veinte veces más). Un rival publicado (sección 42, lectura 8) entra también aquí si allá da lo mismo o rinde más que el AOS con estado; si queda claramente abajo, no. Nada del método se ajusta por tarea.
+
+*Por qué 40 semillas.* Con 20 (y 10 en Ant), un efecto grande en dos tareas y nada en las otras cuatro se detectaría 57 de cada 100 veces; con el doble, unas 80. El intervalo se probó con datos inventados sin diferencia: se equivoca 5.0 a 6.6 de cada 100 veces, contra 5 que debería.
+
+**Lectura** (`analysis/suite.py leer`, una sola vez, con las seis tareas completas). La medida es la *probabilidad de mejora* (Agarwal y otros, 2021): con qué frecuencia una corrida con el AOS con estado le gana a una sin él, promediada entre tareas; un empate vale medio. El examen es el del campeón reelegido con 30 episodios nuevos (`generalization_reeval.txt`; cambiado el 23 dic, 10:31, con 0 corridas): en InvertedPendulum y en Reacher el récord de entrenamiento premia un episodio con suerte. Al lado se muestra lo mismo con el campeón de siempre, que es la medida de la sección 42.
+
+1. **Principal: contra NEAT estándar.** Si el intervalo de 95 % queda sobre 0.5: «el AOS con estado mejora a NEAT también en tareas que no se usaron para diseñarlo». Bajo 0.5: «empeora a NEAT fuera de los tres robots», y se dice en el resumen de la tesis. Por tarea, la diferencia de examen con intervalo de 99.2 %: gana, pierde o no se distinguen.
+2. Contra el AOS sin estado, con la misma cuenta.
+3. Contra no tocar la estructura, con la misma cuenta. Si este brazo empata o gana, la tesis dice que en NEAT estándar basta con no tocar la estructura, y que mirar la red se justifica por las secciones 36, 39 y 40, no por esta. En ese caso el titular de la suite es la causa y no el AOS, con la frase escrita en la sección 42.
+4. Tamaño final de las redes y eventos de sinapsis por segundo, como en la sección 42.
+5. El promedio de las nueve tareas se muestra sólo como descripción: tres sirvieron para diseñar.
+
+*Dos brazos más, agregados el 23 dic, 12:51, con 0 corridas de esta sección:* `uniforme` y `uni_estado` (repartir parejo, solo y con el AOS con estado simple encima; sección 42.1). Son 240 corridas más. Agregan la **lectura 1 bis**, tan principal como la 1: `uni_estado` contra NEAT estándar, con la misma cuenta. Como ahora son dos, las dos usan intervalo de 97.5 %. Si pasa: «sin afinar nada, también en tareas que no se usaron para
+diseñarlo». Al lado va siempre `uni_estado` contra `uniforme`, con 95 %, que dice cuánto pone el AOS. Predicción: probabilidad de mejora 0.62 contra NEAT estándar, que pase 0.75; contra `uniforme`, 0.53.
+
+**Predicciones.** Probabilidad de mejora contra NEAT estándar: InvertedPendulum 0.5, Swimmer 0.6, HalfCheetah 0.75, Reacher 0.5, Pusher 0.5 y Ant 0.7; promedio 0.61. Que pase la lectura 1: 0.8. Que no pierda en ninguna tarea: 0.7. Que contra `congelar` no se distinga: 0.7.
+
+**Orden.** La calibración entra a la cola de mullo detrás de los bloques del péndulo. La comparación parte cuando se sepa qué versión del AOS con estado queda. No cuenta para el tope de pruebas en Hopper y Walker2d (regla 5 del cuaderno), porque no corre en ellos.
+
+## 51. Qué va a decir la tesis según lo que salga en Hopper y Walker2d (escrita el 23 dic 2026, 11:58)
+
+**Por qué.** El péndulo ya se leyó (secciones 35.2, 36 y 39.1) y ahí casi todo salió como se esperaba. Faltan Hopper y Walker2d, donde la mezcla importa menos. Con tantas pruebas en curso siempre va a haber alguna que salga bien, y sería fácil elegirla después como si hubiera sido la pregunta. Por eso queda escrito ahora qué se dice en cada caso y en qué orden.
+
+*Leído a esta hora:* las secciones 35, 36 (sólo `mantiene`) y 39 en el péndulo, y el contraste de H6 en los tres robots. *Sin leer:* las secciones 34, 35, 36, 39, 40 y 42 en Hopper y Walker2d, y las secciones 39.2, 40 y 42 en el péndulo. Dos de los revisores de hoy vieron cuatro exámenes sueltos del filtro de Hopper; no se usaron para nada de lo que sigue.
+
+**Salga lo que salga, la tesis dice esto:**
+
+1. En el péndulo doble la mezcla importa mucho. Las cien al azar van de 2.0 a 39.3 s y, descontado el azar de las semillas, sólo 20 de 100 [8, 32] llegan al 80 % de lo que da la de Optuna.
+2. Con una mezcla fija, el tamaño final de la red queda decidido por la mezcla y no por el puntaje, porque las 20 redes de la población crecen juntas.
+3. En el péndulo los dos AOS protegen de una mala mezcla. Si lo mal puesto es otra cosa (no hay operadores que borren, o la red parte casi sin conexiones), el AOS sin estado de la tesis se hunde y el AOS con estado no. Si eso vale para cualquier AOS sin estado lo dice la sección 39.2.
+4. Los límites: en el péndulo ningún AOS supera a la mezcla de Optuna; ahí mismo, partiendo de una mala mezcla, no tocar la estructura rinde lo mismo; y elegir operadores según el tamaño no es una idea nueva.
+
+**De cada robot, según las 10 peores mezclas** (sección 35; el AOS con estado es el simple que quede adoptado, y el de árboles se nombra aparte):
+
+| Qué sale | Qué se escribe de ese robot |
+|---|---|
+| La puerta no se cumple: las 10 peores, repetidas, rinden más de 0.80 de la uniforme | «Aquí cualquier mezcla sirve.» Es un caso de contraste, y se dice cuántas de las 100 llegan al 80 % de la de Optuna |
+| Se cumple y ningún AOS supera a la uniforme | «Una mala mezcla cuesta X m. Repartir parejo lo recupera, y un AOS no agrega nada» |
+| Se cumple y los dos AOS superan a la uniforme | «Como en el péndulo: los dos AOS protegen más que repartir parejo» |
+| Se cumple y supera a la uniforme sólo el AOS con estado | «Repartir parejo no alcanza; el AOS con estado sí.» Que el AOS sin estado se quede atrás se dice sólo si la lectura 2 los separa |
+| Se cumple y supera a la uniforme sólo el AOS sin estado | se escribe así, y en ese robot el AOS con estado simple queda como el que perdió |
+| Algún AOS queda debajo de la uniforme | se nombra: «con este AOS se avanza menos que repartiendo parejo» |
+
+**El titular es el primero de esta lista que se cumpla.** Los demás que se cumplan van después, como segundo y tercer resultado. Los que no se cumplan se muestran igual.
+
+1. *Un método que no se hunde* (sección 39, lectura 8): el AOS con estado se mantiene en 0.50 o más en las nueve casillas, y la uniforme, el AOS sin estado, las tasas de NEAT 2002 y no tocar la estructura caen en alguna.
+   - *Lo que hay que reconocer antes de leer:* en el péndulo los otros cuatro ya cayeron, así que la segunda mitad de la condición está cumplida. Lo que falta por saber es si el AOS con estado aguanta en Hopper y Walker2d, y si los otros se hunden también ahí. El titular nombra los robots en que se hunden los otros cuatro: «en los tres robots» sólo si cada uno de los cuatro cae en alguna situación en los tres; si pasa sólo en el péndulo, lleva escrito «en el péndulo doble».
+   - *El nombre lo pone la sección 39.2.* Si alguna regla publicada que mira el tamaño, o el castigo al tamaño, también aguanta, el titular es «lo que protege es mirar el tamaño de la red», y el AOS con estado se presenta como una forma de hacerlo.
+2. *NEAT con las tasas estándar rinde más con el AOS con estado* (sección 42, lectura 1, en los tres robots), y «trabaja menos» si pasa también la lectura 7. Si no tocar la estructura empata en los tres, vale la frase que ya está escrita en esa sección.
+3. *La causa:* «en una corrida larga con pocas redes, lo que arruina a NEAT es que la red pierde su forma, y el puntaje no lo ve». Pide la lectura 3 de la sección 40 en el péndulo y en al menos otro robot. Sin eso se escribe «va junto con», no «porque».
+4. *Depende del robot.* Si no se cumple ninguno: «en el péndulo doble la mezcla decide y un AOS protege; en Hopper y Walker2d, no». Es la respuesta a la pregunta del profesor, si cualquier cosa es válida, y la tesis termina diciendo cuándo vale la pena un AOS y cuándo no.
+
+**¿Hay alguna configuración en que un AOS sea útil en Hopper o Walker2d?** Sí, si en ese robot el AOS con estado supera a la uniforme en alguna de las dos configuraciones de la sección 39, con su regla por robot; se nombra cuál. Si no pasa en ninguna, se escribe «no encontramos ninguna», con la lista completa de lo que se probó, incluidas las pruebas de octubre a diciembre que salieron mal.
+
+*Agregado el 23 dic, 12:42* (leída la primera vuelta de las cien mezclas en Hopper, sección 34.1; nada más de esos dos robots): cuenta también la corrida larga con población normal (sección 43.1), si se lanza y ahí el AOS con estado simple supera a la uniforme (su lectura 3). Son tres configuraciones y se informan las tres. La probabilidad del titular 2 baja de 0.45 a 0.25, por la
+predicción más fina de la sección 42.
+
+*Agregado el 23 dic, 12:51* (leído lo mismo que en el párrafo anterior): entra un titular más, el **2 bis**, entre el 2 y el 3: *sin afinar nada* (sección 42.1), con la frase y las condiciones que están ahí. Probabilidad, 0.6. Si se cumplen el 2 y el 2 bis, manda el 2.
+
+**Lo que no se va a hacer después de leer:** agregar entornos, medidas, márgenes o versiones del AOS con estado para salvar un resultado; sacar un robot del promedio; sumar semillas fuera de las segundas etapas que ya están escritas (secciones 35, 39 y 40). Si algo no concluye, se escribe el intervalo. Los datos se cierran el 6 de enero.
+
+**Predicciones.** La puerta se cumple en Hopper, 0.9, y en Walker2d, 0.85. El AOS con estado simple supera a la uniforme desde las 10 peores en Hopper, 0.10, y en Walker2d, 0.05. El AOS sin estado queda debajo de la uniforme en Hopper, 0.3, y en Walker2d, 0.6. Titular 1, 0.85: con «en los tres robots», 0.1; nombrando el péndulo y otro robot, 0.25; sólo «en el péndulo doble», 0.5. Titular 2, 0.45. Titular 3, 0.6. Que no quede más que el 4, 0.05.

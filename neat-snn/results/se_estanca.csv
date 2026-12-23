@@ -1,0 +1,10 @@
+robot,mezcla,semillas,nivel_g3750,nivel_g7500,mejora_pct,neuronas_final
+idp,uniforme,20,6.93,9.25,33.4,406
+idp,NEAT estándar,20,11.91,9.62,-19.2,375
+idp,cargada a los pesos,20,30.25,32.45,7.3,22
+hopper,uniforme,20,12.67,13.62,7.5,31
+hopper,NEAT estándar,20,8.12,8.32,2.5,375
+hopper,cargada a los pesos,20,10.24,11.57,13.0,32
+walker,uniforme,20,9.21,11.21,21.7,55
+walker,NEAT estándar,20,6.19,6.47,4.4,407
+walker,cargada a los pesos,20,7.1,8.38,18.0,57

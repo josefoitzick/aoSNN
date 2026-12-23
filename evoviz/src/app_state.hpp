@@ -18,7 +18,11 @@
 #include "replay.hpp"
 #include "scene.hpp"
 #include "stats.hpp"
+#include "story.hpp"
+#include "tabla.hpp"
+#include "graficos.hpp"
 #include "video.hpp"
+#include "workers.hpp"
 #include "ui_theme.hpp"
 
 #ifndef EVOVIZ_ROOT
@@ -27,7 +31,9 @@
 
 using namespace evoviz;
 
-enum class View { Home, Study, Viewer, Status, Settings };
+// Pestañas de la app: Story = Explicar, Graphs = Gráficos, Table = Biblioteca, Cell = Estudio, Viewer = Visor.
+// Home, Study, Status y Settings son el catálogo de campañas de los clusters: sólo con --avanzado.
+enum class View { Story, Graphs, Table, Cell, Viewer, Home, Study, Status, Settings };
 
 // ---------------------------------------------------------------- simulación de episodios en segundo plano
 
@@ -35,7 +41,7 @@ struct LoadJob {
     std::atomic<bool> cancel{false}, done{false};
     std::atomic<int> progress{0}, total{0};
     std::vector<Trajectory> results;
-    std::string error;
+    std::string error, warn; int bad = 0;      // bad: corridas cuya red no se pudo leer (se muestran las demás)
 };
 
 struct LoadRequest { std::vector<const Run*> runs; int gen = 0; Who who = Who::GenBest; int top = 1; int candidates = 9; bool best = false; std::string root;
@@ -75,29 +81,27 @@ static std::shared_ptr<LoadJob> startLoad(const LoadRequest& rq) {
                 int g = r->nearestGen(rq.gen);
                 if (g < 0) continue;
                 int rank = 0;
-                for (auto& gen : genomesAt(*r, g, rq.who, rq.top)) { Task t{r, std::move(gen), g}; t.rank = ++rank; tasks.push_back(std::move(t)); }
+                try { for (auto& gen : genomesAt(*r, g, rq.who, rq.top)) { Task t{r, std::move(gen), g}; t.rank = ++rank; tasks.push_back(std::move(t)); } }
+                catch (const std::exception& e) { job->bad++; job->warn = r->dir.string() + ": " + e.what(); }
             }
         } catch (const std::exception& e) { job->error = e.what(); job->done = true; return; }
         job->total = static_cast<int>(tasks.size());
         job->results.resize(tasks.size());
         std::atomic<size_t> next{0};
-        int nthreads = std::max(1u, std::thread::hardware_concurrency() > 1 ? std::thread::hardware_concurrency() - 1 : 1u);
-        if (const char* e = std::getenv("EVOVIZ_THREADS")) nthreads = std::max(1, std::atoi(e));
-        nthreads = std::min<int>(nthreads, std::max<size_t>(1, tasks.size()));
-        std::vector<std::thread> pool;
-        for (int t = 0; t < nthreads; t++) pool.emplace_back([&]() {
+        Workers& w = Workers::get();
+        w.runAll(std::min<int>(w.size(), std::max<size_t>(1, tasks.size())), [&]() {
             for (size_t i = next++; i < tasks.size(); i = next++) {
                 if (job->cancel) return;
-                Trajectory tr = replayPick(*tasks[i].run, tasks[i].g, rq.root, 7000, rq.candidates, rq.best);
+                Trajectory tr = replayPick(*tasks[i].run, tasks[i].g, rq.root, 7000, rq.candidates, rq.best, true, &job->cancel);
+                if (job->cancel) return;
                 tr.gen = tasks[i].gen; tr.lane = tasks[i].lane; tr.has_tint = tasks[i].has_tint;
                 for (int k = 0; k < 4; k++) tr.tint[k] = tasks[i].tint[k];
-                if (rq.race) tr.label += " g" + std::to_string(tr.gen);
-                else if (rq.who == Who::Population) tr.label += " #" + std::to_string(tasks[i].rank);
+                if (rq.race) tr.label = "g" + std::to_string(tr.gen) + " · " + tr.label;
+                else if (rq.who == Who::Population) tr.label = "n.º " + std::to_string(tasks[i].rank) + " · " + tr.label;
                 job->results[i] = std::move(tr);
                 job->progress++;
             }
         });
-        for (auto& th : pool) th.join();
         job->done = true;
     }).detach();
     return job;
@@ -108,7 +112,7 @@ static std::shared_ptr<LoadJob> startLoad(const LoadRequest& rq) {
 struct CampLoad {
     std::atomic<bool> done{false}; std::atomic<int> progress{0}; int total = 0;
     std::shared_ptr<std::vector<Campaign>> camps = std::make_shared<std::vector<Campaign>>();
-    std::string error, title, want_env;
+    std::string error, title, want_env; std::vector<std::string> want_conds; std::vector<int> want_seeds;      // qué dejar elegido al abrir (vacío = lo habitual)
 };
 
 static std::shared_ptr<CampLoad> startCampLoad(const std::vector<std::string>& dirs, const std::string& title, int total_runs) {
@@ -128,10 +132,46 @@ struct Toast { std::string msg; int level = 0; double t0 = 0; };
 
 // ---------------------------------------------------------------- estado
 
+// Pantalla «Explicar»: escenas preparadas (evoviz/historia); tiene su propia escena para no pisar la del Visor
+struct StoryState {
+    Story st; bool ok = false; std::string err;
+    int robot = 0, question = 0, want_robot = -1, want_question = 0; StoryScene* cur = nullptr;
+    Scene scene; std::vector<const Trajectory*> order; std::vector<ImVec2> label_pos, label_box; std::vector<int> label_at;      // cabeza de cada robot y su etiqueta, suavizadas; dónde quedó en el cuadro anterior
+    double t = 0, hold = 3.0; float speed = 1.f; bool playing = true, scroll_top = false;
+    double total() const { double d = 0; for (auto* tr : order) d = std::max(d, tr->duration()); return d; }
+};
+
+// Disparos de la red del robot elegido en el Estudio: se vuelve a correr su episodio en segundo plano
+struct TelJob { std::atomic<bool> done{false}; bool ok = false; neat::Telemetry tel; std::string err; };
+
+// Biblioteca y Estudio: la tabla de la tesis (camino × fase × caso × robot) con todas sus corridas en este equipo
+struct TablaState {
+    Tabla T; bool ok = false; std::string err; int versus = 0, part = 0;          // versus: 0 = contra la mezcla afinada, 1 = contra la misma mezcla fija. part: 0 = la tabla, 1 = todas las corridas
+    int path = 2, phase = 1, kase = 1, robot = 0, mix = 0, tab = 0;                // lo elegido en el Estudio. path y kase: 0 = todos; phase y robot: -1 = todos; mix: 0 = todas las aleatorias
+    bool want = true, scroll_top = false; const TablaCell* cur = nullptr;          // want: leer los episodios de la casilla en el próximo tick
+    std::string star;                                                              // «9 de 10» si alguna casilla lo resumió en un asterisco (la leyenda lo explica)
+    std::vector<int> shown; int sel = 0; size_t missing = 0;                       // corridas de `cur` que se ven, en el orden de las pistas; missing: sin episodio guardado
+    std::vector<Trajectory> trs; std::vector<const Trajectory*> order; Scene scene; std::string scene_err;
+    double t = 0, hold = 3.0; float speed = 1.f; bool playing = true;
+    neat::Genome genome; Run run; int genome_of = -1; std::string genome_err; std::shared_ptr<TelJob> tel;      // red del robot elegido
+    double total() const { double d = 0; for (auto* tr : order) d = std::max(d, tr->duration()); return d; }
+    bool whole() const { return path > 0 && phase >= 0 && kase > 0 && robot >= 0; }            // una sola casilla (si no, un grupo)
+};
+
+struct GraphState { Graficos G; bool ok = false, all = false; std::string err; int cur = 0; std::vector<int> pick; std::map<std::string, std::string> last; bool scroll_top = false; };      // all: todos o sólo los esenciales; last: última opción elegida por nombre de selector
+struct RunsState { Corridas C; bool ok = false; std::string err; int section = 0, campaign = 0, robot = 0; bool scroll_top = false; };                                             // Biblioteca, «Todas las corridas»
+
+// Tareas con robot en 3D: las de MuJoCo que guardan la posición del cuerpo. De las otras (doble poste, carro, alunizaje…) el Visor muestra curvas y operadores
+static bool hasBody(const std::string& env) { for (const char* p : {"mjidp", "mjip", "mjhopper", "mjwalker", "mjant", "mjhalfcheetah", "mjswimmer"}) if (env.rfind(p, 0) == 0) return true; return false; }
+
 struct App {
     std::string root = EVOVIZ_ROOT;
     Library lib;
-    View view = View::Home;
+    View view = View::Table; bool advanced = false;                                            // advanced (--avanzado): además, el catálogo de los clusters
+    StoryState story; bool fullscreen = false, toggle_full = false, machines_read = false;     // las máquinas se leen recién al entrar al catálogo
+    TablaState tb; GraphState gr; RunsState rn;
+    bool rec_new = false;                                                                      // la grabación se pidió en este cuadro: el video parte en el siguiente
+    int rec_w = 0, rec_h = 0;                                                                  // tamaño con que partió la grabación
     std::vector<Toast> toasts; double now = 0;
     void toast(const std::string& m, int level = 0) { toasts.push_back({m, level, now}); if (toasts.size() > 4) toasts.erase(toasts.begin()); }
 
@@ -174,21 +214,19 @@ struct App {
     std::vector<Trajectory> trajs; std::vector<const Trajectory*> order;
     std::shared_ptr<LoadJob> job; bool dirty = true;
     Scene scene; std::string scene_err;
-    double t = 0, hold = 1.0, max_seconds = 0; float speed = 1.f; bool playing = true, carousel = false, tint = true, labels = true, joints = true;
-    float lane_override = 0;
+    double t = 0, hold = 1.0, max_seconds = 0; float speed = 1.f; bool playing = true, carousel = false;
     bool heldout = true; int ops_run = 0, robot = 0, ops_mode = 0;
-    VideoWriter vw; bool recording = false; char out_path[256] = "evoviz.mp4"; int fps = 30; std::vector<unsigned char> pixels; bool want_png = false;
+    VideoWriter vw; bool recording = false; View rec_view = View::Story;      // rec_view: la pestaña donde partió la grabación
+    char out_path[256] = "", viewer_path[256] = ""; int fps = 30;             // out_path: el video que se está grabando; viewer_path: lo escrito en «Exportar»
+    std::vector<unsigned char> pixels; bool want_png = false;
     std::string status;
-    bool race = false; int race_n = 5; bool top_view = false, trails = true, marks = true, follow = false;
+    bool race = false; int race_n = 5; bool top_view = false, follow = false;
     const Trajectory* tel_of = nullptr; std::shared_ptr<neat::Telemetry> tel; std::string tel_err;
     std::vector<double> tel_t; std::vector<std::vector<double>> tel_act, tel_z;
     std::vector<double> ev_t[3], ev_row[3];
     float raster_win = 2.f; int sensor_sel = 0;
     int insp_tab = 0, force_tab = -1;
-    bool show_view_opts = false;
-    int cam_mode = 1;        // cámara: 0 sigue al grupo, 1 sigue al mejor robot en escena, 2 sigue al elegido
-    int quality = 1;         // calidad de la escena (0 baja, 1 media, 2 alta)
-    int bestRobot() const { int b = -1; for (size_t i = 0; i < order.size(); i++) if (b < 0 || order[i]->fitness > order[b]->fitness) b = static_cast<int>(i); return b; }
+    int quality = 2;         // escena: 2 = la de MuJoCo (sombras y reflejos), 1 sin reflejos, 0 sin sombras; baja sola si el equipo no alcanza
 
     bool hasCamps() const { return !camps->empty(); }
     const Trajectory* current() const { return order.empty() ? nullptr : order[std::max(0, std::min(robot, static_cast<int>(order.size()) - 1))]; }
@@ -229,11 +267,12 @@ struct App {
 
     void clearRobots() { if (job) { job->cancel = true; job.reset(); } trajs.clear(); order.clear(); tel_of = nullptr; tel.reset(); t = 0; }
     void resetSelection() {
-        // Con muchos brazos o semillas no se simula todo de entrada: referencias y los primeros brazos, 4 semillas
+        // Con muchos brazos o semillas no se simula todo de entrada: referencias y los primeros brazos de esta tarea, 4 semillas
         const auto& conds = C().conds; cond_on.assign(conds.size(), 0);
+        std::set<std::string> here; for (auto& r : C().runs) if (r.env == envName()) here.insert(r.cond);
         int on = 0;
-        for (size_t i = 0; i < conds.size(); i++) if (conds.size() <= 3 || armStyle(conds[i]).reference) { cond_on[i] = 1; on++; }
-        for (size_t i = 0; i < conds.size() && on < static_cast<int>(std::min<size_t>(2, conds.size())); i++) if (!cond_on[i]) { cond_on[i] = 1; on++; }
+        for (size_t i = 0; i < conds.size(); i++) if (here.count(conds[i]) && (here.size() <= 3 || armStyle(conds[i]).reference)) { cond_on[i] = 1; on++; }
+        for (size_t i = 0; i < conds.size() && on < static_cast<int>(std::min<size_t>(2, here.size())); i++) if (!cond_on[i] && here.count(conds[i])) { cond_on[i] = 1; on++; }
         auto all = C().seedsOf(envName());
         seeds.clear(); for (size_t i = 0; i < all.size() && i < 4; i++) seeds.insert(all[i]);
         all_seeds = all.size() <= 4 && on <= 2;
@@ -243,9 +282,11 @@ struct App {
         auto rs = selected(); gens = C().gensOf(rs);
         if (gens.empty()) gen_idx = 0; else gen_idx = std::min(gen_idx, static_cast<int>(gens.size()) - 1);
         if (!gens.empty() && gen_idx == 0) gen_idx = static_cast<int>(gens.size()) - 1;   // por defecto, la última
+        if (gens.size() < 2) { race = false; who = Who::GenBest; }                        // sólo la red final: no hay otra generación que mostrar
     }
     void requestLoad() {
         if (!hasCamps()) return;
+        if (!hasBody(envName())) { status.clear(); dirty = false; return; }
         if (gens.empty()) { status = "esta selección no tiene campeones ni puntos de control"; return; }
         if (job) job->cancel = true;
         LoadRequest rq; rq.runs = selected(); rq.gen = gens[gen_idx]; rq.who = who; rq.top = top; rq.candidates = candidates; rq.best = pick_best; rq.root = root;
@@ -256,6 +297,7 @@ struct App {
     void pollJob() {
         if (!job || !job->done) return;
         if (!job->error.empty()) { status = "error: " + job->error; toast(job->error, 2); job.reset(); return; }
+        if (job->bad) toast("No se pudo leer la red de " + std::to_string(job->bad) + (job->bad == 1 ? " corrida (" : " corridas (") + job->warn + ")", 1);
         trajs.clear();
         std::string err;
         for (auto& tr : job->results) if (tr.ok) trajs.push_back(std::move(tr)); else err = tr.error;
@@ -304,6 +346,24 @@ struct App {
         camp_load = startCampLoad(dirs, title, total);
         view = View::Viewer;
     }
+    // Los brazos de la campaña y la tarea abiertas, con su nombre en palabras: los códigos de las carpetas no dicen si el AOS es con o sin estado. Va antes de resetSelection()
+    void nameArms() {
+        if (!hasCamps()) return;
+        Campaign& c = (*camps)[camp]; const std::string d = c.dir.string(), e = envName(); std::map<std::string, std::pair<int, std::string>> best;      // brazo -> (0 = nombre de esta tarea, 1 = de otra; nombre)
+        for (auto& s : rn.C.sections) for (auto& k : s.campaigns) for (auto& r : k.robots) for (auto& z : r.arms) if (d.size() >= z.folder.size() && d.compare(d.size() - z.folder.size(), z.folder.size(), z.folder) == 0) {
+            const std::pair<int, std::string> q{z.env == e ? 0 : 1, z.name}; auto it = best.find(z.arm);
+            if (it == best.end() || q.first < it->second.first || (q.first == it->second.first && z.name.size() < it->second.second.size())) best[z.arm] = q;      // el más corto: sin «, a 300 generaciones»
+        }
+        std::map<std::string, std::string> m; for (auto& kv : best) m[kv.first] = kv.second.second;
+        setArmNames(m); std::stable_sort(c.conds.begin(), c.conds.end(), [](const std::string& x, const std::string& y) { return armOrder(x) < armOrder(y); });          // el orden depende del nombre
+        // lo que comparten los nombres de los brazos de esta tarea, hasta el último «: », se escribe una sola vez, en el título
+        std::set<std::string> here; for (auto& r : c.runs) if (r.env == e) here.insert(armShort(armStyle(r.cond).label));
+        arms_common = here.size() > 1 ? *here.begin() : "";
+        for (auto& n : here) { size_t k = 0; while (k < arms_common.size() && k < n.size() && arms_common[k] == n[k]) k++; arms_common.resize(k); }
+        const size_t cut = arms_common.rfind(": "); arms_common.resize(cut == std::string::npos ? 0 : cut + 2);
+    }
+    std::string arms_common;
+    std::string armHere(const std::string& cond) const { const std::string n = armShort(armStyle(cond).label); return n.compare(0, arms_common.size(), arms_common) == 0 ? n.substr(arms_common.size()) : n; }
     void openDirs(const std::vector<std::string>& dirs, const std::string& title) { camp_load = startCampLoad(dirs, title, 0); view = View::Viewer; }
     void pollCampLoad() {
         if (!camp_load || !camp_load->done) return;
@@ -311,10 +371,33 @@ struct App {
         clearRobots();
         camps = camp_load->camps; viewer_title = camp_load->title; camp = 0; env = 0;
         if (!camp_load->want_env.empty()) for (size_t i = 0; i < C().envs.size(); i++) if (C().envs[i] == camp_load->want_env) env = static_cast<int>(i);
+        nameArms();
+        const std::vector<std::string> wc = camp_load->want_conds; const std::vector<int> ws = camp_load->want_seeds;
         camp_load.reset();
         resetSelection();
+        if (!wc.empty()) {                   // vienen elegidos desde el Estudio o desde un gráfico
+            std::vector<char> on(C().conds.size(), 0); bool any = false;
+            for (size_t i = 0; i < on.size(); i++) if (std::find(wc.begin(), wc.end(), C().conds[i]) != wc.end()) { on[i] = 1; any = true; }
+            if (any) {
+                cond_on = on; seeds.clear(); for (int x : ws) seeds.insert(x);
+                if (ws.empty()) {            // las semillas de esos brazos: en una misma carpeta cada brazo puede tener las suyas
+                    std::set<int> of; for (auto& r : C().runs) if (r.env == envName() && std::find(wc.begin(), wc.end(), r.cond) != wc.end()) of.insert(r.seed);
+                    const bool slow = envName().rfind("mjant", 0) == 0; const size_t all = slow ? 5 : 10, some = slow ? 5 : 4;      // hasta `all` se abren todas; si hay más, las primeras `some` (Ant tarda en simularse)
+                    for (int x : of) if (of.size() <= all || seeds.size() < some) seeds.insert(x);
+                }
+                all_seeds = seeds.size() == C().seedsOf(envName()).size(); gen_idx = 0; refreshGens(); dirty = true;
+            }
+        }
     }
 };
+
+// Carpeta de videos y capturas, y el primer nombre libre: nunca se pisa un archivo que ya existe
+static std::string videoDir() { const char* h = std::getenv("HOME"); return std::string(h ? h : ".") + "/evoviz_videos"; }
+static std::string freePath(const std::string& want) {
+    std::filesystem::path p(want), f; std::error_code ec; if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path(), ec);
+    f = p; for (int k = 2; std::filesystem::exists(f, ec) && k < 10000; k++) f = p.parent_path() / (p.stem().string() + "_" + std::to_string(k) + p.extension().string());
+    return f.string();
+}
 
 // ---------------------------------------------------------------- utilidades de presentación
 
@@ -335,13 +418,3 @@ static std::string unitsText(double v, const Units& u, int dec = -1) {
     return b;
 }
 
-// La fuente de MuJoCo no se usa para rótulos; este helper queda para nombres de archivo (sin tildes)
-static std::string ascii(const std::string& in) {
-    static const std::pair<const char*, const char*> m[] = {{"á", "a"}, {"é", "e"}, {"í", "i"}, {"ó", "o"}, {"ú", "u"}, {"ñ", "n"}, {"Á", "A"}, {"É", "E"}, {"Í", "I"}, {"Ó", "O"}, {"Ú", "U"}, {"Ñ", "N"}, {"·", "-"}};
-    std::string s = in;
-    for (auto& [a, b] : m) for (size_t p = s.find(a); p != std::string::npos; p = s.find(a, p)) s.replace(p, std::strlen(a), b);
-    return s;
-}
-
-static ImU32 armCol(const std::string& cond, float a = 1.f) { const ArmStyle st = armStyle(cond); return ui::rgbf(st.rgb, a); }
-static ImVec4 armCol4(const std::string& cond, float a = 1.f) { const ArmStyle st = armStyle(cond); return ui::rgb4(st.rgb, a); }

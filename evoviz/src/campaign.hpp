@@ -20,11 +20,18 @@ struct TestRow { int gen = 0; double best_fit = 0, probe_gen_best = 0, best_ever
 // nombre del brazo, nunca de qué otros brazos hay en pantalla.
 struct ArmStyle { std::string label, family; int fam = 0, variant = 0, order = 0; float rgb[3] = {0.55f, 0.57f, 0.6f}; bool reference = false; };
 ArmStyle armStyle(const std::string& cond);
+void setArmNames(const std::map<std::string, std::string>& names);      // nombres en palabras de los brazos de la campaña abierta (evoviz/numeros/corridas.json)
+int armRole(const std::string& name);              // por el nombre en palabras: 9 mezcla fija, 10 mezcla afinada, 11 AOS sin estado, 12 AOS con estado, 0 otra cosa
+void armRoleColor(int role, float rgb[3]);
+std::string armShort(const std::string& name);           // el mismo nombre, corto: «AOS sin estado · uniforme»
+std::string opWords(const std::string& code);           // operador en palabras: add_node -> agregar neurona
 int armOrder(const std::string& cond);            // orden estable para listas y pistas (referencias primero)
 
 // Unidades del entorno: fitness / div = valor en `unit`
 struct Units { double div = 1.0; std::string unit; std::string name; };
-Units unitsFor(const std::string& env);
+Units unitsFor(const std::string& env);          // igual que unidades() en tools/evoviz_corridas.py
+std::string taskName(const std::string& env);    // la tarea en palabras: «Hopper, gravedad de Marte»
+bool walks(const std::string& env);              // los robots que avanzan (aunque su puntaje no sea una distancia)
 
 struct Run {
     std::filesystem::path dir;
@@ -67,6 +74,9 @@ struct Campaign {
 
 // `progress` (opcional) se va llenando con las corridas leídas, para mostrar avance desde otro hilo.
 Campaign loadCampaign(const std::filesystem::path& dir, std::atomic<int>* progress = nullptr);
+
+// Red del campeón de una corrida: campeon.txt (todos los decimales, tools/evoviz_tabla.py) si está; si no, best_genome.txt, que redondea los pesos.
+neat::Genome readChampion(const std::filesystem::path& dir);
 
 // Genomas de una corrida en una generación: GenBest = mejor de la población guardada (o best_genome.txt en la última
 // generación si no hay checkpoint), BestEver = mejor histórico del checkpoint, Population = los `top` mejores.

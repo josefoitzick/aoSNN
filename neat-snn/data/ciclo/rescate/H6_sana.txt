@@ -1,0 +1,8 @@
+# H6, red sana, dos brazos más (cuaderno, 23 dic 2026, «Un rescate necesita saber parar»). Mismas poblaciones y semillas que data/ciclo/H6_sana.txt; van a las mismas carpetas.
+# robots: idp hopper walker
+# semillas: 841-850
+# gens: 3750
+# te: 75
+# desde: runs_cluster/SONDA_{robot}/{env}/uniforme/s{s}@1875
+# rescate = AOS con estado: mira la forma de la red y, si está dañada, la mitad de los hijos la repara; en forma, la uniforme (data/politica/rescate/uniforme.txt).
+rescate | --selector static --probs 0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909 --policy data/politica/rescate/uniforme.txt --op-mask

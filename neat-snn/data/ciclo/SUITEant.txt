@@ -1,0 +1,13 @@
+# Ant con NEAT tal como se usa, con y sin AOS: la sexta tarea que no se usó para diseñar el método (docs/metodologia-aos.md, sección 50). Los mismos seis brazos.
+# robots: ant
+# semillas: 851-870
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R11
+estandar | {h=4} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_ap | {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_mantiene | {h=4} --selector forma --forma-modo mantiene --op-mask --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_congelar | {h=4} --selector static --probs 0.649351,0.129870,0.000000,0.000000,0.000000,0.051948,0.064935,0.064935,0.038961,0.000000,0.000000
+uniforme | {h=4} --selector static --probs @uniforme
+uni_mantiene | {h=4} --selector forma --forma-modo mantiene --op-mask --probs @uniforme

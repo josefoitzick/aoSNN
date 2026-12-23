@@ -1,0 +1,13 @@
+# Piloto: AOS con estado que mira sólo el tamaño de la red (docs/notes/autoresearch-aos.md, 23 dic 2026, 00:30). Exploratorio, no decide nada de la tesis.
+# tamano = cada 75 generaciones: si la red tiene más de 5 % de neuronas nuevas, a la mitad agregar neurona y al doble borrarla; si tiene menos de 2/3 o más de 3/2 de sus conexiones iniciales, lo mismo con las conexiones. El resto de la mezcla no se toca.
+# equilibrada = su gemela sin estado: la misma mezcla corregida una sola vez, al partir (se agrega la mitad de las neuronas que se borran; conexiones, parejo).
+# robots: hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+uni__tamano | --selector static --probs @uniforme --policy data/politica/tamano.txt --op-mask
+uni__equilibrada | --selector static --probs 0.090909,0.090909,0.090909,0.060606,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.121213
+a1__tamano | --selector static --probs @alea1 --policy data/politica/tamano.txt --op-mask
+a1__equilibrada | --selector static --probs 0.196429,0.004975,0.181932,0.031070,0.004975,0.053321,0.116631,0.152692,0.013901,0.181932,0.062142
+a3__tamano | --selector static --probs @alea3 --policy data/politica/tamano.txt --op-mask
+a3__equilibrada | --selector static --probs 0.071417,0.020373,0.023540,0.136994,0.111366,0.034147,0.088067,0.103007,0.113562,0.023540,0.273987

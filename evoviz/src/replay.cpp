@@ -44,7 +44,7 @@ uint64_t episodeSeed(unsigned long base, int k) { return 0x5EED0000ull + base * 
 
 Trajectory replay(const Run& r, const neat::Genome& g, const std::string& root, uint64_t seed) {
     Trajectory tr; tr.cond = r.cond; tr.seed = r.seed;
-    { const ArmStyle st = armStyle(r.cond); tr.group = st.order; for (int k = 0; k < 3; k++) tr.rgb[k] = st.rgb[k]; tr.label = st.label + " s" + std::to_string(r.seed); }
+    { const ArmStyle st = armStyle(r.cond); tr.group = st.order; for (int k = 0; k < 3; k++) tr.rgb[k] = st.rgb[k]; tr.label = "s" + std::to_string(r.seed) + " · " + armShort(st.label); }
     tr.run = &r; tr.ep_seed = seed;
     tr.neurons = static_cast<int>(g.neurons.size()); tr.conns = static_cast<int>(g.connections.size()); tr.genome = g;
     try {
@@ -77,9 +77,9 @@ neat::Telemetry telemetry(const Run& r, const neat::Genome& g, const std::string
     return tel;
 }
 
-Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best, bool with_diag) {
+Trajectory replayPick(const Run& r, const neat::Genome& g, const std::string& root, unsigned long base, int candidates, bool best, bool with_diag, const std::atomic<bool>* stop) {
     std::vector<Trajectory> c;
-    for (int k = 0; k < std::max(1, candidates); k++) c.push_back(replay(r, g, root, episodeSeed(base, k)));
+    for (int k = 0; k < std::max(1, candidates); k++) { if (stop && *stop) return {}; c.push_back(replay(r, g, root, episodeSeed(base, k))); }
     std::vector<double> fits; for (auto& t : c) if (t.ok) fits.push_back(t.fitness);
     std::sort(c.begin(), c.end(), [](const Trajectory& a, const Trajectory& b) { return a.fitness < b.fitness; });
     Trajectory tr = best ? std::move(c.back()) : std::move(c[c.size() / 2]);

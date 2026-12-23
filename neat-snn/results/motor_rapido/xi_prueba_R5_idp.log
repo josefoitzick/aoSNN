@@ -1,0 +1,32 @@
+== idp: modos viejos, VIEJO contra NUEVO
+  ok     static
+         aviso: cambia el formato de config.txt (revisar a mano)
+  ok     uniform
+         aviso: cambia el formato de config.txt (revisar a mano)
+  ok     ap
+         aviso: cambia el formato de config.txt (revisar a mano)
+  ok     mw
+         aviso: cambia el formato de config.txt (revisar a mano)
+  ok     pm
+         aviso: cambia el formato de config.txt (revisar a mano)
+  ok     frrmab
+         aviso: cambia el formato de config.txt (revisar a mano)
+  ok     mwctx
+         aviso: cambia el formato de config.txt (revisar a mano)
+  --     qmix: VIEJO no tiene este modo
+  --     islas: VIEJO no tiene este modo
+  --     crit4: VIEJO no tiene este modo
+  --     crit11: VIEJO no tiene este modo
+== idp: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO

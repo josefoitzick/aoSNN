@@ -1,0 +1,9 @@
+# H7 (cuaderno, 22 dic 2026): la ventaja de la variante MW del AOS sin estado en Walker2d con recursos amplios, ¿es adaptarse o es su mezcla?
+# Un brazo: la mezcla promedio que usó MW en sus 40 corridas, fija. Mismas semillas, máquinas y binario (F1s) que las corridas ya hechas de MW y de la uniforme:
+#   mullo 501-510 (F1B) y 521-530 (F2P150); xi 101-120 (F0_casos). Usar BIN=build/neat_snn_F1s y S0 / S1.
+# robots: walker
+# camino: amplios
+# semillas: 501-510
+# gens: 1000
+# te: 50
+gemelo | --selector static --probs 0.029,0.103,0.108,0.103,0.102,0.088,0.067,0.112,0.091,0.102,0.095

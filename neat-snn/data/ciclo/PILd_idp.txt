@@ -1,0 +1,10 @@
+# Piloto, cuarto brazo: la tabla de rescate puesta desde el inicio, con la mezcla propia de cada partida (docs/notes/autoresearch-aos.md, 23 dic 2026). Exploratorio.
+# En forma: agregar y borrar parejos (1 a 3 en neuronas si pasaron de 1.05 veces). Dañada: la mitad de los hijos la repara.
+# robots: idp
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+uni__rescate | --selector static --probs 0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909 --policy data/politica/rescate/uniforme.txt --op-mask
+a1__rescate | --selector static --probs 0.196420,0.005000,0.181923,0.046603,0.005000,0.053318,0.116625,0.152685,0.013900,0.181923,0.046603 --policy data/politica/rescate/alea1.txt --op-mask
+a3__rescate | --selector static --probs 0.071417,0.020373,0.023540,0.205491,0.111366,0.034147,0.088067,0.103007,0.113562,0.023540,0.205491 --policy data/politica/rescate/alea3.txt --op-mask
+a4__rescate | --selector static --probs 0.044648,0.109215,0.086575,0.182113,0.138695,0.018566,0.060814,0.025164,0.065522,0.086575,0.182113 --policy data/politica/rescate/alea4.txt --op-mask

@@ -1,0 +1,13 @@
+# Tamaño a pedido: el AOS con estado mantiene la red del tamaño que se le pide, siempre con la mezcla uniforme debajo (docs/metodologia-aos.md, sección 40, 23 dic 2026). Binario R4.
+# c012, c025, c050 = 0.12, 0.25 y 0.5 veces las conexiones iniciales, con las neuronas en su tamaño; n2, n4 = 2 y 4 veces las neuronas iniciales, con 0.8 veces las conexiones o más.
+# El tamaño normal (control) es uni__aprende del piloto, con estas mismas semillas.
+# robots: idp hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R4
+c012 | --selector forma --probs @uniforme --op-mask --forma-hijo --forma-n 1.1 --forma-c-lo 0.108 --forma-c-hi 0.132
+c025 | --selector forma --probs @uniforme --op-mask --forma-hijo --forma-n 1.1 --forma-c-lo 0.225 --forma-c-hi 0.275
+c050 | --selector forma --probs @uniforme --op-mask --forma-hijo --forma-n 1.1 --forma-c-lo 0.45 --forma-c-hi 0.55
+n2 | --selector forma --probs @uniforme --op-mask --forma-hijo --forma-n 2.1 --forma-n-lo 1.9 --forma-c-lo 0.8 --forma-c-hi 3
+n4 | --selector forma --probs @uniforme --op-mask --forma-hijo --forma-n 4.2 --forma-n-lo 3.8 --forma-c-lo 0.8 --forma-c-hi 6

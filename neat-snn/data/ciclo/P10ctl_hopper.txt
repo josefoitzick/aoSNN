@@ -1,0 +1,8 @@
+# Mezclas fijas de control para «cuántas corridas fracasan» en Hopper (sección 35.1): la cargada a los pesos y la de NEAT 2002
+# robots: hopper
+# gens: 7500
+# te: 375
+# reeval: 10
+# semillas: 851-890
+pesos | --selector static --probs 0.40,0.20,0.03,0.02,0.02,0.02,0.02,0.15,0.10,0.02,0.02
+neat2002 | --selector static --probs 0.81,0.045,0.06,0.04,0,0.045,0,0,0,0,0

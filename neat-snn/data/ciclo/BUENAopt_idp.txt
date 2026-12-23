@@ -1,0 +1,7 @@
+# ¿El AOS con estado simple empeora una mezcla que ya era buena? (metodología, sección 36.2; 23 dic 2026). La mezcla de Optuna con él encima, con las mismas 40 semillas de la referencia sin AOS (AZ100_idp, brazo optuna).
+# robots: idp
+# semillas: 801-840
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R11
+optuna_mantiene | --selector forma --forma-modo mantiene --op-mask --probs @optuna

@@ -1,0 +1,14 @@
+# H4: con un portafolio grande (37 operadores, buenos y malos según la etapa), ¿elegir paga?
+# (rehecha el 22 dic 20:30, antes de partir: hasta g3750, semillas nuevas, sólo los robots de locomoción y control propio)
+# robots: hopper walker
+# semillas: 901-910
+# gens: 3750
+# te: 375
+# reeval: 10
+# control = la uniforme con los 11 operadores clásicos. Es también el control de H1 y H2.
+# pares: ap_37/uni_37 apx_37/uni_37 uni_37/control ap_37/control apx_37/control
+# pmin 0.006 = el mismo reparto mínimo total que con 11 operadores (22 %). apx = el mismo AP con crédito por valor extremo (el mejor salto de la ventana).
+control | --selector static --probs @uniforme
+uni_37  | --selector static --portfolio data/portafolios/grande.txt
+ap_37   | --selector ap --pmin 0.006 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --portfolio data/portafolios/grande.txt
+apx_37  | --selector ap --pmin 0.006 --beta 0.8 --aos-window 300 --credit raw --extreme --op-mask --portfolio data/portafolios/grande.txt

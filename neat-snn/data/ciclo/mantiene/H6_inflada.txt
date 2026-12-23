@@ -1,0 +1,8 @@
+# H6, red inflada, segunda versión del AOS con estado simple (cuaderno, 23 dic 2026, 07:05): en cada generación, la mezcla más parecida a la uniforme que lleva la red al tamaño pedido. Mismas poblaciones, semillas y carpetas que data/ciclo/H6_inflada.txt. Binario R6.
+# robots: idp hopper walker
+# semillas: 841-850
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R6
+# desde: runs_cluster/SONDA_{robot}/{env}/alea3/s{s}@1875
+mantiene | --selector forma --forma-modo mantiene --probs @uniforme --op-mask

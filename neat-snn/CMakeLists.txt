@@ -50,6 +50,7 @@ add_library(neat STATIC
     src/operators.cpp
     src/selector.cpp
     src/controller.cpp
+    src/fast_net.cpp
     src/env_cartpole.cpp
     src/env_pendulum.cpp
     src/env_acrobot.cpp
@@ -68,6 +69,7 @@ add_library(neat STATIC
     src/env_mjgym.cpp
     src/mujoco_dmc.cpp
     src/env_dmc.cpp
+    src/env_neutro.cpp
     src/population.cpp
     src/env_factory.cpp
 )
@@ -80,6 +82,10 @@ add_executable(neat_snn src/main.cpp)
 # Auditoría de los selectores AOS sobre un bandido sintético
 add_executable(test_selectors tests/test_selectors.cpp)
 target_link_libraries(test_selectors PRIVATE neat)
+
+# ¿El motor rápido da los mismos números que el simulador, bit a bit? Correrlo en cada máquina nueva.
+add_executable(test_fast_net EXCLUDE_FROM_ALL tests/test_fast_net.cpp)
+target_link_libraries(test_fast_net PRIVATE neat)
 target_link_libraries(neat_snn PRIVATE neat CLI11::CLI11)
 
 # Validación de la física de LunarLander contra Gymnasium (trazas en tests/data/, ver tools_lunar_dump_trace.py)

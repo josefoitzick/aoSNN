@@ -1,7 +1,10 @@
-// evoviz: centro de mando de las campañas NEAT-SNN sobre robots MuJoCo.
-//   evoviz                          abre la Biblioteca (catálogo de todas las máquinas; descarga y abre campañas con un clic)
+// evoviz: los datos y las simulaciones de la tesis, sección por sección. Todo está en este equipo: no se conecta a los clusters.
+//   evoviz                          abre «Explicar»: la historia de la tesis, por robot y por pregunta
 //   evoviz <carpeta de campaña>...  abre esas carpetas directamente en el Visor   [--env E] [--root <neat-snn>] [--race] [--top]
-// Pantallas: Biblioteca, Estudio (resultados), Visor (robots simulados con su red real), Estado (máquinas) y Máquinas (conexión).
+//   evoviz --probar                 recorre todas las pantallas, pantalla completa y un video, dice si algo falla y se cierra (un minuto)
+//   evoviz --avanzado               agrega el catálogo de campañas de los clusters (se conecta por ssh; ya no hace falta para mirar los resultados)
+// Pestañas: Explicar (escenas preparadas), Gráficos (los esenciales de la tesis), Biblioteca (la tabla camino × caso × fase × robot, y todas las
+// corridas), Estudio (una casilla por dentro) y Visor (cualquier corrida: sensores, motores, disparos y diagnóstico).
 // Ventana GLFW + ImGui/ImPlot; la escena la dibuja MuJoCo. La lógica de cada cuadro no depende de GLFW: tests/shot.cpp la
 // reutiliza con un contexto EGL sin pantalla (define EVOVIZ_NO_MAIN e incluye este archivo) para sacar capturas en el servidor.
 #include <imgui.h>
@@ -12,11 +15,18 @@
 #include <GLFW/glfw3.h>
 #include <backends/imgui_impl_glfw.h>
 #endif
-#include "view_viewer.hpp"
+#include "view_story.hpp"
+#include "view_tabla.hpp"
+#include "view_corridas.hpp"
+#include "view_graficos.hpp"
+#include <csignal>
 
-static const char* EVOVIZ_VERSION = "2.1";
+static const char* EVOVIZ_VERSION = "4.0";
 
-// Fuentes, estilo y mapas de color; `scale` = ajuste del usuario × escala de la pantalla
+// La letra crece con la ventana (13 pulgadas en Full HD, proyector en pantalla completa); «Tamaño de la letra» en Ajustes la multiplica
+static float fitScale(float w, float h) { return std::max(1.f, std::min(2.f, std::round(std::min(w / 1480.f, h / 830.f) * 20.f) / 20.f)); }
+
+// Fuentes, estilo y mapas de color; `display_scale` = escala de la pantalla × tamaño de la ventana
 static void setupUI(App& a, float display_scale) {
     ui::loadFonts(std::string(EVOVIZ_DIR) + "/assets/fonts", std::max(0.6f, a.lib.ui_scale * display_scale));
     ui::applyStyle(); ensureColormaps();
@@ -36,8 +46,15 @@ static void tick(App& a, double dt) {
         if (st != Job::Ok && j->kind == "download" && !a.pending_open.empty()) { a.pending_open.clear(); }
         if (st == Job::Ok && j->kind == "refresh") a.noteChanges();
     }
-    if (a.last_auto == 0) { a.last_auto = a.now; a.noteChanges(); }
-    if (a.autoRefresh() && a.now - a.last_auto > 600.0 && !a.lib.busy()) {       // cada 10 min, en silencio
+    if (a.recording && a.view != a.rec_view) storyStop(a, "Cambiaste de pestaña y el video quedó cortado ahí", 1);
+    if (a.view == View::Story) storyTick(a, dt); else if (a.view == View::Cell) tablaTick(a, dt);
+    if (a.last_auto == 0) { a.last_auto = a.now; if (a.advanced) a.noteChanges(); }
+    const bool catalog = a.advanced && (a.view == View::Home || a.view == View::Study || a.view == View::Status || a.view == View::Settings);      // sin --avanzado la app no se conecta a nada
+    if (catalog && !a.machines_read) {       // primera vez en el catálogo: leer el estado de las máquinas
+        a.machines_read = true; a.last_auto = a.now;
+        for (auto& m : a.lib.machines) if (m.enabled) if (auto j = a.lib.refresh(m.name)) g_quiet_jobs.insert(j->id);
+    }
+    if (catalog && a.autoRefresh() && a.now - a.last_auto > 600.0 && !a.lib.busy()) {       // cada 10 min, en silencio
         a.last_auto = a.now;
         for (auto& m : a.lib.machines) if (m.enabled) if (auto j = a.lib.refresh(m.name)) g_quiet_jobs.insert(j->id);
     }
@@ -52,63 +69,57 @@ static void tick(App& a, double dt) {
         if (a.playing && !a.trajs.empty()) a.t += dt * (a.recording ? 1.0 : a.speed);
         const double total = a.totalDuration();
         if (!a.trajs.empty() && a.t > total + a.hold) {
-            if (a.recording) { a.vw.close(); a.recording = false; a.toast("Video guardado: " + std::string(a.out_path) + " (" + std::to_string(a.vw.frames) + " cuadros)", 3); a.t = 0; }
+            if (a.recording) { storyStop(a, "Video guardado", 3); a.t = 0; }
             else if (a.carousel && !a.job && !a.race) a.stepGen(+1);
             else a.t = 0;
         }
         const int n = robotsInSelection(a);
-        if (a.dirty && a.auto_load && !a.job && !a.camp_load && n > 0 && n <= 48 && !ImGui::GetIO().MouseDown[0]) a.requestLoad();
+        if (a.dirty && a.auto_load && !a.job && !a.camp_load && hasBody(a.envName()) && n > 0 && n <= 48 && !ImGui::GetIO().MouseDown[0]) a.requestLoad();
     }
     for (size_t i = 0; i < a.toasts.size();) { if (a.now - a.toasts[i].t0 > (a.toasts[i].level == 2 ? 10.0 : 5.0)) a.toasts.erase(a.toasts.begin() + i); else i++; }
 }
 
-static void topBar(App& a, const Layout& L) {
-    ImGui::SetNextWindowPos(ImVec2(0, 0)); ImGui::SetNextWindowSize(ImVec2(static_cast<float>(L.ww), L.top));
+static void goTab(App& a, View v) { if (a.view == v) return; a.view = v; }
+
+// La barra de arriba: siempre la misma en todas las pestañas
+static void topBar(App& a, const Layout& L, bool& rebuild_fonts) {
+    const float h = Layout::bar(), cy = h * 0.5f; ImGui::SetNextWindowPos(ImVec2(0, 0)); ImGui::SetNextWindowSize(ImVec2(static_cast<float>(L.ww), h));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
     ImGui::Begin("##top", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar);
-    ImDrawList* dl = ImGui::GetWindowDrawList(); const float h = L.top, cy = h * 0.5f;
-    dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(0x000000, 0.6f));
+    ImDrawList* dl = ImGui::GetWindowDrawList(); dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(ui::LINE));
     // marca: el icono de la app (assets/icon) y el nombre; si falta el archivo, un bloque con degradado
-    { const float x = ui::LOGO.ok ? ui::px(6) : ui::px(16), sz = ui::LOGO.ok ? ui::LOGO.size : ui::px(30);
+    float x = ui::LOGO.ok ? ui::px(10) : ui::px(16);
+    { const float sz = ui::LOGO.ok ? ui::LOGO.size : ui::px(30);
       if (!ui::drawLogo(dl, ImVec2(x, cy - sz * 0.5f))) ui::gradRect(dl, ImVec2(x, cy - sz * 0.5f), ImVec2(x + sz, cy + sz * 0.5f), ui::px(9), ui::ACCENT, ui::MINT, 1.f, true);
-      ui::drawText(dl, ui::F.h2, ImVec2(x + (ui::LOGO.ok ? sz * 0.96f : sz + ui::px(10)), cy - ui::F.h2->FontSize * 0.5f - ui::px(1)), ui::hex(ui::TEXT), "evoviz"); }
-    // navegación: texto en negrita; la pantalla actual va en el color del acento y subrayada
-    struct Nav { View v; const char* label; };
-    static const Nav navs[] = {{View::Home, "Biblioteca"}, {View::Study, "Estudio"}, {View::Viewer, "Visor"}, {View::Status, "Estado"}, {View::Settings, "Máquinas"}};
-    float x = ui::px(150);
+      x += sz + ui::px(ui::LOGO.ok ? 6 : 10); ui::drawText(dl, ui::F.h2, ImVec2(x, cy - ui::F.h2->FontSize * 0.5f - ui::px(1)), ui::hex(ui::TEXT), "evoviz"); x += ui::textSize(ui::F.h2, "evoviz").x + ui::px(20); }
+    // pestañas: la actual va en el color del acento y subrayada
+    struct Nav { View v; const char* label; const char* tip; bool adv; };
+    static const Nav navs[] = {{View::Story, "Explicar", "La historia de la tesis en cinco preguntas, con los robots", false}, {View::Graphs, "Gráficos", "Los gráficos esenciales para entender la tesis", false}, {View::Table, "Biblioteca", "Todos los resultados: camino, caso, fase y robot", false},
+        {View::Cell, "Estudio", "Un experimento por dentro: robots, resultado, aprendizaje, operadores y red", false}, {View::Viewer, "Visor", "Cualquier corrida en detalle: sensores, motores, disparos y diagnóstico", false},
+        {View::Home, "Catálogo", "Campañas de los clusters", true}, {View::Study, "Campaña", "Resultados de una campaña del catálogo", true}, {View::Status, "Estado", "Qué corre en cada cluster", true}, {View::Settings, "Máquinas", "Conexión con los clusters", true}};
+    float need = 0; for (auto& n : navs) if (!n.adv || a.advanced) need += ui::textSize(ui::F.h3, n.label).x + ui::px(28); const float right = a.advanced ? ui::px(240) : ui::px(100); ImFont* f = x + need > L.ww - right ? ui::F.smallM : ui::F.h3;
     for (auto& n : navs) {
-        const std::string txt = n.label; const ImVec2 ts = ui::textSize(ui::F.h3, txt); const float w = ts.x + ui::px(26);
-        ImGui::SetCursorScreenPos(ImVec2(x, 0)); ImGui::InvisibleButton(n.label, ImVec2(w, h));
-        const bool hov = ImGui::IsItemHovered(), sel = a.view == n.v;
-        if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
-        if (ImGui::IsItemClicked()) a.view = n.v;
-        ui::drawText(dl, ui::F.h3, ImVec2(x + ui::px(13), cy - ts.y * 0.5f), ui::hex(sel ? ui::ACCENT_HI : hov ? ui::ACCENT_HI : ui::TEXT), txt);
-        if (sel) dl->AddRectFilled(ImVec2(x + ui::px(13), h - ui::px(3)), ImVec2(x + w - ui::px(13), h), ui::hex(ui::ACCENT_HI), ui::px(2));
-        x += w + ui::px(4);
+        if (n.adv && !a.advanced) continue;
+        const std::string txt = n.label; const ImVec2 ts = ui::textSize(f, txt); const float w = ts.x + ui::px(f == ui::F.h3 ? 26 : 18);
+        ImGui::SetCursorScreenPos(ImVec2(x, 0)); ImGui::InvisibleButton(n.label, ImVec2(w, h)); const bool hov = ImGui::IsItemHovered(), sel = a.view == n.v; if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand); if (ImGui::IsItemClicked()) goTab(a, n.v); ui::tooltip(n.tip);
+        ui::drawText(dl, f, ImVec2(x + (w - ts.x) * 0.5f, cy - ts.y * 0.5f), ui::hex(sel || hov ? ui::ACCENT_HI : ui::TEXT), txt); if (sel) dl->AddRectFilled(ImVec2(x + (w - ts.x) * 0.5f, h - ui::px(3)), ImVec2(x + (w + ts.x) * 0.5f, h), ui::hex(ui::ACCENT_HI), ui::px(2));
+        x += w + ui::px(2);
     }
-    // a la derecha: máquinas y actualizar
-    float rx = L.ww - ui::px(16);
-    const bool busy = a.lib.busy(); const float bw = ui::px(128);
-    rx -= bw; ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(16)));
-    if (ui::button("refresh", busy ? "Trabajando" : "Actualizar", busy ? ui::BtnSecondary : ui::BtnPrimary, busy ? nullptr : ICON_FA_ARROWS_ROTATE, bw, !busy, ui::px(32))) a.lib.refreshAll();
-    if (busy) ui::drawSpinner(dl, ImVec2(rx + ui::px(16), cy), ui::px(6));
-    ui::tooltip("Lee de nuevo las campañas de todas las máquinas (F5)");
-    for (auto it = a.lib.machines.rbegin(); it != a.lib.machines.rend(); ++it) {
-        const Machine& m = *it; if (!m.enabled) continue;
-        auto c = a.lib.catalogs.find(m.name); const bool ok = c != a.lib.catalogs.end() && c->second.ok;
-        std::shared_ptr<Job> last; for (auto& j : a.lib.jobs) if (j->machine == m.name && j->finished() && j->kind != "remove") last = j;
-        const bool failed = last && last->state.load() == Job::Failed; const double age = ok ? nowUnix() - c->second.generated : 1e18;
-        const unsigned dot = failed ? ui::CRIT : !ok ? ui::TEXT4 : age < 20 * 60 ? ui::GOOD : ui::WARN;
-        const std::string sub = failed ? "sin conexión" : !ok ? "sin leer" : humanAgo(age);
-        const ImVec2 t1 = ui::textSize(ui::F.smallM, m.name), t2 = ui::textSize(ui::F.small, sub); const float w = t1.x + t2.x + ui::px(44);
-        rx -= w + ui::px(8); const ImVec2 p(rx, cy - ui::px(15));
-        ImGui::SetCursorScreenPos(p); ImGui::InvisibleButton(("mc" + m.name).c_str(), ImVec2(w, ui::px(30)));
-        const bool hov = ImGui::IsItemHovered(); if (ImGui::IsItemClicked()) a.view = View::Status;
-        dl->AddRectFilled(p, ImVec2(p.x + w, p.y + ui::px(30)), ui::hex(hov ? ui::BG4 : ui::BG3), ui::px(15));
-        dl->AddCircleFilled(ImVec2(p.x + ui::px(14), cy), ui::px(4), ui::hex(dot));
-        ui::drawText(dl, ui::F.smallM, ImVec2(p.x + ui::px(25), cy - t1.y * 0.5f), ui::hex(ui::TEXT), m.name);
-        ui::drawText(dl, ui::F.small, ImVec2(p.x + ui::px(31) + t1.x, cy - t2.y * 0.5f), ui::hex(ui::TEXT3), sub);
-        ui::tooltip(failed ? m.name + ": " + friendlyError(last->error()) : ok ? m.name + ": catálogo leído " + humanAgo(age) + ". Clic para ver su estado." : m.name + ": todavía no se ha leído.");
+    // a la derecha: pantalla completa y ajustes
+    float rx = L.ww - ui::px(50); ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(18))); if (ui::iconButton("full", a.fullscreen ? ICON_FA_COMPRESS : ICON_FA_EXPAND, a.fullscreen ? "Salir de pantalla completa (F11 o Esc)" : "Pantalla completa (F11)", false, ui::px(36))) a.toggle_full = true;
+    rx -= ui::px(42); ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(18))); if (ui::iconButton("prefs", ICON_FA_SLIDERS, "Ajustes", false, ui::px(36))) ImGui::OpenPopup("##prefs");
+    ImGui::SetNextWindowPos(ImVec2(L.ww - ui::px(12), h + ui::px(6)), ImGuiCond_Always, ImVec2(1, 0)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ui::px(18), ui::px(14)));
+    if (ImGui::BeginPopup("##prefs")) {
+        ui::caption("Tamaño de la letra"); static const char* sz[] = {"Chico", "Normal", "Grande", "Muy grande"}; static const float sv[] = {0.88f, 1.f, 1.15f, 1.3f}; int c = 1; for (int i = 0; i < 4; i++) if (std::fabs(a.lib.ui_scale - sv[i]) < std::fabs(a.lib.ui_scale - sv[c])) c = i;
+        if (ui::segmented("size", sz, 4, &c)) { a.lib.ui_scale = sv[c]; rebuild_fonts = true; a.lib.saveSettings(); }
+        ui::vspace(4); ui::caption("Imagen de los robots"); static const char* ql[] = {"Rápida", "Media", "Mejor"}; if (ui::segmented("quality", ql, 3, &a.quality)) a.lib.saveSettings(); ui::text(ui::F.tiny, ui::TEXT3, "Si los robots se ven a saltos, elige «Rápida».");
+        ui::vspace(4); ui::caption("Datos"); ui::text(ui::F.small, ui::TEXT2, datosDir()); if (a.tb.ok) ui::text(ui::F.tiny, ui::TEXT3, "Números del " + a.tb.T.date + "  ·  evoviz " + EVOVIZ_VERSION); ui::text(ui::F.tiny, ui::TEXT3, "Para traer corridas nuevas: python3 evoviz/tools/evoviz_datos.py");
+        ImGui::EndPopup();
+    }
+    ImGui::PopStyleVar();
+    if (a.advanced) {
+        const bool busy = a.lib.busy(); const float bw = ui::px(128); rx -= bw + ui::px(8); ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(16)));
+        if (ui::button("refresh", busy ? "Trabajando" : "Actualizar", busy ? ui::BtnSecondary : ui::BtnPrimary, busy ? nullptr : ICON_FA_ARROWS_ROTATE, bw, !busy, ui::px(32))) a.lib.refreshAll(); if (busy) ui::drawSpinner(dl, ImVec2(rx + ui::px(16), cy), ui::px(6)); ui::tooltip("Lee de nuevo las campañas de todas las máquinas (F5)");
     }
     ImGui::End(); ImGui::PopStyleVar();
 }
@@ -153,23 +164,31 @@ static void drawToasts(App& a, const Layout& L) {
 
 // Todo ImGui (entre NewFrame y Render). `rebuild_fonts` queda en true si el usuario cambió el tamaño de la interfaz.
 static void drawUI(App& a, const Layout& L, bool scene_drawn, bool& rebuild_fonts) {
-    topBar(a, L);
-    const ImVec2 pos(0, L.top), size(static_cast<float>(L.ww), L.wh - L.top - L.status);
-    switch (a.view) {
+    const View v = a.view; const ImVec2 pos(0, L.top), size(static_cast<float>(L.ww), L.wh - L.top - L.status);       // v: la pestaña con la que se calculó L (un clic puede cambiarla a mitad del cuadro)
+    switch (v) {
+        case View::Story: viewStory(a, L, scene_drawn); break;
+        case View::Graphs: viewGraphs(a, pos, size); break;
+        case View::Table: viewTable(a, pos, size); break;
+        case View::Cell: viewCell(a, L, scene_drawn); break;
+        case View::Viewer: viewViewer(a, L, scene_drawn); break;
         case View::Home: viewHome(a, pos, size); break;
         case View::Study: viewStudy(a, pos, size); break;
-        case View::Viewer: viewViewer(a, L, scene_drawn); break;
         case View::Status: viewStatus(a, pos, size); break;
         case View::Settings: viewSettings(a, pos, size, rebuild_fonts); break;
     }
-    statusBar(a, L);
+    topBar(a, L, rebuild_fonts);
+    if (L.status > 0) statusBar(a, L);
     drawToasts(a, L);
 }
 
 // Teclado y ratón
 static void handleInput(App& a, const Layout& L) {
     ImGuiIO& io = ImGui::GetIO();
-    if (!io.WantTextInput && ImGui::IsKeyPressed(ImGuiKey_F5)) a.lib.refreshAll();
+    if (ImGui::IsKeyPressed(ImGuiKey_F11, false) || (a.fullscreen && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) a.toggle_full = true;
+    if (a.view == View::Story) { storyKeys(a, L); return; }
+    if (a.view == View::Cell) { tablaKeys(a, L); return; }
+    if (a.view == View::Graphs) { graphKeys(a); return; }
+    if (a.advanced && !io.WantTextInput && ImGui::IsKeyPressed(ImGuiKey_F5)) a.lib.refreshAll();
     if (a.view != View::Viewer || !a.hasCamps()) return;
     if (!io.WantTextInput) {
         if (ImGui::IsKeyPressed(ImGuiKey_Space)) a.playing = !a.playing;
@@ -180,7 +199,7 @@ static void handleInput(App& a, const Layout& L) {
         if (ImGui::IsKeyPressed(ImGuiKey_Minus) || ImGui::IsKeyPressed(ImGuiKey_KeypadSubtract)) a.speed = std::max(0.25f, a.speed / 2.f);
         if (ImGui::IsKeyPressed(ImGuiKey_C)) a.carousel = !a.carousel;
         if (ImGui::IsKeyPressed(ImGuiKey_T)) a.top_view = !a.top_view;
-        if (ImGui::IsKeyPressed(ImGuiKey_F)) a.cam_mode = (a.cam_mode + 1) % 3;
+        if (ImGui::IsKeyPressed(ImGuiKey_F)) a.follow = !a.follow;
         if (!a.order.empty() && ImGui::IsKeyPressed(ImGuiKey_RightBracket)) a.robot = (a.robot + 1) % static_cast<int>(a.order.size());
         if (!a.order.empty() && ImGui::IsKeyPressed(ImGuiKey_LeftBracket)) a.robot = (a.robot + static_cast<int>(a.order.size()) - 1) % static_cast<int>(a.order.size());
     }
@@ -192,7 +211,7 @@ static void handleInput(App& a, const Layout& L) {
         else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left) && ImGui::GetMouseDragDelta(ImGuiMouseButton_Left, 0.f).x == 0 && ImGui::GetMouseDragDelta(ImGuiMouseButton_Left, 0.f).y == 0 && a.scene.hasContext()) {
             // clic sobre un robot: elegirlo
             float best = ui::px(60); int pick = -1;
-            for (size_t i = 0; i < a.order.size(); i++) { double p[3]; a.scene.robotAnchor(i, p); p[2] *= 0.6; float sx, sy; if (!a.scene.project(p, L.vw, L.vh, sx, sy)) continue;
+            for (size_t i = 0; i < a.order.size(); i++) { double p[3]; a.scene.robotMiddle(i, p); float sx, sy; if (!a.scene.project(p, L.vw, L.vh, sx, sy)) continue;
                 const float dx = L.smin.x + sx / L.fsx - io.MousePos.x, dy = L.smin.y + sy / L.fsy - io.MousePos.y, d = std::sqrt(dx * dx + dy * dy); if (d < best) { best = d; pick = static_cast<int>(i); } }
             if (pick >= 0) a.robot = pick;
         }
@@ -202,24 +221,38 @@ static void handleInput(App& a, const Layout& L) {
 // Después de dibujar la UI: cuadro del video o captura de la escena (con sus rótulos)
 static void captureScene(App& a, const Layout& L, bool scene_drawn) {
     if (!scene_drawn) { a.want_png = false; return; }
-    if (a.recording && a.vw.isOpen()) { a.scene.readPixels(a.pixels, L.vx, L.vy, L.vw, L.vh); a.vw.write(a.pixels); }
+    if (a.recording && a.view != a.rec_view) return;         // recién se cambió de pestaña: tick() la detiene en el cuadro que viene
+    if (a.view == View::Story) {
+        if (!a.recording || !a.vw.isOpen()) return;
+        if (a.rec_new) { a.rec_new = false; return; }        // este cuadro se dibujó antes de apretar el botón
+        if (L.vw != a.rec_w || L.vh != a.rec_h) { storyStop(a, "Cambió el tamaño de la ventana y el video quedó cortado ahí", 1); return; }
+        a.story.scene.readPixels(a.pixels, L.vx, L.vy, L.vw, L.vh); if (!a.vw.write(a.pixels)) storyStop(a, "Video cortado", 1);
+        return;
+    }
+    if (a.recording && a.vw.isOpen()) {
+        if (a.rec_new) a.rec_new = false;                    // este cuadro se dibujó antes de apretar el botón
+        else if (L.vw != a.rec_w || L.vh != a.rec_h) storyStop(a, "Cambió el tamaño de la ventana y el video quedó cortado ahí", 1);
+        else { a.scene.readPixels(a.pixels, L.vx, L.vy, L.vw, L.vh); if (!a.vw.write(a.pixels)) storyStop(a, "Video cortado", 1); }
+    }
     if (a.want_png) {
         a.want_png = false;
-        std::string png = std::string(a.out_path); auto k = png.rfind('.'); png = (k == std::string::npos ? png : png.substr(0, k)) + ".png";
+        const std::string png = freePath(std::filesystem::path(a.viewer_path).replace_extension(".png").string());
         a.scene.readPixels(a.pixels, L.vx, L.vy, L.vw, L.vh); std::string err;
         if (writePng(png, a.pixels, L.vw, L.vh, err)) a.toast("Captura guardada: " + png, 3); else a.toast(err, 2);
     }
 }
 
 // Argumentos: carpetas de campaña para abrir directo en el visor
-static bool parseArgs(App& a, int argc, char** argv, std::vector<std::string>& dirs, std::string& want_env) {
+static bool parseArgs(App& a, int argc, char** argv, std::vector<std::string>& dirs, std::string& want_env, bool& advanced, bool& probe) {
     for (int i = 1; i < argc; i++) {
         std::string s = argv[i];
         if (s == "--root" && i + 1 < argc) a.root = argv[++i];
         else if (s == "--env" && i + 1 < argc) want_env = argv[++i];
         else if (s == "--race") a.race = true;
         else if (s == "--top") a.top_view = true;
-        else if (s == "-h" || s == "--help") { std::fprintf(stderr, "uso: evoviz [carpeta de campaña...] [--env <env>] [--root <neat-snn>] [--race] [--top]\n     sin carpetas abre la Biblioteca\n"); return false; }
+        else if (s == "--avanzado") advanced = true;
+        else if (s == "--probar") probe = true;
+        else if (s == "-h" || s == "--help") { std::fprintf(stderr, "uso: evoviz [carpeta de campaña...] [--probar] [--avanzado] [--env <env>] [--root <neat-snn>] [--race] [--top]\n     sin carpetas abre «Explicar»; con --avanzado agrega el catálogo de los clusters\n"); return false; }
         else dirs.push_back(s);
     }
     return true;
@@ -229,13 +262,16 @@ static bool parseArgs(App& a, int argc, char** argv, std::vector<std::string>& d
 
 #ifndef EVOVIZ_NO_MAIN
 int main(int argc, char** argv) {
-    App a; std::vector<std::string> dirs; std::string want_env;
-    if (!parseArgs(a, argc, argv, dirs, want_env)) return 1;
+    std::signal(SIGPIPE, SIG_IGN);       // si ffmpeg muere a mitad de un video se avisa; sin esto se cerraría la app entera
+    App a; std::vector<std::string> dirs; std::string want_env; bool advanced = false, probe = false;
+    if (!parseArgs(a, argc, argv, dirs, want_env, advanced, probe)) return 1;
     a.lib.init(a.root);
-    { auto it = a.lib.prefs.find("quality"); if (it != a.lib.prefs.end()) a.quality = std::max(0, std::min(2, std::atoi(it->second.c_str()))); }
+    storyInit(a); tablaInit(a); corridasInit(a); graphsInit(a); a.advanced = advanced; if (advanced) a.view = View::Home; else if (a.story.ok && dirs.empty()) a.view = View::Story;
+    if (!a.story.ok) { a.now = nowUnix(); a.toast("«Explicar» no se pudo abrir: " + a.story.err, 2); }
 
     if (!glfwInit()) { std::fprintf(stderr, "glfwInit falló\n"); return 1; }
-    glfwWindowHint(GLFW_SAMPLES, a.quality >= 2 ? 4 : a.quality == 1 ? 2 : 0);     // suavizado de bordes según la calidad (se aplica al abrir)
+    glfwWindowHint(GLFW_SAMPLES, 4);     // suavizado de bordes
+    glfwWindowHint(GLFW_AUTO_ICONIFY, GLFW_FALSE);     // a pantalla completa en el proyector: que no se minimice al hacer clic en otra ventana
 #ifdef GLFW_X11_CLASS_NAME
     // nombre de la aplicación para el escritorio: con él Ubuntu asocia la ventana a evoviz.desktop y muestra su icono en el dock
     glfwWindowHintString(GLFW_X11_CLASS_NAME, "evoviz"); glfwWindowHintString(GLFW_X11_INSTANCE_NAME, "evoviz");
@@ -264,22 +300,36 @@ int main(int argc, char** argv) {
     int W, H, ww, wh; glfwGetFramebufferSize(win, &W, &H); glfwGetWindowSize(win, &ww, &wh);
     // En pantallas donde el framebuffer ya viene escalado (macOS, Wayland) ImGui escala solo; donde no (X11), se agrandan las fuentes
     float display_scale = (ww > 0 && W > ww) ? 1.f : std::max(1.f, xs);
-    setupUI(a, display_scale);
+    float fit = fitScale(ww / display_scale, wh / display_scale), fit_next = fit; double fit_t = 0;
+    setupUI(a, display_scale * fit);
     ImGui_ImplGlfw_InitForOpenGL(win, true); ImGui_ImplOpenGL3_Init("#version 130");
 
     if (!dirs.empty()) { a.openDirs(dirs, dirs.size() == 1 ? std::filesystem::path(dirs[0]).filename().string() : std::to_string(dirs.size()) + " campañas"); if (a.camp_load) a.camp_load->want_env = want_env; }
-    for (auto& m : a.lib.machines) if (m.enabled) if (auto j = a.lib.refresh(m.name)) g_quiet_jobs.insert(j->id);     // al abrir, leer el estado de las máquinas
 
     auto last = std::chrono::steady_clock::now();
-    Layout L; bool rebuild = false;
+    Layout L; bool rebuild = false; int wx = 0, wy = 0, pw = win_w, ph = win_h; double slow = 0; int nslow = 0;
     while (!glfwWindowShouldClose(win)) {
         glfwPollEvents();
+        if (a.toggle_full) {       // pantalla completa en el monitor donde está la ventana (sirve con proyector) y vuelta
+            a.toggle_full = false;
+            if (!a.fullscreen) {
+                glfwGetWindowPos(win, &wx, &wy); glfwGetWindowSize(win, &pw, &ph);
+                int nm = 0; GLFWmonitor** ms = glfwGetMonitors(&nm); GLFWmonitor* mon = glfwGetPrimaryMonitor(); const int mxc = wx + pw / 2, myc = wy + ph / 2;
+                for (int i = 0; i < nm; i++) { int x, y; glfwGetMonitorPos(ms[i], &x, &y); const GLFWvidmode* v = glfwGetVideoMode(ms[i]); if (v && mxc >= x && mxc < x + v->width && myc >= y && myc < y + v->height) mon = ms[i]; }
+                if (const GLFWvidmode* v = mon ? glfwGetVideoMode(mon) : nullptr) { glfwSetWindowMonitor(win, mon, 0, 0, v->width, v->height, v->refreshRate); a.fullscreen = true; }
+            } else { glfwSetWindowMonitor(win, nullptr, wx, wy, pw, ph, 0); a.fullscreen = false; }
+            glfwSwapInterval(1);
+        }
         glfwGetFramebufferSize(win, &W, &H); glfwGetWindowSize(win, &ww, &wh);
-        if (rebuild) { setupUI(a, display_scale); ImGui_ImplOpenGL3_DestroyFontsTexture(); ImGui_ImplOpenGL3_CreateFontsTexture(); rebuild = false; }
-        L.set(W, H, ww, wh);
+        const float f = ww > 0 && wh > 0 ? fitScale(ww / display_scale, wh / display_scale) : fit;      // al soltar el borde de la ventana, no en cada paso del arrastre
+        if (f != fit_next) { fit_next = f; fit_t = glfwGetTime(); } else if (f != fit && glfwGetTime() - fit_t > 0.15) { fit = f; rebuild = true; }
+        if (rebuild) { setupUI(a, display_scale * fit); ImGui_ImplOpenGL3_DestroyFontsTexture(); ImGui_ImplOpenGL3_CreateFontsTexture(); rebuild = false; }
+        L.set(W, H, ww, wh, a);
         auto now = std::chrono::steady_clock::now(); double dt = std::chrono::duration<double>(now - last).count(); last = now;
-        tick(a, dt);
-        const bool scene_drawn = a.view == View::Viewer && drawScene(a, L);
+        const View before = a.view; tick(a, dt); if (a.view != before) L.set(W, H, ww, wh, a);
+        const bool scene_drawn = a.view == View::Story ? drawStory(a, L) : a.view == View::Cell ? drawTabla(a, L) : a.view == View::Viewer && drawScene(a, L);
+        // calidad automática: si el equipo no llega a unos 30 cuadros por segundo de forma sostenida, primero se van los reflejos y después las sombras
+        if (scene_drawn && !a.recording && dt < 0.25) { slow += dt; if (++nslow == 90) { if (slow / nslow > 0.036 && a.quality > 0) a.quality--; slow = 0; nslow = 0; } }
         ImGui_ImplOpenGL3_NewFrame(); ImGui_ImplGlfw_NewFrame(); ImGui::NewFrame();
         drawUI(a, L, scene_drawn, rebuild);
         handleInput(a, L);
@@ -287,12 +337,13 @@ int main(int argc, char** argv) {
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         captureScene(a, L, scene_drawn);
         glfwSwapBuffers(win);
+        if (probe) { if (storyProbe(a, L, dt)) glfwSetWindowShouldClose(win, 1); }
     }
     if (a.job) a.job->cancel = true;
     for (auto& j : a.lib.jobs) j->cancel = true;
     a.vw.close(); a.lib.saveSettings();
     ImGui_ImplOpenGL3_Shutdown(); ImGui_ImplGlfw_Shutdown(); ImPlot::DestroyContext(); ImGui::DestroyContext();
     glfwDestroyWindow(win); glfwTerminate();
-    return 0;
+    std::fflush(nullptr); std::_Exit(0);          // sin destructores globales: puede quedar un episodio simulándose en otro hilo
 }
 #endif

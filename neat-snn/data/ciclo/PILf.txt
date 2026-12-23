@@ -1,0 +1,10 @@
+# Piloto, el AOS con estado que aprende solo qué le hace cada operador a la red (docs/notes/autoresearch-aos.md, 23 dic 2026). Exploratorio. Binario R3.
+# aprende = dentro de su zona (hasta 1.1 veces las neuronas iniciales, 0.8 a 1.5 veces las conexiones) la mezcla propia de cada partida; fuera, la mitad de los hijos recibe el operador que más la devuelve.
+# robots: hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R3
+uni__aprende | --selector forma --probs @uniforme --op-mask
+a1__aprende | --selector forma --probs @alea1 --op-mask
+a3__aprende | --selector forma --probs @alea3 --op-mask

@@ -115,12 +115,23 @@ Genome makeMinimalGenome(int n_inputs, int n_outputs, InnovationTracker& tracker
         g.neurons.push_back(makeNeuron(n_inputs + o, Role::Output, cfg.default_type, cfg));
     if (tracker.next_node < n_inputs + n_outputs) tracker.next_node = n_inputs + n_outputs;
 
+    // --init-conn: 1 = todas las entradas con todas las salidas (histórico); entre 0 y 1 = cada par con esa probabilidad
+    // (partial_direct de neat-python); 0 = una sola entrada al azar conectada a todas las salidas (fs_neat). Los números de innovación
+    // de todos los pares se reparten igual en los tres casos.
+    const bool full = cfg.init_conn >= 1.0;
+    const int only = cfg.init_conn <= 0.0 ? std::uniform_int_distribution<int>(0, n_inputs - 1)(rng) : -1;
+    // --init-exacta: los pares que faltan elegir sobre los que quedan por mirar (muestreo secuencial sin reemplazo): sale siempre la cantidad justa.
+    const bool exact = cfg.init_exacta && !full && only < 0;
+    int left = n_inputs * n_outputs, need = exact ? std::max(1, static_cast<int>(std::lround(cfg.init_conn * left))) : 0;
     for (int i = 0; i < n_inputs; i++)
         for (int o = 0; o < n_outputs; o++) {
             int post = n_inputs + o;
-            g.connections.push_back(ConnectionGene{
-                tracker.connection(i, post), i, post, wdist(rng), exc(rng), true });
+            const int innov = tracker.connection(i, post);
+            if (exact) { const bool in = std::uniform_int_distribution<int>(1, left--)(rng) <= need; if (!in) continue; need--; }
+            else if (!full && !(only >= 0 ? i == only : std::bernoulli_distribution(cfg.init_conn)(rng))) continue;
+            g.connections.push_back(ConnectionGene{ innov, i, post, wdist(rng), exc(rng), true });
         }
+    if (g.connections.empty()) g.connections.push_back(ConnectionGene{ tracker.connection(0, n_inputs), 0, n_inputs, wdist(rng), exc(rng), true });
     g.sortGenes();
     return g;
 }

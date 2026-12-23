@@ -1,0 +1,8 @@
+# Sección 39, los dos brazos del AOS sin estado (AP), aparte de MALCONF.txt porque esperaban a H5 (leída el 23 dic 2026, 06:34: no se adopta la corrección, así que AP va igual que en la fase 1).
+# robots: idp hopper walker
+# semillas: 1371-1380
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R6
+sinborrar_ap | {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+rala_ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --init-conn 0

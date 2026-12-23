@@ -348,7 +348,7 @@ static void runsTable(App& a, const Catalog& c, const StudyInfo& s, float h) {
     ImGui::PopFont();
 }
 
-static Units robotUnits(const std::string& robot) { return unitsFor("mj" + robot); }
+static Units robotUnits(const std::string& robot) { return unitsFor("mj" + robot + (robot == "hopper" || robot == "walker" || robot == "ant" ? "_h0" : "")); }
 
 static void optunaCard(const OptunaInfo& o, float w) {
     const std::string robot = o.name.substr(o.name.rfind('_') == std::string::npos ? 0 : o.name.rfind('_') + 1); const Units u = robotUnits(robot);

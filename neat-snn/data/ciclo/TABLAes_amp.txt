@@ -1,0 +1,12 @@
+# La tabla de la tesis con el AOS con estado simple, recursos amplios (docs/metodologia-aos.md, sección 48). Si la regla de adopción deja la primera versión, quitar «--forma-modo mantiene».
+# robots: idp hopper walker
+# semillas: 521-530
+# gens: 1000
+# te: 50
+# camino: amplios
+# binario: build/neat_snn_R6
+estado_uni | --selector forma --forma-modo mantiene --op-mask --probs @uniforme
+estado_opt | --selector forma --forma-modo mantiene --op-mask --probs @optuna2
+estado_a1 | --selector forma --forma-modo mantiene --op-mask --probs @alea1
+estado_a3 | --selector forma --forma-modo mantiene --op-mask --probs @alea3
+estado_a5 | --selector forma --forma-modo mantiene --op-mask --probs @alea5

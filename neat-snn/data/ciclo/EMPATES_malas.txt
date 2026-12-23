@@ -1,0 +1,7 @@
+# Metodología, sección 38: lo mismo partiendo de dos mezclas malas. Se compara con F2P20_idp/mjidp/fija_a1 y fija_a3 (mullo).
+# robots: idp
+# semillas: 711-720
+# gens: 7500
+# te: 375
+a1_chica | --selector static --probs @alea1 --tie-rule chica
+a3_chica | --selector static --probs @alea3 --tie-rule chica

@@ -1,6 +1,9 @@
 #include "neat/operators.hpp"
 #include <algorithm>
 #include <cmath>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
 
 namespace neat {
 
@@ -287,6 +290,111 @@ std::vector<OperatorEntry> makeOperatorPortfolioV2() {
     p.push_back({std::make_unique<Podar>(), u});
     { auto c = std::make_unique<Compuesto>("neuronas"); c->parts.push_back(std::make_unique<ChangeNeuronType>());
       c->parts.push_back(std::make_unique<PerturbIOffset>()); c->parts.push_back(std::make_unique<PerturbTau>()); p.push_back({std::move(c), u}); }
+    return p;
+}
+
+// ---------------------------------------------------------------- aplicabilidad (--op-mask)
+
+bool AddNode::applicable(const Genome& g, const Config& cfg) const {
+    return g.numHidden() < cfg.max_hidden && std::any_of(g.connections.begin(), g.connections.end(), [](const ConnectionGene& c) { return c.enabled; });
+}
+bool AddConnection::applicable(const Genome& g, const Config& cfg) const {
+    if (!cfg.recurrent) return true;                                        // el control de ciclos lo hace apply()
+    const size_t post = g.neurons.size() - g.numInputs();
+    return g.connections.size() < g.neurons.size() * post - post;           // pares pre -> post posibles, sin autoconexiones
+}
+bool DeleteConnection::applicable(const Genome& g, const Config&) const { return g.connections.size() > 1; }
+bool DeleteNode::applicable(const Genome& g, const Config&) const { return g.numHidden() > 0; }
+
+// ---------------------------------------------------------------- Portafolio de archivo
+
+namespace {
+struct ParamOp : Operator {
+    std::string nm, kind; int n = 1, k = 2; double frac = 0.0, sigma = 1.0;
+    std::vector<std::unique_ptr<Operator>> base;                            // varios: portafolio clásico; estructura: el operador clásico
+    std::string name() const override { return nm; }
+    bool wantsMate() const override { return kind == "cruce"; }
+    bool applicable(const Genome& g, const Config& cfg) const override {
+        if (kind == "mas_neurona" || kind == "mas_conex" || kind == "menos_conex" || kind == "menos_neurona") return base[0]->applicable(g, cfg);
+        if (kind == "pesos" || kind == "reasignar" || kind == "signo" || kind == "toggle") return !g.connections.empty();
+        return true;
+    }
+    // Índices elegidos entre `size`: cada uno con probabilidad frac (al menos uno) o n distintos al azar.
+    std::vector<size_t> choose(size_t size, Rng& rng) const {
+        std::vector<size_t> r;
+        if (size == 0) return r;
+        if (frac > 0) { std::bernoulli_distribution b(std::min(1.0, frac)); for (size_t i = 0; i < size; i++) if (b(rng)) r.push_back(i); }
+        else {
+            std::vector<size_t> all(size); for (size_t i = 0; i < size; i++) all[i] = i;
+            for (size_t i = 0; i < std::min<size_t>(n, size); i++) { std::uniform_int_distribution<size_t> d(i, size - 1); std::swap(all[i], all[d(rng)]); r.push_back(all[i]); }
+        }
+        if (r.empty()) { std::uniform_int_distribution<size_t> d(0, size - 1); r.push_back(d(rng)); }
+        return r;
+    }
+    bool apply(MutationContext& ctx) override {
+        Genome& g = ctx.g; Rng& rng = ctx.rng; const Config& c = ctx.cfg;
+        if (kind == "cruce") return true;
+        if (kind == "varios") {
+            bool any = false; std::uniform_int_distribution<size_t> d(0, base.size() - 1);
+            for (int i = 0; i < k; i++) for (int t = 0; t < c.max_operator_tries; t++) if (base[d(rng)]->apply(ctx)) { any = true; break; }
+            return any;
+        }
+        if (kind == "mas_neurona" || kind == "mas_conex" || kind == "menos_conex" || kind == "menos_neurona") {
+            const size_t size = kind == "menos_neurona" || kind == "mas_neurona" ? g.numHidden() : g.connections.size();
+            const int reps = frac > 0 ? std::max<int>(1, static_cast<int>(std::lround(frac * size))) : n;
+            bool any = false; for (int i = 0; i < reps; i++) { if (!base[0]->apply(ctx)) break; any = true; }
+            return any;
+        }
+        if (kind == "tipo" || kind == "corriente" || kind == "tau") {
+            const auto idx = mutableNeurons(g);
+            for (size_t j : choose(idx.size(), rng)) {
+                NeuronGene& nn = g.neurons[idx[j]];
+                if (kind == "corriente") nn.i_offset = clampd(nn.i_offset + std::normal_distribution<double>(0.0, sigma)(rng), c.i_offset_min, c.i_offset_max);
+                else if (kind == "tau") { double& tau = std::bernoulli_distribution(0.5)(rng) ? nn.tau_exc : nn.tau_inh;
+                    tau = clampd(tau * std::exp(std::normal_distribution<double>(0.0, sigma)(rng)), c.tau_min, c.tau_max); }
+                else { std::uniform_int_distribution<size_t> d(0, c.neuron_types.size() - 2); NeuronType t = c.neuron_types[d(rng)]; nn.type = t == nn.type ? c.neuron_types.back() : t; }
+            }
+            return !idx.empty();
+        }
+        for (size_t j : choose(g.connections.size(), rng)) {
+            ConnectionGene& w = g.connections[j];
+            if (kind == "pesos") w.magnitude = clampd(w.magnitude + std::normal_distribution<double>(0.0, sigma)(rng), 0.0, c.w_max);
+            else if (kind == "reasignar") w.magnitude = std::uniform_real_distribution<double>(0.0, c.w_max)(rng);
+            else if (kind == "signo") w.excitatory = !w.excitatory;
+            else w.enabled = !w.enabled;
+        }
+        return !g.connections.empty();
+    }
+};
+} // namespace
+
+std::vector<OperatorEntry> makeOperatorPortfolioFile(const std::string& path) {
+    std::ifstream f(path);
+    if (!f) throw std::runtime_error("--portfolio: no se pudo abrir " + path);
+    std::vector<OperatorEntry> p; std::string line;
+    while (std::getline(f, line)) {
+        line = line.substr(0, line.find('#'));
+        std::istringstream is(line); auto op = std::make_unique<ParamOp>(); double rate; std::string kv;
+        if (!(is >> op->nm)) continue;
+        if (!(is >> rate >> op->kind)) throw std::runtime_error("portafolio: línea incompleta: " + line);
+        static const std::vector<std::string> kinds = {"pesos", "reasignar", "signo", "toggle", "mas_conex", "mas_neurona", "menos_conex", "menos_neurona", "tipo", "corriente", "tau", "varios", "cruce"};
+        if (std::find(kinds.begin(), kinds.end(), op->kind) == kinds.end()) throw std::runtime_error("portafolio: tipo desconocido: " + op->kind);
+        while (is >> kv) {
+            const size_t e = kv.find('='); const std::string key = kv.substr(0, e); const double v = e == std::string::npos ? 0.0 : std::stod(kv.substr(e + 1));
+            if (key == "n") op->n = static_cast<int>(v); else if (key == "k") op->k = static_cast<int>(v); else if (key == "frac") op->frac = v; else if (key == "sigma") op->sigma = v;
+            else throw std::runtime_error("portafolio: clave desconocida: " + kv);
+        }
+        if (op->kind == "mas_neurona") op->base.push_back(std::make_unique<AddNode>());
+        if (op->kind == "mas_conex") op->base.push_back(std::make_unique<AddConnection>());
+        if (op->kind == "menos_conex") op->base.push_back(std::make_unique<DeleteConnection>());
+        if (op->kind == "menos_neurona") op->base.push_back(std::make_unique<DeleteNode>());
+        if (op->kind == "varios") for (auto& o : makeOperatorPortfolio(0.0)) op->base.push_back(std::move(o.op));
+        p.push_back({std::move(op), rate});
+    }
+    if (p.size() < 2) throw std::runtime_error("portafolio: hacen falta al menos dos operadores en " + path);
+    double s = 0; for (const auto& o : p) s += o.static_prob;
+    if (s <= 0) throw std::runtime_error("portafolio: las tasas suman 0 en " + path);
+    for (auto& o : p) o.static_prob /= s;
     return p;
 }
 

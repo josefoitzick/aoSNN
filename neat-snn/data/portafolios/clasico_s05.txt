@@ -1,0 +1,13 @@
+# Los 11 operadores clásicos; el que mueve el 90 % de los pesos usa desviación 0.5 en vez de 2
+# nombre tasa tipo parámetros (formato en include/neat/operators.hpp)
+pesos_s05       1     pesos frac=0.90 sigma=0.5
+w1_azar         1     reasignar n=1
+mas_conex_1     1     mas_conex n=1
+mas_neurona_1   1     mas_neurona n=1
+toggle_1        1     toggle n=1
+signo_1         1     signo n=1
+tipo_1          1     tipo n=1
+corr_1_s1       1     corriente n=1 sigma=1
+tau_1_s03       1     tau n=1 sigma=0.3
+menos_conex_1   1     menos_conex n=1
+menos_neur_1    1     menos_neurona n=1

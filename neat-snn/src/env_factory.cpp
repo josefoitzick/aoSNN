@@ -25,7 +25,8 @@ std::unique_ptr<Environment> makeEnvironmentByName(const std::string& env_name, 
         if (env_name.rfind("mjidp", 0) == 0 && env_name.find("_inv") != std::string::npos) neat::g_ctrl_sign = -1.0;
         if ((env_name.rfind("mjhopper", 0) == 0 || env_name.rfind("mjwalker", 0) == 0) && env_name.find("_bk") != std::string::npos) neat::g_forward_sign = -1.0;
     }
-    if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
+    if (env_name.rfind("neutro_", 0) == 0) env = neat::makeNeutro(env_name);
+    else if (env_name == "pendulum_sb") env = neat::makePendulumBalance(max_steps);
     else if (env_name.rfind("mjip", 0) == 0 || env_name.rfind("mjswimmer", 0) == 0 || env_name.rfind("mjhalfcheetah", 0) == 0 || env_name.rfind("mjreacher", 0) == 0) {   // InvertedPendulum | Swimmer | HalfCheetah | Reacher (v5), [_p], [_fs<k>]
         neat::MjGymSpec spec; bool ipenv = env_name.rfind("mjip", 0) == 0, hcenv = env_name.rfind("mjhalfcheetah", 0) == 0, reenv = env_name.rfind("mjreacher", 0) == 0;
         spec.pos_only = env_name.find("_p") != std::string::npos;

@@ -1,0 +1,13 @@
+# Tamaño a pedido con la segunda versión del AOS con estado simple, siempre con la mezcla uniforme debajo (docs/metodologia-aos.md, sección 40; precisión del 23 dic 2026, 05:37). Binario R6.
+# c012, c025, c050 = 0.12, 0.25 y 0.5 veces las conexiones iniciales, con 1.1 veces las neuronas; n2, n4 = 2 y 4 veces las neuronas iniciales, con sus conexiones de siempre.
+# El tamaño normal (control) es uni__mantiene del piloto, con estas mismas semillas.
+# robots: idp hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R6
+c012 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 0.12
+c025 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 0.25
+c050 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 0.5
+n2 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 2 --forma-c-obj 1
+n4 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 4 --forma-c-obj 1

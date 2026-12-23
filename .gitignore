@@ -51,3 +51,7 @@ docs/papers/
 
 # Biblioteca liviana de evoviz (la genera evoviz/tools/evoviz_pack.py; se regenera)
 neat-snn/evoviz_data/
+
+# evoviz: clones viejos de imgui e implot y copia local de los exámenes leídos por ssh
+neat-snn/evoviz/external/
+evoviz/historia/.cache/

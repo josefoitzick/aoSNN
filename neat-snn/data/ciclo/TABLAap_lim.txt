@@ -1,0 +1,11 @@
+# La tabla de la tesis con el AOS sin estado (AP) en las semillas y la máquina del AOS con estado de árboles, recursos limitados (docs/metodologia-aos.md, sección 48).
+# robots: idp hopper walker
+# semillas: 711-720
+# gens: 7500
+# te: 375
+# binario: build/neat_snn_R6
+ap_uni | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme
+ap_opt | [idp hopper] --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @optuna
+ap_a1 | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @alea1
+ap_a3 | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @alea3
+ap_a5 | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @alea5

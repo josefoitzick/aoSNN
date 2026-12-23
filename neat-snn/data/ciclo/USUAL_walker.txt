@@ -1,0 +1,12 @@
+# NEAT tal como se usa, con y sin AOS, en Walker2d (docs/metodologia-aos.md, sección 42). Las bases, «estandar» y «neat2002», corren en P10ref_walker y P10ctl_walker con estas mismas semillas.
+# est_ = desde las tasas estándar de la tesis; n02_ = desde las de NEAT 2002. mantiene y aprende = las dos versiones del AOS con estado simple; congelar = sin los cinco operadores que cambian la estructura.
+# El AOS sin estado desde las tasas estándar (est_ap) va en USUALa_walker.txt: espera a H5.
+# robots: walker
+# semillas: 851-890
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R6
+est_mantiene | --selector forma --forma-modo mantiene --op-mask --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_congelar | --selector static --probs 0.649351,0.129870,0.000000,0.000000,0.000000,0.051948,0.064935,0.064935,0.038961,0.000000,0.000000
+n02_mantiene | --selector forma --forma-modo mantiene --op-mask --probs 0.81,0.045,0.06,0.04,0,0.045,0,0,0,0,0

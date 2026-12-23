@@ -159,7 +159,7 @@ Diagnosis diagnose(const Run& r, const Trajectory& tr, const neat::Telemetry& te
     // ---- qué hizo el robot
     const int max_steps = 1000;
     const std::vector<double>& q0 = tr.qpos.front(); const std::vector<double>& q1 = tr.qpos.back();
-    const bool loco = u.unit == "m";
+    const bool loco = walks(r.env);
     if (loco && !q0.empty()) { d.distance = q1[0] - q0[0]; if (tr.model == "ant.xml" && q1.size() > 1) d.drift = q1[1] - q0[1]; }
     const double secs = tr.duration();
     if (tr.steps >= max_steps - 1) d.end_cause = "episodio completo";
@@ -197,7 +197,7 @@ Diagnosis diagnose(const Run& r, const Trajectory& tr, const neat::Telemetry& te
             d.alerts.push_back({1, fmt("inconsistente entre episodios: de %.2f a %.2f %s (mediana %.2f) en %zu episodios nuevos", c.front() / u.div, c.back() / u.div, u.unit.c_str(), c[c.size() / 2] / u.div, c.size())});
     }
     if (r.has_exam && !r.gens.empty() && tr.gen == r.lastGen() && r.exam > 0 && r.gens.back().best_fit > 1.5 * r.exam)
-        d.alerts.push_back({1, fmt("entrenamiento %.2f vs examen %.2f %s: el fitness de entrenamiento sobrestima (suerte de 4 episodios o memorización)", r.gens.back().best_fit / u.div, r.exam / u.div, u.unit.c_str())});
+        d.alerts.push_back({1, fmt("entrenamiento %.2f contra examen %.2f%s: el puntaje de entrenamiento sobrestima (suerte de pocos episodios o memorización)", r.gens.back().best_fit / u.div, r.exam / u.div, u.unit.empty() ? "" : (" " + u.unit).c_str())});
 
     std::stable_sort(d.alerts.begin(), d.alerts.end(), [](const Alert& a, const Alert& b) { return a.level > b.level; });
     d.ok = true;

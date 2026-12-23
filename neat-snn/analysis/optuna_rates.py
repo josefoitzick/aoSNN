@@ -14,6 +14,7 @@ NEAT clásico (`--selector static --probs ...`) con el fenotipo congelado (fenot
   poda      cada 50 generaciones desde la 100 se informa la media reservada; desde la prueba 21 una prueba se corta si queda en el
             25 % inferior de las anteriores en esa misma generación (PercentilePruner con percentil 75: conserva el 75 % superior). --no-prune la desactiva.
 Reanudable: el estudio vive en <root>/<prefijo>_<robot>/study.db y cada corrida salta si ya tiene best_genome.txt.
+Las pruebas cortadas a medias (límite de tiempo) se retoman con su mismo número y semillas desde su punto de control (2026-12-20).
 Al terminar escribe data/rates/<robot>_<tag>.txt (11 tasas separadas por coma) y results/<tag>_<robot>.csv (todas las pruebas).
 Versión 2 (caso 2 rehecho, 2026-11-17): --gens 500 --trials 50 --seeds-per-trial 3 --tag optuna2 --prefix F0_optuna2 --no-prune.
 """
@@ -107,8 +108,8 @@ def main():
         dirs = {s: f"{d}/{env}/static/s{s}" for s in seeds_of(trial.number)}
         procs = {}
         for s, ds in dirs.items():
-            if os.path.exists(f"{ds}/best_genome.txt"):
-                continue
+            if os.path.exists(f"{ds}/best_genome.txt") and (a.objective != "exam" or os.path.exists(f"{ds}/generalization.txt")):
+                continue                                   # terminada (el campeón se escribe antes del examen: sin examen, se repite sólo eso)
             os.makedirs(ds, exist_ok=True)
             cmd = [a.bin] + flags + ["--test-every", str(every), "--checkpoint-every", "50", "--selector", "static",
                                      "--probs", ",".join(f"{p:.6f}" for p in probs), "--seed", str(s), "--gens", str(a.gens),
@@ -163,21 +164,27 @@ def main():
         if a.pop:                                                                        # condición de población chica: las otras dos
             study.enqueue_trial({f"w_{o}": p for o, p in zip(OPS, PESOS)})               # mezclas de la escalera, pruebas 2 y 3
             study.enqueue_trial({f"w_{o}": p for o, p in zip(OPS, ESTRUCTURA)})
-    for t in study.get_trials(deepcopy=False, states=[ST.RUNNING]):                      # reanudar: las que quedaron a medias
-        study.enqueue_trial(t.params)
-        study.tell(t.number, state=ST.FAIL)
+    resume = []                                                                          # reanudar: las que quedaron a medias siguen con
+    for t in study.get_trials(deepcopy=False, states=[ST.RUNNING]):                      # su número, semillas, carpeta y punto de control
+        if all(f"w_{o}" in t.params for o in OPS):
+            resume.append(t)
+        else:                                                                            # cortada antes de tener su mezcla completa
+            study.tell(t.number, state=ST.FAIL)
     done = len(study.get_trials(deepcopy=False, states=[ST.COMPLETE, ST.PRUNED]))
     left = max(0, a.trials - done)
     print(f"{a.robot} ({env}), {a.gens} generaciones, objetivo {a.objective}: {done} pruebas hechas, faltan {left}; "
           f"{a.par} en paralelo × {nseeds} semillas × {a.threads} hebras", flush=True)
+    if resume:
+        print("retomadas desde su punto de control: " + " ".join(str(t.number) for t in resume), flush=True)
 
     # Un solo hilo pide y entrega las pruebas (ask/tell); las corridas van en un grupo de hilos.
+    fallidas = []
     with cf.ThreadPoolExecutor(a.par) as pool:
         running = {}
         while left > 0 or running:
             while left > 0 and len(running) < a.par:
                 with lock:
-                    trial = study.ask()
+                    trial = optuna.trial.Trial(study, resume.pop(0)._trial_id) if resume else study.ask()
                 probs = rates_of([trial.suggest_float(f"w_{o}", LO, HI, log=True) for o in OPS])
                 for o, pr in zip(OPS, probs):
                     trial.set_user_attr(f"p_{o}", pr)
@@ -193,10 +200,9 @@ def main():
                         study.tell(trial, state=ST.PRUNED)
                     print(f"prueba {trial.number:4d}: {e}", flush=True)
                     continue
-                except Exception as e:                      # corrida fallida: se anota y se repone la prueba
+                except Exception as e:                      # corrida fallida o detenida: la prueba queda abierta y se retoma al relanzar
                     print(f"prueba {trial.number}: FALLÓ: {e}", flush=True)
-                    with lock:
-                        study.tell(trial, state=ST.FAIL)
+                    fallidas.append(trial.number)
                     continue
                 for i, (sd, v) in enumerate(zip(used, vals)):
                     trial.set_user_attr(f"v{i}", v)
@@ -204,6 +210,10 @@ def main():
                 with lock:
                     study.tell(trial, sum(vals) / len(vals))
                 print(f"prueba {trial.number:4d}: {sum(vals) / len(vals):10.2f}   mejor {study.best_value:10.2f} (prueba {study.best_trial.number})", flush=True)
+
+    if fallidas:                                            # sin todas las pruebas no se escriben las tasas
+        print(f"INCOMPLETO: pruebas sin terminar: {' '.join(map(str, sorted(fallidas)))}; no se escriben las tasas (relanzar la misma orden las retoma)", flush=True)
+        return 1
 
     best = study.best_trial
     probs = [best.user_attrs[f"p_{o}"] for o in OPS]

@@ -1,0 +1,8 @@
+# H5: ¿el AOS sin estado (AP) mejora si deja de pedir operadores que el hijo no puede recibir?
+# robots: idp hopper walker
+# semillas: 701-710
+# gens: 7500
+# Pareado en mullo con F1P20 ap_ranklin_b08 (misma máquina, mismas semillas, mismos flags sin --op-mask) y con ref_uniforme.
+# contra: ap=F1P20_{robot}/{env}/ap_ranklin_b08 uniforme=F1P20_{robot}/{env}/ref_uniforme
+# pares: ap_mask/ap ap_mask/uniforme ap/uniforme
+ap_mask | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --op-mask

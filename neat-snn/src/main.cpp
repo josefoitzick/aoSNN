@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--max-hidden", cfg.max_hidden, "tope de neuronas ocultas por genoma (add_node deja de aplicarse al llegar; 64 muerde hacia la gen 1100-1300 en dpole_nv/npcp con AOS y en mjidp)")->capture_default_str();
     app.add_option("--seed", cfg.seed, "semilla")->capture_default_str();
-    app.add_option("--selector", cfg.selector, "static | uniform | mw | pm | ap | ucb | frrmab | aucmab | faucmab | dyts | recpm | mwctx | qmix | freno | timon | mwg | sa | ppm")->capture_default_str();
+    app.add_option("--selector", cfg.selector, "static | uniform | mw | pm | ap | ucb | frrmab | aucmab | faucmab | dyts | recpm | mwctx | qmix | freno | timon | mwg | sa | ppm | forma")->capture_default_str();
     app.add_option("--ctx", cfg.ctx_edges, "cuantiles del rango del padre que separan los contextos del AOS con estado (p.ej. 0.5,0.9)")->delimiter(',');
     app.add_option("--probs", cfg.static_probs, "11 tasas estáticas separadas por coma (reemplazan las del portafolio)")->delimiter(',');
     app.add_option("--aos-window", cfg.aos_window, "ventana: recompensas por operador (pm, ap, mw, ucb) o últimas W aplicaciones en total (frrmab, faucmab)")->capture_default_str();
@@ -59,6 +59,8 @@ int main(int argc, char** argv) {
     app.add_option("--critic-margin", cfg.critic_margin, "crítico: ganancia predicha mínima para mover la mezcla")->capture_default_str();
     app.add_option("--critic-early", cfg.critic_early, "crítico: generación de una decisión temprana extra, antes de la primera sonda (0 = no)")->capture_default_str();
     app.add_option("--critic-early-alpha", cfg.critic_early_alpha, "crítico: fracción del paso en la decisión temprana")->capture_default_str();
+    app.add_option("--policy", cfg.policy_file, "política con estado aprendida fuera (tabla o red chica): corrige la mezcla en cada punto de sonda y registra politica.csv");
+    app.add_option("--policy-eps", cfg.policy_eps, "política: probabilidad de acción al azar (< 0 = la del archivo)")->capture_default_str();
     app.add_option("--islands", cfg.islands, "subpoblaciones aisladas, cada una con su mezcla (1 = sin islas)")->capture_default_str();
     app.add_option("--island-mode", cfg.island_mode, "none | free | lambda")->check(CLI::IsMember({"none", "free", "lambda"}))->capture_default_str();
     app.add_option("--island-window", cfg.island_window, "generaciones por comparación entre islas (0 = automático)")->capture_default_str();
@@ -81,7 +83,30 @@ int main(int argc, char** argv) {
     app.add_option("--window", cfg.window_ms, "ms de SNN por paso del entorno")->capture_default_str();
     app.add_option("--max-spikes", cfg.max_spikes, "spikes por ventana = tasa 1.0")->capture_default_str();
     app.add_option("--fine-rate", cfg.fine_rate, "añade el operador perturb_w_fine con esta tasa estática (restada a perturb_w); 0 = portafolio clásico de 11")->capture_default_str();
-    app.add_option("--portfolio", cfg.portfolio, "clasico (11 operadores) | v2 (6: afinar, sacudir, recablear, crecer, podar, neuronas)")->capture_default_str();
+    app.add_option("--portfolio", cfg.portfolio, "clasico (11 operadores) | v2 (6: afinar, sacudir, recablear, crecer, podar, neuronas) | archivo con una línea por operador (formato en operators.hpp)")->capture_default_str();
+    app.add_flag("--op-mask", cfg.op_mask, "sortea sólo entre los operadores que el hijo puede recibir; AP deja de perseguir uno que nadie puede recibir");
+    app.add_option("--forma-modo", cfg.forma_modo, "forma: efectos (tabla operador -> neuronas y conexiones que pone) | q (Q-learning tabular de un paso) | mantiene (la mezcla más parecida a la de partida que lleva la red al tamaño pedido) | rivales publicados: sharpneat (la regla actual de SharpNEAT; el techo es --forma-c-obj veces las conexiones iniciales) e individuo (Kennedy y Giraud-Carrier, 1999)")->check(CLI::IsMember({"efectos", "q", "mantiene", "sharpneat", "individuo"}))->capture_default_str();
+    app.add_option("--forma-n-obj", cfg.forma_n_obj, "forma, modo mantiene: neuronas pedidas, en veces las iniciales")->capture_default_str();
+    app.add_option("--forma-c-obj", cfg.forma_c_obj, "forma, modo mantiene: conexiones pedidas, en veces las de la red inicial completa")->capture_default_str();
+    app.add_option("--forma-paso", cfg.forma_paso, "forma, modo mantiene: fracción de lo que falta que se corrige por generación")->check(CLI::Range(0.0, 1.0))->capture_default_str();
+    app.add_option("--forma-tabla", cfg.forma_tabla, "forma, modo mantiene: aprende | mano (ablación: lo que cada operador le hace al tamaño va escrito y no se aprende)")->check(CLI::IsMember({"aprende", "mano"}))->capture_default_str();
+    app.add_option("--talla", cfg.talla, "cuida el tamaño en la selección: al elegir padres resta talla * desvío del fitness * duplicaciones de distancia al tamaño de --forma-n-obj y --forma-c-obj (0 = off)")->check(CLI::Range(0.0, 1000.0))->capture_default_str();
+    app.add_option("--forma-n", cfg.forma_n_hi, "forma: la red está inflada sobre estas veces las neuronas iniciales")->capture_default_str();
+    app.add_option("--forma-n-lo", cfg.forma_n_lo, "forma: además se le pide a la red un mínimo de neuronas, en veces las iniciales (tamaño a pedido); 0 = sin mínimo")->capture_default_str();
+    app.add_flag("--forma-hijo", cfg.forma_hijo, "forma: elige el operador que más acerca entre los que ese hijo puede recibir (con --op-mask)");
+    app.add_option("--forma-c-lo", cfg.forma_c_lo, "forma: la red está pelada bajo estas veces las conexiones de la red inicial completa")->capture_default_str();
+    app.add_option("--forma-c-hi", cfg.forma_c_hi, "forma: la red está sobrecargada sobre estas veces las conexiones de la red inicial completa")->capture_default_str();
+    app.add_option("--forma-eps", cfg.forma_eps, "forma: fuera de forma, fracción de los hijos que sigue la mezcla de partida (sin los operadores que alejan)")->check(CLI::Range(0.0, 1.0))->capture_default_str();
+    app.add_option("--forma-explora", cfg.forma_explora, "forma, modo q: fuera de forma, fracción de los hijos que prueba un operador al azar")->check(CLI::Range(0.0, 1.0))->capture_default_str();
+    app.add_option("--forma-alpha", cfg.forma_alpha, "forma: paso mínimo de los promedios de la tabla")->check(CLI::Range(0.0, 1.0))->capture_default_str();
+    app.add_option("--init-conn", cfg.init_conn, "red inicial: 1 = completa (histórico); entre 0 y 1 = cada par entrada-salida con esa probabilidad; 0 = una entrada al azar conectada a todas las salidas")->check(CLI::Range(0.0, 1.0))->capture_default_str();
+    app.add_flag("--init-exacta", cfg.init_exacta, "con --init-conn entre 0 y 1: cada red parte con exactamente esa parte de las conexiones, sorteadas, y no con un sorteo por par");
+    app.add_option("--tie-rule", cfg.tie_rule, "cruce entre padres con el mismo fitness: suma = hereda la estructura de los dos (histórico) | chica = sólo la de la red con menos conexiones (código original de NEAT)")->check(CLI::IsMember({"suma", "chica"}))->capture_default_str();
+    app.add_option("--opprobe", cfg.opprobe_menu, "no evoluciona: aplica cada operador de este archivo a los padres de la población de --opprobe-ckpt y escribe cuánto cambia cada hijo");
+    app.add_option("--opprobe-ckpt", cfg.opprobe_ckpt, "punto de control de la población para --opprobe");
+    app.add_option("--opprobe-out", cfg.opprobe_out, "archivo CSV de salida de --opprobe");
+    app.add_option("--opprobe-children", cfg.opprobe_children, "hijos por operador en --opprobe")->capture_default_str();
+    app.add_option("--opprobe-episodes", cfg.opprobe_episodes, "episodios por individuo en --opprobe")->capture_default_str();
     app.add_option("--prune-fallback", cfg.prune_fallback, "v2, podar: 1 = sin peso muerto borra la conexión más débil (F4); 0 = no se aplica")->capture_default_str();
     app.add_option("--prune-frac", cfg.prune_frac, "v2, podar: umbral de magnitud como fracción de w_max")->capture_default_str();
     app.add_option("--fine-sigma", cfg.fine_sigma, "σ del operador perturb_w_fine")->capture_default_str();
@@ -89,6 +114,8 @@ int main(int argc, char** argv) {
     app.add_option("--encoder", cfg.encoder, "codificador de entrada: current (corriente constante, histórico) | poisson (spikes con prob. |z|·i_max/100 por ms) | population (pop_n neuronas por variable, campos gaussianos)")->check(CLI::IsMember({"current", "poisson", "population"}))->capture_default_str();
     app.add_option("--pop-n", cfg.pop_n, "encoder=population: neuronas por variable de entrada")->capture_default_str();
     app.add_option("--decode-tau", cfg.decode_tau, "trace: tau en ms (0 = ventana); con tau la traza se normaliza por 200 Hz * tau")->capture_default_str();
+    app.add_option("--neuronas", cfg.neuronas, "pulsos (Izhikevich, lo de siempre) | tasa (la misma red con neuronas de tasa, sin pulsos)")->check(CLI::IsMember({"pulsos", "tasa"}))->capture_default_str();
+    app.add_option("--tasa-gan", cfg.tasa_gan, "ganancia de las neuronas de tasa")->capture_default_str();
     app.add_option("--decode", cfg.decode, "decodificación de salida: count | trace | membrane | latency")->check(CLI::IsMember({"count", "trace", "membrane", "latency"}))->capture_default_str();
     app.add_option("--compat", cfg.compat_threshold, "umbral de compatibilidad")->capture_default_str();
     app.add_option("--target-species", cfg.target_species, "ajuste dinámico del umbral (0 = fijo)")->capture_default_str();
@@ -105,6 +132,7 @@ int main(int argc, char** argv) {
     app.add_option("--prior", cfg.aos_prior, "prior del AOS: static (tasas del portafolio) | uniform (1/n, caso 1)")->check(CLI::IsMember({"static", "uniform"}))->capture_default_str();
     app.add_option("--checkpoint-every", cfg.checkpoint_every, "cada K gens guarda <out>/checkpoint.txt con todo el estado; relanzar con el mismo comando reanuda (0 = off)")->capture_default_str();
     app.add_flag("--keep-checkpoints", cfg.keep_checkpoints, "conserva una copia por punto de control en <out>/ckpt/gen_NNNNN.txt (evoviz)");
+    app.add_flag("--adopt", cfg.adopt, "continúa el checkpoint.txt de otra corrida con otro método de selección: parte de cero con --probs y examina aparte al campeón posterior al cambio (*_post.txt)");
     app.add_option("--eval-genome", eval_genome, "no evoluciona: reevalúa un best_genome.txt en episodios nuevos y sale");
     app.add_option("--eval-episodes", eval_episodes, "episodios para --eval-genome")->capture_default_str();
     app.add_option("--eval-seed", eval_seed, "semilla base de los episodios de --eval-genome")->capture_default_str();
@@ -164,6 +192,7 @@ int main(int argc, char** argv) {
     }
 
     neat::Population pop(cfg, std::move(env));
+    if (!cfg.opprobe_menu.empty()) { pop.probeOperators(); return 0; }
     pop.run();
     return 0;
 }

@@ -1,0 +1,12 @@
+# Los 11 operadores clásicos del menú de la sonda (nombre tasa tipo [parámetros]); las tasas no se usan.
+w90p_s2         1 pesos frac=0.90 sigma=2  # perturb_w clásico
+w1_azar         1 reasignar n=1            # reassign_w clásico
+mas_conex_1     1 mas_conex n=1            # add_conn clásico
+mas_neurona_1   1 mas_neurona n=1          # add_node clásico
+toggle_1        1 toggle n=1               # toggle clásico
+signo_1         1 signo n=1                # flip_polarity clásico
+tipo_1          1 tipo n=1                 # neuron_type clásico
+corr_1_s1       1 corriente n=1 sigma=1    # i_offset clásico
+tau_1_s03       1 tau n=1 sigma=0.3        # tau clásico
+menos_conex_1   1 menos_conex n=1          # del_conn clásico
+menos_neur_1    1 menos_neurona n=1        # del_node clásico

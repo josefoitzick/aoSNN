@@ -1,0 +1,10 @@
+# Piloto, tercer brazo: AOS con estado de tabla, escrita a mano (docs/notes/autoresearch-aos.md, 23 dic 2026, 01:10). Exploratorio, no decide nada de la tesis.
+# La tabla decide el reparto entre agregar y borrar según cómo está la red: neuronas en su tamaño, parejo; crecidas, borrar 1 a 3; conexiones pocas, agregar 3 a 1; normales, parejo; muchas, borrar 1 a 3. El resto de la mezcla no se toca y nada se acumula.
+# robots: idp
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+uni__tabla | --selector static --probs 0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909,0.090909 --policy data/politica/mano/uniforme.txt --op-mask
+a1__tabla | --selector static --probs 0.196420,0.005000,0.181923,0.046603,0.005000,0.053318,0.116625,0.152685,0.013900,0.181923,0.046603 --policy data/politica/mano/alea1.txt --op-mask
+a3__tabla | --selector static --probs 0.071417,0.020373,0.023540,0.205491,0.111366,0.034147,0.088067,0.103007,0.113562,0.023540,0.205491 --policy data/politica/mano/alea3.txt --op-mask
+a4__tabla | --selector static --probs 0.044648,0.109215,0.086575,0.182113,0.138695,0.018566,0.060814,0.025164,0.065522,0.086575,0.182113 --policy data/politica/mano/alea4.txt --op-mask

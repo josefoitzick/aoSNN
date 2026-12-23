@@ -1,0 +1,8 @@
+# H6 en el péndulo, segunda etapa de la pregunta 1 (cuaderno, 23 dic 2026, 07:02): con 10 semillas el contraste no decide, así que se agregan 10 (891-900) y se lee con el intervalo de 95 %. Red inflada; sólo los dos brazos del contraste.
+# robots: idp
+# semillas: 891-900
+# gens: 3750
+# te: 375
+# desde: runs_cluster/SONDA_{robot}/{env}/alea3/s{s}@1875
+podar    | --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+crecer   | --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01

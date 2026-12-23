@@ -1,0 +1,10 @@
+# Los operadores de siempre menos los dos que borran, como el NEAT original (que tampoco trae ninguno). Formato en include/neat/operators.hpp
+perturb_w      1  pesos frac=0.90 sigma=2
+reassign_w     1  reasignar n=1
+add_conn       1  mas_conex n=1
+add_node       1  mas_neurona n=1
+toggle         1  toggle n=1
+flip_polarity  1  signo n=1
+neuron_type    1  tipo n=1
+i_offset       1  corriente n=1 sigma=1
+tau            1  tau n=1 sigma=0.3

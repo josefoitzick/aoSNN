@@ -1,0 +1,11 @@
+m050_s802: IDENTICA en las 3750 generaciones; neuronas al final 29.4; F1s con 2 hebras 577 s, R5 con 6 hebras 121 s
+m002_s802: IDENTICA en las 3750 generaciones; neuronas al final 20.9; F1s con 2 hebras 957 s, R5 con 6 hebras 212 s
+m061_s801: IDENTICA en las 3750 generaciones; neuronas al final 20; F1s con 2 hebras 1149 s, R5 con 6 hebras 252 s
+m063_s802: IDENTICA en las 3750 generaciones; neuronas al final 87; F1s con 2 hebras 2258 s, R5 con 6 hebras 287 s
+m058_s801: IDENTICA en las 3750 generaciones; neuronas al final 532.75; F1s con 2 hebras 3080 s, R5 con 6 hebras 437 s
+m018_s802: IDENTICA en las 3750 generaciones; neuronas al final 256.15; F1s con 2 hebras 5451 s, R5 con 6 hebras 528 s
+m010_s802: IDENTICA en las 3750 generaciones; neuronas al final 20.1; F1s con 2 hebras 3039 s, R5 con 6 hebras 700 s
+m026_s802: IDENTICA en las 3750 generaciones; neuronas al final 533.65; F1s con 2 hebras 7460 s, R5 con 6 hebras 806 s
+m060_s802: IDENTICA en las 3750 generaciones; neuronas al final 531.75; F1s con 2 hebras 8059 s, R5 con 6 hebras 1092 s
+m051_s801: IDENTICA en las 3750 generaciones; neuronas al final 534.25; F1s con 2 hebras 14719 s, R5 con 6 hebras 1104 s
+FIN

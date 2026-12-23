@@ -1,0 +1,11 @@
+# Piloto, el rival sin estado (docs/notes/autoresearch-aos.md, 23 dic 2026, «La red inicial es una esquina»). Exploratorio.
+# cuidar = la mezcla propia de cada partida, corregida una sola vez, al partir: agrega 3 conexiones por cada una que borra y borra 3 neuronas por cada una que agrega. Es la gemela fija de la tabla.
+# reparar = la acción más fuerte de la tabla de rescate, siempre: un cuarto de los hijos agrega una conexión y otro cuarto borra una neurona. Es la gemela fija de la tabla de rescate.
+# robots: hopper walker
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+uni__cuidar | --selector static --probs 0.090909,0.090909,0.136364,0.045455,0.090909,0.090909,0.090909,0.090909,0.090909,0.045455,0.136364 --op-mask
+a1__cuidar | --selector static --probs 0.196420,0.005000,0.272884,0.023302,0.005000,0.053318,0.116625,0.152685,0.013900,0.090961,0.069905 --op-mask
+a3__cuidar | --selector static --probs 0.071417,0.020373,0.035309,0.102746,0.111366,0.034147,0.088067,0.103007,0.113562,0.011770,0.308237 --op-mask
+uni__reparar | --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask

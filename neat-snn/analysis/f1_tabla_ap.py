@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """Fase 1 cerrada con AP (ap_ranklin_b08): tabla camino x caso x robot. Examen final, pareado por semilla, razon de medias con IC 95 %.
   ~/neat-venv/bin/python analysis/f1_tabla_ap.py [--csv results/examenes_xi.csv]
-Datos: results/examenes_xi.csv (volcado de xi: carpeta,env,brazo,semilla,examen) + corridas locales de mullo (caso 3 del camino 1,
-semillas 107-110, runs_cluster/C3P150_*). Camino 2 = F1N (AP y fijas uni/opt) + C3P20 (fijas y MW desde las aleatorias), semillas 701-710.
+Datos: results/examenes_xi.csv (volcado de xi: carpeta,env,brazo,semilla,examen) + mullo, de results/examenes_mullo.csv o de sus corridas (caso 3 del camino 1,
+semillas 107-110, runs_cluster/C3P150_*; camino 2 de Ant, semillas 706-710, F1N_ant y C3P20_ant). Si una corrida esta en las dos, vale xi.
+Ant, camino 2: no leer AP / caso 2 hasta que opt__fija tenga las 10 semillas. Camino 2 = F1N (AP y fijas uni/opt) + C3P20 (fijas y MW desde las aleatorias), semillas 701-710.
 Camino 1 = F0_casos (ap_caso1, ap_caso2v2, caso1, caso2v2, mw_ranklin_e2; 101-110) + C3P150 (alea<k>__ap/__fija/__aos; 101-110)."""
-import argparse, csv, glob, collections, numpy as np
+import argparse, csv, glob, os, collections, numpy as np
 ap = argparse.ArgumentParser(); ap.add_argument("--csv", default="results/examenes_xi.csv"); a = ap.parse_args()
 ROB = [("idp", 187.0, "s"), ("hopper", 125.0, "m"), ("walker", 125.0, "m"), ("ant", 20.0, "m")]; rng = np.random.default_rng(0)
 D = collections.defaultdict(dict)
 for r in csv.DictReader(open(a.csv)): D[(r["carpeta"], r["brazo"])][int(r["semilla"])] = float(r["examen"])
-for f in glob.glob("runs_cluster/C3P150_*/*/*/s*/generalization.txt"):
+if os.path.exists("results/examenes_mullo.csv"):      # las mismas carpetas de mullo, para leer la tabla desde el notebook
+    for r in csv.DictReader(open("results/examenes_mullo.csv")):
+        if r["carpeta"].startswith("C3P150_") or r["carpeta"] in ("F1N_ant", "C3P20_ant"): D[(r["carpeta"], r["brazo"])].setdefault(int(r["semilla"]), float(r["examen"]))
+for f in [x for c in ("C3P150_*", "F1N_ant", "C3P20_ant") for x in glob.glob(f"runs_cluster/{c}/*/*/s*/generalization.txt")]:      # Ant: semillas 706-710 en mullo
     p = f.split("/"); s = int(p[4][1:])
     for l in open(f):
         if l.startswith("test_mean=") and s not in D[(p[1], p[3])]: D[(p[1], p[3])][s] = float(l.split("=")[1])

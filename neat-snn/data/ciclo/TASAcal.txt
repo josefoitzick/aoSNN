@@ -1,0 +1,10 @@
+# Ganancia de las neuronas de tasa (docs/metodologia-aos.md, sección 46): sólo para elegirla, una vez por robot. Mezcla cargada a los pesos (scripts_mullo_f1p20.sh, ref_pesos).
+# robots: idp hopper walker
+# semillas: 1391-1395
+# gens: 1000
+# te: 100
+# binario: build/neat_snn_R8
+g025 | --neuronas tasa --tasa-gan 0.25 --selector static --probs 0.40,0.20,0.03,0.02,0.02,0.02,0.02,0.15,0.10,0.02,0.02
+g05 | --neuronas tasa --tasa-gan 0.5 --selector static --probs 0.40,0.20,0.03,0.02,0.02,0.02,0.02,0.15,0.10,0.02,0.02
+g1 | --neuronas tasa --tasa-gan 1 --selector static --probs 0.40,0.20,0.03,0.02,0.02,0.02,0.02,0.15,0.10,0.02,0.02
+g2 | --neuronas tasa --tasa-gan 2 --selector static --probs 0.40,0.20,0.03,0.02,0.02,0.02,0.02,0.15,0.10,0.02,0.02

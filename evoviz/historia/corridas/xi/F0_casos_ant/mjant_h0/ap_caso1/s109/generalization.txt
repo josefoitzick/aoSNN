@@ -1,0 +1,7 @@
+train_fitness=1549.92
+test_episodes=100
+test_mean=1444.52
+test_median=1459.42
+test_min=96.8388
+test_max=1586.68
+test_solved_fraction=0

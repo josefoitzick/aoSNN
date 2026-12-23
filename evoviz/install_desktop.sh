@@ -8,14 +8,14 @@ bin="$here/../neat-snn/build/evoviz/evoviz"
 bin="$(cd "$(dirname "$bin")" && pwd)/evoviz"
 icons="$HOME/.local/share/icons/hicolor/512x512/apps"; apps="$HOME/.local/share/applications"
 mkdir -p "$icons" "$apps"
-cp "$here/assets/icon/evoviz_icon.png" "$icons/evoviz.png"
+cp "$here/assets/icon/evoviz_lanzador.png" "$icons/evoviz-ant.png"      # nombre nuevo: el escritorio guarda en memoria el dibujo anterior de evoviz.png
 cat > "$apps/evoviz.desktop" <<EOD
 [Desktop Entry]
 Type=Application
 Name=evoviz
-Comment=Centro de mando de las campañas NEAT-SNN
+Comment=Los resultados de la tesis con los robots a la vista
 Exec=$bin
-Icon=$icons/evoviz.png
+Icon=$icons/evoviz-ant.png
 Terminal=false
 Categories=Science;Education;
 StartupWMClass=evoviz

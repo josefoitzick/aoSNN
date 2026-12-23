@@ -1,0 +1,11 @@
+# H7 (cuaderno, 22 dic 2026, 22:05; reemplaza a H7_gemelo_mw, que usaba las semillas viejas): ¿la variante MW del AOS sin estado supera a la uniforme
+# en Walker2d con recursos amplios? Las dos con semillas nuevas. Etapa 1: 931-960. Etapa 2, sólo si la razón es 1.05 o más: 961-970 y 1251-1280, y el gemelo
+# (la mezcla promedio de MW, fija) en las 70. Usar BIN=build/neat_snn_F1s, el mismo binario de las corridas viejas.
+# robots: walker
+# camino: amplios
+# semillas: 931-960
+# gens: 1000
+# te: 50
+# reeval: 10
+uniforme | --selector static --probs @uniforme
+mw       | --selector mw --eta 2 --credit rank --lineage 3 --probs @uniforme

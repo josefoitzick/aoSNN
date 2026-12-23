@@ -1,0 +1,13 @@
+# H2, primer paso (cuaderno, 22 dic 2026, 22:05; reemplaza a H2_red_rala): ¿partir con pocas conexiones le hace daño a la uniforme?
+# Sólo elige la densidad. Si en Walker2d ninguna de las dos llega a 0.90 del control, H2 se descarta sin probar ningún AOS.
+# robots: walker hopper
+# semillas: 901-910
+# gens: 3750
+# te: 375
+# reeval: 10
+# contra: control=AR_H2_filtro_{robot}/{env}/control
+# pares: uni_r0/control uni_r25/control
+# r0 = una entrada al azar conectada a todas las salidas (fs_neat); r25 = cada par entrada-salida con probabilidad 0.25 (partial_direct).
+control | --selector static --probs @uniforme
+uni_r0  | --selector static --probs @uniforme --init-conn 0
+uni_r25 | --selector static --probs @uniforme --init-conn 0.25

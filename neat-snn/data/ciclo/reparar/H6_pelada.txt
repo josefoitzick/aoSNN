@@ -1,0 +1,8 @@
+# H6, red pelada, el rival sin estado de la tabla de rescate (cuaderno, 23 dic 2026, «La red inicial es una esquina»). Mismas poblaciones, semillas y carpetas que data/ciclo/H6_pelada.txt.
+# robots: idp hopper walker
+# semillas: 841-850
+# gens: 3750
+# te: 75
+# desde: runs_cluster/SONDA_{robot}/{env}/alea1/s{s}@1875
+# reparar = siempre: un cuarto de los hijos agrega una conexión y otro cuarto borra una neurona.
+reparar | --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask

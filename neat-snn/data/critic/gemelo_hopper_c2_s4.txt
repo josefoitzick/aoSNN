@@ -1,0 +1,8 @@
+politica 1
+escala 2500 H 4 piso 0 paso 0.5 temp 0 eps 0 directa 0
+vars 0
+acciones 1
+m 0.079371 0.084166 0.102879 0.075464 0.074484 0.102094 0.077906 0.103960 0.081076 0.080879 0.137722
+tabla
+0
+end

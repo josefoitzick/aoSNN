@@ -1,7 +1,7 @@
 # evoviz: visor de la evolución (carpeta propia en la raíz del repositorio; se compila desde neat-snn/CMakeLists.txt con -DNEAT_BUILD_EVOVIZ=ON, porque usa su biblioteca `neat`).
 # Núcleo sin OpenGL (campaña, repetición, escena, video): se compila en cualquier máquina y tiene pruebas sin pantalla.
 # GUI (GLFW + ImGui + ImPlot): -DEVOVIZ_GUI=ON (por defecto); necesita libglfw3-dev y los clones de evoviz/external/ (setup_ubuntu.sh).
-add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp src/proc.cpp src/library.cpp)
+add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp src/proc.cpp src/library.cpp src/story.cpp src/tabla.cpp src/graficos.cpp)
 target_include_directories(evoviz_core PUBLIC src)
 target_link_libraries(evoviz_core PUBLIC neat)
 # EVOVIZ_ROOT = carpeta neat-snn (modelos, calibraciones, runs_cluster); EVOVIZ_DIR = esta carpeta (tipografías, herramientas)
@@ -17,6 +17,13 @@ target_link_libraries(evoviz_lib PRIVATE evoviz_core)
 # Diagnóstico en texto, sin pantalla (sirve en el cluster): por qué falla o funciona cada campeón
 add_executable(evoviz_diag src/diag_main.cpp)
 target_link_libraries(evoviz_diag PRIVATE evoviz_core)
+
+# Episodios de la pantalla «Explicar» (historia/tray/*.bin), sin pantalla
+add_executable(evoviz_historia src/story_main.cpp)
+target_link_libraries(evoviz_historia PRIVATE evoviz_core)
+# Episodios de todas las corridas de la tabla de la tesis (Biblioteca y Estudio), sin pantalla
+add_executable(evoviz_tabla src/tabla_main.cpp)
+target_link_libraries(evoviz_tabla PRIVATE evoviz_core)
 
 set(EVOVIZ_EXT "${CMAKE_CURRENT_SOURCE_DIR}/external")
 # evoviz estaba antes en neat-snn/evoviz: si los clones de imgui e implot siguen allí (no se versionan), se usan desde ahí
@@ -35,7 +42,7 @@ if(EVOVIZ_SHOT)
       ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp ${IMPLOT_DIR}/implot.cpp ${IMPLOT_DIR}/implot_items.cpp)
   target_include_directories(evoviz_shot BEFORE PRIVATE ${IMGUI_DIR} ${IMPLOT_DIR})
   target_link_libraries(evoviz_shot PRIVATE evoviz_core -l:libEGL.so.1 ${CMAKE_DL_LIBS})
-  target_compile_options(evoviz_shot PRIVATE -w)
+  target_compile_options(evoviz_shot PRIVATE -w -O1)      # sólo saca capturas: que compile rápido
 endif()
 
 option(EVOVIZ_GUI "Compilar la ventana de evoviz (GLFW + ImGui + ImPlot)" ON)

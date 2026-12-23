@@ -1,0 +1,69 @@
+# H6b: ¿podar ayuda a una red inflada y daña a una pelada, vengan de la mezcla que vengan? (cuaderno, 23 dic 2026). Escrito por analysis/h6b.py mirando sólo tamaños.
+# infladas (de 38): m014 m017 m018 m019 m024 m035 m047 m090 m096 m097
+# peladas (de 13): m001 m021 m034 m050 m059 m067 m071 m083 m095 m098
+# robots: hopper
+# semillas: 801-802
+# gens: 5625
+# te: 375
+# desde: runs_cluster/AZ100_{robot}/{env}/{de}/s{s}@3750
+# binario: build/neat_snn_R6
+inflada_m014_uniforme | {de=m014} --selector static --probs @uniforme
+inflada_m014_podar | {de=m014} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m014_crecer | {de=m014} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m017_uniforme | {de=m017} --selector static --probs @uniforme
+inflada_m017_podar | {de=m017} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m017_crecer | {de=m017} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m018_uniforme | {de=m018} --selector static --probs @uniforme
+inflada_m018_podar | {de=m018} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m018_crecer | {de=m018} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m019_uniforme | {de=m019} --selector static --probs @uniforme
+inflada_m019_podar | {de=m019} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m019_crecer | {de=m019} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m024_uniforme | {de=m024} --selector static --probs @uniforme
+inflada_m024_podar | {de=m024} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m024_crecer | {de=m024} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m035_uniforme | {de=m035} --selector static --probs @uniforme
+inflada_m035_podar | {de=m035} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m035_crecer | {de=m035} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m047_uniforme | {de=m047} --selector static --probs @uniforme
+inflada_m047_podar | {de=m047} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m047_crecer | {de=m047} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m090_uniforme | {de=m090} --selector static --probs @uniforme
+inflada_m090_podar | {de=m090} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m090_crecer | {de=m090} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m096_uniforme | {de=m096} --selector static --probs @uniforme
+inflada_m096_podar | {de=m096} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m096_crecer | {de=m096} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+inflada_m097_uniforme | {de=m097} --selector static --probs @uniforme
+inflada_m097_podar | {de=m097} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+inflada_m097_crecer | {de=m097} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m001_uniforme | {de=m001} --selector static --probs @uniforme
+pelada_m001_podar | {de=m001} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m001_crecer | {de=m001} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m021_uniforme | {de=m021} --selector static --probs @uniforme
+pelada_m021_podar | {de=m021} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m021_crecer | {de=m021} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m034_uniforme | {de=m034} --selector static --probs @uniforme
+pelada_m034_podar | {de=m034} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m034_crecer | {de=m034} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m050_uniforme | {de=m050} --selector static --probs @uniforme
+pelada_m050_podar | {de=m050} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m050_crecer | {de=m050} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m059_uniforme | {de=m059} --selector static --probs @uniforme
+pelada_m059_podar | {de=m059} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m059_crecer | {de=m059} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m067_uniforme | {de=m067} --selector static --probs @uniforme
+pelada_m067_podar | {de=m067} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m067_crecer | {de=m067} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m071_uniforme | {de=m071} --selector static --probs @uniforme
+pelada_m071_podar | {de=m071} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m071_crecer | {de=m071} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m083_uniforme | {de=m083} --selector static --probs @uniforme
+pelada_m083_podar | {de=m083} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m083_crecer | {de=m083} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m095_uniforme | {de=m095} --selector static --probs @uniforme
+pelada_m095_podar | {de=m095} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m095_crecer | {de=m095} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01
+pelada_m098_uniforme | {de=m098} --selector static --probs @uniforme
+pelada_m098_podar | {de=m098} --selector static --probs 0.068571,0.068571,0.01,0.01,0.068571,0.068571,0.068571,0.068571,0.068571,0.25,0.25
+pelada_m098_crecer | {de=m098} --selector static --probs 0.068571,0.068571,0.25,0.25,0.068571,0.068571,0.068571,0.068571,0.068571,0.01,0.01

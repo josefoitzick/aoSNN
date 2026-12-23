@@ -108,6 +108,7 @@ void APSelector::endGeneration() {
     auto q = quality();
     double s = std::accumulate(q.begin(), q.end(), 0.0);
     if (s <= 0.0) return;
+    if (!avail.empty()) for (int i = 0; i < n; i++) if (avail[i] == 0) q[i] = -1.0;   // --op-mask: nadie podía recibirlo
     int best = static_cast<int>(std::max_element(q.begin(), q.end()) - q.begin());
     double p_max = 1.0 - (n - 1) * prm.p_min;
     for (int i = 0; i < n; i++) {
@@ -684,6 +685,146 @@ void GatedMWSelector::load(std::istream& is) {
     WindowedSelector::load(is);
     std::string tag; is >> tag >> d >> f_sum >> f_best >> win_n;
     if (tag != "mwg") throw std::runtime_error("checkpoint: estado de mwg incompatible");
+}
+
+// ---------------------------------------------------------------- forma: AOS con estado sobre la forma de la red
+
+FormaSelector::FormaSelector(const std::vector<double>& base_probs, FormaParams p)
+    : n(static_cast<int>(base_probs.size())), f(p), base(base_probs), dn(n, 0.0), dc(n, 0.0), times(n, 0), Q((p.n_lo > 0 ? 12 : 6) * n, 0.0), N((p.n_lo > 0 ? 12 : 6) * n, 0) {
+    double t = std::accumulate(base.begin(), base.end(), 0.0);
+    for (auto& x : base) x /= t;
+    probs = base;
+    if (f.hand) { dn = f.en; dc = f.ec; }
+}
+
+double FormaSelector::distance(double nr, double cr) const {
+    return std::max(0.0, nr - f.n_hi) + std::max(0.0, f.n_lo - nr) + std::max(0.0, f.c_lo - cr) + std::max(0.0, cr - f.c_hi);
+}
+
+std::vector<double> FormaSelector::keep(const std::vector<char>* can) const {
+    std::vector<double> b(n, 0.0), w(n), p(n); double sb = 0;
+    for (int i = 0; i < n; i++) if (!can || (*can)[i]) { b[i] = base[i]; sb += b[i]; }
+    if (sb <= 0) return base;
+    for (auto& x : b) x /= sb;
+    // cambio medio por hijo que se busca: una fracción de lo que falta, a lo más media neurona y media conexión (ahí basta con «al menos eso»)
+    const double fn = f.gain * (f.n_obj - nn) * f.n0, fc = f.gain * (f.c_obj - cc) * f.c0, qn = std::clamp(fn, -0.5, 0.5), qc = std::clamp(fc, -0.5, 0.5);
+    double x = 0, y = 0;
+    auto mean = [&](const std::vector<double>& d, double mx, double my) {      // cambio medio de d con la mezcla inclinada
+        double top = -1e300, s = 0, m = 0;
+        for (int i = 0; i < n; i++) if (b[i] > 0) { w[i] = mx * dn[i] + my * dc[i]; top = std::max(top, w[i]); }
+        for (int i = 0; i < n; i++) if (b[i] > 0) { const double e = b[i] * std::exp(w[i] - top); s += e; m += e * d[i]; }
+        return m / s;
+    };
+    auto solve = [&](const std::vector<double>& d, bool of_x, double q, double full) {   // el cambio medio crece con el multiplicador: bisección
+        double& v = of_x ? x : y; auto at = [&](double z) { return of_x ? mean(d, z, y) : mean(d, x, z); };
+        if (full != q && (q < 0 ? at(0.0) <= q : at(0.0) >= q)) { v = 0.0; return; }
+        double lo = -12, hi = 12;
+        for (int k = 0; k < 30; k++) { const double m = 0.5 * (lo + hi); (at(m) < q ? lo : hi) = m; }
+        v = 0.5 * (lo + hi);
+    };
+    for (int k = 0; k < 25; k++) { const double x0 = x, y0 = y; solve(dn, true, qn, fn); solve(dc, false, qc, fc); if (std::abs(x - x0) + std::abs(y - y0) < 1e-4) break; }
+    double top = -1e300, s = 0, tv = 0;
+    for (int i = 0; i < n; i++) if (b[i] > 0) { w[i] = x * dn[i] + y * dc[i]; top = std::max(top, w[i]); }
+    for (int i = 0; i < n; i++) { p[i] = b[i] > 0 ? b[i] * std::exp(w[i] - top) : 0.0; s += p[i]; }
+    for (int i = 0; i < n; i++) { p[i] /= s; tv += 0.5 * std::abs(p[i] - b[i]); }
+    if (const double cap = 1.0 - f.eps; tv > cap) for (int i = 0; i < n; i++) p[i] = b[i] + cap / tv * (p[i] - b[i]);   // a lo más 1 − eps de los hijos cambia de operador
+    return p;
+}
+
+std::vector<double> FormaSelector::pruneMix() const {        // CreateSimplifyingSettings: 0.6 a los pesos (aquí, a lo que no cambia la estructura, en la proporción de la mezcla) y 0.4 a borrar una conexión
+    std::vector<double> p(n, 0.0); double still = 0; int m = 0; auto calm = [&](int i) { return f.en[i] == 0 && f.ec[i] == 0; };
+    for (int i = 0; i < n; i++) if (calm(i)) { still += base[i]; m++; }
+    for (int i = 0; i < n; i++) p[i] = calm(i) ? 0.6 * (still > 0 ? base[i] / still : 1.0 / m) : f.en[i] == 0 && f.ec[i] < 0 ? 0.4 : 0.0;
+    return p;
+}
+
+std::vector<double> FormaSelector::single(const std::vector<char>& can) const {
+    // lo que le sobra o le falta a este hijo, y el operador escrito a mano para cada caso; manda lo que más se sale de la zona
+    const double out[4] = {kn - f.n_hi, kc - f.c_hi, f.c_lo - kc, f.n_lo > 0 ? f.n_lo - kn : 0.0}; const double sn[4] = {-1, 0, 0, 1}, sc[4] = {0, -1, 1, 0};
+    int best = -1; double w = 0;
+    for (int q = 0; q < 4; q++) for (int i = 0; i < n; i++) {
+        const bool es = sn[q] != 0 ? f.en[i] * sn[q] > 0 : f.en[i] == 0 && f.ec[i] * sc[q] > 0;
+        if (es && can[i] && out[q] > w) { w = out[q]; best = i; }
+    }
+    if (best < 0) return base;
+    std::vector<double> p(n, 0.0); p[best] = 1.0; return p;
+}
+
+std::vector<double> FormaSelector::compose(const std::vector<char>* can) const {
+    if (f.hold) return keep(can);
+    if (f.sharp) return pruning ? pruneMix() : base;
+    if (f.single) return base;                               // la mezcla que recibe un hijo con buen tamaño; lo demás lo decide single(), hijo por hijo
+    std::vector<double> probs = base;
+    if (s == 0) return probs;
+    std::vector<double> gain(n, 0.0); std::vector<char> untried(n, 0); bool any = false; double best = 0.0;
+    const double here = distance(nn, cc);
+    for (int i = 0; i < n; i++) {
+        if (can && !(*can)[i]) continue;
+        const size_t k = static_cast<size_t>(s) * n + i;
+        if (f.q_mode ? N[k] == 0 : times[i] == 0) { untried[i] = 1; any = true; continue; }
+        gain[i] = f.q_mode ? Q[k] : here - distance(nn + dn[i] / f.n0, cc + dc[i] / f.c0);
+        best = std::max(best, gain[i]);
+    }
+    std::vector<double> top(n, 0.0), mix(n, 0.0); double st = 0, sm = 0;
+    for (int i = 0; i < n; i++) {
+        if (can && !(*can)[i]) continue;
+        if (any ? untried[i] : best > 1e-9 && gain[i] >= best - 1e-12) { top[i] = 1.0; st += 1.0; }
+        if (untried[i] || gain[i] >= -1e-9) { mix[i] = base[i]; sm += base[i]; }
+    }
+    if (st <= 0 && sm <= 0) return probs;                    // todos la alejan: no se toca nada
+    const double e = st <= 0 ? 1.0 : sm <= 0 ? 0.0 : f.eps;
+    for (int i = 0; i < n; i++) probs[i] = (st > 0 ? (1.0 - e) * top[i] / st : 0.0) + (sm > 0 ? e * mix[i] / sm : 0.0);
+    if (f.q_mode) for (auto& x : probs) x = (1.0 - f.explore) * x + f.explore / n;
+    return probs;
+}
+
+void FormaSelector::observeShape(double neurons, double conns) {
+    nn = neurons / f.n0; cc = conns / f.c0;
+    s = (nn > f.n_hi ? 1 : 0) + 2 * (cc < f.c_lo ? 1 : cc > f.c_hi ? 2 : 0) + (nn < f.n_lo ? 6 : 0);
+    if (f.sharp) {                                           // AbsoluteComplexityRegulationStrategy.UpdateMode
+        hist.push_back(conns); if (hist.size() > 100) hist.pop_front();
+        const double m = std::accumulate(hist.begin(), hist.end(), 0.0) / hist.size(), top = f.c_obj * f.c0;
+        since++;
+        if (!pruning) { if (conns > top) { pruning = true; since = 0; avg = m; } }
+        else { if (since > 10 && conns < top && m - avg >= 0.0) { pruning = false; since = 0; } avg = m; }
+    }
+    recompute();
+}
+
+void FormaSelector::applied(int op, double nb, double cb, double na, double ca) {
+    times[op]++;
+    if (f.hand) return;
+    const double a = std::max(f.alpha, 1.0 / times[op]);
+    dn[op] += a * (na - nb - dn[op]); dc[op] += a * (ca - cb - dc[op]);
+    if (f.q_mode) {
+        const size_t k = static_cast<size_t>(s) * n + op;
+        N[k]++;
+        Q[k] += std::max(f.alpha, 1.0 / N[k]) * (distance(nb / f.n0, cb / f.c0) - distance(na / f.n0, ca / f.c0) - Q[k]);
+    }
+    recompute();
+}
+
+int FormaSelector::select(Rng& rng) {
+    std::discrete_distribution<int> d(probs.begin(), probs.end());
+    return d(rng);
+}
+
+void FormaSelector::save(std::ostream& os) const {
+    os.precision(17);
+    os << "forma " << n << " " << s << " " << nn << " " << cc << "\n";
+    for (int i = 0; i < n; i++) os << dn[i] << " " << dc[i] << " " << times[i] << (i + 1 < n ? " " : "\n");
+    for (size_t i = 0; i < Q.size(); i++) os << Q[i] << " " << N[i] << ((i + 1) % n ? " " : "\n");
+    if (f.sharp) { os << pruning << " " << since << " " << avg << " " << hist.size(); for (double x : hist) os << " " << x; os << "\n"; }
+}
+
+void FormaSelector::load(std::istream& is) {
+    std::string tag; int m;
+    is >> tag >> m >> s >> nn >> cc;
+    if (tag != "forma" || m != n) throw std::runtime_error("checkpoint: estado de forma incompatible");
+    for (int i = 0; i < n; i++) is >> dn[i] >> dc[i] >> times[i];
+    for (size_t i = 0; i < Q.size(); i++) is >> Q[i] >> N[i];
+    if (f.sharp) { size_t k; is >> pruning >> since >> avg >> k; hist.assign(k, 0.0); for (auto& x : hist) is >> x; }
+    recompute();
 }
 
 // ---------------------------------------------------------------- factory

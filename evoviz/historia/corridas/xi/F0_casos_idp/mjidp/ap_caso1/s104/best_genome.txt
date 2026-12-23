@@ -1,0 +1,56 @@
+genome#142367 n=20 (h=0) c=33 (on=24) fit=9357.3
+neurons (id role type i_offset tau_exc tau_inh):
+  0 in RS 0 5 10
+  1 in RS 0 5 10
+  2 in RS 0 5 10
+  3 in RS 0 5 10
+  4 in RS 0 5 10
+  5 in RS 0 5 10
+  6 in RS 0 5 10
+  7 in RS 0 5 10
+  8 in RS 0 5 10
+  9 in RS 0 5 10
+  10 in RS 0 5 10
+  11 in RS 0 5 10
+  12 in RS 0 5 10
+  13 in RS 0 5 10
+  14 in RS 0 5 10
+  15 in RS 0 5 10
+  16 in RS 0 5 10
+  17 in RS 0 5 10
+  18 out RS -1.66934 4.18212 16.915
+  19 out RS 0.0386808 5.73999 9.24454
+connections (innov pre->post magnitude polarity enabled):
+  0 0->18 1.35478 exc on
+  1 0->19 3.91173 exc on
+  2 1->18 4.72727 exc on
+  3 1->19 0 exc off
+  4 2->18 3.85077 exc on
+  5 2->19 6.81601 exc on
+  6 3->18 12.7411 exc on
+  7 3->19 2.21388 exc off
+  8 4->18 4.36043 inh on
+  9 4->19 10.4312 exc on
+  10 5->18 17.9118 exc on
+  11 5->19 9.35318 inh on
+  12 6->18 2.77666 exc on
+  15 7->19 1.48539 exc on
+  17 8->19 8.30488 exc off
+  18 9->18 0 exc off
+  19 9->19 2.05541 exc on
+  20 10->18 0.554309 exc off
+  21 10->19 0 exc on
+  22 11->18 16.4111 exc on
+  23 11->19 5.76365 exc on
+  24 12->18 2.47458 inh on
+  25 12->19 17.259 exc on
+  26 13->18 18.6192 exc on
+  28 14->18 3.08282 inh on
+  29 14->19 16.3075 exc on
+  30 15->18 19.6289 exc on
+  31 15->19 8.98234 inh on
+  32 16->18 3.16404 exc off
+  33 16->19 5.73404 inh off
+  34 17->18 0.507183 exc off
+  36 18->19 4.82712 exc on
+  37 19->18 7.41701 inh off

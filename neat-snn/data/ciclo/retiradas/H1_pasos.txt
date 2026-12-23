@@ -1,0 +1,16 @@
+# H1: ¿faltan tamaños de paso en los pesos, y con varios pasos disponibles sirve un AOS?
+# (rehecha el 22 dic 20:30, antes de partir: hasta g3750, semillas nuevas, sólo los robots de locomoción; entran el paso 1 y el AP con crédito por valor extremo)
+# robots: hopper walker
+# semillas: 901-910
+# gens: 3750
+# te: 375
+# reeval: 10
+# contra: control=AR_H4_grande_{robot}/{env}/control
+# pares: uni_s1/control uni_s05/control uni_4pasos/control pes_4pasos/uni_4pasos ap_4pasos/uni_4pasos apx_4pasos/uni_4pasos ap_4pasos/uni_s1 apx_4pasos/uni_s1 ap_4pasos/control apx_4pasos/control
+# control = paso 2, el de siempre. El crédito por rango premia el cambio más chico; el de valor extremo premia el mejor salto y no el promedio.
+uni_s1     | --selector static --portfolio data/portafolios/clasico_s1.txt
+uni_s05    | --selector static --portfolio data/portafolios/clasico_s05.txt
+uni_4pasos | --selector static --portfolio data/portafolios/pasos4.txt
+pes_4pasos | --selector static --portfolio data/portafolios/pasos4_pesos.txt
+ap_4pasos  | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --portfolio data/portafolios/pasos4.txt
+apx_4pasos | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit raw --extreme --op-mask --portfolio data/portafolios/pasos4.txt

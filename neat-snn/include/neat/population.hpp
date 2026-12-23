@@ -29,6 +29,7 @@ class Population {
 public:
     Population(Config cfg, std::unique_ptr<Environment> env);
     void run();
+    void probeOperators();                      // --opprobe
 
 private:
     Config                             cfg;
@@ -70,6 +71,7 @@ private:
     void reproduce();
     Genome makeChild(const Species& sp, const std::vector<size_t>& pool);
     void applyOperator(Genome& child);
+    std::vector<int> mask_seen;                 // --op-mask: hijos de la generación que podían recibir cada operador
     void removeCycles(Genome& g) const;
     // sa (fase 2, segunda vuelta): política de mutación heredada en el genoma
     std::vector<double> sa_base, sa_sum;   // mezcla base del caso; suma de las mezclas aplicadas en la generación (registro)
@@ -101,11 +103,29 @@ private:
     void   loadCritic(const std::string& path);
     double critQ(const std::vector<double>& x) const;
     void   criticStep(bool early = false);
+    // Política con estado (--policy): comparte con el crítico el estado, la mezcla vigente (crit_probs) y el bloque del punto de control
+    struct Policy {
+        struct Action { char kind; std::vector<double> v; };   // m = mezcla de destino, x = factores por operador, k = mantener
+        std::vector<int> vars;                                  // índices del estado (orden de critico.csv)
+        std::vector<Action> act;
+        std::vector<std::vector<double>> cuts, q;               // tabla: cortes por variable y valor de cada acción por celda
+        std::vector<double> mean, sd, w1, b1, w2, b2;           // red: entrada normalizada, una capa tanh de h unidades (0 = lineal)
+        int h = 0; double step = 1.0, temp = 0.0, eps = 0.0, floor = 0.005; bool direct = false;
+    } pol;
+    std::ofstream pol_log;
+    void   loadPolicy(const std::string& path);
+    std::vector<double> policyScores(const std::vector<double>& x, int& cell) const;
+    void   policyStep(const std::vector<double>& x);
+    // Ramas (--adopt)
+    int    adopt_gen = -1;                       // generación en que se tomó la población de otra corrida; -1 = no es una rama
+    bool   adopt_now = false;                    // recién adoptada en este arranque (no reanudada)
+    Genome best_post;                            // mejor individuo desde el cambio (best_ever puede ser anterior y tapar el efecto)
+    void   rebuildCriticHistory();
     void writeBestGenome() const;
     void openLogs(bool resume);                 // trunca los logs a la generación del punto de control y sigue en append
     void saveCheckpoint() const;                // <out>/checkpoint.txt (atómico) [+ ckpt/gen_NNNNN.txt]
     bool loadCheckpoint(const std::string& path);
-    void testGeneralization();   // --test-episodes: mejor genoma sobre episodios no vistos
+    void testGeneralization(const Genome& g, const std::string& suffix);   // --test-episodes: genoma sobre episodios no vistos
     double heldOut(const Genome& g, unsigned marker, int n);   // media de n episodios reservados (semillas marker+e)
     void probeGeneration();      // --test-every: test.csv
     void reevalChampion();       // --reeval-top

@@ -1,0 +1,6 @@
+# Metodología, sección 38: cruce entre padres empatados con la regla del código original de NEAT. Se compara con F1P20_idp/mjidp/ref_uniforme (mullo).
+# robots: idp
+# semillas: 701-720
+# gens: 7500
+# te: 375
+uni_chica | --selector static --probs @uniforme --tie-rule chica

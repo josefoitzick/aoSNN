@@ -129,6 +129,7 @@ public:
     void setTimeConstants(double tau_exc, double tau_inh);
     void setSynapseExcitatory(int syn_id, bool excitatory) { synapses[syn_id].setExcitatory(excitatory); }
     const Synapse& getSynapse(int id) const { return synapses[id]; }
+    const std::vector<int>& getOutgoing(int neuron_id) const { return post_synapses[neuron_id]; }   // sinapsis de salida, en el orden en que step() las propaga
     
     // Debug
     void printInfo() const;

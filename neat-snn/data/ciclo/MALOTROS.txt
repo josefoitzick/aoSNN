@@ -1,0 +1,30 @@
+# Otras malas configuraciones, segunda parte (metodología, sección 39.2; 23 dic 2026): ¿es cosa de AP o de cualquier AOS sin estado?, ¿y las reglas publicadas que miran el tamaño?
+# Sólo el péndulo, en mullo y con semillas nuevas: uni, ap y mantiene repiten la prueba de xi. Los otros brazos:
+# mw, pm, frrmab = otros tres AOS sin estado, los mismos de la fase 1 (scripts_mullo_f1b.sh: mw_ranklin_e2, pm_ranklin_p02, frrmab_c1_w150). FRRMAB no parte de una mezcla.
+# individuo = regla de Kennedy y Giraud-Carrier (1999); sharpneat = la que trae SharpNEAT (Green 2004); talla10 y talla100 = castigo al tamaño al elegir padres (Poli y McPhee 2008). Los mismos comandos de RIVAL_idp.txt.
+# El AOS con estado de árboles no puede ir: su crítico está entrenado con la lista completa de operadores y el programa no lo carga con otra.
+# robots: idp
+# semillas: 1541-1550
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R11
+sinborrar_uni | {h=4} --selector static --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_ap | {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_mw | {h=4} --selector mw --eta 2 --credit rank --lineage 3 --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_pm | {h=4} --selector pm --pmin 0.02 --aos-window 300 --credit rank --lineage 3 --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_frrmab | {h=4} --selector frrmab --ucb-c 1 --decay 1 --aos-window 150 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_individuo | {h=4} --selector forma --forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05 --op-mask --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_sharpneat | --selector forma --forma-modo sharpneat --forma-c-obj 2 --op-mask --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_talla10 | {h=4} --selector static --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --talla 10 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_talla100 | --selector static --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --talla 100 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_mantiene | --selector forma --forma-modo mantiene --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt --op-mask
+rala_uni | {h=4} --selector static --probs @uniforme --init-conn 0
+rala_ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --init-conn 0
+rala_mw | {h=4} --selector mw --eta 2 --credit rank --lineage 3 --probs @uniforme --init-conn 0
+rala_pm | {h=4} --selector pm --pmin 0.02 --aos-window 300 --credit rank --lineage 3 --probs @uniforme --init-conn 0
+rala_frrmab | {h=4} --selector frrmab --ucb-c 1 --decay 1 --aos-window 150 --init-conn 0
+rala_individuo | --selector forma --forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05 --op-mask --probs @uniforme --init-conn 0
+rala_sharpneat | --selector forma --forma-modo sharpneat --forma-c-obj 2 --op-mask --probs @uniforme --init-conn 0
+rala_talla10 | --selector static --probs @uniforme --talla 10 --init-conn 0
+rala_talla100 | --selector static --probs @uniforme --talla 100 --init-conn 0
+rala_mantiene | --selector forma --forma-modo mantiene --probs @uniforme --init-conn 0 --op-mask

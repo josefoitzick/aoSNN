@@ -41,6 +41,21 @@ public:
     virtual void observeGeneration(const GenStats& /*s*/) {}
     // sa (fase 2): la población fija la mezcla media aplicada en la generación, sólo para el registro (ops.csv).
     virtual void setLoggedProbs(const std::vector<double>& /*p*/) {}
+    // --op-mask: cuántos hijos de la generación podían recibir cada operador (antes de endGeneration). AP no persigue uno que nadie
+    // podía recibir. Sin --op-mask no se llama.
+    virtual void observeApplicable(const std::vector<int>& /*count*/) {}
+    // --op-mask: probabilidades para un hijo que sólo puede recibir los operadores con can[i] != 0. Vacío = usar probabilities() y descartar los que no puede.
+    virtual std::vector<double> probabilitiesFor(const std::vector<char>& /*can*/) const { return {}; }
+    // forma: forma media de la población (neuronas y conexiones por red) justo antes de reproducirse, y lo que el operador recién aplicado
+    // le hizo al tamaño del hijo. No usan números aleatorios: los demás selectores se comportan bit a bit igual.
+    virtual void observeShape(double /*neurons*/, double /*conns*/) {}
+    virtual void applied(int /*op*/, double /*n_before*/, double /*c_before*/, double /*n_after*/, double /*c_after*/) {}
+    // forma, modo sharpneat: mientras poda, los hijos nacen sin cruce. Los demás siempre permiten el cruce.
+    virtual bool crossoverAllowed() const { return true; }
+    // forma, modo sharpneat: una neurona oculta que se queda sin conexiones desaparece del hijo (en SharpNEAT existe sólo a través de ellas).
+    virtual bool dropsOrphans() const { return false; }
+    // forma, modo individuo: tamaño del hijo que está por recibir un operador. No usa números aleatorios.
+    virtual void observeChild(double /*neurons*/, double /*conns*/) {}
     // Calidad estandarizada por operador (z, acotada a ±2) para quien arma su propia mezcla (islas en modo lambda). Vacío si no aplica.
     virtual std::vector<double> zscores() const { return {}; }
     virtual std::vector<double> probabilities() const = 0;
@@ -128,9 +143,11 @@ public:
 };
 
 class APSelector : public WindowedSelector {
+    std::vector<int> avail;                    // --op-mask: hijos que podían recibir cada operador (vacío = sin máscara)
 public:
     using WindowedSelector::WindowedSelector;
     std::string name() const override { return prm.extreme ? "ap_ext" : "ap"; }
+    void observeApplicable(const std::vector<int>& count) override { avail = count; }
     void endGeneration() override;
 };
 
@@ -390,6 +407,68 @@ public:
     int select(Rng& rng) override { std::discrete_distribution<int> d(probs.begin(), probs.end()); return d(rng); }
     void setLoggedProbs(const std::vector<double>& p) override { probs = p; }
     std::vector<double> probabilities() const override { return probs; }
+};
+
+// forma (docs/notes/autoresearch-aos.md, 23 dic 2026): AOS con estado que cuida lo que la selección no puede ver, la forma de la red.
+//   Estado: neuronas y conexiones de la red media de la población, en veces la red inicial completa (todas las entradas con todas las salidas).
+//   Aprende en la misma corrida y sin evaluaciones extra: apenas nace un hijo se sabe qué le hizo el operador a su tamaño. No usa el fitness; de eso se encarga la selección.
+//     modo efectos: una tabla operador → cuántas neuronas y conexiones pone o quita (promedio). La ganancia de un operador es cuánto acercaría a la red media a la zona buena.
+//     modo q: Q-learning tabular de un paso (Sutton y Barto, 2.9): 6 estados (neuronas {en su tamaño, de más} × conexiones {pocas, normales, muchas}) × operadores;
+//             premio = cuánto acercó el operador al hijo a la zona buena. Q <- Q + paso (premio − Q). 1 de cada 100 hijos prueba un operador al azar.
+//   Elección: dentro de la zona buena, la mezcla de partida. Fuera: la mitad de los hijos (1 − eps) recibe el operador que más la acerca (los que faltan por probar van
+//             primero) y la otra mitad la mezcla de partida sin los operadores que la alejan.
+//     modo mantiene (segunda versión, 23 dic 2026, 05:00): en vez de una zona, un tamaño pedido (n_obj, c_obj). Cada hijo recibe un operador de la mezcla más parecida a la de partida, entre los
+//             operadores que ese hijo puede recibir, cuyo cambio medio de neuronas y conexiones lleva a la red media al tamaño pedido. «Más parecida» = mínima divergencia KL, que tiene solución
+//             p_i ∝ base_i · exp(x·dn_i + y·dc_i): la fórmula de los pesos multiplicativos (MW), con el efecto sobre la red en el lugar del fitness. A lo más 1 − eps de los hijos cambia de operador.
+// Rivales publicados, no son nuestros (docs/metodologia-aos.md, sección 49):
+//     modo sharpneat: la regla que trae hoy SharpNEAT (AbsoluteComplexityRegulationStrategy y NeatReproductionAsexualSettings), heredera de la búsqueda por fases de Green (2004), con las piezas de su
+//             código. El tamaño son las conexiones. Crece con la mezcla de partida intacta hasta que la red media pasa el techo, c_obj veces las iniciales; entonces 0.4 de los hijos pierde una
+//             conexión, 0.6 recibe un operador que no cambia la estructura, y no hay cruce. Vuelve a crecer cuando pasaron más de 10 generaciones, la red media está bajo el techo y el promedio de
+//             las últimas 100 generaciones dejó de bajar. No mira el fitness.
+//     modo individuo: la regla de Kennedy y Giraud-Carrier (1999, programación genética), red por red y con los operadores puestos a mano: si a este hijo le sobran neuronas o conexiones recibe el
+//             operador que las borra, si le faltan conexiones el que las agrega, y si está en la zona buena la mezcla de partida.
+// Ablación: tabla a mano (hand). Lo que le hace cada operador al tamaño no se aprende: agregar conexión +1, agregar neurona +1 y +2 conexiones, y borrar, lo contrario.
+struct FormaParams {
+    double n0 = 1, c0 = 1;                                   // red inicial completa
+    double n_hi = 1.1, c_lo = 0.8, c_hi = 1.5;               // zona buena, en veces la inicial
+    double n_lo = 0.0;                                       // > 0: además se le pide un mínimo de neuronas (tamaño a pedido); 0 = sin mínimo
+    double eps = 0.5, alpha = 0.05, explore = 0.01;          // explore sólo en el modo q
+    bool   q_mode = false, hold = false;                     // hold: modo mantiene
+    double n_obj = 1.1, c_obj = 1.0, gain = 0.2;             // modo mantiene: tamaño pedido, en veces la inicial, y fracción de lo que falta que se corrige por generación
+    bool   per_child = false;                                // elige el que más acerca entre los que ese hijo puede recibir (pide --op-mask)
+    bool   sharp = false;                                    // modo sharpneat: el techo es c_obj
+    bool   single = false, hand = false;                     // modo individuo; tabla a mano
+    std::vector<double> en, ec;                              // la tabla a mano: neuronas y conexiones que pone cada operador (sharpneat e individuo sólo miran el signo)
+};
+class FormaSelector : public OperatorSelector {
+    int n;
+    FormaParams f;
+    std::vector<double> base, probs;
+    std::vector<double> dn, dc;  std::vector<long> times;    // efectos: neuronas y conexiones que pone cada operador, y veces que se vio
+    std::vector<double> Q;       std::vector<long> N;        // modo q: 6 × n (12 × n si se pide un mínimo de neuronas)
+    double nn = 1, cc = 1; int s = 0;                        // estado: red media, y su casilla
+    bool pruning = false; int since = 0; double avg = 0;     // modo sharpneat: ¿poda?, generaciones desde el último cambio y promedio anterior
+    std::deque<double> hist;                                 // modo sharpneat: conexiones medias de las últimas 100 generaciones
+    double kn = 1, kc = 1;                                   // modo individuo: tamaño de este hijo, en veces la inicial
+    double distance(double nr, double cr) const;             // cuánto le sobra o le falta para entrar en la zona buena, en veces la red inicial
+    std::vector<double> compose(const std::vector<char>* can) const;
+    std::vector<double> keep(const std::vector<char>* can) const;   // modo mantiene
+    std::vector<double> pruneMix() const;                    // modo sharpneat, mientras poda
+    std::vector<double> single(const std::vector<char>& can) const;   // modo individuo
+    void recompute() { probs = compose(nullptr); }
+public:
+    FormaSelector(const std::vector<double>& base_probs, FormaParams p);
+    std::string name() const override { return f.sharp ? "forma_sharpneat" : f.single ? "forma_individuo" : f.hold ? (f.hand ? "forma_mantiene_mano" : "forma_mantiene") : f.q_mode ? "forma_q" : "forma"; }
+    bool crossoverAllowed() const override { return !pruning; }
+    bool dropsOrphans() const override { return f.sharp; }
+    int  select(Rng& rng) override;
+    void observeShape(double neurons, double conns) override;
+    void observeChild(double neurons, double conns) override { kn = neurons / f.n0; kc = conns / f.c0; }
+    void applied(int op, double nb, double cb, double na, double ca) override;
+    std::vector<double> probabilities() const override { return probs; }
+    std::vector<double> probabilitiesFor(const std::vector<char>& can) const override { return f.single ? single(can) : f.per_child || f.hold ? compose(&can) : std::vector<double>{}; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
 };
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,

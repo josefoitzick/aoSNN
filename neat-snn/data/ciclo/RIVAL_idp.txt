@@ -1,0 +1,32 @@
+# Otras formas de cuidar el tamaño de la red, desde mezclas malas (docs/metodologia-aos.md, secciones 45 y 49).
+# mantiene: nuestro AOS con estado simple (si queda adoptada la primera versión, cambiar esas cuatro líneas antes de lanzar). individuo: la regla de Kennedy y Giraud-Carrier (1999), red por red, con el mismo tamaño pedido.
+# mano: nuestro método con la tabla de efectos escrita de antemano, para saber qué agrega aprenderla. talla10 y talla100: la mezcla queda fija y el tamaño se cuida al elegir padres.
+# sharpneat: la regla que trae hoy SharpNEAT, con el techo en 2 veces las conexiones iniciales; desde la uniforme y la aleatoria 3. Desde las aleatorias 1 y 4 la red nunca llega al techo (0 de 30 corridas viejas) y la regla no hace nada.
+# Semillas nuevas: no se usaron en el piloto ni en ninguna otra prueba.
+# robots: idp
+# semillas: 1421-1440
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R11
+uni__mantiene | --selector forma --forma-modo mantiene --op-mask --probs @uniforme
+a1__mantiene | --selector forma --forma-modo mantiene --op-mask --probs @alea1
+a3__mantiene | --selector forma --forma-modo mantiene --op-mask --probs @alea3
+a4__mantiene | --selector forma --forma-modo mantiene --op-mask --probs @alea4
+uni__individuo | --selector forma --forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05 --op-mask --probs @uniforme
+a1__individuo | --selector forma --forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05 --op-mask --probs @alea1
+a3__individuo | --selector forma --forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05 --op-mask --probs @alea3
+a4__individuo | --selector forma --forma-modo individuo --forma-n 1.1 --forma-c-lo 0.95 --forma-c-hi 1.05 --op-mask --probs @alea4
+uni__mano | --selector forma --forma-modo mantiene --forma-tabla mano --op-mask --probs @uniforme
+a1__mano | --selector forma --forma-modo mantiene --forma-tabla mano --op-mask --probs @alea1
+a3__mano | --selector forma --forma-modo mantiene --forma-tabla mano --op-mask --probs @alea3
+a4__mano | --selector forma --forma-modo mantiene --forma-tabla mano --op-mask --probs @alea4
+uni__talla100 | --selector static --probs @uniforme --talla 100
+a1__talla100 | --selector static --probs @alea1 --talla 100
+a3__talla100 | --selector static --probs @alea3 --talla 100
+a4__talla100 | --selector static --probs @alea4 --talla 100
+uni__talla10 | --selector static --probs @uniforme --talla 10
+a1__talla10 | --selector static --probs @alea1 --talla 10
+a3__talla10 | --selector static --probs @alea3 --talla 10
+a4__talla10 | --selector static --probs @alea4 --talla 10
+uni__sharpneat | --selector forma --forma-modo sharpneat --forma-c-obj 2 --op-mask --probs @uniforme
+a3__sharpneat | --selector forma --forma-modo sharpneat --forma-c-obj 2 --op-mask --probs @alea3

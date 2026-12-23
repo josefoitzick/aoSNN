@@ -1,0 +1,8 @@
+# NEAT con las tasas estándar y el AOS sin estado (AP) en Walker2d (sección 42). H5 leída el 23 dic 2026, 06:34: no se adopta la corrección, así que AP va igual que en la fase 1.
+# robots: walker
+# semillas: 851-890
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R6
+est_ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01

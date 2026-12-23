@@ -1,0 +1,1 @@
+# 23 dic 2026, 06:34: H5 leída. La corrección de AP (--op-mask) no se adopta: en el péndulo queda ×0.85 [0.67, 1.00] y en Hopper y Walker2d no mejora. El AOS sin estado va igual que en la fase 1.

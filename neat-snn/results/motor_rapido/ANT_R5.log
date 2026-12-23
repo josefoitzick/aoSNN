@@ -1,0 +1,55 @@
+2026-12-23 04:46:27 parte
+2026-12-23 04:46:27 runs_cluster/C3P20_ant/mjant_h0/alea1__fija/s710 en g5783: sigue desde g5625 con R5
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea2__fija/s709 en g6555: sigue desde g6375 con R5
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea2__fija/s710 en g4600: sigue desde g4500 con R5
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea3__fija/s709 en g6595, punto de control g6375: espera al siguiente
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea3__fija/s710 en g4760, punto de control g4500: espera al siguiente
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea4__fija/s709 en g7439: termina sola
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea4__fija/s710 en g5538, punto de control g5250: espera al siguiente
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea5__fija/s709 en g7186: termina sola
+2026-12-23 04:46:28 runs_cluster/C3P20_ant/mjant_h0/alea5__fija/s710 en g5511, punto de control g5250: espera al siguiente
+2026-12-23 04:46:28 runs_cluster/F1N_ant/mjant_h0/a1__ap/s709 en g6442: sigue desde g6375 con R5
+2026-12-23 04:46:28 runs_cluster/F1N_ant/mjant_h0/a1__ap/s710 en g5259: sigue desde g5250 con R5
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a2__ap/s709 en g5046: sigue desde g4875 con R5
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a2__ap/s710 en g4115, punto de control g3750: espera al siguiente
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a3__ap/s709 en g5568, punto de control g5250: espera al siguiente
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a3__ap/s710 en g4852, punto de control g4500: espera al siguiente
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a4__ap/s708 en g7137: sigue desde g7125 con R5
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a4__ap/s709 en g3730, punto de control g3375: espera al siguiente
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a4__ap/s710 en g4136: sigue desde g4125 con R5
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a5__ap/s709 en g5110, punto de control g4875: espera al siguiente
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/a5__ap/s710 en g4594: sigue desde g4500 con R5
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/uni__ap/s709 en g4873, punto de control g4500: espera al siguiente
+2026-12-23 04:46:29 runs_cluster/F1N_ant/mjant_h0/uni__ap/s710 en g3791: sigue desde g3750 con R5
+2026-12-23 04:46:30 runs_cluster/F1N_ant/mjant_h0/uni__fija/s708 en g7272: termina sola
+2026-12-23 04:46:30 runs_cluster/F1N_ant/mjant_h0/uni__fija/s709 en g5630: sigue desde g5625 con R5
+2026-12-23 04:46:30 runs_cluster/F1N_ant/mjant_h0/uni__fija/s710 en g4838, punto de control g4500: espera al siguiente
+2026-12-23 04:47:16 runs_cluster/F1N_ant/mjant_h0/uni__ap/s709 en g4875: sigue desde g4875 con R5
+2026-12-23 04:47:16 runs_cluster/F1N_ant/mjant_h0/uni__fija/s709 IDENTICA en las 5 generaciones repetidas (g5626 a g5630)
+2026-12-23 04:47:16 runs_cluster/F1N_ant/mjant_h0/uni__ap/s709 IDENTICA en las 0 generaciones repetidas (g4876 a g4875)
+2026-12-23 04:47:46 runs_cluster/F1N_ant/mjant_h0/a1__ap/s710 IDENTICA en las 9 generaciones repetidas (g5251 a g5259)
+2026-12-23 04:48:01 runs_cluster/F1N_ant/mjant_h0/a4__ap/s710 IDENTICA en las 11 generaciones repetidas (g4126 a g4136)
+2026-12-23 04:48:17 runs_cluster/F1N_ant/mjant_h0/a4__ap/s708 IDENTICA en las 12 generaciones repetidas (g7126 a g7137)
+2026-12-23 04:49:17 runs_cluster/F1N_ant/mjant_h0/a2__ap/s710 en g4125: sigue desde g4125 con R5
+2026-12-23 04:49:17 runs_cluster/F1N_ant/mjant_h0/a2__ap/s710 IDENTICA en las 0 generaciones repetidas (g4126 a g4125)
+2026-12-23 04:52:04 runs_cluster/F1N_ant/mjant_h0/uni__ap/s710 IDENTICA en las 41 generaciones repetidas (g3751 a g3791)
+2026-12-23 04:53:05 runs_cluster/F1N_ant/mjant_h0/a4__ap/s709 en g3750: sigue desde g3750 con R5
+2026-12-23 04:53:05 runs_cluster/F1N_ant/mjant_h0/a4__ap/s709 IDENTICA en las 0 generaciones repetidas (g3751 a g3750)
+2026-12-23 04:53:20 runs_cluster/F1N_ant/mjant_h0/a3__ap/s710 en g4875: sigue desde g4875 con R5
+2026-12-23 04:53:21 runs_cluster/F1N_ant/mjant_h0/a3__ap/s710 IDENTICA en las 0 generaciones repetidas (g4876 a g4875)
+2026-12-23 04:54:06 runs_cluster/F1N_ant/mjant_h0/uni__fija/s710 en g4875: sigue desde g4875 con R5
+2026-12-23 04:54:06 runs_cluster/F1N_ant/mjant_h0/uni__fija/s710 IDENTICA en las 0 generaciones repetidas (g4876 a g4875)
+2026-12-23 04:54:52 runs_cluster/F1N_ant/mjant_h0/a1__ap/s709 IDENTICA en las 67 generaciones repetidas (g6376 a g6442)
+2026-12-23 04:58:24 runs_cluster/F1N_ant/mjant_h0/a5__ap/s710 IDENTICA en las 94 generaciones repetidas (g4501 a g4594)
+2026-12-23 04:59:54 runs_cluster/C3P20_ant/mjant_h0/alea2__fija/s710 IDENTICA en las 100 generaciones repetidas (g4501 a g4600)
+2026-12-23 05:02:10 runs_cluster/C3P20_ant/mjant_h0/alea4__fija/s710 en g5626: sigue desde g5625 con R5
+2026-12-23 05:02:26 runs_cluster/C3P20_ant/mjant_h0/alea4__fija/s710 IDENTICA en las 1 generaciones repetidas (g5626 a g5626)
+2026-12-23 05:03:41 runs_cluster/F1N_ant/mjant_h0/a3__ap/s709 en g5625: sigue desde g5625 con R5
+2026-12-23 05:03:42 runs_cluster/F1N_ant/mjant_h0/a3__ap/s709 IDENTICA en las 0 generaciones repetidas (g5626 a g5625)
+2026-12-23 05:06:13 runs_cluster/C3P20_ant/mjant_h0/alea1__fija/s710 IDENTICA en las 158 generaciones repetidas (g5626 a g5783)
+2026-12-23 05:07:58 runs_cluster/C3P20_ant/mjant_h0/alea5__fija/s710 en g5625: sigue desde g5625 con R5
+2026-12-23 05:07:58 runs_cluster/F1N_ant/mjant_h0/a2__ap/s709 IDENTICA en las 171 generaciones repetidas (g4876 a g5046)
+2026-12-23 05:07:58 runs_cluster/C3P20_ant/mjant_h0/alea5__fija/s710 IDENTICA en las 0 generaciones repetidas (g5626 a g5625)
+2026-12-23 05:09:59 runs_cluster/C3P20_ant/mjant_h0/alea2__fija/s709 IDENTICA en las 180 generaciones repetidas (g6376 a g6555)
+2026-12-23 05:17:46 runs_cluster/C3P20_ant/mjant_h0/alea3__fija/s710 en g4875: sigue desde g4875 con R5
+2026-12-23 05:17:47 runs_cluster/C3P20_ant/mjant_h0/alea3__fija/s710 IDENTICA en las 0 generaciones repetidas (g4876 a g4875)

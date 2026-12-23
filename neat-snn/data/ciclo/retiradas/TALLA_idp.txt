@@ -1,0 +1,15 @@
+# El tamaño de la red cuidado al elegir padres y no con los operadores (docs/metodologia-aos.md, sección 45). La mezcla es la de siempre y queda fija; --talla λ castiga alejarse de 1.1 veces las neuronas y 1.0 veces las conexiones iniciales.
+# Mismas partidas y semillas que el piloto del AOS con estado simple (PILf_idp, PILg_idp, PILm_idp).
+# robots: idp
+# semillas: 1361-1370
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R7
+uni__talla100 | --selector static --probs @uniforme --talla 100
+a1__talla100 | --selector static --probs @alea1 --talla 100
+a3__talla100 | --selector static --probs @alea3 --talla 100
+a4__talla100 | --selector static --probs @alea4 --talla 100
+uni__talla10 | --selector static --probs @uniforme --talla 10
+a1__talla10 | --selector static --probs @alea1 --talla 10
+a3__talla10 | --selector static --probs @alea3 --talla 10
+a4__talla10 | --selector static --probs @alea4 --talla 10

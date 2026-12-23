@@ -8,13 +8,33 @@ namespace neat {
 SnnController::SnnController(Network& n, const Config& c) : net(n), cfg(c) {
     currents.assign(net.getInputCount(), 0.0);
     spike_counts.assign(net.getNeuronCount(), 0);
+    in_ids = net.getInputNeuronIds(); out_ids = net.getOutputNeuronIds();
+    if (cfg.neuronas == "tasa") tasa.build(net, cfg.tasa_gan, cfg.window_ms / std::max(1L, std::lround(cfg.window_ms / 10.0)));
+    else fast.build(net);
+}
+
+// Una decisión con neuronas de tasa. La entrada llega en `currents`, igual que siempre; el lector es el de siempre (traza con decode_tau, o promedio de la ventana).
+std::vector<double> SnnController::actTasa() {
+    const int pasos = static_cast<int>(std::max(1L, std::lround(cfg.window_ms / 10.0)));
+    const bool traza = cfg.decode == "trace";
+    const double tau = cfg.decode_tau > 0 ? cfg.decode_tau : cfg.window_ms, d = std::exp(-cfg.window_ms / pasos / tau);
+    std::vector<double> suma(out_ids.size(), 0.0);
+    if (traces.size() != out_ids.size()) traces.assign(out_ids.size(), 0.0);
+    for (int s = 0; s < pasos; s++) {
+        for (size_t k = 0; k < in_ids.size() && k < currents.size(); k++) tasa.input(in_ids[k], currents[k] / cfg.i_max);
+        tasa.step();
+        for (size_t o = 0; o < out_ids.size(); o++) { const double r = tasa.rate(out_ids[o]); suma[o] += r / pasos; traces[o] = traces[o] * d + r * (1.0 - d); }
+    }
+    stats.steps++;
+    return traza ? traces : suma;
 }
 
 void SnnController::reset() {
-    net.fastReset();
+    if (cfg.neuronas == "tasa") tasa.reset();
+    else { net.fastReset(); fast.reset(); }
     rng.seed(0x5EEDu);   // poisson: misma realización de ruido en cada episodio (reproducible entre corridas y brazos)
     std::fill(spike_counts.begin(), spike_counts.end(), 0);
-    traces.assign(net.getOutputNeuronIds().size(), 0.0);
+    traces.assign(out_ids.size(), 0.0);
     stats = EvalStats{};
 }
 
@@ -58,6 +78,8 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
         }
     }
 
+    if (cfg.neuronas == "tasa") return actTasa();
+
     // Simular la ventana, contando spikes de salida
     Telemetry* const tel = g_telemetry;   // sólo evoviz: registra sin alterar el cálculo
     std::vector<uint8_t> tel_counts;
@@ -70,7 +92,6 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
         tel_counts.assign(net.getNeuronCount(), 0);
         tel->n_neurons = static_cast<int>(net.getNeuronCount()); tel->n_inputs = static_cast<int>(net.getInputCount());
     }
-    const auto& out_ids = net.getOutputNeuronIds();
     std::vector<int> out_counts(out_ids.size(), 0);
     std::vector<int> first_spike(out_ids.size(), -1);
     std::vector<double> v_sum(out_ids.size(), 0.0);
@@ -82,8 +103,21 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
     const double trace_full = cfg.decode_tau > 0 ? 0.2 * tau : static_cast<double>(cfg.max_spikes);
     if (traces.size() != out_ids.size()) traces.assign(out_ids.size(), 0.0);
     std::uniform_real_distribution<double> U01(0.0, 1.0);
-    const auto& in_ids = net.getInputNeuronIds();
-    for (int s = 0; s < n_steps; s++) {
+    const bool slow = tel || enc_poisson;   // el camino de siempre: evoviz pide el estado de cada neurona y poisson fuerza disparos en el simulador
+    const size_t n_cur = std::min(currents.size(), in_ids.size());
+    if (!slow) for (int s = 0; s < n_steps; s++) {
+        fast.addInput(in_ids.data(), currents.data(), n_cur);
+        const int f = fast.step(); const int* id = fast.spikes();
+        for (int k = 0; k < f; k++) spike_counts[id[k]]++;
+        stats.total_spikes += f;
+        for (size_t o = 0; o < out_ids.size(); o++) {
+            const bool sp = fast.spiked(out_ids[o]);
+            if (sp) { out_counts[o]++; if (first_spike[o] < 0) first_spike[o] = s; }
+            if (use_trace) traces[o] = traces[o] * decay + (sp ? 1.0 : 0.0);
+            if (use_membrane) v_sum[o] += fast.voltage(out_ids[o]);
+        }
+    }
+    if (slow) for (int s = 0; s < n_steps; s++) {
         if (enc_poisson) {   // spike forzado: v al umbral justo antes de integrar -> dispara en este paso y se propaga en el siguiente
             for (size_t i = 0; i < in_ids.size() && i < spike_prob.size(); i++)
                 if (spike_prob[i] > 0.0 && U01(rng) < spike_prob[i]) net.getNeuronMut(in_ids[i]).setVoltage(30.0);   // V_THRESHOLD de Izhikevich (privado en el simulador)
