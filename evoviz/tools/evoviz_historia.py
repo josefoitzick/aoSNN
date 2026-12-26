@@ -10,8 +10,8 @@ de control de «Así aprende» se piden por ssh (no se copian enteros a datos_te
 Reglas (las mismas para todas las escenas, sin elegir a mano):
   - corrida que se muestra = la que tiene el examen más cercano a la media de su brazo (la altura de su barra), entre las semillas comunes de la escena;
     en «Así aprende», la que va más cerca de la curva media en todas las generaciones que se ven;
-  - razón = media / media, pareada por semilla, IC 95 % con 4000 remuestreos (igual que neat-snn/analysis/f1_tabla_ap.py); «con estado vs AP» no
-    tiene pares (corrieron con otras semillas y en otro cluster): ahí cada lado se remuestrea por su cuenta;
+  - razón = media / media, pareada por semilla, IC 95 % con 4000 remuestreos (igual que neat-snn/analysis/f1_tabla_ap.py); en «Las 10 peores mezclas», mezcla por
+    mezcla y con las cuentas de la pestaña Tesis (tools/tesis/banco.py), para que los dos lugares digan lo mismo;
   - veredicto con el intervalo redondeado a dos decimales: si incluye 1.00 es «empate»;
   - los textos con números o veredictos se arman aquí a partir de los datos, no se escriben a mano.
 """
@@ -34,10 +34,10 @@ PREGUNTAS = [
     dict(id="amplios", nombre="Recursos amplios"),
     dict(id="limitados", nombre="Recursos limitados"),
     dict(id="mala", nombre="Mezcla aleatoria"),
-    dict(id="estado", nombre="AOS con estado"),
+    dict(id="peores", nombre="Las 10 peores mezclas"),
 ]
 GENS = {"idp": [0, 50, 200, 1000], "hopper": [0, 50, 100, 300, 1000], "walker": [0, 50, 100, 300, 1000], "ant": [0, 50, 100, 300, 1000]}
-CORRIDAS_CRITICO = {"idp": 602, "hopper": 556, "walker": 531}      # corridas previas con que se entrenó el crítico (docs/metodologia-aos.md, sección 23)
+GASTO_Q = {"idp": 220, "hopper": 260}      # medias corridas con que se entrenó antes el Q-learning tabular (docs/metodologia-aos.md, secciones 58.2 y 58.4); las de Walker2d, de su registro
 
 CORRIDAS = os.path.join(os.environ.get("EVOVIZ_DATOS") or os.path.join(AQUI, "..", "..", "..", "datos_tesis"), "corridas")
 
@@ -73,33 +73,12 @@ def razon(A, B):
     return _razon(x.mean() / y.mean(), x[i].mean(1) / y[i].mean(1), len(k))
 
 
-def razon_sin_pares(A, B):
-    """Como razon(), entre corridas con otras semillas: cada lado se remuestrea por su cuenta."""
-    x, y = (np.array([Z[i] for i in sorted(Z)]) for Z in (A, B)); rng = np.random.default_rng(0)
-    a, b = (z[rng.integers(0, len(z), (4000, len(z)))].mean(1) for z in (x, y))
-    return _razon(x.mean() / y.mean(), a / b, min(len(x), len(y)))
-
-
 def por_semilla(E):
     """{(mezcla, semilla): examen} -> {semilla: media}. Sirve para comparar varias mezclas con una sola tanda de la afinada: así cada corrida de la afinada cuenta una vez y no una por mezcla."""
     D = collections.defaultdict(list)
     for k, v in E.items():
         D[k[1] if isinstance(k, tuple) else k].append(v)
     return {s: float(np.mean(v)) for s, v in D.items()}
-
-
-def con_sin(C, OC, S, OS):
-    """AOS con estado (C) contra AOS sin estado (S), que corrieron con otras semillas y casi siempre en otro cluster. OC y OS: la afinada de la tanda de cada uno.
-    Se calcula de dos formas: la razón directa de medias (r, lo, hi: la que se muestra) y la razón entre lo que rinde cada uno contra la afinada de su tanda (r2, lo2, hi2).
-    Una diferencia se da por clara sólo si las dos lo dicen; `directo` es el veredicto de la primera."""
-    d = razon_sin_pares(C, S); rng = np.random.default_rng(1); q = []
-    for A, O in ((C, OC), (S, OS)):
-        A, O = por_semilla(A), por_semilla(O); k = sorted(set(A) & set(O)); a, o = (np.array([Z[i] for i in k]) for Z in (A, O)); i = rng.integers(0, len(k), (4000, len(k)))
-        q.append((a.mean() / o.mean(), a[i].mean(1) / o[i].mean(1)))
-    e = _razon(q[0][0] / q[1][0], q[0][1] / q[1][1], d["n"]); d.update(r2=e["r"], lo2=e["lo"], hi2=e["hi"], directo=d["veredicto"])
-    if e["veredicto"] != d["veredicto"]:
-        d["veredicto"] = "empate"
-    return d
 
 
 def tipica(A):
@@ -294,38 +273,56 @@ def mala(P, rb):
               aviso="" if len(com) == 10 else f"En curso: {len(com)} de 10 corridas")
 
 
-def estado(P, rb):
-    """Con estado y mezcla fija: mullo, semillas 711–720. Sin estado = AP, el AOS de las preguntas 2 a 4: xi, semillas 701–710. Cada AOS se compara con la afinada de su
-    propio cluster, y entre ellos sin pares. (Con estado se corrió junto a MW, que se dejó por AP: ver docs/metodologia-aos.md, secciones 23 y 26.)"""
-    r, u, un = rb["id"], rb["div"], rb["unidad"]; f, fx, ks = f"F2P20_{r}", f"F1N_{r}", (1, 3, 5)
-    T = dict(fija=[P.M[(f, f"fija_a{k}")] for k in ks], ap=[P.X[(fx, f"a{k}__ap")] for k in ks], con=[P.M[(f, f"crit4_a{k}")] for k in ks])
-    if not all(all(x) for x in T.values()):
+TRABAJO = os.path.join(AQUI, "..", "..", "neat-snn", "logs", "trabajo")      # las corridas de las 10 peores mezclas no están en datos_tesis: hay copias de sus redes aquí
+CARPETA_P10 = {"fija": "AR_P10_{r}_{r}", "ap": "AR_P10ap_{r}_{r}", "rlqn": "AR_P10rlqn_{r}_{r}", "optuna": "AR_P10ref_{r}_{r}"}
+
+
+def corrida_p10(rb, brazo, mezcla, semilla):
+    """(máquina, carpeta relativa a runs_cluster, carpeta de este computador) de una corrida de las 10 peores mezclas, o None si no hay copia de su red."""
+    r = rb["id"]; rel = f"{CARPETA_P10[brazo].format(r=r)}/{rb['env']}/{mezcla + '__' if mezcla else ''}{brazo}/s{semilla}"
+    for host, base in (("mullo", os.path.join(TRABAJO, "entradas", "replica", "traidas", "mullo")), ("xi", os.path.join(TRABAJO, "p10_xi", r))):
+        if os.path.exists(os.path.join(base, rel, "best_genome.txt")):
+            return host, rel, os.path.join(base, rel)
+
+
+def peores(P, rb):
+    """Las 10 peores de las cien mezclas al azar (docs/metodologia-aos.md, secciones 34, 35 y 58): los mismos números que la pestaña Tesis, con sus mismas cuentas (tools/tesis/banco.py)."""
+    if rb["id"] == "ant":
         return
-    rm, rx = P.M[(f"F1P20_{r}", "ref_optuna20")] or P.M[(f"F1P20_{r}", "ref_uniforme")], P.X[(fx, "opt__fija")] or P.X[(fx, "uni__fija")]
-    com, cx = (sorted(set.intersection(*[set(x) for x in L])) for L in (T["fija"] + T["con"] + [rm], T["ap"] + [rx]))
-    T = {b: [{s: x[s] for s in (cx if b == "ap" else com)} for x in v] for b, v in T.items()}; rm, rx = {s: rm[s] for s in com}, {s: rx[s] for s in cx}
-    med = {b: [float(np.mean(list(x.values()))) for x in v] for b, v in T.items()}; k = int(np.argmin(med["fija"])); corta = "afinada" if r != "walker" else "uniforme"
-    todas = lambda L: {(i, s): v for i, x in enumerate(L) for s, v in x.items()}  # noqa: E731
-    ca, cr, ar = con_sin(todas(T["con"]), rm, todas(T["ap"]), rx), razon(por_semilla(todas(T["con"])), rm), razon(por_semilla(todas(T["ap"])), rx)
-    nivel = {"más": "queda sobre", "menos": "queda bajo", "empate": "no se distingue de"}
-    if ca["veredicto"] == cr["veredicto"] == ar["veredicto"] == "empate":
-        lect = f"El AOS con estado no supera con claridad al AOS sin estado: ninguno de los dos se distingue de la {corta}."
-    elif (ca["veredicto"], cr["veredicto"], ar["veredicto"]) == ("más", "empate", "menos"):
-        lect = f"Aquí el AOS con estado sí ayuda: rinde un {100 * (ca['r'] - 1):.0f} % más que el AOS sin estado y no se distingue de la {corta}."
+    sys.path.insert(0, os.path.join(AQUI, "tesis")); import banco, numeros_con_estado as q10  # noqa: E401,E402
+    r, u, un = rb["id"], rb["div"], rb["unidad"]; N = banco.Banco(); T = q10._brazo
+    E = {b: {(str(x.mezcla), int(x.semilla)): float(x.examen) for m, g in T(N, r, b).groupby("mezcla") for x in (g if m == "" else g.head(5)).itertuples()} for b in ("fija", "uniforme", "ap", "rlqn", "optuna")}
+    con = len(E["rlqn"]) >= 50; alta, corta = ("optuna", "afinada") if r != "walker" else ("uniforme", "uniforme")      # en Walker2d Optuna eligió la uniforme
+    por = lambda b: {m: np.array([v for (z, _), v in sorted(E[b].items()) if z == m]) for m in {z for z, _ in E[b]}}  # noqa: E731
+    def ver(x): x = tuple(round(float(v), 2) for v in x); return dict(r=x[0], lo=x[1], hi=x[2], n=50, veredicto="más" if x[1] > 1 else "menos" if x[2] < 1 else "empate")  # noqa: E704
+    am = ver(banco.razon(por("ap"), por("fija"))); CON, SIN = "AOS con estado (Q-learning)", "AOS sin estado"
+    v = lambda b: f"{np.mean(list(E[b].values())):.1f}"; comp = [dict(texto=f"{SIN} vs mezcla mala", **am)]  # noqa: E731
+    if con:
+        qa = ver(banco.razon(por("rlqn"), por("ap"))); comp = [dict(texto=f"{CON} vs mezcla mala", **ver(banco.razon(por("rlqn"), por("fija")))), dict(texto=f"{CON} vs {SIN}", **qa)] + comp
+        casi = qa["veredicto"] == "más" and ver(banco.razon(por("rlqn"), por("ap"), 97.5))["veredicto"] == "empate"      # para decir que rinde más, la regla pide 97.5 % (metodología, 58.1)
+        lect = f"El {CON} llega a {v('rlqn')} {un} y el {SIN} a {v('ap')}, contra {v('fija')} de la mezcla mala. La {corta} da {v(alta)}. " + ("Entre los dos AOS no hay una diferencia clara." if qa["veredicto"] == "empate" else "El que mira el estado queda arriba, pero no con la seguridad que se pidió antes de mirar (97.5 %)." if casi else f"Entre los dos AOS, rinde más el que {'mira' if qa['veredicto'] == 'más' else 'no mira'} el estado.")
     else:
-        lect = f"El AOS con estado {'no se distingue del' if ca['veredicto'] == 'empate' else 'rinde ' + ca['veredicto'] + ' que el'} AOS sin estado. Con estado {nivel[cr['veredicto']]} la {corta}; sin estado {nivel[ar['veredicto']]} la suya."
-    P.agregar(rb, pregunta="estado", titulo="¿Aporta un AOS con estado?", contexto=f"20 redes · 7500 generaciones · {len(com)} corridas por punto",
-              texto=[f"El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con {CORRIDAS_CRITICO[r]} corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
-                     "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar."],
-              pistas=[P.pista(rb, "estado", i, n, col, h, c, a, T[b][k]) for i, (n, col, h, c, a, b) in enumerate((
-                  ("Fija", GRIS, "mullo", f, f"fija_a{ks[k]}", "fija"), ("AOS sin estado", NARANJO, "xi", fx, f"a{ks[k]}__ap", "ap"), ("AOS con estado", VERDE, "mullo", f, f"crit4_a{ks[k]}", "con")))],
-              grafico=dict(tipo="puntos", titulo=frase(rb["medida"]), series=[dict(nombre="fija", color=GRIS), dict(nombre="AOS sin estado", color=NARANJO), dict(nombre="AOS con estado", color=VERDE)],
-                           filas=[dict(nombre=f"Aleatoria {ks[i]}", valores=[round(med[b][i] / u, 2) for b in ("fija", "ap", "con")], elegida=i == k) for i in range(3)],
-                           referencia=dict(nombre=corta, valor=round(float(np.mean(list(rm.values()))) / u, 2))),
-              lectura=lect, comparaciones=[dict(texto="AOS con estado vs sin estado", **ca), dict(texto=f"AOS con estado vs {corta}", **cr), dict(texto=f"AOS sin estado vs {corta}", **ar)],
-              pie=f"Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, {cx[0]}–{cx[-1]}) que los demás (mullo, {com[0]}–{com[-1]}). Cada uno se mide contra la {corta} de su cluster: "
-                  f"{num(float(np.mean(list(rx.values()))), u)} {un} en xi y {num(float(np.mean(list(rm.values()))), u)} {un} en mullo (la línea). "
-                  f"No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la {corta}.", escena=f"la aleatoria {ks[k]}, la peor de las tres")
+        lect = f"El {SIN} llega a {v('ap')} {un}, contra {v('fija')} de la mezcla mala. La {corta} da {v(alta)}. Falta el AOS con estado (Q-learning): llega el 27 de diciembre."
+    filas = [("Mezcla mala", GRIS, "fija"), (SIN, NARANJO, "ap")] + ([(CON, VERDE, "rlqn")] if con else []) + ([("Afinada con Optuna", AZUL, "optuna")] if alta == "optuna" else [])
+    pistas = []
+    for i, (n, col, b) in enumerate(filas):
+        m = float(np.mean(list(E[b].values()))); m, s = min((k for k in E[b] if corrida_p10(rb, b, *k)), key=lambda k: (abs(E[b][k] - m), k)); host, rel, de = corrida_p10(rb, b, m, s); a = os.path.join(P.salida, "corridas", host, rel); os.makedirs(a, exist_ok=True)
+        for f in ("best_genome.txt", "generalization.txt"):
+            shutil.copyfile(os.path.join(de, f), os.path.join(a, f))
+        cfg = os.path.join(de, "config.txt")
+        if os.path.exists(cfg):
+            shutil.copyfile(cfg, os.path.join(a, "config.txt"))
+        else:                    # del Q-learning en el doble péndulo sólo hay copia de la red y del examen: su configuración es la de AP con la misma mezcla y la misma semilla, salvo quién elige
+            t = open(os.path.join(corrida_p10(rb, "ap", m, s)[2], "config.txt")).read().replace("selector=ap", "selector=static").rstrip("\n")
+            open(os.path.join(a, "config.txt"), "w").write(t + f"\npolicy=data/politica/rl/qn_{r}.txt\nnota=escrito por evoviz_historia.py a partir de la corrida de AP con la misma mezcla y semilla\n")
+        x = [float(l.split("=")[1]) for l in open(os.path.join(a, "generalization.txt")) if l.startswith("test_mean=")][0]
+        pistas.append(dict(nombre=n, color=col, corrida=f"corridas/{host}/{rel}", genoma="best_genome.txt", gen=-1, semilla=s, examen=x, maquina=host, tray=f"tray/{r}_peores_{i}.bin"))
+    barra = [(n if b != "ap" else f"{SIN} (AP)", col, {i: v * u for i, v in enumerate(E[b].values())}) for n, col, b in filas] + ([("Uniforme = afinada", AZUL, {i: v * u for i, v in enumerate(E["uniforme"].values())})] if alta == "uniforme" else [])
+    P.agregar(rb, pregunta="peores", titulo="¿Quién recupera las 10 peores mezclas?", contexto="20 redes · 7500 generaciones · 50 corridas por barra" + (" (40 con la afinada)" if alta == "optuna" else ""),
+              texto=["Se sortearon cien mezclas de operadores y se tomaron las 10 peores de este robot. " + ("Cada una se corre de tres formas: fija hasta el final, con el AOS sin estado (AP) y con el AOS con estado (Q-learning tabular)." if con else "Cada una se corre de dos formas: fija hasta el final y con el AOS sin estado (AP)."),
+                     f"El {CON} se entrenó antes con {GASTO_Q.get(r) or q10.entrenado(N, r)} medias corridas de este robot. Optuna gastó 90. El AOS sin estado no necesita ninguna." + (" En Walker2d la mezcla que eligió Optuna es la uniforme." if r == "walker" else "") if con else "En Walker2d la mezcla que eligió Optuna es la uniforme."],
+              pistas=pistas, grafico=barras(rb, barra), lectura=lect, comparaciones=comp, aviso="" if con else "Falta el AOS con estado (Q-learning)",
+              pie="Cada punto es una corrida, medida en 100 episodios nuevos: 10 mezclas con 5 semillas cada una. La mezcla mala es la cota de abajo y la " + ("afinada" if alta == "optuna" else "uniforme") + ", la de arriba. Son los números de la pestaña Tesis.")
 
 
 def traer(pedidos, destino, hosts, sin_red):
@@ -366,9 +363,9 @@ def main():
     a = ap.parse_args(); out = os.path.abspath(a.salida); os.makedirs(out, exist_ok=True); rs = [r["id"] for r in ROBOTS]
     X, C = leer("xi", [f"{p}_{r}" for r in rs for p in ("F0_casos", "F1N", "C3P20", "C3P150")])
     M, _ = leer("mullo", [f"{p}_{r}" for r in rs if r != "ant" for p in ("F2P20", "F1P20", "C3P150")])
-    P = Paquete(X, M, C)
+    P = Paquete(X, M, C); P.salida = out
     for rb in ROBOTS:
-        for f in (aprende, amplios, limitados, mala, estado):
+        for f in (aprende, amplios, limitados, mala, peores):
             f(P, rb)
     traer(P.pedidos, os.path.join(out, "corridas"), {"xi": a.xi, "mullo": a.mullo}, a.sin_red)
     # la configuración de cada corrida debe ser la que dice la escena: robot, población, generaciones y quién elige la mezcla
@@ -376,8 +373,7 @@ def main():
     for e in P.escenas:
         for p in e["pistas"]:
             c = read_config(os.path.join(out, p["corrida"], "config.txt")); brazo = p["corrida"].split("/")[-2]; chica = e["contexto"].startswith("20 ")
-            critico = c.get("critic", "none") != "none"; elige = "crítico" if critico else c.get("selector")
-            debe = "crítico" if brazo.startswith("crit") else "ap" if brazo.startswith("ap_") or brazo.endswith("__ap") else "mw" if brazo.startswith("mw") else "static"
+            elige = "Q-learning" if "/rl/q" in c.get("policy", "") else c.get("selector"); debe = "Q-learning" if brazo.endswith("__rlqn") else "ap" if brazo.startswith("ap_") or brazo.endswith("__ap") else "static"
             for que, hay, quiero in (("env", c.get("env"), env[e["robot"]]), ("población", c.get("pop_size"), "20" if chica else "150"), ("generaciones", c.get("generations"), "7500" if chica else "1000"),
                                      ("semilla", c.get("seed"), str(p["semilla"])), ("selector", elige, debe)):
                 if hay != quiero:

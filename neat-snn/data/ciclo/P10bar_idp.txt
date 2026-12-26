@@ -1,0 +1,16 @@
+# AOS con estado entrenado con el gasto de Optuna, desde las 10 peores mezclas en Doble péndulo (sección 35)
+# robots: idp
+# gens: 7500
+# te: 375
+# reeval: 10
+# semillas: 1-5
+m092__barato | {s+1000} --selector static --probs @m092 --critic data/critic/idp_b90.txt
+m007__barato | {s+1015} --selector static --probs @m007 --critic data/critic/idp_b90.txt
+m056__barato | {s+1030} --selector static --probs @m056 --critic data/critic/idp_b90.txt
+m086__barato | {s+1045} --selector static --probs @m086 --critic data/critic/idp_b90.txt
+m097__barato | {s+1060} --selector static --probs @m097 --critic data/critic/idp_b90.txt
+m001__barato | {s+1075} --selector static --probs @m001 --critic data/critic/idp_b90.txt
+m024__barato | {s+1090} --selector static --probs @m024 --critic data/critic/idp_b90.txt
+m058__barato | {s+1105} --selector static --probs @m058 --critic data/critic/idp_b90.txt
+m034__barato | {s+1120} --selector static --probs @m034 --critic data/critic/idp_b90.txt
+m050__barato | {s+1135} --selector static --probs @m050 --critic data/critic/idp_b90.txt

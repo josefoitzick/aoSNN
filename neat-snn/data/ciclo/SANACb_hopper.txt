@@ -1,0 +1,16 @@
+# Sección 62.1, prueba C, otras malas configuraciones: sin operadores que borren y red inicial rala; las 10 semillas que guardó la sección 39. Escrito por analysis/sana.py
+# robots: hopper
+# semillas: 1531-1540
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R16
+sinborrar_qsana | --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_apsana | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_apc | {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+sinborrar_parejoc | {h=4} --selector static --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --op-mask --tie-rule chica --portfolio data/portafolios/sin_borrar.txt
+sinborrar_fijac | --selector static --probs 0.093099,0.093097,0.337079,0.011236,0.093099,0.093099,0.093097,0.093099,0.093097 --op-mask --tie-rule chica --portfolio data/portafolios/sin_borrar.txt
+rala_qsana | --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @uniforme --init-conn 0
+rala_apsana | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @uniforme --init-conn 0
+rala_apc | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @uniforme --init-conn 0
+rala_parejoc | --selector static --probs @uniforme --op-mask --tie-rule chica --init-conn 0
+rala_fijac | --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --init-conn 0

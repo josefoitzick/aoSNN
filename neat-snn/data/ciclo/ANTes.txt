@@ -1,0 +1,13 @@
+# El AOS con estado simple (segunda versión, «mantiene») en Ant, desde las siete partidas de la tabla (metodología, sección 44). Semillas 701-705 en xi y 706-710 en mullo, las mismas de sus mezclas fijas y del AOS sin estado (F1N_ant y C3P20_ant), en la misma máquina.
+# robots: ant
+# semillas: 701-710
+# gens: 7500
+# te: 375
+# binario: build/neat_snn_R6
+uni__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @uniforme --op-mask
+opt__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @optuna --op-mask
+a1__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @alea1 --op-mask
+a2__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @alea2 --op-mask
+a3__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @alea3 --op-mask
+a4__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @alea4 --op-mask
+a5__mantiene | {h=4} --selector forma --forma-modo mantiene --probs @alea5 --op-mask

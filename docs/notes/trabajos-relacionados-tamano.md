@@ -103,3 +103,5 @@ lo que frenen las copias intactas de los mejores ni los topes.
 - Pedir en la biblioteca, por orden de importancia: Silva, Dignum y Vanneschi (2012); la versión de revista de AGENT (2023); Niehaus y Banzhaf (2001), *Adaption of Operator Probabilities in Genetic Programming*, [doi](https://doi.org/10.1007/3-540-45355-5_26), del que sólo se
   vio el resumen y no se sabe si usa el tamaño; y el texto de «NEAT, There's No Bloat» (2014).
 - Medida del trabajo de la red: NeuroBench (arXiv 2304.04640, v5) define las *synaptic operations* como lo hacemos en el punto 27 del cuaderno. No citar cifras de energía de chips: no se comprobaron.
+
+*Agregado el 25 de diciembre: donde se diga que no encontramos un trabajo que parta de cien mezclas sorteadas, hay que nombrar al lado a Niehaus y Banzhaf (2001), que comparan contra mezclas sorteadas; ahí son el rival y no el punto de partida. La versión de revista de AGENT (2023) se lee en https://par.nsf.gov/servlets/purl/10427422. Más en `docs/notes/literatura-rescate.md`.*

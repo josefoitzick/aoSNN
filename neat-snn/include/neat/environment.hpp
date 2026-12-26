@@ -25,7 +25,7 @@ struct EvalStats {
 //    neuronas por observación, parte positiva y negativa), poisson (spikes forzados con probabilidad |z|·i_max/100 por ms) o
 //    population (pop_n neuronas por variable con campos receptivos gaussianos)
 //  - Simula window_ms por paso del entorno SIN reiniciar el estado de membrana
-//  - Salida: tasa de disparo de cada neurona de salida en [0,1]
+//  - Salida: tasa de disparo de cada neurona de salida en [0,1]; con --motor-copias, un valor por canal: el promedio de sus copias
 class SnnController {
     Network&            net;
     const Config&       cfg;
@@ -39,12 +39,15 @@ class SnnController {
     RateNet             tasa;           // --neuronas tasa: la misma red sin pulsos
     std::vector<int>    in_ids, out_ids;
     std::vector<double> actTasa();
+    std::vector<double> porCanal(const std::vector<double>& r) const;   // --motor-copias: de un valor por neurona de salida a uno por canal
 public:
     SnnController(Network& n, const Config& c);
     static int inputNeuronsFor(int obs_dim, const Config& c) {
         if (c.encoder == "population") return c.pop_n * obs_dim;
         return c.split_inputs ? 2 * obs_dim : obs_dim;
     }
+    // Neuronas de salida de la red para un entorno con n_out canales: la copia j del canal c es la salida j * n_out + c.
+    static int outputNeuronsFor(int n_out, const Config& c) { return n_out * c.motor_copias; }
     void reset();                                           // inicio de episodio
     std::vector<double> act(const std::vector<double>& obs); // obs en [-1,1]
     const EvalStats& getStats() const { return stats; }
@@ -81,7 +84,7 @@ public:
     virtual ~Environment() = default;
     virtual std::string name() const = 0;
     virtual int obsDim() const = 0;       // observaciones (antes del split)
-    virtual int numOutputs() const = 0;   // neuronas de salida que necesita
+    virtual int numOutputs() const = 0;   // canales de salida que necesita (una neurona cada uno; con --motor-copias, varias)
     virtual double maxFitness() const = 0;
     virtual double solvedThreshold() const = 0;
     // Evalúa un episodio con semilla `seed` (determinista). Devuelve fitness.

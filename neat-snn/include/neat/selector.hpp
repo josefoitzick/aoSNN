@@ -17,6 +17,9 @@ struct GenStats {
     int    pop_size = 1;
 };
 
+// Casilla de una red según su daño (metodología, sección 62): 0 = sana, 1 = le sobran neuronas, 2 = tiene algún sensor suelto, 3 = las dos cosas.
+inline int casillaSana(int sueltos, int sobran) { return 2 * (sueltos > 0) + (sobran > 0); }
+
 // Interfaz de selección adaptativa de operadores (AOS).
 //   select()  -> índice del operador a aplicar al próximo hijo
 //   reward()  -> crédito observado tras evaluar al hijo creado con `op`
@@ -56,6 +59,14 @@ public:
     virtual bool dropsOrphans() const { return false; }
     // forma, modo individuo: tamaño del hijo que está por recibir un operador. No usa números aleatorios.
     virtual void observeChild(double /*neurons*/, double /*conns*/) {}
+    // q y sarsa: casilla del hijo que está por recibir un operador (-1 = el selector no usa casillas), y el paso completo ya evaluado:
+    // casilla de partida, operador, premio, tamaño del hijo resultante y la casilla de casillaSana() en que quedó.
+    virtual int  stateOfChild() const { return -1; }
+    virtual void transition(int /*state*/, int /*op*/, double /*reward*/, double /*neurons*/, double /*conns*/, int /*sana*/) {}
+    // Señal de la red sana (sección 62), sólo si está encendida: sensores sueltos y neuronas que sobran en el hijo que está por recibir un operador (después de observeChild).
+    virtual void observeHealth(int /*sueltos*/, int /*sobran*/) {}
+    // q y sarsa: parte de los hijos que le toca a cada operador en cada casilla, si pudieran recibirlos todos (sana.csv). Vacío = sin tabla.
+    virtual std::vector<std::vector<double>> policyTable() const { return {}; }
     // Calidad estandarizada por operador (z, acotada a ±2) para quien arma su propia mezcla (islas en modo lambda). Vacío si no aplica.
     virtual std::vector<double> zscores() const { return {}; }
     virtual std::vector<double> probabilities() const = 0;
@@ -467,6 +478,30 @@ public:
     void applied(int op, double nb, double cb, double na, double ca) override;
     std::vector<double> probabilities() const override { return probs; }
     std::vector<double> probabilitiesFor(const std::vector<char>& can) const override { return f.single ? single(can) : f.per_child || f.hold ? compose(&can) : std::vector<double>{}; }
+    void save(std::ostream& os) const override;
+    void load(std::istream& is) override;
+};
+
+// Q-learning y SARSA de libro, aprendiendo dentro de la corrida (metodología, sección 56, contraste). Cada hijo es un paso: el estado es el
+// tamaño de su red antes del operador (neuronas hasta 1.25 y 3 veces las iniciales, conexiones hasta 0.4 y 1.5; 9 casillas), la acción es el
+// operador, el premio es el crédito de siempre y el estado siguiente es el tamaño con que nació. Elección epsilon-codiciosa.
+// Versiones de la sección 62: estado = sana (4 casillas, casillaSana) o nada (una sola); con temp > 0, reparto por softmax en vez de epsilon-codicioso.
+struct QParams { double n0 = 1, c0 = 1, alpha = 0.1, gamma = 0.9, eps = 0.1; bool sarsa = false; std::string estado = "tamano"; double temp = 0.0; };
+class QSelector : public OperatorSelector {
+    int n; QParams p; int cas; std::vector<double> Q; int here = 0;      // cas casillas x n operadores
+    int cell(double neurons, double conns) const;
+    std::vector<double> policy(int s, const std::vector<char>* can) const;
+public:
+    QSelector(int n_ops, QParams prm) : n(n_ops), p(prm), cas(p.estado == "tamano" ? 9 : p.estado == "sana" ? 4 : 1), Q(cas * n_ops, 0.0) {}
+    std::string name() const override { return p.sarsa ? "sarsa" : "q"; }
+    int  select(Rng& rng) override;
+    void observeChild(double neurons, double conns) override { here = p.estado == "tamano" ? cell(neurons, conns) : 0; }
+    void observeHealth(int sueltos, int sobran) override { if (p.estado == "sana") here = casillaSana(sueltos, sobran); }
+    int  stateOfChild() const override { return here; }
+    void transition(int s, int op, double r, double neurons, double conns, int sana) override;
+    std::vector<std::vector<double>> policyTable() const override { std::vector<std::vector<double>> t; for (int s = 0; s < cas; s++) t.push_back(policy(s, nullptr)); return t; }
+    std::vector<double> probabilities() const override { return policy(here, nullptr); }
+    std::vector<double> probabilitiesFor(const std::vector<char>& can) const override { return policy(here, &can); }
     void save(std::ostream& os) const override;
     void load(std::istream& is) override;
 };

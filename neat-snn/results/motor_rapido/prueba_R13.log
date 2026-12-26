@@ -1,0 +1,157 @@
+R13 contra R12, 2026-12-23 15:46:38, mullo
+867ba1da66d091393f172022822d56ca  build/neat_snn_R13
+61d77d9167e7cb15c70a04f250dee841  build/neat_snn_R12
+== idp: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== idp: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+== hopper: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== hopper: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+== walker: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== walker: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+== desde poblaciones de verdad con la red inflada (filtro, generación 3750), 6 generaciones más; segundos por generación con R12 y con R13
+idp m051/s801 método 1: neuronas y conexiones 534.95,1105.1, 2.78213 s y 0.178312 s por generación, líneas nuevas 6: igual
+idp m051/s801 método 2: neuronas y conexiones 535,1104.45, 0.678811 s y 0.195898 s por generación, líneas nuevas 6: igual
+idp m051/s801 método 3: neuronas y conexiones 534.95,1103.9, 0.196463 s y 0.192656 s por generación, líneas nuevas 6: igual
+idp m051/s801 método 4: neuronas y conexiones 533.6,1099.4, 0.441358 s y 0.185587 s por generación, líneas nuevas 6: igual
+idp m056/s801 método 1: neuronas y conexiones 532,1107.4, 2.63047 s y 0.149213 s por generación, líneas nuevas 6: igual
+idp m056/s801 método 2: neuronas y conexiones 531.75,1105.45, 0.597136 s y 0.141859 s por generación, líneas nuevas 6: igual
+idp m056/s801 método 3: neuronas y conexiones 531.25,1103.5, 0.394802 s y 0.141372 s por generación, líneas nuevas 6: igual
+idp m056/s801 método 4: neuronas y conexiones 530.2,1097.85, 0.290014 s y 0.129499 s por generación, líneas nuevas 6: igual
+idp m044/s801 método 1: neuronas y conexiones 216,598.65, 1.33046 s y 1.40062 s por generación, líneas nuevas 6: igual
+idp m044/s801 método 2: neuronas y conexiones 216.4,597.45, 0.876868 s y 0.747595 s por generación, líneas nuevas 6: igual
+idp m044/s801 método 3: neuronas y conexiones 215.85,593.35, 1.12545 s y 1.27323 s por generación, líneas nuevas 6: igual
+idp m044/s801 método 4: neuronas y conexiones 213.35,585.15, 1.28188 s y 0.973823 s por generación, líneas nuevas 6: igual
+hopper m055/s802 método 1: neuronas y conexiones 540.95,1029.9, 3.82181 s y 2.51968 s por generación, líneas nuevas 6: igual
+hopper m055/s802 método 2: neuronas y conexiones 540.8,1027.35, 2.84039 s y 2.23669 s por generación, líneas nuevas 6: igual
+hopper m055/s802 método 3: neuronas y conexiones 541,1027.5, 3.23967 s y 2.77457 s por generación, líneas nuevas 6: igual
+hopper m055/s802 método 4: neuronas y conexiones 537.15,1021.65, 2.65392 s y 2.57392 s por generación, líneas nuevas 6: igual
+hopper m027/s801 método 1: neuronas y conexiones 378.85,572.75, 3.53956 s y 2.86391 s por generación, líneas nuevas 6: igual
+hopper m027/s801 método 2: neuronas y conexiones 379.1,572.45, 3.61372 s y 3.39101 s por generación, líneas nuevas 6: igual
+hopper m027/s801 método 3: neuronas y conexiones 380,573, 3.90395 s y 3.28198 s por generación, líneas nuevas 6: igual
+hopper m027/s801 método 4: neuronas y conexiones 377.05,565.4, 3.33446 s y 2.5037 s por generación, líneas nuevas 6: igual
+hopper m097/s801 método 1: neuronas y conexiones 125,83.1, 0.781656 s y 0.646276 s por generación, líneas nuevas 6: igual
+hopper m097/s801 método 2: neuronas y conexiones 125.1,80.05, 0.736368 s y 0.677911 s por generación, líneas nuevas 6: igual
+hopper m097/s801 método 3: neuronas y conexiones 125.2,82.45, 0.731016 s y 0.592924 s por generación, líneas nuevas 6: igual
+hopper m097/s801 método 4: neuronas y conexiones 124.85,83.5, 0.66717 s y 0.613895 s por generación, líneas nuevas 6: igual
+walker m025/s801 método 1: neuronas y conexiones 557.9,1348.85, 5.53098 s y 2.89167 s por generación, líneas nuevas 6: igual
+walker m025/s801 método 2: neuronas y conexiones 557.95,1345.35, 2.24791 s y 1.65286 s por generación, líneas nuevas 6: igual
+walker m025/s801 método 3: neuronas y conexiones 558,1346.3, 3.43819 s y 3.53733 s por generación, líneas nuevas 6: igual
+walker m025/s801 método 4: neuronas y conexiones 555.95,1339.5, 3.53539 s y 2.31041 s por generación, líneas nuevas 6: igual
+walker m018/s801 método 1: neuronas y conexiones 159.65,397.4, 4.10756 s y 4.17259 s por generación, líneas nuevas 6: igual
+walker m018/s801 método 2: neuronas y conexiones 160.05,395.45, 4.70634 s y 4.71231 s por generación, líneas nuevas 6: igual
+walker m018/s801 método 3: neuronas y conexiones 160.05,393.8, 5.65475 s y 5.38633 s por generación, líneas nuevas 6: igual
+walker m018/s801 método 4: neuronas y conexiones 159,393.9, 4.61887 s y 4.42853 s por generación, líneas nuevas 6: igual
+walker m076/s801 método 1: neuronas y conexiones 53.25,340.75, 1.35976 s y 1.42941 s por generación, líneas nuevas 6: igual
+walker m076/s801 método 2: neuronas y conexiones 53.05,340.65, 0.772508 s y 0.802797 s por generación, líneas nuevas 6: igual
+walker m076/s801 método 3: neuronas y conexiones 53.15,340.3, 1.52106 s y 1.48029 s por generación, líneas nuevas 6: igual
+walker m076/s801 método 4: neuronas y conexiones 53.6,343.65, 1.50123 s y 1.39428 s por generación, líneas nuevas 6: igual
+== xi (trabajo 1328572): batería del péndulo contra R6, y corridas de la sección 43 desde su punto de control
+estandar s1381 desde g4250: última generación 4253, neuronas y conexiones 231.647,662.46, 26.6513 s y 27.0343 s por generación (2 hebras): igual
+estandar s1383 desde g5250: última generación 5253, neuronas y conexiones 273.753,876.067, 22.7416 s y 17.7572 s por generación (2 hebras): igual
+est_mantiene s1381 desde g5500: última generación 5503, neuronas y conexiones 21.9533,35.76, 9.3329 s y 9.36952 s por generación (2 hebras): igual
+est_mantiene s1383 desde g5250: última generación 5253, neuronas y conexiones 21.9533,35.2733, 10.4827 s y 10.4319 s por generación (2 hebras): igual
+VALIDADO

@@ -1,0 +1,813 @@
+seccion,campaña,prefijo,cluster,robot,redes,generaciones,corridas
+Antes de la tesis final: robots,Búsqueda de robots,I_halfcheetah,mullo,HalfCheetah,150,600,80
+Antes de la tesis final: robots,Búsqueda de robots,I_ip_mjip_p_fs7,mullo,Péndulo simple,150,600,80
+Antes de la tesis final: robots,Búsqueda de robots,I_ip_mjip_p_fs8,mullo,Péndulo simple,150,600,80
+Antes de la tesis final: robots,Búsqueda de robots,hopper_probe,mullo,Hopper,150,600,6
+Antes de la tesis final: robots,Búsqueda de robots,ip_fs8_w200,mullo,Péndulo simple,150,600,20
+Antes de la tesis final: robots,Búsqueda de robots,ip_fs8_w50,mullo,Péndulo simple,150,600,20
+Antes de la tesis final: robots,Búsqueda de robots,ip_ladder,mullo,Péndulo simple,150,600,60
+Antes de la tesis final: robots,Búsqueda de robots,reacher_w100,mullo,Reacher,150,1500,7
+Antes de la tesis final: robots,Búsqueda de robots,reacher_w50,mullo,Reacher,150,1500,40
+Antes de la tesis final: robots,Búsqueda de robots,top3,mullo,Hopper,150,600,20
+Antes de la tesis final: robots,Búsqueda de robots,top3_halfcheetah,mullo,HalfCheetah,150,600,9
+Antes de la tesis final: robots,Búsqueda de robots,top3_swimmer,mullo,Swimmer,150,600,40
+Antes de la tesis final: robots,Búsqueda de robots,walker_probe,mullo,Walker2d,150,600,60
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,I_mjidp_w200,mullo,Doble péndulo,150,1500,80
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,K_imax60_w200,mullo,Doble péndulo,150,600,80
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,K_imax80_w200,mullo,Doble péndulo,150,600,80
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_base_w200,xi,Doble péndulo,150,600,40
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_ep8_w200,xi,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_fine_w200,xi,Doble péndulo,150,600,40
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_fs3_w200,xi,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_imax40_w200,xi,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_w400,xi,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,L_w600,xi,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,M_mjidp_p_w100_g60,mullo,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,O,mullo,Doble péndulo,150,600,7
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,O_idpp_on_g60,mullo,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,X_K_imax60_w200_1500,xi,Doble péndulo,150,1500,68
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,X_mjidp_p_w100_5k,xi,Doble péndulo,150,5000,80
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,X_mjidp_w200_5k,xi,Doble péndulo,150,5000,79
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,imax_w200/imax120,mullo,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,imax_w200/imax60,mullo,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,imax_w200/imax80,mullo,Doble péndulo,150,600,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,lever_fs1,mullo,Doble péndulo,150,600,10
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,lever_fs2w50,mullo,Doble péndulo,150,600,10
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp,mullo,Doble péndulo,150,5000,109
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_fs2_long,xi,Doble péndulo,150,5000,1
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_h512,mullo,Doble péndulo,150,5000,160
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_p_fs2_w50,mullo,Doble péndulo,150,1500,80
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_p_w100,mullo,Doble péndulo,150,1500,120
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_p_w100_5k,mullo,Doble péndulo,150,5000,80
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_p_w100_fs2,mullo,Doble péndulo,150,1500,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_p_w100_lat,mullo,Doble péndulo,150,1500,20
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_probe,mullo,Doble péndulo,150,600,16
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_reseed,mullo,Doble péndulo,150,1500,40
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_static3k,mullo,Doble péndulo,150,3000,40
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_win10,mullo,Doble péndulo,150,1500,40
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_win100s,mullo,Doble péndulo,150,1500,40
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_win10s,mullo,Doble péndulo,150,1500,38
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_win20,mullo,Doble péndulo,150,1500,17
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,mjidp_win200s,mullo,Doble péndulo,150,1500,40
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",A,mullo,Ant,150,300,10
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",A,xi,Ant,150,300,10
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",B,mullo,Hopper,150,600,60
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",B,xi,Hopper,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",D,mullo,Ant,150,150,10
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",D,mullo,Doble péndulo,150,300,40
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",D,mullo,Hopper,150,150,60
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",D,mullo,Walker2d,150,150,40
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",H2,xi,Hopper,150,600,80
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",H2_cheetah_g60,xi,HalfCheetah,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",H2_cheetah_g80,xi,HalfCheetah,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",H2_reacher_g20,xi,Reacher,150,1500,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",H2_reacher_g60,xi,Reacher,150,1500,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",H2_reacher_g80,xi,Reacher,150,1500,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",M,mullo,Ant,150,300,8
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",M,mullo,Hopper,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",M,mullo,Walker2d,150,600,60
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",M_dmc_g60,mullo,Masa puntual,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",M_dmc_g60,mullo,Pelota en la copa,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",N,mullo,Walker2d,150,600,80
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",O,mullo,Hopper,150,600,100
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",O,mullo,Walker2d,150,600,2
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",W,xi,Ant,150,150,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",W,xi,Doble péndulo,150,300,70
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",W,xi,Hopper,150,150,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",W,xi,Walker2d,150,150,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",imax40,mullo,Walker2d,150,600,20
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",imax40_reacher,mullo,Brazo (DeepMind),150,600,20
+Antes de la tesis final: robots,Tareas de DeepMind Control,J_dmc_ballincup_p,mullo,Pelota en la copa,150,600,5
+Antes de la tesis final: robots,Tareas de DeepMind Control,J_dmc_reacher_hard_p,mullo,Brazo (DeepMind),150,1500,80
+Antes de la tesis final: robots,Tareas de DeepMind Control,dmc_ballincup,mullo,Pelota en la copa,150,600,15
+Antes de la tesis final: robots,Tareas de DeepMind Control,dmc_cartpole,mullo,Carro (DeepMind),150,1500,27
+Antes de la tesis final: robots,Tareas de DeepMind Control,dmc_pointmass,mullo,Masa puntual,150,1500,22
+Antes de la tesis final: robots,Tareas de DeepMind Control,dmc_pointmass_easy,mullo,Masa puntual,150,1500,7
+Antes de la tesis final: robots,Tareas de DeepMind Control,dmc_reacher,mullo,Brazo (DeepMind),150,1500,23
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,lunar,mullo,Alunizaje,150,1000,80
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,lunar_wind,mullo,Alunizaje con viento,150,600,80
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,pomdp,mullo,Alunizaje,150,600,40
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,pomdp,mullo,Péndulo (rl-tools),150,600,40
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,round4,mullo,Péndulo (rl-tools),150,600,80
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,round5,mullo,Bandido,150,600,20
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,round5,mullo,Carro sin posición,150,600,160
+Antes de la tesis final: tareas clásicas,Carro con ruido,H_npcp_reseed,mullo,"Carro, ruido 0.1",150,1500,80
+Antes de la tesis final: tareas clásicas,Carro con ruido,npcp_long,mullo,"Carro, ruido 0.1",150,1500,200
+Antes de la tesis final: tareas clásicas,Carro con ruido,npcp_long,mullo,"Carro, ruido 0.2",150,1500,80
+Antes de la tesis final: tareas clásicas,Carro con ruido,npcp_reseed,mullo,"Carro, ruido 0.1",150,600,20
+Antes de la tesis final: tareas clásicas,Corridas largas,long,mullo,Doble poste,150,1500,120
+Antes de la tesis final: tareas clásicas,Corridas largas,long,mullo,Repetir cartas,150,1500,80
+Antes de la tesis final: tareas clásicas,Corridas largas,long10k_dpole,xi,Doble poste,150,5000,80
+Antes de la tesis final: tareas clásicas,Corridas largas,long10k_npcp,xi,"Carro, ruido 0.1",150,5000,23
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,H_dpole_reseed,mullo,Doble poste,150,1500,80
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,I_dpole_reseed5k,xi,Doble poste,150,5000,80
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_dec_latency,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_dec_membrane,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_dec_trace,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_h128,mullo,Doble poste,150,1500,80
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_latency,mullo,Doble poste,150,1500,80
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_reseed,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_sp05,mullo,Doble poste,150,1500,40
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_win100s,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_win200s,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,dpole_win25s,mullo,Doble poste,150,600,20
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,lever_gruau,mullo,Doble poste,150,600,40
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,lever_pop1000,mullo,Doble poste,1000,600,10
+Fase 0 · El controlador,Calibración de los sensores,CAL,xi,Hopper,150,100,10
+Fase 0 · El controlador,Calibración de los sensores,CAL,xi,Walker2d,150,100,10
+Fase 0 · El controlador,Controlador elegido,P0v2,mullo,Ant,150,150,60
+Fase 0 · El controlador,Controlador elegido,P0v2,mullo,Doble péndulo,150,150,60
+Fase 0 · El controlador,Controlador elegido,P0v2,mullo,Hopper,150,150,60
+Fase 0 · El controlador,Controlador elegido,P0v2,mullo,Walker2d,150,150,60
+Fase 0 · El controlador,Cuántas generaciones,F1_piloto,mullo,Doble péndulo,150,600,20
+Fase 0 · El controlador,Cuántas generaciones,F1_piloto,mullo,Hopper,150,600,20
+Fase 0 · El controlador,Grilla de controladores,P0,mullo,Ant,150,150,560
+Fase 0 · El controlador,Grilla de controladores,P0,mullo,Walker2d,150,150,1246
+Fase 0 · El controlador,Grilla de controladores,P0,xi,Ant,150,150,500
+Fase 0 · El controlador,Grilla de controladores,P0,xi,Doble péndulo,150,150,3000
+Fase 0 · El controlador,Grilla de controladores,P0,xi,Hopper,150,150,3000
+Fase 0 · El controlador,Grilla de controladores,P0,xi,Walker2d,150,150,1754
+Fase 0 · El controlador,Piloto de la grilla,_piloto_v0/G,xi,Ant,150,150,212
+Fase 0 · El controlador,Piloto de la grilla,_piloto_v0/G,xi,Doble péndulo,150,300,1516
+Fase 0 · El controlador,Piloto de la grilla,_piloto_v0/G,xi,Hopper,150,150,427
+Fase 0 · El controlador,Piloto de la grilla,_piloto_v0/G,xi,Walker2d,150,150,366
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0000,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0001,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0002,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0003,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0004,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0005,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0006,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0007,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0008,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0009,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0010,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0011,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0012,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0013,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0014,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0015,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0016,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0017,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0018,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0019,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0020,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0021,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0022,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0023,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0024,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0025,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0026,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0027,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0028,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_ant/t0029,xi,Ant,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0000,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0001,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0002,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0003,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0004,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0005,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0006,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0007,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0008,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0009,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0010,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0011,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0012,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0013,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0014,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0015,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0016,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0017,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0018,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0019,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0020,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0021,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0022,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0023,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0024,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0025,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0026,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0027,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0028,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_hopper/t0029,xi,Hopper,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0000,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0001,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0002,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0003,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0004,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0005,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0006,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0007,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0008,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0009,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0010,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0011,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0012,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0013,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0014,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0015,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0016,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0017,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0018,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0019,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0020,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0021,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0022,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0023,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0024,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0025,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0026,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0027,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0028,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_idp/t0029,xi,Doble péndulo,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0000,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0001,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0002,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0003,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0004,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0005,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0006,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0007,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0008,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0009,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0010,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0011,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0012,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0013,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0014,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0015,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0016,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0017,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0018,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0019,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0020,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0021,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0022,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0023,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0024,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0025,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0026,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0027,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0028,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,F0_optuna2_walker/t0029,xi,Walker2d,150,500,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0000,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0001,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0002,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0003,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0004,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0005,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0006,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0007,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0008,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0009,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0010,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0011,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0012,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0013,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0014,xi,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0015,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0016,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0017,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0018,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0019,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0020,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0021,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0022,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0023,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0024,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0025,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0026,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0027,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0028,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_ant/t0029,mullo,Ant,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0000,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0001,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0002,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0003,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0004,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0005,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0006,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0007,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0008,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0009,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0010,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0011,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0012,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0013,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0014,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0015,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0016,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0017,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0018,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0019,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0020,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0021,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0022,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0023,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0024,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0025,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0026,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0027,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0028,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_hopper/t0029,mullo,Hopper,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0000,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0001,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0002,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0003,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0004,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0005,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0006,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0007,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0008,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0009,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0010,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0011,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0012,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0013,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0014,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0015,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0016,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0017,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0018,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0019,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0020,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0021,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0022,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0023,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0024,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0025,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0026,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0027,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0028,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_idp/t0029,xi,Doble péndulo,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0000,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0001,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0002,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0003,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0004,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0005,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0006,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0007,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0008,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0009,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0010,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0011,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0012,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0013,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0014,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0015,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0016,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0017,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0018,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0019,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0020,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0021,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0022,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0023,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0024,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0025,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0026,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0027,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0028,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,F0_optuna20_walker/t0029,mullo,Walker2d,20,3750,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0000,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0001,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0002,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0003,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0004,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0005,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0006,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0007,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0008,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0009,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0010,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0011,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0012,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0013,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0014,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0015,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0016,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0017,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0018,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0019,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0021,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0022,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0024,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0025,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0026,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0027,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0029,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0030,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0031,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0032,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0033,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0034,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0035,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0037,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0038,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0039,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0040,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0041,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0042,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0043,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0044,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0045,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0046,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0047,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0048,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0049,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0050,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0051,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0052,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0053,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0054,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0055,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0056,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0057,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0058,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0059,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0060,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0062,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0063,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0065,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0068,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0070,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0071,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0073,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0074,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0076,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0078,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0081,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0082,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0083,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0084,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0085,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0086,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0087,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0090,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0091,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0092,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0093,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0096,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0097,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0098,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_ant/t0099,mullo,Ant,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0000,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0001,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0002,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0003,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0004,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0005,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0006,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0007,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0008,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0009,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0010,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0011,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0012,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0013,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0014,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0015,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0016,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0017,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0018,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0019,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0020,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0021,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0022,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0023,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0024,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0025,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0026,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0027,mullo,Hopper,150,300,1
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0028,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0029,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0030,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0031,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0032,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0034,mullo,Hopper,150,300,1
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0036,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0037,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0041,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0043,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0044,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0047,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0049,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0050,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0051,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0052,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0053,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0054,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0058,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0059,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0060,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0061,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0062,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0063,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0066,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0067,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0068,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0069,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0071,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0075,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0076,mullo,Hopper,150,300,1
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0077,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0078,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0079,mullo,Hopper,150,300,1
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0080,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0084,mullo,Hopper,150,300,1
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0085,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0087,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0088,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0089,mullo,Hopper,150,300,2
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0091,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_hopper/t0097,mullo,Hopper,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0000,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0001,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0002,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0003,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0004,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0005,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0006,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0007,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0008,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0009,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0010,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0011,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0012,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0013,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0014,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0015,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0016,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0017,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0018,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0019,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0020,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0021,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0022,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0023,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0024,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0025,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0026,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0027,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0028,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0029,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0030,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0031,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0032,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0033,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0034,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0035,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0036,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0037,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0038,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0039,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0040,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0041,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0042,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0043,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0044,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0045,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0046,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0047,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0048,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0049,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0050,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0051,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0052,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0053,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0054,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0055,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0056,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0058,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0059,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0060,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0061,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0062,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0063,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0064,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0065,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0066,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0067,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0068,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0069,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0070,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0071,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0072,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0073,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0074,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0075,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0076,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0077,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0078,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0079,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0080,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0081,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0082,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0083,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0084,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0085,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0086,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0087,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0088,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0089,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0090,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0091,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0092,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0094,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0095,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0096,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0097,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0098,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_idp/t0099,mullo,Doble péndulo,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0000,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0001,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0002,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0003,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0004,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0005,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0006,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0007,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0008,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0009,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0010,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0011,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0012,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0013,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0014,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0015,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0016,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0017,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0018,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0019,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0020,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0021,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0022,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0023,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0024,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0025,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0026,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0027,mullo,Walker2d,150,300,2
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0028,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0029,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0031,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0033,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0035,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0038,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0045,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0046,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0047,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0048,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0049,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0050,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0051,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0052,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0054,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0055,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0057,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0058,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0059,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0061,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0062,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0064,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0065,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0067,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0068,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0069,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0070,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0071,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0072,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0076,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0077,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0078,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0079,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0087,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0088,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0089,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0090,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0091,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0092,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0095,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0097,mullo,Walker2d,150,300,3
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),F1_optuna_walker/t0098,mullo,Walker2d,150,300,3
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,mullo,Doble péndulo,30,2500,20
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,mullo,Doble péndulo,150,500,30
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,mullo,Hopper,150,500,30
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,xi,Doble péndulo,50,500,40
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,xi,Doble péndulo,150,500,160
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,xi,Hopper,50,500,40
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,S0_sens,xi,Hopper,150,500,160
+Fase 0 · ¿Importa la mezcla?,Mezcla según la genealogía,S0_genea,mullo,Doble péndulo,150,1000,40
+Fase 0 · ¿Importa la mezcla?,Premio por mantenerse de pie,H20_bono,mullo,Hopper,20,7500,40
+Fase 0 · ¿Importa la mezcla?,Premio por mantenerse de pie,H20_bono,mullo,Walker2d,20,7500,40
+Fase 0 · ¿Importa la mezcla?,Quitar operadores en el péndulo,H20_nodos,mullo,Doble péndulo,20,7500,40
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,P0P,mullo,Ant,150,150,30
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,P0P,mullo,Doble péndulo,150,150,30
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,P0P,mullo,Hopper,150,150,30
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,P0P,mullo,Walker2d,150,150,30
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,P0Pdiag,mullo,Doble péndulo,150,150,10
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,P0Pdiag,mullo,Doble péndulo,150,1000,10
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,S0P_sens,xi,Doble péndulo,150,500,40
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,S0P_sens,xi,Hopper,150,500,40
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,S0P_sens,xi,Walker2d,150,500,40
+Fase 0 · ¿Importa la mezcla?,Tope al tamaño de la red,H20_tope,mullo,Doble péndulo,20,7500,20
+Fase 0 · ¿Importa la mezcla?,Ventana del controlador,H20_ventana,mullo,Hopper,20,7500,20
+Fase 0 · ¿Importa la mezcla?,Ventana del controlador,H20_ventana8,mullo,Doble péndulo,20,7500,20
+Fase 1 · Elegir el AOS sin estado,Ajustes de cada método,F1_palancas,xi,Doble péndulo,150,300,210
+Fase 1 · Elegir el AOS sin estado,Ajustes de cada método,F1_palancas,xi,Hopper,150,300,210
+Fase 1 · Elegir el AOS sin estado,Ajustes de cada método,F1_palancas,xi,Walker2d,150,300,210
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos amplios,F1B,mullo,Doble péndulo,150,1000,390
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos amplios,F1B,mullo,Hopper,150,1000,390
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos amplios,F1B,mullo,Walker2d,150,1000,390
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,mullo,Ant,20,7500,60
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,mullo,Doble péndulo,20,7500,470
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,mullo,Hopper,20,7500,470
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,mullo,Walker2d,20,7500,450
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,xi,Doble péndulo,20,7500,30
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,xi,Hopper,20,7500,30
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,F1P20,xi,Walker2d,20,7500,20
+Fase 1 · Elegir el AOS sin estado,Corridas largas,F1_largas,xi,Doble péndulo,150,1500,5
+Fase 1 · Elegir el AOS sin estado,Corridas largas,F1_largo,mullo,Doble péndulo,150,1000,87
+Fase 1 · Elegir el AOS sin estado,Partir de una mezcla mala,F1R,mullo,Doble péndulo,150,1000,120
+Fase 1 · Elegir el AOS sin estado,Partir de una mezcla mala,F1R,mullo,Hopper,150,1000,120
+Fase 1 · Elegir el AOS sin estado,Partir de una mezcla mala,F1R,mullo,Walker2d,150,1000,120
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto,mullo,Doble péndulo,20,1500,12
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto,mullo,Hopper,20,1500,12
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto,mullo,Walker2d,20,1500,12
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6344,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6351,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6352,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6353,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6355,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6365,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6369,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6386,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6405,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6407,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6409,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6430,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6443,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6444,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6450,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6488,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6543,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6547,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6549,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6558,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6607,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6653,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6656,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Doble péndulo,20,6696,1
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Hopper,20,2500,24
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,F1Npiloto2,mullo,Walker2d,20,2500,24
+Fase 1 · Elegir el AOS sin estado,Primera prueba de métodos,F1_metodos,mullo,Doble péndulo,150,300,110
+Fase 1 · Elegir el AOS sin estado,Primera prueba de métodos,F1_metodos,mullo,Hopper,150,300,110
+Fase 1 · Elegir el AOS sin estado,Primera prueba de métodos,F1_metodos,mullo,Walker2d,150,300,110
+Fase 2 · AOS con estado,Recursos amplios,F2P150,mullo,Doble péndulo,150,1000,264
+Fase 2 · AOS con estado,Recursos amplios,F2P150,mullo,Hopper,150,1000,247
+Fase 2 · AOS con estado,Recursos amplios,F2P150,mullo,Walker2d,150,1000,240
+Fase 2 · AOS con estado,Recursos limitados,F2P20,mullo,Doble péndulo,20,7500,452
+Fase 2 · AOS con estado,Recursos limitados,F2P20,mullo,Hopper,20,7500,446
+Fase 2 · AOS con estado,Recursos limitados,F2P20,mullo,Walker2d,20,7500,381
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,F2R,mullo,Doble péndulo,20,3750,30
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,F2R,mullo,Doble péndulo,20,7500,393
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,F2R,mullo,Hopper,20,3750,30
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,F2R,mullo,Hopper,20,7500,398
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,F2R,mullo,Walker2d,20,3750,30
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,F2R,mullo,Walker2d,20,7500,373
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,F2C,xi,Doble péndulo,20,3750,20
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,F2C,xi,Doble péndulo,20,7500,280
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,F2C,xi,Hopper,20,3750,20
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,F2C,xi,Hopper,20,7500,260
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,F2C,xi,Walker2d,20,3750,20
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,F2C,xi,Walker2d,20,7500,280
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,F3,mullo,Doble péndulo,20,3750,30
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,F3,mullo,Doble péndulo,20,7500,524
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,F3,mullo,Hopper,20,3750,30
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,F3,mullo,Hopper,20,7500,512
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,F3,mullo,Walker2d,20,3750,30
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,F3,mullo,Walker2d,20,7500,497
+Fase 2 · ¿Conviene cambiar la mezcla?,Seis operadores en vez de once,F4,mullo,Doble péndulo,20,7500,160
+Fase 2 · ¿Conviene cambiar la mezcla?,Seis operadores en vez de once,F4,mullo,Hopper,20,7500,160
+Fase 2 · ¿Conviene cambiar la mezcla?,Seis operadores en vez de once,F4,mullo,Walker2d,20,7500,160
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,mullo,Doble péndulo,150,1000,60
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,mullo,Hopper,150,1000,60
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,mullo,Walker2d,150,1000,60
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,xi,Ant,150,1000,100
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,xi,Doble péndulo,150,1000,90
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,xi,Hopper,150,1000,90
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,C3P150,xi,Walker2d,150,1000,90
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,F0_casos,xi,Ant,150,300,50
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,F0_casos,xi,Ant,150,1000,70
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,F0_casos,xi,Doble péndulo,150,1000,140
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,F0_casos,xi,Hopper,150,1000,140
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,F0_casos,xi,Walker2d,150,1000,140
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,F1N,xi,Ant,20,7500,23
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,F1N,xi,Doble péndulo,20,7500,90
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,F1N,xi,Hopper,20,7500,90
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,F1N,xi,Walker2d,20,7500,70
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,C3P20,xi,Ant,20,7500,14
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,C3P20,xi,Doble péndulo,20,7500,100
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,C3P20,xi,Hopper,20,7500,100
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,C3P20,xi,Walker2d,20,7500,100

@@ -72,6 +72,12 @@ private:
     Genome makeChild(const Species& sp, const std::vector<size_t>& pool);
     void applyOperator(Genome& child);
     std::vector<int> mask_seen;                 // --op-mask: hijos de la generación que podían recibir cada operador
+    // La red sana como señal (sección 62): encendida con --premio-sana > 0 o --q-estado sana
+    bool   sana_on = false, caso_rama = false;  // caso_rama: case_probs vale también en la primera generación de una rama (--adopt)
+    int    sana_tope = 0;                       // parte entera de (1 + sana_cuota) * neuronas iniciales; las que pasan de ahí sobran
+    std::ofstream sana_log;                     // sana.csv, cada 25 generaciones
+    std::array<int, 2> danoDe(const Genome& g) const;   // {sensores sueltos, neuronas que sobran}
+    void   logSana();
     void removeCycles(Genome& g) const;
     // sa (fase 2, segunda vuelta): política de mutación heredada en el genoma
     std::vector<double> sa_base, sa_sum;   // mezcla base del caso; suma de las mezclas aplicadas en la generación (registro)

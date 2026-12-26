@@ -49,6 +49,8 @@ qmix|--selector qmix --rl-period 2 --probs $UNI
 islas|--selector mw --credit rank --islands 2 --island-mode lambda --island-window 3 --island-t 0.1
 crit4|$ST --critic $C
 crit11|$ST --critic data/critic/${r}_c2.txt
+mantiene|--selector forma --forma-modo mantiene --op-mask --probs $UNI
+talla|$ST --talla 10
 M
   }
   echo "== $r: reanudación y ramas (NUEVO)"
@@ -63,6 +65,7 @@ politica|$ST --policy $D/pol.txt
 $(! $NUEVO --help | grep -q forma-modo || echo "forma|--selector forma --op-mask --probs $M1")
 $(! $NUEVO --help | grep -q mantiene || echo "mantiene|--selector forma --forma-modo mantiene --op-mask --probs $M1")
 $(! $NUEVO --help | grep -q forma-tabla || printf "%s\n" "individuo|--selector forma --forma-modo individuo --op-mask --probs $M1" "mano|--selector forma --forma-modo mantiene --forma-tabla mano --op-mask --probs $M1")
+$(! $NUEVO --help | grep -q premio-talla || echo "premio|$AP --premio-talla 10 --op-mask --probs $M1")
 $(! $NUEVO --help | grep -q sharpneat || echo "sharpneat|--selector forma --forma-modo sharpneat --op-mask --forma-c-obj 0.98 --probs $M1")
 M
   dup e; ( $NUEVO $X $AP --probs $M1 --gens 16 --out $Q/e; exit $? ) > $Q/e.log 2>&1 && x="debía fallar" || x=""; dice "static -> ap sin --adopt se niega" "$x"

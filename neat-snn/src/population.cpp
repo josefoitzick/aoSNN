@@ -67,7 +67,7 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
         if (!loadCheckpoint(cfg.opprobe_ckpt)) throw std::runtime_error("--opprobe: no se pudo abrir " + cfg.opprobe_ckpt);
         return;
     }
-    static const std::unordered_set<std::string> maskable = {"static", "uniform", "pm", "ap", "mw", "ppm", "forma"};
+    static const std::unordered_set<std::string> maskable = {"static", "uniform", "pm", "ap", "mw", "ppm", "forma", "q", "sarsa"};
     if (cfg.op_mask && (!maskable.count(cfg.selector) || !cfg.critic_file.empty() || cfg.islands > 1))
         throw std::runtime_error("--op-mask sólo va con static, uniform, pm, ap, mw, ppm o forma (y con --policy)");
     std::vector<double> probs;
@@ -84,6 +84,18 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     // su primera generación se sortea con ellas y desde la segunda decide el método (docs/metodologia-aos.md).
     if (!cfg.static_probs.empty() && (cfg.selector == "frrmab" || cfg.selector == "aucmab" || cfg.selector == "faucmab" || cfg.selector == "dyts"))
         case_probs = probs;
+    // La red sana como señal y las tablas nuevas de q y sarsa (metodología, sección 62). Con todo apagado no cambia ningún número.
+    const bool es_q = cfg.selector == "q" || cfg.selector == "sarsa";
+    const bool q_nuevo = es_q && (cfg.premio_sana > 0 || cfg.q_estado != "tamano" || cfg.q_reparto != "egreedy");
+    sana_on = cfg.premio_sana > 0 || (es_q && cfg.q_estado == "sana");
+    if (cfg.premio_sana > 0 && cfg.credit != "raw" && cfg.credit != "rank") throw std::runtime_error("--premio-sana no va con --credit " + cfg.credit + ": usar raw o rank");
+    if (cfg.premio_sana > 0 && !es_q && cfg.selector != "ap" && cfg.selector != "pm" && cfg.selector != "mw") throw std::runtime_error("--premio-sana sólo va con --selector ap, pm, mw, q o sarsa");
+    if (cfg.premio == "solo-sana" && !(cfg.premio_sana > 0)) throw std::runtime_error("--premio solo-sana pide --premio-sana mayor que 0");
+    if (!es_q && (cfg.q_estado != "tamano" || cfg.q_reparto != "egreedy" || cfg.q_temp != 0)) throw std::runtime_error("--q-estado, --q-reparto y --q-temp sólo van con --selector q o sarsa");
+    if ((cfg.q_reparto == "softmax") != (cfg.q_temp > 0)) throw std::runtime_error("--q-reparto softmax y --q-temp mayor que 0 van siempre juntos");
+    if (!sana_on && (cfg.sana_sensor != "directo" || cfg.sana_cuota != 0.25)) throw std::runtime_error("--sana-sensor y --sana-cuota sólo van con --premio-sana mayor que 0 o con --q-estado sana");
+    if ((sana_on || q_nuevo) && (cfg.islands > 1 || !cfg.critic_file.empty() || !cfg.policy_file.empty())) throw std::runtime_error("--premio-sana y las opciones nuevas de q y sarsa no van con --islands, --critic ni --policy");
+    if (q_nuevo && !cfg.static_probs.empty()) { case_probs = probs; caso_rama = true; }   // como los demás AOS: la primera generación (o la primera de una rama) se sortea con --probs
     AosParams prm;
     prm.window = cfg.aos_window; prm.p_min = cfg.aos_pmin; prm.beta = cfg.aos_beta;
     prm.ucb_c = cfg.aos_ucb_c; prm.extreme = cfg.aos_extreme; prm.init_static = cfg.aos_init_static;
@@ -113,9 +125,16 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
         bp.grow = cfg.brake_grow; bp.delta = cfg.brake_delta; bp.release = std::max(1, cfg.brake_release);
         bp.two_way = cfg.selector == "timon"; bp.floor = cfg.aos_pmin / 2.0;
         selector = std::make_unique<BrakeSelector>(probs, groups, bp);
+    } else if (cfg.selector == "q" || cfg.selector == "sarsa") {   // Q-learning y SARSA de libro, hijo por hijo (metodología, sección 56)
+        QParams qp;
+        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = SnnController::outputNeuronsFor(env->numOutputs(), cfg);
+        qp.n0 = ni + no; qp.c0 = static_cast<double>(ni) * no; qp.alpha = cfg.rl_alpha; qp.gamma = cfg.rl_gamma; qp.eps = cfg.rl_eps; qp.sarsa = cfg.selector == "sarsa";
+        qp.estado = cfg.q_estado; qp.temp = cfg.q_temp;
+        if (!cfg.op_mask) throw std::runtime_error("--selector q y sarsa piden --op-mask");
+        selector = std::make_unique<QSelector>(static_cast<int>(probs.size()), qp);
     } else if (cfg.selector == "forma") {          // AOS con estado sobre la forma de la red (cuaderno, 23 dic 2026)
         FormaParams fp;
-        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = env->numOutputs();
+        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = SnnController::outputNeuronsFor(env->numOutputs(), cfg);
         fp.n0 = ni + no; fp.c0 = static_cast<double>(ni) * no;
         fp.n_hi = cfg.forma_n_hi; fp.n_lo = cfg.forma_n_lo; fp.c_lo = cfg.forma_c_lo; fp.c_hi = cfg.forma_c_hi; fp.eps = cfg.forma_eps; fp.alpha = cfg.forma_alpha; fp.explore = cfg.forma_explora; fp.per_child = cfg.forma_hijo;
         if (cfg.forma_modo != "efectos" && cfg.forma_modo != "q" && cfg.forma_modo != "mantiene" && cfg.forma_modo != "sharpneat" && cfg.forma_modo != "individuo") throw std::runtime_error("--forma-modo debe ser efectos | q | mantiene | sharpneat | individuo");
@@ -148,7 +167,8 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     if (cfg.threads > 0) omp_set_num_threads(cfg.threads);
 
     int n_in  = SnnController::inputNeuronsFor(env->obsDim(), cfg);
-    int n_out = env->numOutputs();
+    int n_out = SnnController::outputNeuronsFor(env->numOutputs(), cfg);
+    sana_tope = static_cast<int>(std::floor((1.0 + cfg.sana_cuota) * (n_in + n_out) + 1e-9));
     for (int i = 0; i < cfg.pop_size; i++) {
         Genome g = makeMinimalGenome(n_in, n_out, tracker, rng, cfg);
         g.id = next_genome_id++;
@@ -208,7 +228,13 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
     if (cfg.op_mask) meta << "op_mask=1\n";
     if (cfg.init_conn < 1.0) meta << "init_conn=" << cfg.init_conn << (cfg.init_exacta ? " exacta" : "") << "\n";
     if (cfg.tie_rule != "suma") meta << "tie_rule=" << cfg.tie_rule << "\n";
+    if (cfg.motor_copias > 1) meta << "motor_copias=" << cfg.motor_copias << "\n";
+    if (cfg.sensor_atado) meta << "sensor_atado=1\n";
     if (cfg.neuronas != "pulsos") meta << "neuronas=" << cfg.neuronas << "\ntasa_gan=" << cfg.tasa_gan << "\n";
+    if (cfg.premio_talla > 0) meta << "premio_talla=" << cfg.premio_talla << "\npremio_talla_objetivo=" << cfg.forma_n_obj << "," << cfg.forma_c_obj << "\n";
+    if (sana_on) meta << "premio_sana=" << cfg.premio_sana << "\npremio=" << cfg.premio << "\nsana_sensor=" << cfg.sana_sensor << "\nsana_cuota=" << cfg.sana_cuota << "\nsana_tope=" << sana_tope << "\n";
+    if (q_nuevo) meta << "q_estado=" << cfg.q_estado << "\nq_reparto=" << cfg.q_reparto << "\n";
+    if (cfg.q_temp > 0) meta << "q_temp=" << cfg.q_temp << "\n";
     if (cfg.talla > 0) meta << "talla=" << cfg.talla << "\ntalla_objetivo=" << cfg.forma_n_obj << "," << cfg.forma_c_obj << "\n";
     if (cfg.selector == "forma") meta << "forma_modo=" << cfg.forma_modo << "\nforma_zona=" << cfg.forma_n_hi << "," << cfg.forma_c_lo << "," << cfg.forma_c_hi << (cfg.forma_n_lo > 0 ? "\nforma_n_lo=" + std::to_string(cfg.forma_n_lo) : std::string()) << (cfg.forma_hijo ? "\nforma_hijo=1" : "") << "\nforma_eps=" << cfg.forma_eps << "\nforma_alpha=" << cfg.forma_alpha << (cfg.forma_modo == "q" ? "\nforma_explora=" + std::to_string(cfg.forma_explora) : std::string())
          << (cfg.forma_modo == "mantiene" ? "\nforma_objetivo=" + std::to_string(cfg.forma_n_obj) + "," + std::to_string(cfg.forma_c_obj) + "\nforma_paso=" + std::to_string(cfg.forma_paso) : std::string())
@@ -217,7 +243,7 @@ Population::Population(Config c, std::unique_ptr<Environment> e)
         std::filesystem::copy_file(cfg.portfolio, cfg.out_dir + "/portafolio.txt", std::filesystem::copy_options::overwrite_existing);
     if (!cfg.policy_file.empty()) meta << "policy=" << cfg.policy_file << "\npolicy_eps=" << pol.eps << "\n";
     if (adopt_gen >= 0) meta << "adopt_gen=" << adopt_gen << "\n";
-    if ((adopt_gen >= 0 || !cfg.policy_file.empty()) && !cfg.static_probs.empty())
+    if ((adopt_gen >= 0 || !cfg.policy_file.empty() || sana_on || q_nuevo) && !cfg.static_probs.empty())
         for (size_t i = 0; i < probs.size(); i++) meta << (i ? "," : "probs=") << probs[i] << (i + 1 < probs.size() ? "" : "\n");
     if (cfg.credit == "pardelay") meta << "credit_delay=" << cfg.credit_delay << "\n";
     meta << "operators=";
@@ -428,17 +454,30 @@ void Population::assignCredit() {
             credit[i] -= cfg.size_penalty * growth;
         }
     }
+    // Tamaño en el premio (--premio-talla): pierde el operador cuyo hijo se aleja del tamaño pedido y gana el que lo acerca.
+    if (cfg.premio_talla > 0.0) {
+        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = SnnController::outputNeuronsFor(env->numOutputs(), cfg);
+        auto lejos = [&](double n, double c) { return std::fabs(std::log2(n / (cfg.forma_n_obj * (ni + no)))) + std::fabs(std::log2(std::max(1.0, c) / (cfg.forma_c_obj * ni * no))); };
+        for (size_t i : eligible) {
+            const Genome& g = genomes[i];
+            credit[i] -= cfg.premio_talla * (lejos(static_cast<double>(g.neurons.size()), static_cast<double>(g.connections.size())) - lejos(ni + no + g.parent_hidden, g.parent_conns));
+        }
+    }
 
+    // La red sana en el premio (--premio-sana, sección 62): se le suma al del propio operador lo que bajó el daño de la red; con solo-sana el premio es sólo eso y los ancestros no cobran.
+    const bool con_sana = cfg.premio_sana > 0.0, solo_sana = cfg.premio == "solo-sana";
     for (size_t i = 0; i < genomes.size(); i++) {
         const Genome& g = genomes[i];
         if (g.op < 0 || (cfg.credit_nox && g.from_crossover)) continue;
         double delta = credit[i];
-        selector->reward(g.op, delta, g.ctx);
+        auto mas_sana = [&](double x) { return !con_sana ? x : solo_sana ? cfg.premio_sana * g.sana_r : x + cfg.premio_sana * g.sana_r; };
+        selector->reward(g.op, mas_sana(delta), g.ctx);
         selector->observe(g.op, g.fitness, g.parent_fitness);
+        selector->transition(g.ctx, g.op, mas_sana(cfg.credit == "rank" ? delta - 0.5 : delta), static_cast<double>(g.neurons.size()), static_cast<double>(g.connections.size()), g.sana_sig);
 
         // Crédito diferido: la mejora también acredita (descontada) a los
         // operadores que crearon a los ancestros directos (vía parent_a).
-        if (cfg.lineage_depth > 0 && delta > (cfg.credit == "rank" ? 0.5 : 0.0)) {
+        if (cfg.lineage_depth > 0 && !solo_sana && delta > (cfg.credit == "rank" ? 0.5 : 0.0)) {
             long anc = g.parent_a;
             double w = cfg.lineage_gamma;
             for (int k = 1; k <= cfg.lineage_depth && anc >= 0; k++, w *= cfg.lineage_gamma) {
@@ -558,12 +597,29 @@ void Population::logGeneration(double elapsed_s) {
                     << g.fitness << "," << g.neurons.size() << "," << g.connections.size() << ","
                     << g.numEnabled() << "," << g.total_spikes << "," << g.silent_fraction << "," << g.ctx << "\n";
     lineage_log.flush();
+    if (sana_log.is_open() && generation % 25 == 0) logSana();
 
     if (cfg.verbose)
         std::cout << "gen " << generation << "  best " << best << "  mean " << mean / n
                   << "  best_ever " << best_ever.fitness << "  species " << species.size()
                   << "  size " << bg->neurons.size() << "/" << bg->connections.size()
                   << "  spikes " << mean_sp / n << "  " << elapsed_s << "s" << std::endl;
+}
+
+// ---------------------------------------------------------------- la red sana como señal (metodología, sección 62)
+
+std::array<int, 2> Population::danoDe(const Genome& g) const {
+    return {g.sensoresSueltos(cfg.sana_sensor == "camino"), std::max(0, static_cast<int>(g.neurons.size()) - sana_tope)};
+}
+
+// sana.csv: promedio en la población de sensores sueltos y de neuronas que sobran, parte de las redes sin daño y, con q y sarsa, la parte de los hijos que le tocaría a cada operador
+// en cada casilla con la tabla de este momento, que es la que decide la generación siguiente (sin máscara; la primera generación se sortea con --probs).
+void Population::logSana() {
+    double su = 0, so = 0, sanas = 0; const double n = static_cast<double>(genomes.size());
+    for (const auto& g : genomes) { const auto d = danoDe(g); su += d[0]; so += d[1]; sanas += d[0] + d[1] == 0; }
+    sana_log << generation << "," << su / n << "," << so / n << "," << sanas / n;
+    for (const auto& fila : selector->policyTable()) for (double x : fila) sana_log << "," << x;
+    sana_log << "\n"; sana_log.flush();
 }
 
 // ---------------------------------------------------------------- reproduce
@@ -594,7 +650,7 @@ void Population::reproduce() {
         double m = 0, v = 0;
         for (double x : sel) m += x / sel.size();
         for (double x : sel) v += (x - m) * (x - m) / sel.size();
-        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = env->numOutputs();
+        const int ni = SnnController::inputNeuronsFor(env->obsDim(), cfg), no = SnnController::outputNeuronsFor(env->numOutputs(), cfg);
         for (size_t i = 0; i < genomes.size(); i++)
             sel[i] -= cfg.talla * std::sqrt(v) * (std::fabs(std::log2(genomes[i].neurons.size() / (cfg.forma_n_obj * (ni + no))))
                                                   + std::fabs(std::log2(std::max<size_t>(1, genomes[i].connections.size()) / (cfg.forma_c_obj * ni * no))));
@@ -875,6 +931,7 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
     child.id = next_genome_id++;
     child.species = sp.id;
     child.fitness = 0; child.adjusted_fitness = 0; child.op = -1;
+    child.sana_r = 0; child.sana_sig = 0;
     child.ctx = contextOf(child.parent_fitness);
     if (!sa_base.empty()) {
         // La política cambia antes de usarse (como los parámetros de estrategia en las estrategias evolutivas).
@@ -896,11 +953,14 @@ Genome Population::makeChild(const Species& sp, const std::vector<size_t>& pool)
 void Population::applyOperator(Genome& child) {
     MutationContext ctx{child, rng, tracker, cfg};
     const double n_b = static_cast<double>(child.neurons.size()), c_b = static_cast<double>(child.connections.size());   // tamaño antes del operador
+    const auto antes = sana_on ? danoDe(child) : std::array<int, 2>{0, 0};                                                 // y su daño, ya hecho el cruce
+    const bool primera = !case_probs.empty() && (generation <= 1 || (caso_rama && generation == adopt_gen + 1));          // la primera generación se sortea con la mezcla de partida
     auto done = [&](int k) {
         if (selector->dropsOrphans())                  // sólo en el modo sharpneat
             child.neurons.erase(std::remove_if(child.neurons.begin(), child.neurons.end(), [&](const NeuronGene& u) {
                 return u.role == Role::Hidden && std::none_of(child.connections.begin(), child.connections.end(), [&](const ConnectionGene& c) { return c.pre == u.id || c.post == u.id; }); }), child.neurons.end());
         child.op = k; selector->applied(k, n_b, c_b, static_cast<double>(child.neurons.size()), static_cast<double>(child.connections.size()));
+        if (sana_on) { const auto d = danoDe(child); child.sana_r = antes[0] + antes[1] - d[0] - d[1]; child.sana_sig = casillaSana(d[0], d[1]); }
     };
     std::vector<double> sp;
     if (!sa_base.empty()) {
@@ -909,11 +969,13 @@ void Population::applyOperator(Genome& child) {
         sa_cnt++;
     }
     selector->observeChild(n_b, c_b);
+    if (sana_on) selector->observeHealth(antes[0], antes[1]);
+    if (const int c = selector->stateOfChild(); c >= 0) child.ctx = c;
     if (cfg.op_mask) {                                 // sólo entre los operadores que este hijo puede recibir
-        std::vector<double> p = !crit_probs.empty() ? crit_probs : generation <= 1 && !case_probs.empty() ? case_probs : selector->probabilities(child.ctx);
+        std::vector<double> p = !crit_probs.empty() ? crit_probs : primera ? case_probs : selector->probabilities(child.ctx);
         std::vector<char> can(p.size(), 0);
         for (size_t i = 0; i < p.size(); i++) if (ops[i].op->applicable(child, cfg)) { mask_seen[i]++; can[i] = 1; }
-        if (auto q = selector->probabilitiesFor(can); !q.empty() && crit_probs.empty() && !(generation <= 1 && !case_probs.empty())) p = q;
+        if (auto q = selector->probabilitiesFor(can); !q.empty() && crit_probs.empty() && !primera) p = q;
         for (size_t i = 0; i < p.size(); i++) if (!can[i]) p[i] = 0.0;
         while (std::accumulate(p.begin(), p.end(), 0.0) > 0.0) {
             const int k = std::discrete_distribution<int>(p.begin(), p.end())(rng);
@@ -935,7 +997,7 @@ void Population::applyOperator(Genome& child) {
             const auto& ip = isl_probs[child.island];
             std::discrete_distribution<int> d(ip.begin(), ip.end());
             k = d(rng);
-        } else if (generation <= 1 && !case_probs.empty()) {
+        } else if (primera) {
             std::discrete_distribution<int> d(case_probs.begin(), case_probs.end());
             k = d(rng);
             selector->forced(k);
@@ -1079,6 +1141,18 @@ void Population::openLogs(bool resume) {
         if (resume) { truncateLog(par_p, generation); par_log.open(par_p, std::ios::app); }
         else { par_log.open(par_p); par_log << "gen,op_id,op_name,padres_extra,sin_cruce,neutros,mejoran,empeoran\n"; }
     }
+    if (sana_on) {
+        const std::string sana_p = cfg.out_dir + "/sana.csv";
+        const bool has = resume && !adopt_now && std::filesystem::exists(sana_p);
+        if (has) truncateLog(sana_p, generation);
+        sana_log.open(sana_p, has ? std::ios::app : std::ios::trunc);
+        if (!has) {
+            sana_log << "gen,sueltos,sobran,sanas";
+            for (size_t c = 0; c < selector->policyTable().size(); c++) for (const auto& o : ops) sana_log << ",p" << c << "_" << o.op->name();
+            sana_log << "\n";
+            if (adopt_now && generation % 25 == 0) logSana();   // la población de la que parte la rama
+        }
+    }
     if (resume) {
         for (const auto& p : {gen_p, op_p, lin_p, ctx_p, test_p}) truncateLog(p, generation);
         gen_log.open(gen_p, std::ios::app); op_log.open(op_p, std::ios::app); lineage_log.open(lin_p, std::ios::app);
@@ -1180,6 +1254,8 @@ bool Population::loadCheckpoint(const std::string& path) {
     size_t n;
     f >> tag >> n; genomes.clear(); genomes.reserve(n);
     for (size_t i = 0; i < n; i++) genomes.push_back(readGenomeRaw(f));
+    if (const int pide = SnnController::outputNeuronsFor(env->numOutputs(), cfg); n > 0 && genomes[0].numOutputs() != pide)
+        throw std::runtime_error("la población guardada tiene " + std::to_string(genomes[0].numOutputs()) + " neuronas de salida y se piden " + std::to_string(pide) + ": revisar --motor-copias");
     f >> tag >> n; species.clear();
     for (size_t i = 0; i < n; i++) {
         Species sp; size_t nm;
@@ -1366,7 +1442,7 @@ void Population::criticStep(bool early) {
                               w[0] / crit_scale, w[0] != 0.0 ? w[1] / w[0] : nan };
     const size_t ns = x.size();
     if (!early) { crit_L.push_back(L); crit_neur.push_back(neur); }
-    if (!pol.act.empty() || pol.direct) { policyStep(x); return; }
+    if (!pol.act.empty() || pol.direct) { x.push_back(std::log2(x[3])); x.push_back(std::log2(x[5])); policyStep(x); return; }   // 11 y 12: tamaño en duplicaciones
     double q_cur = nan, q_tgt = nan; int moved = 0;
     std::vector<double> tgt(no, 0.0);
     if (k <= crit_kmax) {
@@ -1407,7 +1483,7 @@ void Population::criticStep(bool early) {
 // Formato (texto, separado por espacios):
 //   politica 1
 //   escala S H 4 piso 0.005 paso 1 temp 0 eps 0 directa 0
-//   vars n i1..in                    índices del estado en el orden de critico.csv (0 = frac, 1 = L, ..., 5 = conns, ..., 10 = Tm)
+//   vars n i1..in                    índices del estado en el orden de critico.csv (0 = frac, 1 = L, ..., 5 = conns, ..., 10 = Tm; 11 y 12 = log2 de neuronas y conexiones)
 //   acciones nA                      una línea por acción: m p1..p11 | x f1..f11 | k   (con directa 1 van 0 líneas y hay 11 valores)
 //   tabla  nc c1..cnc (por variable)  y una fila de valores por celda       |  red h  media  desvio  W1 b1 W2 b2   (h = 0: lineal)
 //   end
@@ -1419,7 +1495,7 @@ void Population::loadPolicy(const std::string& path) {
     f >> tag >> crit_scale >> tag >> crit_H >> tag >> pol.floor >> tag >> pol.step >> tag >> pol.temp >> tag >> pol.eps >> tag >> direct;
     pol.direct = direct != 0;
     if (cfg.policy_eps >= 0) pol.eps = cfg.policy_eps;
-    f >> tag >> nv; pol.vars.resize(nv); for (int& v : pol.vars) { f >> v; if (v < 0 || v > 10) throw std::runtime_error("política: variable de estado fuera de 0..10"); }
+    f >> tag >> nv; pol.vars.resize(nv); for (int& v : pol.vars) { f >> v; if (v < 0 || v > 12) throw std::runtime_error("política: variable de estado fuera de 0..12"); }
     f >> tag >> na;
     for (int a = 0; a < na; a++) {
         Policy::Action ac; f >> ac.kind;
@@ -1491,7 +1567,7 @@ void Population::policyStep(const std::vector<double>& x) {
         crit_probs = t;
     }
     pol_log << generation;
-    for (double v : x) pol_log << "," << v;
+    for (size_t i = 0; i < 11; i++) pol_log << "," << x[i];          // 11 y 12 salen de 3 y 5
     pol_log << "," << cell << "," << a << "," << (a >= 0 ? pi[a] : 1.0) << "," << (k > 0 ? crit_L[k] - crit_L[k - 1] : std::numeric_limits<double>::quiet_NaN());
     if (!pol.direct) for (double v : pi) pol_log << "," << v;
     for (double v : crit_probs) pol_log << "," << v;

@@ -1,0 +1,17 @@
+# Sección 62.1, prueba A, proteger desde el inicio: las 10 peores mezclas; el gemelo. Escrito por analysis/sana.py
+# robots: idp
+# semillas: 1-5
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R16
+m092__bsana | {s+1000} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m092
+m007__bsana | {s+1015} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007
+m056__bsana | {s+1030} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m056
+m086__bsana | {s+1045} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m086
+m097__bsana | {s+1060} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m097
+m001__bsana | {s+1075} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m001
+m024__bsana | {s+1090} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m024
+m058__bsana | {s+1105} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m058
+m034__bsana | {s+1120} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m034
+m050__bsana | {s+1135} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m050

@@ -65,37 +65,40 @@ def opciones(nombre, t, m):
 
 
 # ---- el AOS con estado simple que se usa en las secciones 35 y 36 y su gemela sin estado: se eligen una vez, en data/politica/elegida.txt
-#   línea 1: «aprende» (--selector forma, binario R3), «rescate», «termostato» o «tabla <5 cifras>»          línea 2 (la gemela, cuando el piloto esté leído): «equilibrada», «reparar», «congelar» o «fija <cifra de neuronas><cifra de conexiones>»
+#   línea 1: «aprende» (--selector forma, binario R3), «mantiene» (su segunda versión, binario R6), «rescate», «termostato» o «tabla <5 cifras>»
+#   línea 2 (sin ella la versión todavía no está decidida): «pendiente», si el piloto ya eligió la versión y falta elegir su gemela, o la gemela: «equilibrada», «reparar», «cuidar», «congelar» o «fija <cifra de neuronas><cifra de conexiones>»
 def elegida():
     f = "data/politica/elegida.txt"
     if not os.path.exists(f): sys.exit(f"falta {f}: todavía no se elige el AOS con estado simple (cuaderno, piloto)")
-    L = [l.split() for l in open(f) if l.strip() and l[0] != "#"]; assert len(L) in (1, 2) and L[0][0] in ("aprende", "rescate", "termostato", "tabla") and (len(L) == 1 or L[1][0] in ("equilibrada", "reparar", "congelar", "fija")), L; return L
+    L = [l.split() for l in open(f) if l.strip() and l[0] != "#"]; assert len(L) in (1, 2) and L[0][0] in ("aprende", "mantiene", "rescate", "termostato", "tabla") and (len(L) == 1 or L[1][0] in ("pendiente", "equilibrada", "reparar", "cuidar", "congelar", "fija")), L; return L
 
 
 def simple(m):
     """Opciones del programa para el AOS con estado simple partiendo de la mezcla m (decide en cada sonda: va con te 75). Escribe el archivo de la política de esa mezcla."""
     e = elegida()[0]
-    if e[0] == "aprende": return f"--selector forma --probs @{m} --op-mask"
+    if e[0] in ("aprende", "mantiene"): return (APRENDE if e[0] == "aprende" else MANTIENE)(m)
     if e[0] == "termostato": return f"--selector static --probs @{m} --policy data/politica/tamano.txt --op-mask"
     if e[0] == "tabla": return opciones("simple", [int(x) for x in e[1]], m)
     f = f"data/politica/rescate/{m}.txt"; os.makedirs("data/politica/rescate", exist_ok=True); open(f, "w").write(politica_rescate(mezcla(m)))
     return f"--selector static --probs {','.join(f'{x:.6f}' for x in reparte(mezcla(m), 1, 1))} --policy {f} --op-mask"
 
 
+APRENDE = lambda m: f"--selector forma --probs @{m} --op-mask"                              # noqa: E731  primera versión (fijada el 23 dic 2026, 02:58)
 MANTIENE = lambda m: f"--selector forma --forma-modo mantiene --probs @{m} --op-mask"     # noqa: E731  segunda versión (cuaderno, 23 dic 2026, 05:16)
 
 
-def binario(): return "# binario: build/neat_snn_R3\n" if elegida()[0][0] == "aprende" else ""
+def binario(): return {"aprende": "# binario: build/neat_snn_R3\n", "mantiene": "# binario: build/neat_snn_R6\n"}.get(elegida()[0][0], "")
 
 
 def gemela(m):
     """La gemela sin estado: la misma mezcla corregida una sola vez, al partir."""
     L = elegida(); p = mezcla(m)
-    if len(L) < 2: sys.exit("falta la segunda línea de data/politica/elegida.txt: la gemela sin estado se elige al leer el piloto")
+    if len(L) < 2 or L[1][0] == "pendiente": sys.exit("falta la gemela sin estado en la segunda línea de data/politica/elegida.txt: se elige al leer el piloto entero")
     e = L[1]
     if e[0] == "congelar": q = congela(p)
     elif e[0] == "fija": q = reparte(p, int(e[1][0]), int(e[1][1]))
     elif e[0] == "reparar": q = repara(mezcla("uniforme"), 2, 0)
+    elif e[0] == "cuidar": q = reparte(p, 0, 2)
     else: q = list(p); n, c = p[3] + p[10], p[2] + p[9]; q[3], q[10], q[2], q[9] = n / 3, 2 * n / 3, c / 2, c / 2      # equilibrada: un tercio agrega neuronas y dos tercios borran; conexiones, mitad y mitad
     return f"--selector static --probs {','.join(f'{x:.6f}' for x in q)} --op-mask"
 
@@ -116,6 +119,7 @@ def sin_borrar(n, c):
 
 
 def malconf():
+    if os.path.exists("data/ciclo/MALCONF.txt"): sys.exit("data/ciclo/MALCONF.txt ya existe y se corrigió a mano (dos versiones del AOS con estado, binario R6, el AOS sin estado aparte): esto escribiría el diseño viejo encima")
     os.makedirs("data/politica/malconf", exist_ok=True); eye = [" ".join("1" if k == i else "0" for k in range(9)) for i in range(9)]
     with open("data/portafolios/sin_borrar.txt", "w") as f: f.write("# Los operadores de siempre menos los dos que borran, como el NEAT original (que tampoco trae ninguno). Formato en include/neat/operators.hpp\n" + "".join(f"{a:14s} 1  {b}\n" for a, b in CLASICO))
     open("data/politica/malconf/sinborrar.txt", "w").write("\n".join(["politica 1", "escala 1 H 4 piso 0 paso 1 temp 0 eps 0 directa 0", "vars 2 3 5", "acciones 9", *["m " + " ".join(f"{x:.6f}" for x in sin_borrar(n, c)) for n in range(3) for c in range(3)], "tabla 2 1.05 1.5 2 0.66667 1.5", *eye, "end"]) + "\n")

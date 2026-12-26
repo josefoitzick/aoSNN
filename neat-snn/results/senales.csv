@@ -1,0 +1,4 @@
+robot,ap_hijos,ap_generaciones,avance_desvio,avance_diferencia,avance_decisiones,avance_generaciones,avance_corridas
+idp,49.711,29.367,3.36,1.032,1829.149,137186.145,18.291
+hopper,14.577,8.672,0.912,0.153,6133.597,460019.754,61.336
+walker,10.922,6.435,0.671,0.176,2508.537,188140.248,25.085

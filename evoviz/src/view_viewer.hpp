@@ -5,15 +5,16 @@
 
 struct Layout {
     int W = 0, H = 0, ww = 0, wh = 0; float fsx = 1, fsy = 1;
-    float top = 0, status = 0, left = 0, right = 0, timeline = 0;
+    float top = 0, strip = 0, status = 0, left = 0, right = 0, timeline = 0;      // strip: la franja «Volver a la ficha», si se llegó desde una
     ImVec2 smin, smax;                         // escena en coordenadas de ImGui
     int vx = 0, vy = 0, vw = 16, vh = 16;      // escena en píxeles del framebuffer (y desde abajo)
     static float bar() { return ui::px(52); }  // barra de pestañas, común a todas las pantallas
     void set(int W_, int H_, int ww_, int wh_, const App& a) {
         W = W_; H = H_; ww = ww_; wh = wh_; fsx = ww > 0 ? static_cast<float>(W) / ww : 1.f; fsy = wh > 0 ? static_cast<float>(H) / wh : 1.f;
-        top = bar(); status = a.advanced ? ui::px(28) : 0.f; left = ui::px(292); right = ui::px(500); timeline = ui::px(a.gens.size() > 1 ? 136 : 56);       // con una sola generación guardada no hay nada que elegir abajo
-        if (a.view == View::Story) { top = bar() + ui::px(48); left = status = 0; right = std::max(ui::px(410), std::min(ui::px(480), ww * 0.275f)); timeline = ui::px(58); }     // Explicar: fila de robots y preguntas, sin panel izquierdo
+        strip = a.stripped() ? ui::px(36) : 0.f; top = bar() + strip; status = a.advanced && a.view != View::Tesis ? ui::px(28) : 0.f; left = ui::px(292); right = std::max(ui::px(470), std::min(ui::px(500), ww * 0.3665f)); timeline = ui::px(a.gens.size() > 1 ? 136 : 56);       // con una sola generación guardada no hay nada que elegir abajo
+        if (a.view == View::Story) { top += ui::px(48); left = status = 0; right = std::max(ui::px(410), std::min(ui::px(480), ww * 0.275f)); timeline = ui::px(58); }     // Explicar: fila de robots y preguntas, sin panel izquierdo
         if (a.view == View::Cell) { status = 0; left = std::max(ui::px(206), std::min(ui::px(248), ww * 0.155f)); right = std::max(ui::px(430), std::min(ui::px(540), ww * 0.315f)); timeline = ui::px(58); }      // Estudio
+        left = std::floor(left); right = std::floor(right);      // en píxeles enteros: ImGui redondea hacia abajo y dejaba una raya sin pintar junto a cada panel
         smin = ImVec2(left, top); smax = ImVec2(std::max(left + 32.f, ww - right), std::max(top + 32.f, wh - status - timeline));
         vx = static_cast<int>(smin.x * fsx); vy = static_cast<int>((wh - smax.y) * fsy);
         vw = std::max(16, static_cast<int>((smax.x - smin.x) * fsx)); vh = std::max(16, static_cast<int>((smax.y - smin.y) * fsy));
@@ -21,15 +22,17 @@ struct Layout {
 };
 
 static void storyStop(App& a, const std::string& msg, int level);      // detener la grabación (view_story.hpp)
-inline int g_cmap_seq = -1, g_cmap_cat = -1;
+// Mapas de color de ImPlot: el secuencial parte en el color del fondo (oscuro o claro) y se aleja de él; el de categorías sirve en los dos temas
+inline int g_cmap_seq = -1, g_cmap_seqs[2] = {-1, -1}, g_cmap_cat = -1;
 static void ensureColormaps() {
-    if (g_cmap_seq < 0) {
-        static const ImVec4 seq[] = {ui::hex4(0x181c23), ui::hex4(0x0d366b), ui::hex4(0x1c5cab), ui::hex4(0x3987e5), ui::hex4(0x86b6ef), ui::hex4(0xcde2fb)};
-        g_cmap_seq = ImPlot::AddColormap("evz_seq", seq, 6, false);
+    if (g_cmap_cat < 0) {
+        static const ImVec4 dark[] = {ui::hex4(0x181c23), ui::hex4(0x0d366b), ui::hex4(0x1c5cab), ui::hex4(0x3987e5), ui::hex4(0x86b6ef), ui::hex4(0xcde2fb)};
+        static const ImVec4 light[] = {ui::hex4(0xf1f5fa), ui::hex4(0xcde2fb), ui::hex4(0x86b6ef), ui::hex4(0x3987e5), ui::hex4(0x1c5cab), ui::hex4(0x0d366b)};
+        g_cmap_seqs[0] = ImPlot::AddColormap("evz_seq", dark, 6, false); g_cmap_seqs[1] = ImPlot::AddColormap("evz_seq_claro", light, 6, false);
         static const ImVec4 cat[] = {ui::hex4(0x3987e5), ui::hex4(0xd95926), ui::hex4(0x199e70), ui::hex4(0xc98500), ui::hex4(0xd55181), ui::hex4(0x008300), ui::hex4(0x9085e9), ui::hex4(0xe66767)};
         g_cmap_cat = ImPlot::AddColormap("evz_cat", cat, 8, true);
     }
-    ImPlot::GetStyle().Colormap = g_cmap_cat;
+    g_cmap_seq = g_cmap_seqs[ui::LIGHT ? 1 : 0]; ImPlot::GetStyle().Colormap = g_cmap_cat;
 }
 
 static int robotsInSelection(const App& a) { const int n = static_cast<int>(a.selected().size()); return a.race ? n * a.race_n : a.who == Who::Population ? n * a.top : n; }
@@ -79,9 +82,10 @@ static void viewerLeft(App& a, ImVec2 pos, ImVec2 size) {
         if (a.arms_common.size() > 2) ui::textWrapped(ui::F.small, ui::TEXT2, a.arms_common.substr(0, a.arms_common.size() - 2));
         const ImVec2 p = ImGui::GetCursorScreenPos(); ui::caption("Brazos");
         if (arms.size() > 2) {
-            ImGui::SetCursorScreenPos(ImVec2(p.x + w - ui::px(176), p.y - ui::px(6)));
+            ImGui::SetCursorScreenPos(ImVec2(p.x + w - ui::px(182), p.y - ui::px(3)));
             if (ui::button("all", "todos", ui::BtnGhost, nullptr, ui::px(50), true, ui::px(22))) { a.cond_on.assign(C.conds.size(), 1); a.refreshGens(); a.dirty = true; }
-            ImGui::SameLine(0, 0); if (ui::button("refs", "ref.", ui::BtnGhost, nullptr, ui::px(40), true, ui::px(22))) { for (size_t i = 0; i < C.conds.size(); i++) a.cond_on[i] = armStyle(C.conds[i]).reference; a.refreshGens(); a.dirty = true; }
+            ImGui::SameLine(0, 0); if (ui::button("refs", "fijas", ui::BtnGhost, nullptr, ui::px(46), true, ui::px(22))) { for (size_t i = 0; i < C.conds.size(); i++) a.cond_on[i] = armStyle(C.conds[i]).reference; a.refreshGens(); a.dirty = true; }
+            ui::tooltip("Sólo los brazos de mezcla fija");
             ImGui::SameLine(0, 0); if (ui::button("none", "ninguno", ui::BtnGhost, nullptr, ui::px(60), true, ui::px(22))) { a.cond_on.assign(C.conds.size(), 0); a.refreshGens(); a.dirty = true; }
         }
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
@@ -243,16 +247,16 @@ static void tabCurves(App& a) {
         const int g = a.gens[a.gen_idx];
         ImGui::PushFont(ui::F.small);
         if (ImGui::BeginTable("sum", 4, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_BordersInnerH)) {
-            ImGui::TableSetupColumn("Brazo", ImGuiTableColumnFlags_WidthStretch, 2.4f); ImGui::TableSetupColumn("n", ImGuiTableColumnFlags_WidthStretch, 0.6f);
-            ImGui::TableSetupColumn(("Reservada g" + std::to_string(g)).c_str(), ImGuiTableColumnFlags_WidthStretch, 1.6f); ImGui::TableSetupColumn("Examen final", ImGuiTableColumnFlags_WidthStretch, 1.6f); ImGui::TableHeadersRow();
+            ImGui::TableSetupColumn("Brazo", ImGuiTableColumnFlags_WidthStretch, 3.1f); ImGui::TableSetupColumn("n", ImGuiTableColumnFlags_WidthStretch, 0.45f);
+            ImGui::TableSetupColumn(("Reservada g" + std::to_string(g)).c_str(), ImGuiTableColumnFlags_WidthStretch, 1.75f); ImGui::TableSetupColumn("Examen final", ImGuiTableColumnFlags_WidthStretch, 1.4f); ImGui::TableHeadersRow();
             for (size_t ci = 0; ci < C.conds.size(); ci++) {
                 if (!a.cond_on[ci]) continue;
                 std::vector<double> hv, ev; for (const Run* r : sel) if (r->cond == C.conds[ci]) { if (auto* t = r->testRow(g)) hv.push_back(t->probe_gen_best); if (r->has_exam) ev.push_back(r->exam); }
                 const ArmStyle st = armStyle(C.conds[ci]);
                 ImGui::TableNextRow(); ImGui::TableNextColumn(); ui::colorDot(ui::rgbf(st.rgb), 4.f, st.variant & 3); ImGui::SameLine(0, ui::px(6)); ImGui::TextUnformatted(ui::ellipsize(ui::F.small, a.armHere(C.conds[ci]), ImGui::GetContentRegionAvail().x).c_str()); ui::tooltip(st.label.c_str());
                 ImGui::TableNextColumn(); ImGui::Text("%zu", std::max(hv.size(), ev.size()));
-                ImGui::TableNextColumn(); ui::text(ui::F.monoS, ui::TEXT, hv.empty() ? "–" : unitsText(stats::mean(hv), u));
-                ImGui::TableNextColumn(); ui::text(ui::F.monoS, ui::TEXT, ev.empty() ? "–" : unitsText(stats::mean(ev), u));
+                ImGui::TableNextColumn(); ui::text(ui::F.small, ui::TEXT, hv.empty() ? "–" : unitsText(stats::mean(hv), u));
+                ImGui::TableNextColumn(); ui::text(ui::F.small, ui::TEXT, ev.empty() ? "–" : unitsText(stats::mean(ev), u));
             }
             ImGui::EndTable();
         }
@@ -289,13 +293,14 @@ static void tabOperators(App& a) {
         ImGui::EndCombo();
     }
     ImGui::PopFont();
-    const size_t nop = r->op_names.size(), ng = r->gens.size(); if (!nop || !ng) return;
+    const std::vector<size_t> at = opOrder(r->op_names);                  // fila -> operador del archivo: el orden es el de la tesis
+    const size_t nop = at.size(), ng = r->gens.size(); if (!nop || !ng) return;
     // mapa: probabilidad de cada operador en el tiempo (un solo tono, de oscuro a claro)
     const int bins = static_cast<int>(std::min<size_t>(60, ng)); std::vector<double> heat(nop * bins, 0.0); std::vector<int> cnt(bins, 0); double vmax = 0.2;
-    for (size_t gi = 0; gi < ng; gi++) { const int b = static_cast<int>(gi * bins / ng); cnt[b]++; for (size_t op = 0; op < nop; op++) heat[op * bins + b] += r->op_probs[gi][op]; }
+    for (size_t gi = 0; gi < ng; gi++) { const int b = static_cast<int>(gi * bins / ng); cnt[b]++; for (size_t op = 0; op < nop; op++) heat[op * bins + b] += r->op_probs[gi][at[op]]; }
     for (size_t op = 0; op < nop; op++) for (int b = 0; b < bins; b++) { double& v = heat[op * bins + b]; if (cnt[b]) v /= cnt[b]; vmax = std::max(vmax, v); }
     ui::caption("Probabilidad de cada operador por generación");
-    std::vector<double> tick; std::vector<std::string> words; std::vector<const char*> lab; for (size_t i = 0; i < nop; i++) words.push_back(opWords(r->op_names[i])); for (size_t i = 0; i < nop; i++) { tick.push_back(nop - i - 0.5); lab.push_back(words[i].c_str()); }
+    std::vector<double> tick; std::vector<std::string> words; std::vector<const char*> lab; for (size_t i = 0; i < nop; i++) words.push_back(opWords(r->op_names[at[i]])); for (size_t i = 0; i < nop; i++) { tick.push_back(nop - i - 0.5); lab.push_back(words[i].c_str()); }
     ImPlot::PushColormap(g_cmap_seq);
     if (ui::beginPlot("##heat", ImVec2(w - ui::px(56), ui::px(22) * nop + ui::px(46)), ImPlotFlags_NoLegend)) {
         ImPlot::SetupAxes("generación", nullptr, ImPlotAxisFlags_NoGridLines, ImPlotAxisFlags_NoGridLines);
@@ -310,12 +315,13 @@ static void tabOperators(App& a) {
     // ventana alrededor de la generación actual: uso y éxito de cada operador
     const int g = a.gens.empty() ? r->lastGen() : a.gens[a.gen_idx], g0 = std::max(0, g - 25), g1 = g + 25;
     std::vector<double> prob(nop, 0.0), app(nop, 0.0), imp(nop, 0.0); int k = 0;
-    for (size_t gi = 0; gi < ng; gi++) if (r->gens[gi].gen >= g0 && r->gens[gi].gen <= g1) { k++; for (size_t op = 0; op < nop; op++) { prob[op] += r->op_probs[gi][op]; app[op] += r->op_applied[gi][op]; imp[op] += r->op_improved[gi][op]; } }
+    for (size_t gi = 0; gi < ng; gi++) if (r->gens[gi].gen >= g0 && r->gens[gi].gen <= g1) { k++; for (size_t op = 0; op < nop; op++) { prob[op] += r->op_probs[gi][at[op]]; app[op] += r->op_applied[gi][at[op]]; imp[op] += r->op_improved[gi][at[op]]; } }
     double pmax = 0.05, smax = 0.05, ent = 0, tot = 0;
     for (size_t op = 0; op < nop; op++) { if (k) prob[op] /= k; pmax = std::max(pmax, prob[op]); if (app[op] > 0) smax = std::max(smax, imp[op] / app[op]); tot += prob[op]; }
     for (size_t op = 0; op < nop; op++) if (prob[op] > 0 && tot > 0) ent -= prob[op] / tot * std::log(prob[op] / tot);
     ui::vspace(2); ui::caption(ui::fmt("Generaciones %d a %d: uso y éxito", g0, std::min(g1, r->lastGen())));
-    ImDrawList* dl = ImGui::GetWindowDrawList(); const float rowh = ui::px(21), nw = ui::px(126), bw = (w - nw - ui::px(150)) / 2;
+    ImDrawList* dl = ImGui::GetWindowDrawList(); float nw = 0; for (auto& q : words) nw = std::max(nw, ui::textSize(ui::F.small, q).x);
+    nw += ui::px(10); const float rowh = ui::px(21), bw = std::max(ui::px(24), (w - nw - ui::px(150)) / 2);
     { const ImVec2 p = ImGui::GetCursorScreenPos(); ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw, p.y), ui::hex(ui::TEXT3), "Probabilidad"); ui::drawText(dl, ui::F.tiny, ImVec2(p.x + nw + bw + ui::px(62), p.y), ui::hex(ui::TEXT3), "Hijos que mejoran al padre"); ImGui::Dummy(ImVec2(w, ui::px(16))); }
     for (size_t op = 0; op < nop; op++) {
         const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::Dummy(ImVec2(w, rowh)); const float cy = p.y + rowh * 0.5f;
@@ -546,14 +552,14 @@ static void tabDiag(App& a) {
     ui::vspace(4); ui::caption("Todos los robots en escena");
     if (ImGui::BeginTable("dall", 4, ImGuiTableFlags_ScrollY | ImGuiTableFlags_BordersInnerH | ImGuiTableFlags_SizingStretchProp, ImVec2(0, std::max(ui::px(120), ImGui::GetContentRegionAvail().y - ui::px(4))))) {
         ImGui::TableSetupScrollFreeze(0, 1);
-        ImGui::TableSetupColumn("Robot", ImGuiTableColumnFlags_WidthStretch, 3.4f); ImGui::TableSetupColumn(u.unit.empty() ? "Puntaje" : u.unit.c_str(), ImGuiTableColumnFlags_WidthStretch, 0.8f);
-        ImGui::TableSetupColumn("Alertas", ImGuiTableColumnFlags_WidthStretch, 0.9f); ImGui::TableSetupColumn("La más grave", ImGuiTableColumnFlags_WidthStretch, 3.2f); ImGui::TableHeadersRow();
+        ImGui::TableSetupColumn("Robot", ImGuiTableColumnFlags_WidthStretch, 4.4f); ImGui::TableSetupColumn(u.unit.empty() ? "Puntaje" : u.unit.c_str(), ImGuiTableColumnFlags_WidthStretch, 0.8f);
+        ImGui::TableSetupColumn("Alertas", ImGuiTableColumnFlags_WidthStretch, 0.9f); ImGui::TableSetupColumn("La más grave", ImGuiTableColumnFlags_WidthStretch, 2.4f); ImGui::TableHeadersRow();
         for (size_t i = 0; i < a.order.size(); i++) {
             const Trajectory* o = a.order[i]; const Diagnosis& od = o->diag;
             ImGui::TableNextRow(); ImGui::TableNextColumn();
             ui::colorDot(ui::rgbf(o->has_tint ? o->tint : o->rgb), 4.f); ImGui::SameLine(0, ui::px(6));
             if (ImGui::Selectable((ui::ellipsize(ui::F.small, o->label, ImGui::GetContentRegionAvail().x) + "##d" + std::to_string(i)).c_str(), static_cast<int>(i) == a.robot, ImGuiSelectableFlags_SpanAllColumns)) a.robot = static_cast<int>(i);
-            ImGui::TableNextColumn(); ui::text(ui::F.monoS, ui::TEXT, ui::fmt("%.2f", o->fitness / u.div));
+            ImGui::TableNextColumn(); ui::text(ui::F.small, ui::TEXT, ui::fmt("%.2f", o->fitness / u.div));
             ImGui::TableNextColumn(); ui::text(ui::F.small, od.worst() >= 2 ? 0xf0908c : od.worst() == 1 ? ui::WARN : ui::TEXT3, od.worst() >= 2 ? ui::fmt(ICON_FA_CIRCLE_XMARK "  %d", od.count(2) + od.count(1)) : od.worst() == 1 ? ui::fmt(ICON_FA_TRIANGLE_EXCLAMATION "  %d", od.count(1)) : std::string(ICON_FA_CHECK));
             if (ImGui::IsItemHovered()) ui::tooltip(od.alerts.empty() ? "Sin alertas" : ui::fmt("%d %s, %d %s", od.count(2), od.count(2) == 1 ? "grave" : "graves", od.count(1), od.count(1) == 1 ? "aviso" : "avisos"));
             ImGui::TableNextColumn(); if (!od.alerts.empty()) { ui::text(ui::F.small, ui::TEXT2, ui::ellipsize(ui::F.small, od.alerts.front().text, ImGui::GetContentRegionAvail().x)); if (ImGui::IsItemHovered()) ui::tooltip(od.alerts.front().text); }
@@ -670,6 +676,20 @@ static void viewerTimeline(App& a, ImVec2 pos, ImVec2 size) {
 
 // ---------------------------------------------------------------- escena
 
+// Rótulos encimados: el del robot que está más atrás sube (los que tienen `left` van en una columna aparte y no se mueven)
+template <class Tag> static void spreadTags(std::vector<Tag>& q) {
+    const float g = ui::px(3);
+    for (int it = 0; it < 24; it++) {
+        bool moved = false;
+        for (size_t i = 0; i < q.size(); i++) for (size_t j = 0; j < i; j++) {
+            const bool first = q[i].head.y < q[j].head.y; Tag &u = first ? q[i] : q[j], &v = first ? q[j] : q[i];
+            if (u.left || v.left || u.b0.x >= v.b1.x + g || u.b1.x + g <= v.b0.x || u.b0.y >= v.b1.y + g || u.b1.y + g <= v.b0.y) continue;
+            const float d = u.b1.y + g - v.b0.y; u.b0.y -= d; u.b1.y -= d; moved = true;
+        }
+        if (!moved) break;
+    }
+}
+
 // Dibuja la escena MuJoCo en su rectángulo. Devuelve si se dibujó.
 static bool drawScene(App& a, const Layout& L) {
     if (a.order.empty() || !a.scene.hasContext()) return false;
@@ -682,8 +702,12 @@ static bool drawScene(App& a, const Layout& L) {
 }
 
 // Rótulos sobre la escena (se dibujan con la tipografía de la app, por debajo de los paneles; salen en el video)
-// Números de la regla del piso: cada tantos metros, para que nunca queden encimados, y siempre sobre su línea (si el borde la corta, más adentro)
-static void floorNumbers(const Scene& sc, const Layout& L, ImDrawList* dl) {
+using Boxes = std::vector<std::pair<ImVec2, ImVec2>>;      // rectángulos: esquina de arriba a la izquierda y de abajo a la derecha
+static bool touchesAny(const Boxes& all, ImVec2 a, ImVec2 b) { for (auto& o : all) if (a.x < o.second.x && b.x > o.first.x && a.y < o.second.y && b.y > o.first.y) return true; return false; }
+
+// Números de la regla del piso: cada tantos metros, para que nunca queden encimados, y siempre sobre su línea (si el borde la corta, más adentro).
+// `tags` son los rótulos de los robots, que van encima: el número que quedaría debajo de uno no se dibuja
+static void floorNumbers(const Scene& sc, const Layout& L, ImDrawList* dl, const Boxes& tags) {
     const size_t n = sc.mark_x.size(); if (n < 2) return;
     const float low = L.smax.y - ui::px(20);
     auto at = [&](double x, ImVec2& o, bool* side = nullptr) {            // desde el borde cercano, el primer punto de la línea donde el número cabe entero
@@ -703,8 +727,9 @@ static void floorNumbers(const Scene& sc, const Layout& L, ImDrawList* dl) {
         bool side; if (std::fabs(std::remainder(x, every)) > 1e-6 || !at(x, u, &side) || u.y < L.smin.y) continue;
         if (side && at(x + every, v) && std::hypot(v.x - u.x, v.y - u.y) < ui::px(64)) continue;      // en el borde se amontonarían
         const std::string t = ui::fmt("%g m", x); const ImVec2 ts = ui::textSize(ui::F.bodyM, t);
-        dl->AddRectFilled(ImVec2(u.x - ts.x * 0.5f - ui::px(8), u.y - ts.y * 0.5f - ui::px(2)), ImVec2(u.x + ts.x * 0.5f + ui::px(8), u.y + ts.y * 0.5f + ui::px(3)), ui::hex(ui::BG0, 0.72f), ui::px(6));
-        ui::drawTextCentered(dl, ui::F.bodyM, u, ui::hex(0xffffff), t);
+        const ImVec2 b0(u.x - ts.x * 0.5f - ui::px(8), u.y - ts.y * 0.5f - ui::px(2)), b1(u.x + ts.x * 0.5f + ui::px(8), u.y + ts.y * 0.5f + ui::px(3)); if (touchesAny(tags, b0, b1)) continue;
+        dl->AddRectFilled(b0, b1, ui::hex(ui::BG0, 0.72f), ui::px(6));
+        ui::drawTextCentered(dl, ui::F.bodyM, u, ui::hex(ui::INK), t);
     }
 }
 
@@ -725,7 +750,7 @@ static void sceneOverlay(App& a, const Layout& L, bool drawn) {
         } else if (!a.hasCamps()) {
             ui::drawTextCentered(dl, ui::F.iconL, ImVec2(c.x, c.y - ui::px(40)), ui::hex(ui::TEXT4), ICON_FA_ROBOT);
             ui::drawTextCentered(dl, ui::F.h2, c, ui::hex(ui::TEXT), "No hay corridas abiertas");
-            ui::drawTextBlock(dl, ui::F.body, ImVec2(c.x, c.y + ui::px(28)), ui::hex(ui::TEXT2), "Elige un robot a la izquierda, o llega desde el Estudio con «Abrir en el Visor» o desde la Biblioteca con un clic en un brazo.", mx.x - mn.x - ui::px(60));
+            ui::drawTextBlock(dl, ui::F.body, ImVec2(c.x, c.y + ui::px(28)), ui::hex(ui::TEXT2), "Elige un robot a la izquierda, o llega desde el Estudio con «Abrir en el Visor» o desde Campañas con un clic en un brazo.", mx.x - mn.x - ui::px(60));
         } else {
             ui::drawTextCentered(dl, ui::F.iconL, ImVec2(c.x, c.y - ui::px(40)), ui::hex(ui::TEXT4), ICON_FA_ROBOT);
             if (!hasBody(a.envName())) {
@@ -737,20 +762,27 @@ static void sceneOverlay(App& a, const Layout& L, bool drawn) {
     }
     const double total = a.totalDuration(), tnow = std::min(a.t, total); const Units u = unitsFor(a.envName());
     auto toScreen = [&](const double p[3], ImVec2& out) { float sx, sy; if (!a.scene.project(p, L.vw, L.vh, sx, sy)) return false; out = ImVec2(mn.x + sx / L.fsx, mn.y + sy / L.fsy); return out.x > mn.x - 60 && out.x < mx.x + 60 && out.y > mn.y - 30 && out.y < mx.y + 30; };
-    floorNumbers(a.scene, L, dl);
+    const bool narrow = mx.x - mn.x < ui::px(480); ImFont* tf = narrow ? ui::F.tiny : ui::F.smallM;                                                  // letra grande en una pantalla chica: rótulos más chicos y sin leyenda (los brazos están a la izquierda)
+    struct Tag { ImVec2 head, b0, b1; std::string txt; ImU32 col; bool sel, ended, left; }; std::vector<Tag> tags;
     for (size_t i = 0; i < a.order.size(); i++) {
         double p[3]; a.scene.robotAnchor(i, p); ImVec2 s; if (!toScreen(p, s)) continue;
         const Trajectory* tr = a.order[i]; double rx, ry; rootXY(tr->model, tr->at(tnow), rx, ry);
-        const bool sel = static_cast<int>(i) == a.robot && a.order.size() > 1, ended = tr->ended(a.t);
-        std::string txt = a.race ? ui::fmt("g%d", tr->gen) : ui::fmt("s%d", tr->seed);
+        const bool ended = tr->ended(a.t); std::string txt = a.race ? ui::fmt("g%d", tr->gen) : ui::fmt("s%d", tr->seed);
         if (a.who == Who::Population && !a.race && tr->label.rfind("n.º ", 0) == 0) txt += " " + tr->label.substr(0, tr->label.find(" · "));
         if (walks(a.envName())) txt += ui::fmt("  %.1f m", std::fabs(rx) < 0.05 ? 0.0 : rx); else if (ended) txt += ui::fmt("  %.1f s", tr->duration());
-        const ImVec2 ts = ui::textSize(ui::F.smallM, txt); const float pw = ts.x + ui::px(28), ph = ui::px(23);
-        const ImVec2 b0(s.x - pw * 0.5f, s.y - ph - ui::px(4)), b1(b0.x + pw, b0.y + ph);
-        dl->AddRectFilled(b0, b1, ui::hex(ui::BG0, 0.90f), ph * 0.5f);
-        if (sel) dl->AddRect(b0, b1, ui::hex(ui::ACCENT_HI), ph * 0.5f, 0, 1.5f);
-        dl->AddCircleFilled(ImVec2(b0.x + ui::px(10), b0.y + ph * 0.5f), ui::px(3.5f), ui::rgbf(tr->has_tint ? tr->tint : tr->rgb), 12);
-        ui::drawText(dl, ui::F.smallM, ImVec2(b0.x + ui::px(19), b0.y + (ph - ts.y) * 0.5f), ui::hex(ended ? ui::TEXT2 : ui::TEXT), txt);
+        const float pw = ui::textSize(tf, txt).x + ui::px(28), ph = ui::px(narrow ? 18 : 23);
+        const float x0 = std::max(mn.x + ui::px(4), std::min(mx.x - pw - ui::px(4), s.x - pw * 0.5f)); const ImVec2 b0(x0, s.y - ph - ui::px(4));
+        tags.push_back({s, b0, ImVec2(b0.x + pw, b0.y + ph), txt, ui::rgbf(tr->has_tint ? tr->tint : tr->rgb), static_cast<int>(i) == a.robot && a.order.size() > 1, ended, false});
+    }
+    if (tags.size() <= 14) spreadTags(tags);             // con más robots la pila taparía la escena: quedan encimados
+    { Boxes over; for (auto& g : tags) over.push_back({g.b0, g.b1}); floorNumbers(a.scene, L, dl, over); }
+    for (auto& g : tags) if (g.b1.y < g.head.y - ui::px(12)) dl->AddLine(ImVec2(std::max(g.b0.x + ui::px(6), std::min(g.b1.x - ui::px(6), g.head.x)), g.b1.y), g.head, ui::hex(g.sel ? ui::ACCENT_HI : ui::TEXT2, 0.6f), 1.4f);      // primero todas las guías: que ninguna cruce un texto
+    for (int pass = 0; pass < 2; pass++) for (auto& g : tags) if (g.sel == (pass == 1)) {
+        const float ph = g.b1.y - g.b0.y;
+        dl->AddRectFilled(g.b0, g.b1, ui::hex(ui::BG0, 0.90f), ph * 0.5f);
+        if (g.sel) dl->AddRect(g.b0, g.b1, ui::hex(ui::ACCENT_HI), ph * 0.5f, 0, 1.5f);
+        dl->AddCircleFilled(ImVec2(g.b0.x + ui::px(10), g.b0.y + ph * 0.5f), ui::px(3.5f), g.col, 12);
+        ui::drawText(dl, tf, ImVec2(g.b0.x + ui::px(19), g.b0.y + (ph - tf->FontSize) * 0.5f), ui::hex(g.ended ? ui::TEXT2 : ui::TEXT), g.txt);
     }
     // título y leyenda
     const std::string title = taskName(a.envName()) + (a.race ? "  ·  carrera de generaciones" : ui::fmt("  ·  generación %d", a.order[0]->gen));
@@ -759,22 +791,23 @@ static void sceneOverlay(App& a, const Layout& L, bool drawn) {
     dl->AddRectFilled(hb0, hb1, ui::hex(ui::BG0, 0.78f), ui::px(9));
     ui::drawText(dl, ui::F.h3, ImVec2(hb0.x + ui::px(14), hb0.y + ui::px(8)), ui::hex(ui::TEXT), title);
     ui::drawText(dl, ui::F.small, ImVec2(hb0.x + ui::px(14), hb0.y + ui::px(31)), ui::hex(ui::TEXT2), sub);
-    if (!a.race) {
+    if (!a.race && (!narrow || a.recording)) {
         std::vector<std::pair<std::string, int>> arms; for (auto* tr : a.order) { bool f = false; for (auto& x : arms) if (x.first == tr->cond) { x.second++; f = true; } if (!f) arms.push_back({tr->cond, 1}); }
         float lw = 0; for (auto& x : arms) lw = std::max(lw, ui::textSize(ui::F.small, armStyle(x.first).label).x);
-        const float bw = lw + ui::px(70), bh = ui::px(22) * arms.size() + ui::px(14);
-        ImVec2 l0(mx.x - bw - ui::px(14), mn.y + ui::px(14)); if (l0.x < hb1.x + ui::px(8)) l0 = ImVec2(hb0.x, hb1.y + ui::px(8));       // escena angosta: debajo del título
+        const float most = mx.x - mn.x - ui::px(28); const bool count = lw + ui::px(70) <= most;                                             // escena angosta: sin la cuenta de corridas
+        const float bw = std::min(most, lw + ui::px(count ? 70 : 44)), bh = ui::px(22) * arms.size() + ui::px(14);
+        ImVec2 l0(mx.x - bw - ui::px(14), mn.y + ui::px(14)); if (l0.x < hb1.x + ui::px(8)) l0 = ImVec2(hb0.x, hb1.y + ui::px(8));       // y debajo del título
         dl->AddRectFilled(l0, ImVec2(l0.x + bw, l0.y + bh), ui::hex(ui::BG0, 0.78f), ui::px(9));
         for (size_t i = 0; i < arms.size(); i++) {
             const ArmStyle st = armStyle(arms[i].first); const float y = l0.y + ui::px(7) + ui::px(22) * i;
             ui::drawMarker(dl, ImVec2(l0.x + ui::px(16), y + ui::px(11)), ui::px(5), ui::rgbf(st.rgb), st.variant & 3);
-            ui::drawText(dl, ui::F.small, ImVec2(l0.x + ui::px(30), y + ui::px(3)), ui::hex(ui::TEXT), st.label);
-            ui::drawTextRight(dl, ui::F.monoS, ImVec2(l0.x + bw - ui::px(12), y + ui::px(4)), ui::hex(ui::TEXT3), std::to_string(arms[i].second));
+            ui::drawText(dl, ui::F.small, ImVec2(l0.x + ui::px(30), y + ui::px(3)), ui::hex(ui::TEXT), ui::ellipsize(ui::F.small, st.label, bw - ui::px(count ? 60 : 38)));
+            if (count) ui::drawTextRight(dl, ui::F.monoS, ImVec2(l0.x + bw - ui::px(12), y + ui::px(4)), ui::hex(ui::TEXT3), std::to_string(arms[i].second));
         }
-    } else {
+    } else if (a.race) {
         // escala de la carrera: de la generación más antigua (violeta) a la última (amarillo)
         int g0 = 1 << 30, g1 = 0; for (auto* tr : a.order) { g0 = std::min(g0, tr->gen); g1 = std::max(g1, tr->gen); }
-        const float bw = ui::px(210), bh = ui::px(44); const ImVec2 l0(mx.x - bw - ui::px(14), mn.y + ui::px(14));
+        const float bw = ui::px(210), bh = ui::px(44); ImVec2 l0(mx.x - bw - ui::px(14), mn.y + ui::px(14)); if (l0.x < hb1.x + ui::px(8)) l0 = ImVec2(hb0.x, hb1.y + ui::px(8));
         dl->AddRectFilled(l0, ImVec2(l0.x + bw, l0.y + bh), ui::hex(ui::BG0, 0.78f), ui::px(9));
         for (int i = 0; i < 40; i++) { float c[3]; genColor(i / 39.f, c); dl->AddRectFilled(ImVec2(l0.x + ui::px(14) + (bw - ui::px(28)) * i / 40.f, l0.y + ui::px(10)), ImVec2(l0.x + ui::px(14) + (bw - ui::px(28)) * (i + 1) / 40.f + 1, l0.y + ui::px(18)), ui::rgbf(c)); }
         ui::drawText(dl, ui::F.monoS, ImVec2(l0.x + ui::px(14), l0.y + ui::px(23)), ui::hex(ui::TEXT2), ui::fmt("g%d", g0)); ui::drawTextRight(dl, ui::F.monoS, ImVec2(l0.x + bw - ui::px(14), l0.y + ui::px(23)), ui::hex(ui::TEXT2), ui::fmt("g%d", g1));
@@ -795,11 +828,11 @@ static void viewViewer(App& a, const Layout& L, bool scene_drawn) {
         ImGui::SetNextWindowPos(ImVec2(0, y0)); ImGui::SetNextWindowSize(ImVec2(L.left, h));
         ImGui::Begin("##vleft", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
         ui::caption("Corridas"); ui::text(ui::F.small, ui::TEXT3, a.camp_load ? "leyendo…" : "ninguna abierta");
-        if (!a.camp_load) {          // por dónde empezar: un robot, o la Biblioteca
+        if (!a.camp_load) {          // por dónde empezar: un robot, o la lista de campañas
             const float bw = ImGui::GetContentRegionAvail().x; ui::vspace(12); ui::caption("Empieza por un robot"); ui::vspace(2);
             for (size_t i = 0; i < a.tb.T.robots.size(); i++) if (ui::button(("ex" + std::to_string(i)).c_str(), a.tb.T.robots[i].name, ui::BtnSecondary, ICON_FA_ROBOT, bw, true, ui::px(36))) { viewerExample(a, static_cast<int>(i)); break; }
             ui::vspace(2); ui::textWrapped(ui::F.small, ui::TEXT3, "Abre cinco corridas con la mezcla uniforme fija y cinco con el AOS sin estado, con recursos amplios.");
-            ui::vspace(14); ui::caption("O elige otras corridas"); ui::vspace(2); if (ui::button("lib", "Ir a la Biblioteca", ui::BtnGhost, ICON_FA_LAYER_GROUP, bw, true, ui::px(34))) a.view = View::Table;
+            ui::vspace(14); ui::caption("O elige otras corridas"); ui::vspace(2); if (ui::button("lib", "Ir a las campañas", ui::BtnGhost, ICON_FA_LAYER_GROUP, bw, true, ui::px(34))) { a.hop(View::Table); a.tb.part = 1; }
         }
         ImGui::End();
         ImGui::SetNextWindowPos(ImVec2(L.ww - L.right, y0)); ImGui::SetNextWindowSize(ImVec2(L.right, h));

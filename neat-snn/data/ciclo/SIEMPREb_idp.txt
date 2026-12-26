@@ -1,0 +1,168 @@
+# Rescatar al NEAT de siempre (metodología, sección 63), segunda semilla de los brazos de la regla 2. Escrito por analysis/siempre.py
+# robots: idp
+# semillas: 1-1
+# gens: 9375
+# te: 75
+# reeval: 10
+# binario: build/neat_snn_R13
+# desde: runs_cluster/SIEMPRE_pob_{robot}/{env}/estandar/s{s}@7500
+p851__reparar | {s+8040} {sde=851} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p851__gemelo | {s+8040} {sde=851} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p851__q | {s+8040} {sde=851} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p851__fija | {s+8040} {sde=851} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p852__reparar | {s+8041} {sde=852} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p852__gemelo | {s+8041} {sde=852} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p852__q | {s+8041} {sde=852} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p852__fija | {s+8041} {sde=852} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p853__reparar | {s+8042} {sde=853} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p853__gemelo | {s+8042} {sde=853} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p853__q | {s+8042} {sde=853} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p853__fija | {s+8042} {sde=853} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p854__reparar | {s+8043} {sde=854} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p854__gemelo | {s+8043} {sde=854} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p854__q | {s+8043} {sde=854} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p854__fija | {s+8043} {sde=854} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p855__reparar | {s+8044} {sde=855} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p855__gemelo | {s+8044} {sde=855} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p855__q | {s+8044} {sde=855} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p855__fija | {s+8044} {sde=855} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p856__reparar | {s+8045} {sde=856} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p856__gemelo | {s+8045} {sde=856} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p856__q | {s+8045} {sde=856} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p856__fija | {s+8045} {sde=856} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p857__reparar | {s+8046} {sde=857} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p857__gemelo | {s+8046} {sde=857} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p857__q | {s+8046} {sde=857} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p857__fija | {s+8046} {sde=857} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p858__reparar | {s+8047} {sde=858} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p858__gemelo | {s+8047} {sde=858} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p858__q | {s+8047} {sde=858} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p858__fija | {s+8047} {sde=858} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p859__reparar | {s+8048} {sde=859} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p859__gemelo | {s+8048} {sde=859} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p859__q | {s+8048} {sde=859} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p859__fija | {s+8048} {sde=859} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p860__reparar | {s+8049} {sde=860} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p860__gemelo | {s+8049} {sde=860} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p860__q | {s+8049} {sde=860} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p860__fija | {s+8049} {sde=860} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p861__reparar | {s+8050} {sde=861} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p861__gemelo | {s+8050} {sde=861} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p861__q | {s+8050} {sde=861} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p861__fija | {s+8050} {sde=861} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p862__reparar | {s+8051} {sde=862} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p862__gemelo | {s+8051} {sde=862} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p862__q | {s+8051} {sde=862} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p862__fija | {s+8051} {sde=862} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p863__reparar | {s+8052} {sde=863} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p863__gemelo | {s+8052} {sde=863} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p863__q | {s+8052} {sde=863} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p863__fija | {s+8052} {sde=863} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p864__reparar | {s+8053} {sde=864} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p864__gemelo | {s+8053} {sde=864} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p864__q | {s+8053} {sde=864} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p864__fija | {s+8053} {sde=864} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p865__reparar | {s+8054} {sde=865} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p865__gemelo | {s+8054} {sde=865} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p865__q | {s+8054} {sde=865} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p865__fija | {s+8054} {sde=865} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p866__reparar | {s+8055} {sde=866} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p866__gemelo | {s+8055} {sde=866} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p866__q | {s+8055} {sde=866} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p866__fija | {s+8055} {sde=866} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p867__reparar | {s+8056} {sde=867} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p867__gemelo | {s+8056} {sde=867} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p867__q | {s+8056} {sde=867} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p867__fija | {s+8056} {sde=867} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p868__reparar | {s+8057} {sde=868} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p868__gemelo | {s+8057} {sde=868} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p868__q | {s+8057} {sde=868} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p868__fija | {s+8057} {sde=868} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p869__reparar | {s+8058} {sde=869} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p869__gemelo | {s+8058} {sde=869} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p869__q | {s+8058} {sde=869} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p869__fija | {s+8058} {sde=869} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p870__reparar | {s+8059} {sde=870} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p870__gemelo | {s+8059} {sde=870} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p870__q | {s+8059} {sde=870} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p870__fija | {s+8059} {sde=870} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p871__reparar | {s+8060} {sde=871} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p871__gemelo | {s+8060} {sde=871} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p871__q | {s+8060} {sde=871} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p871__fija | {s+8060} {sde=871} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p872__reparar | {s+8061} {sde=872} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p872__gemelo | {s+8061} {sde=872} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p872__q | {s+8061} {sde=872} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p872__fija | {s+8061} {sde=872} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p873__reparar | {s+8062} {sde=873} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p873__gemelo | {s+8062} {sde=873} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p873__q | {s+8062} {sde=873} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p873__fija | {s+8062} {sde=873} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p874__reparar | {s+8063} {sde=874} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p874__gemelo | {s+8063} {sde=874} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p874__q | {s+8063} {sde=874} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p874__fija | {s+8063} {sde=874} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p875__reparar | {s+8064} {sde=875} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p875__gemelo | {s+8064} {sde=875} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p875__q | {s+8064} {sde=875} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p875__fija | {s+8064} {sde=875} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p876__reparar | {s+8065} {sde=876} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p876__gemelo | {s+8065} {sde=876} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p876__q | {s+8065} {sde=876} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p876__fija | {s+8065} {sde=876} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p877__reparar | {s+8066} {sde=877} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p877__gemelo | {s+8066} {sde=877} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p877__q | {s+8066} {sde=877} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p877__fija | {s+8066} {sde=877} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p878__reparar | {s+8067} {sde=878} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p878__gemelo | {s+8067} {sde=878} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p878__q | {s+8067} {sde=878} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p878__fija | {s+8067} {sde=878} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p879__reparar | {s+8068} {sde=879} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p879__gemelo | {s+8068} {sde=879} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p879__q | {s+8068} {sde=879} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p879__fija | {s+8068} {sde=879} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p880__reparar | {s+8069} {sde=880} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p880__gemelo | {s+8069} {sde=880} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p880__q | {s+8069} {sde=880} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p880__fija | {s+8069} {sde=880} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p881__reparar | {s+8070} {sde=881} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p881__gemelo | {s+8070} {sde=881} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p881__q | {s+8070} {sde=881} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p881__fija | {s+8070} {sde=881} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p882__reparar | {s+8071} {sde=882} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p882__gemelo | {s+8071} {sde=882} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p882__q | {s+8071} {sde=882} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p882__fija | {s+8071} {sde=882} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p883__reparar | {s+8072} {sde=883} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p883__gemelo | {s+8072} {sde=883} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p883__q | {s+8072} {sde=883} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p883__fija | {s+8072} {sde=883} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p884__reparar | {s+8073} {sde=884} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p884__gemelo | {s+8073} {sde=884} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p884__q | {s+8073} {sde=884} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p884__fija | {s+8073} {sde=884} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p885__reparar | {s+8074} {sde=885} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p885__gemelo | {s+8074} {sde=885} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p885__q | {s+8074} {sde=885} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p885__fija | {s+8074} {sde=885} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p886__reparar | {s+8075} {sde=886} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p886__gemelo | {s+8075} {sde=886} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p886__q | {s+8075} {sde=886} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p886__fija | {s+8075} {sde=886} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p887__reparar | {s+8076} {sde=887} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p887__gemelo | {s+8076} {sde=887} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p887__q | {s+8076} {sde=887} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p887__fija | {s+8076} {sde=887} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p888__reparar | {s+8077} {sde=888} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p888__gemelo | {s+8077} {sde=888} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p888__q | {s+8077} {sde=888} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p888__fija | {s+8077} {sde=888} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p889__reparar | {s+8078} {sde=889} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p889__gemelo | {s+8078} {sde=889} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p889__q | {s+8078} {sde=889} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p889__fija | {s+8078} {sde=889} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask
+p890__reparar | {s+8079} {sde=890} {h=2} --selector static --probs 0.070000,0.070000,0.250000,0.005000,0.070000,0.070000,0.070000,0.070000,0.070000,0.005000,0.250000 --op-mask
+p890__gemelo | {s+8079} {sde=890} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rg_idp.txt --op-mask
+p890__q | {s+8079} {sde=890} {h=2} --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01 --policy data/politica/rescate/rq_idp.txt --op-mask
+p890__fija | {s+8079} {sde=890} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask

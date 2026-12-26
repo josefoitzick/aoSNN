@@ -1,7 +1,8 @@
 # evoviz: visor de la evolución (carpeta propia en la raíz del repositorio; se compila desde neat-snn/CMakeLists.txt con -DNEAT_BUILD_EVOVIZ=ON, porque usa su biblioteca `neat`).
 # Núcleo sin OpenGL (campaña, repetición, escena, video): se compila en cualquier máquina y tiene pruebas sin pantalla.
 # GUI (GLFW + ImGui + ImPlot): -DEVOVIZ_GUI=ON (por defecto); necesita libglfw3-dev y los clones de evoviz/external/ (setup_ubuntu.sh).
-add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp src/proc.cpp src/library.cpp src/story.cpp src/tabla.cpp src/graficos.cpp)
+add_library(evoviz_core STATIC src/campaign.cpp src/replay.cpp src/diag.cpp src/scene.cpp src/video.cpp src/proc.cpp src/library.cpp src/story.cpp src/tabla.cpp src/graficos.cpp
+            src/tesis.cpp src/imagen.cpp)
 target_include_directories(evoviz_core PUBLIC src)
 target_link_libraries(evoviz_core PUBLIC neat)
 # EVOVIZ_ROOT = carpeta neat-snn (modelos, calibraciones, runs_cluster); EVOVIZ_DIR = esta carpeta (tipografías, herramientas)
@@ -17,6 +18,10 @@ target_link_libraries(evoviz_lib PRIVATE evoviz_core)
 # Diagnóstico en texto, sin pantalla (sirve en el cluster): por qué falla o funciona cada campeón
 add_executable(evoviz_diag src/diag_main.cpp)
 target_link_libraries(evoviz_diag PRIVATE evoviz_core)
+
+# Pestaña «Tesis», sin pantalla: leer tesis.json aunque venga incompleto, no perder las notas del autor, buscar y copiar tablas
+add_executable(evoviz_tesis tests/tesis_test.cpp)
+target_link_libraries(evoviz_tesis PRIVATE evoviz_core)
 
 # Episodios de la pantalla «Explicar» (historia/tray/*.bin), sin pantalla
 add_executable(evoviz_historia src/story_main.cpp)

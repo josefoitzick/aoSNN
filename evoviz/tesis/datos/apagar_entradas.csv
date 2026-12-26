@@ -1,0 +1,19 @@
+entrada,senal,sentido,redes,conserva,desde,hasta
+0,posición del carro,+,16,0.579,0.169,1.0
+1,posición del carro,-,16,0.543,0.101,1.057
+2,"ángulo de la barra de abajo, seno",+,16,0.491,0.058,0.999
+3,"ángulo de la barra de abajo, seno",-,16,0.476,0.065,1.006
+4,"ángulo entre las barras, seno",+,16,0.021,0.016,0.028
+5,"ángulo entre las barras, seno",-,16,0.021,0.014,0.028
+6,"ángulo de la barra de abajo, coseno",+,16,0.9,0.177,1.162
+7,"ángulo de la barra de abajo, coseno",-,16,0.945,0.425,1.332
+8,"ángulo entre las barras, coseno",+,16,0.999,0.915,1.098
+9,"ángulo entre las barras, coseno",-,16,1.011,0.828,1.107
+10,velocidad del carro,+,16,0.507,0.096,1.0
+11,velocidad del carro,-,16,0.524,0.169,1.0
+12,velocidad de giro de la barra de abajo,+,16,0.05,0.025,0.104
+13,velocidad de giro de la barra de abajo,-,16,0.063,0.032,0.143
+14,velocidad de giro de la barra de arriba,+,16,0.012,0.009,0.017
+15,velocidad de giro de la barra de arriba,-,16,0.012,0.009,0.02
+16,fuerza del riel,+,16,0.998,0.962,1.0
+17,fuerza del riel,-,16,1.0,1.0,1.0

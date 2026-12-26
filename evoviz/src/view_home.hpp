@@ -1,4 +1,4 @@
-// evoviz: pantalla Biblioteca. Catálogo de todas las campañas de todas las máquinas, agrupadas por fase y estudio:
+// evoviz: pantalla Catálogo (sólo con --avanzado). Muestra todas las campañas de todas las máquinas, agrupadas por fase y estudio:
 // qué hay, cómo va, qué está en este equipo. Desde aquí se descarga y se abre. Se incluye sólo desde app.cpp.
 #pragma once
 #include "app_state.hpp"
@@ -222,7 +222,7 @@ static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, co
     const float r = ui::px(10);
     ui::gradRect(dl, p, ImVec2(p.x + sz.x, p.y + sz.y), r, mixCol(ui::BG1, tint, 0.05f), mixCol(ui::BG1, tint, 0.30f), 1.f, true);
     dl->AddRect(p, ImVec2(p.x + sz.x, p.y + sz.y), ui::hex(mixCol(ui::LINE, tint, 0.35f)), r);
-    for (int k = 1; k < 4; k++) dl->AddLine(ImVec2(p.x + ui::px(12), p.y + sz.y * k / 4), ImVec2(p.x + sz.x - ui::px(12), p.y + sz.y * k / 4), ui::hex(0xffffff, 0.04f));
+    for (int k = 1; k < 4; k++) dl->AddLine(ImVec2(p.x + ui::px(12), p.y + sz.y * k / 4), ImVec2(p.x + sz.x - ui::px(12), p.y + sz.y * k / 4), ui::hex(ui::INK, 0.04f));
     const float x0 = p.x + ui::px(16), x1 = p.x + sz.x - ui::px(16), y0 = p.y + ui::px(42), y1 = p.y + sz.y - ui::px(44);
     std::string what; bool drawn = false;
     // carpeta con más brazos con curva
@@ -254,7 +254,7 @@ static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, co
         const double nmax = std::max(1, std::max(o.target - 1, o.trials.empty() ? 1 : o.trials.back().n)); double run = -1e300; std::vector<ImVec2> line;
         for (auto& tr : o.trials) if (tr.state == "COMPLETE" && tr.has_value) {
             const float x = x0 + (x1 - x0) * static_cast<float>(tr.n / nmax), y = y1 - (y1 - y0) * static_cast<float>((tr.value - lo) / (hi - lo));
-            dl->AddCircleFilled(ImVec2(x, y), ui::px(2.4f), ui::hex(0xffffff, 0.42f));
+            dl->AddCircleFilled(ImVec2(x, y), ui::px(2.4f), ui::hex(ui::INK, 0.42f));
             run = std::max(run, tr.value); const float yb = y1 - (y1 - y0) * static_cast<float>((run - lo) / (hi - lo));
             if (!line.empty()) line.push_back(ImVec2(x, line.back().y)); line.push_back(ImVec2(x, yb));
         }
@@ -272,15 +272,15 @@ static void studyThumb(ImDrawList* dl, ImVec2 p, ImVec2 sz, const Catalog& c, co
         dl->AddRectFilled(b, ImVec2(b.x + w, b.y + h), ui::hex(ui::ACCENT), h * 0.5f);
         dl->AddCircleFilled(ImVec2(b.x + ui::px(12), b.y + h * 0.5f), ui::px(3.5f), ui::hex(0xffffff, pulse));
         ui::drawText(dl, ui::F.tiny, ImVec2(b.x + ui::px(21), b.y + (h - ts.y) * 0.5f), ui::hex(0xffffff), "En curso");
-    } else if (t.expected > 0 && t.done >= t.expected) tagPill(dl, b, ICON_FA_CHECK "  Completa", ui::MINT_HI, 0x000000, 0.6f, 24);
-    else if (t.stalled > 0 || (t.expected > 0 && t.done < t.expected)) tagPill(dl, b, ICON_FA_TRIANGLE_EXCLAMATION "  Incompleta", 0xf6d98f, 0x000000, 0.6f, 24);
+    } else if (t.expected > 0 && t.done >= t.expected) tagPill(dl, b, ICON_FA_CHECK "  Completa", ui::MINT_HI, ui::BG0, 0.6f, 24);
+    else if (t.stalled > 0 || (t.expected > 0 && t.done < t.expected)) tagPill(dl, b, ICON_FA_TRIANGLE_EXCLAMATION "  Incompleta", ui::WARN_TX, ui::BG0, 0.6f, 24);
     // cuánto hay (abajo a la izquierda) y de qué robot son las curvas (abajo a la derecha)
     const bool opt = s.kind == "optuna"; const float yb = p.y + sz.y - ui::px(33);
-    tagPill(dl, ImVec2(p.x + ui::px(10), yb), t.expected > 0 ? ui::fmt("%d / %d %s", t.done, t.expected, opt ? "pruebas" : "corridas") : ui::fmt("%d corridas", t.done), ui::TEXT, 0x000000, 0.55f);
-    if (!what.empty()) { const float w = ui::textSize(ui::F.tiny, what).x + ui::px(16); tagPill(dl, ImVec2(p.x + sz.x - ui::px(10) - w, yb), what, ui::TEXT2, 0x000000, 0.55f); }
+    tagPill(dl, ImVec2(p.x + ui::px(10), yb), t.expected > 0 ? ui::fmt("%d / %d %s", t.done, t.expected, opt ? "pruebas" : "corridas") : ui::fmt("%d corridas", t.done), ui::TEXT, ui::BG0, 0.55f);
+    if (!what.empty()) { const float w = ui::textSize(ui::F.tiny, what).x + ui::px(16); tagPill(dl, ImVec2(p.x + sz.x - ui::px(10) - w, yb), what, ui::TEXT2, ui::BG0, 0.55f); }
     if (t.running > 0 && t.expected > 0) {      // avance, como la barra de un video a medio ver
         const float fr = std::min(1.f, static_cast<float>(t.done) / t.expected), y = p.y + sz.y - ui::px(4);
-        dl->AddRectFilled(ImVec2(p.x + r, y), ImVec2(p.x + sz.x - r, y + ui::px(4)), ui::hex(0x000000, 0.45f));
+        dl->AddRectFilled(ImVec2(p.x + r, y), ImVec2(p.x + sz.x - r, y + ui::px(4)), ui::hex(ui::LIGHT ? ui::LINE2 : 0x000000, 0.45f));
         ui::gradRect(dl, ImVec2(p.x + r, y), ImVec2(p.x + r + std::max(ui::px(4), (sz.x - 2 * r) * fr), y + ui::px(4)), ui::px(2));
     }
 }
@@ -303,7 +303,7 @@ static void gridCard(App& a, const Catalog& c, const StudyInfo& s, const StudyTo
     // identidad: círculo con icono, título y dónde está
     const float y = p.y + th + ui::px(12), ar = ui::px(20), tx = p.x + 2 * ar + ui::px(10), tw = w - 2 * ar - ui::px(14);
     dl->AddCircleFilled(ImVec2(p.x + ar, y + ar), ar, ui::hex(mixCol(ui::BG1, tint, 0.22f)), 32); dl->AddCircle(ImVec2(p.x + ar, y + ar), ar, ui::hex(tint, 0.8f), 32, ui::px(1.4f));
-    ui::drawTextCentered(dl, ui::F.small, ImVec2(p.x + ar, y + ar), ui::hex(mixCol(tint, 0xffffff, 0.45f)), studyIcon(s));
+    ui::drawTextCentered(dl, ui::F.small, ImVec2(p.x + ar, y + ar), ui::hex(mixCol(tint, ui::INK, 0.45f)), studyIcon(s));
     ui::drawText(dl, ui::F.bodyM, ImVec2(tx, y - ui::px(3)), ui::hex(hov || sel ? ui::ACCENT_HI : ui::TEXT), ui::ellipsize(ui::F.bodyM, s.title, tw));
     std::string sub = c.machine; if (t.last > 0) sub += "  ·  " + humanAgo(nowUnix() - t.last);
     ui::drawText(dl, ui::F.small, ImVec2(tx, y + ui::px(21)), ui::hex(ui::TEXT2), ui::ellipsize(ui::F.small, sub, tw));
@@ -421,7 +421,7 @@ static void viewHome(App& a, ImVec2 pos, ImVec2 size) {
             ImDrawList* dl = ImGui::GetWindowDrawList(); const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = ui::px(188);
             dl->AddRectFilled(p, ImVec2(p.x + W, p.y + h), ui::hex(ui::BG1), ui::px(16)); dl->AddRect(p, ImVec2(p.x + W, p.y + h), ui::hex(ui::LINE), ui::px(16));
             ui::gradRect(dl, ImVec2(p.x + ui::px(28), p.y), ImVec2(p.x + ui::px(150), p.y + ui::px(3)), ui::px(2));
-            ui::drawText(dl, ui::F.h1, ImVec2(p.x + ui::px(28), p.y + ui::px(22)), ui::hex(ui::TEXT), "Biblioteca");
+            ui::drawText(dl, ui::F.h1, ImVec2(p.x + ui::px(28), p.y + ui::px(22)), ui::hex(ui::TEXT), "Catálogo");
             ui::drawText(dl, ui::F.small, ImVec2(p.x + ui::px(28), p.y + ui::px(66)), ui::hex(ui::TEXT3), "Haz clic en una tarjeta para ver sus carpetas; doble clic para sus resultados.");
             auto stat = [&](float x, const std::string& v, const std::string& l) { ui::drawText(dl, ui::F.h2, ImVec2(x, p.y + ui::px(108)), ui::hex(ui::TEXT), v); ui::drawText(dl, ui::F.small, ImVec2(x, p.y + ui::px(140)), ui::hex(ui::TEXT3), l); };
             stat(p.x + ui::px(28), std::to_string(n_studies), "estudios"); stat(p.x + ui::px(140), std::to_string(n_done), "corridas terminadas"); stat(p.x + ui::px(320), humanBytes(a.lib.localBytes()), "en este equipo");

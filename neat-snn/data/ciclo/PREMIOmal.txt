@@ -1,0 +1,12 @@
+# ¿Dónde hay que mirar el tamaño de la red, en el premio o en el estado? (docs/metodologia-aos.md, sección 52; 23 dic 2026)
+# premio10m y premio100m: el AOS sin estado de la tesis (AP) con el tamaño de la red en el premio, con peso 10 y 100, y sorteando sólo entre los operadores que el hijo puede recibir (la m).
+# Las otras dos malas configuraciones en Hopper y Walker2d, con las semillas de la sección 39 (MALCONF.txt), que corre los otros brazos.
+# robots: hopper walker
+# semillas: 1371-1380
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R12
+sinborrar_premio10m | {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 10 --op-mask --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+rala_premio10m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 10 --op-mask --probs @uniforme --init-conn 0
+sinborrar_premio100m | {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 100 --op-mask --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt
+rala_premio100m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 100 --op-mask --probs @uniforme --init-conn 0

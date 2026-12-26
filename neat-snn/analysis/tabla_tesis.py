@@ -15,8 +15,8 @@ if sys.argv[1:2] == ["exportar"]:
     for d in sorted(glob.glob("runs_cluster/AR_TABLA??_*/*/*/s*")):
         if not os.path.exists(d + "/generalization.txt"): continue
         p = d.split("/"); _, _, cam, r = p[1].split("_"); br, part = p[3].split("_"); ex = re.search(r"test_mean=(\S+)", open(d + "/generalization.txt").read())[1]
-        L = [l.split(",") for l in open(d + "/gen.csv").read().split("\n") if l]; a, b = L[0].index("mean_neurons"), L[0].index("mean_conns"); F.append([cam, r, br, part, p[4][1:], ex, L[1][a], L[-1][a], L[1][b], L[-1][b]])
-    with open("results/tabla_tesis.csv", "w", newline="") as o: w = csv.writer(o); w.writerow("camino robot brazo partida semilla examen n0 neuronas c0 conexiones".split()); w.writerows(F)
+        L = [l.split(",") for l in open(d + "/gen.csv").read().split("\n") if l]; a, b = L[0].index("mean_neurons"), L[0].index("mean_conns"); z = re.search(r"^forma_modo=(\w+)", open(d + "/config.txt").read(), re.M); F.append([cam, r, br, part, p[4][1:], ex, L[1][a], L[-1][a], L[1][b], L[-1][b], {"efectos": "aprende"}.get(z[1], z[1]) if z else ""])
+    with open("results/tabla_tesis.csv", "w", newline="") as o: w = csv.writer(o); w.writerow("camino robot brazo partida semilla examen n0 neuronas c0 conexiones version".split()); w.writerows(F)
     print(len(F), "corridas en results/tabla_tesis.csv"); sys.exit()
 
 import numpy as np
@@ -26,6 +26,9 @@ for f in csv.DictReader(open("results/examenes_mullo.csv")): V.setdefault((f["ca
 if sys.argv[1] == "leer":
     if not os.path.exists("results/tabla_tesis.csv"): sys.exit("falta results/tabla_tesis.csv (exportar en mullo)")
     for f in csv.DictReader(open("results/tabla_tesis.csv")): V.setdefault((f["camino"], f["robot"], f["brazo"], f["partida"]), {})[int(f["semilla"])] = float(f["examen"])
+    E = [l.split()[0] for l in open("data/politica/elegida.txt") if l.strip() and l[0] != "#"]; H = sorted({f["version"] for f in csv.DictReader(open("results/tabla_tesis.csv")) if f["brazo"] == "estado"})
+    if len(H) > 1: sys.exit(f"no se lee: en los brazos «estado» hay corridas de dos versiones, {H}")
+    if H: print(f"AOS con estado simple de estas corridas: {H}. Elegida: {E[0]}" + ("" if len(E) == 2 else ", todavía sin decidir con el piloto") + ("" if len(E) == 2 and H == E[:1] else ". DE AQUÍ NO SE ESCRIBE NINGUNA FRASE: " + ("no es la versión elegida, se informa como secundario" if len(E) == 2 else "falta que el piloto elija")))
 
 
 def vieja(cam, r, k, p):   # corridas que ya existían: la mezcla fija y el de árboles
@@ -62,7 +65,7 @@ for cam, (nom, S) in CAM.items():
         u, un = ROB[r][1:]; f = lambda a: (lambda x, z: f"×{x:.2f} [{z[0]:.2f}, {z[1]:.2f}]" + (" ayuda" if z[0] > 1 else " daña" if z[1] < 1 else ""))(m[:, a].mean() / m[:, FI].mean(), ic(B[cam][r, p][:, a] / B[cam][r, p][:, FI]))
         print(f"{ROB[r][0]:9}{PART[p]:13}" + "".join(f"{x / u:8.1f}" + (" " if i == 2 else "") for i, x in enumerate(m.mean(0))) + f" {un}   {f(SI):24}{f(AP)}")
     K = list(T[cam]); m, lo, hi = junta(cam, K, SI, AR, 97.5)
-    print(f"1. simple / árboles, las {len(K)} celdas: ×{m:.2f} [{lo:.2f}, {hi:.2f}] (IC 97.5 %) → " + ("lo supera" if lo > 1 else "puede ocupar su lugar" if lo > .90 else "no puede ocupar su lugar: el de árboles se queda en la tabla y el simple va al lado"))
+    print(f"1. simple / árboles, las {len(K)} celdas: ×{m:.2f} [{lo:.2f}, {hi:.2f}] (IC 97.5 %) → " + ("lo supera" if lo > 1 else "puede ocupar su lugar" if lo > .90 else ("no puede ocupar su lugar" if hi <= .90 else f"no se puede decir si puede ocupar su lugar: entre {lo:.2f} y {hi:.2f}") + "; el de árboles se queda en la tabla y el simple va al lado"))
     for r in ROB: m, lo, hi = junta(cam, [k for k in K if k[0] == r], SI, AP, 95); print(f"2. simple / AOS sin estado (AP), {ROB[r][0]:8}: ×{m:.2f} [{lo:.2f}, {hi:.2f}] → " + ("rinde más" if lo > 1 else "rinde menos" if hi < 1 else "no se distinguen"))
     ref = lambda r: (r, "opt") if (r, "opt") in T[cam] else (r, "uni")                                                                      # Optuna del mismo camino; en Walker2d con recursos limitados es la uniforme
     print("4. peor celda como fracción de la mezcla de Optuna de su camino (se vuelve a buscar en cada remuestreo):")

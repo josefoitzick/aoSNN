@@ -1,0 +1,21 @@
+# Sección 62.1, prueba T, taller de la sección 58: las otras 15 mezclas malas, para elegir versión. Escrito por analysis/sana.py
+# robots: walker
+# semillas: 1-2
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R16
+m006__qsana | {s+3000} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006
+m007__qsana | {s+3002} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007
+m022__qsana | {s+3004} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022
+m030__qsana | {s+3006} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030
+m035__qsana | {s+3008} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m035
+m044__qsana | {s+3010} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m044
+m045__qsana | {s+3012} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m045
+m049__qsana | {s+3014} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m049
+m071__qsana | {s+3016} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m071
+m076__qsana | {s+3018} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m076
+m080__qsana | {s+3020} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080
+m087__qsana | {s+3022} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087
+m090__qsana | {s+3024} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m090
+m094__qsana | {s+3026} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m094
+m096__qsana | {s+3028} {h=3} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096

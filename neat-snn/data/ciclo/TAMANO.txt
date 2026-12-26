@@ -1,5 +1,6 @@
 # Redes del tamaño que se pida (docs/metodologia-aos.md, sección 40, rediseñada el 23 dic 2026, 10:17, con 0 corridas). Reemplaza a PEDIDO.txt y PEDIDOm.txt, que no partieron.
-# c012, c025, c050 = 0.12, 0.25 y 0.5 veces las conexiones iniciales, con 1.1 veces las neuronas. normal = 1 vez. n4 = 4 veces las neuronas con las conexiones de siempre. n4c4 y n2c2 = las dos cosas a la vez (en Walker2d, 2 veces: con 4 serían 1632 conexiones).
+# Corregido a las 13:40, con 0 corridas: c012, c025 y c050 piden las mismas neuronas que sus rivales q (1 vez, no 1.1) y todos los brazos llevan el mismo cruce (--tie-rule chica).
+# c012, c025, c050 = 0.12, 0.25 y 0.5 veces las conexiones iniciales, con las neuronas de la red inicial. normal = 1 vez. n4 = 4 veces las neuronas con las conexiones de siempre. n4c4 y n2c2 = las dos cosas a la vez (en Walker2d, 2 veces: con 4 serían 1632 conexiones).
 # q012, q025, q050 = el rival a igual tamaño: cada una de las 20 redes parte con exactamente esa parte de las conexiones, sorteadas, y nadie toca su estructura (la misma mezcla sin los cinco operadores que la cambian; en el cruce, el hijo hereda la de un solo padre).
 # robots: idp hopper walker
 # semillas: 1401-1420
@@ -7,13 +8,13 @@
 # te: 150
 # reeval: 10
 # binario: build/neat_snn_R11
-normal | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 1
-c012 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 0.12
+normal | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 1 --tie-rule chica
+c012 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1 --forma-c-obj 0.12 --tie-rule chica
 q012 | --selector static --probs 0.166667,0.166667,0,0,0,0.166667,0.166667,0.166667,0.166667,0,0 --init-conn 0.12 --init-exacta --tie-rule chica
-c025 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 0.25
+c025 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1 --forma-c-obj 0.25 --tie-rule chica
 q025 | --selector static --probs 0.166667,0.166667,0,0,0,0.166667,0.166667,0.166667,0.166667,0,0 --init-conn 0.25 --init-exacta --tie-rule chica
-c050 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1.1 --forma-c-obj 0.5
+c050 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 1 --forma-c-obj 0.5 --tie-rule chica
 q050 | --selector static --probs 0.166667,0.166667,0,0,0,0.166667,0.166667,0.166667,0.166667,0,0 --init-conn 0.5 --init-exacta --tie-rule chica
-n4 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 4 --forma-c-obj 1
-n4c4 | [idp hopper] --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 4 --forma-c-obj 4
-n2c2 | [walker] --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 2 --forma-c-obj 2
+n4 | --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 4 --forma-c-obj 1 --tie-rule chica
+n4c4 | [idp hopper] --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 4 --forma-c-obj 4 --tie-rule chica
+n2c2 | [walker] --selector forma --forma-modo mantiene --op-mask --probs @uniforme --forma-n-obj 2 --forma-c-obj 2 --tie-rule chica

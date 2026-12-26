@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iterator>
 #include "json.hpp"
+#include "nombres.hpp"
 #include <cstring>
 
 namespace fs = std::filesystem;
@@ -17,30 +18,35 @@ static std::vector<double> nums(const Json& j) { std::vector<double> v; for (siz
 bool Story::load(const std::string& folder, std::string& err) {
     const std::string txt = slurp(fs::path(folder) / "historia.json");
     if (txt.empty()) { err = "no existe " + (fs::path(folder) / "historia.json").string(); return false; }
-    std::string e; const Json j = Json::parse(txt, &e);
+    std::string e; const Json j = Json::parse(asInThesis(txt), &e);
     if (!j.isObj()) { err = "historia.json: " + e; return false; }
     *this = Story(); dir = folder; date = j["fecha"].str();
-    for (size_t i = 0; i < j["preguntas"].size(); i++) { const Json& q = j["preguntas"].at(i); questions.push_back({q["id"].str(), q["nombre"].str()}); }
+    for (size_t i = 0; i < j["preguntas"].size(); i++) { const Json& q = j["preguntas"].at(i); questions.push_back({q["id"].str(), shortOlder(q["nombre"].str())}); }
     for (size_t i = 0; i < j["robots"].size(); i++) { const Json& r = j["robots"].at(i); robots.push_back({r["id"].str(), r["env"].str(), r["nombre"].str(), r["unidad"].str(), r["medida"].str(), r["div"].num(1), r["maximo"].num(0), r["eje"].num(0)}); }
     for (size_t i = 0; i < j["escenas"].size(); i++) {
         const Json& s = j["escenas"].at(i); StoryScene sc;
         sc.robot = s["robot"].str(); sc.question = s["pregunta"].str(); sc.title = s["titulo"].str(); sc.context = s["contexto"].str(); sc.reading = s["lectura"].str(); sc.foot = s["pie"].str(); sc.notice = s["aviso"].str(); sc.compare = s["comparan"].str();
         for (size_t k = 0; k < s["texto"].size(); k++) sc.text.push_back(s["texto"].at(k).str());
         for (size_t k = 0; k < s["pistas"].size(); k++) {
-            const Json& p = s["pistas"].at(k); StoryTrack t; t.name = p["nombre"].str(); t.run_dir = p["corrida"].str(); t.genome = p["genoma"].str(); t.tray = p["tray"].str();
+            const Json& p = s["pistas"].at(k); StoryTrack t; t.name = shortOlder(p["nombre"].str()); t.run_dir = p["corrida"].str(); t.genome = p["genoma"].str(); t.tray = p["tray"].str();
             const std::string col = p["color"].str(); if (col.rfind("gen:", 0) == 0) t.gen_frac = std::atof(col.c_str() + 4); else t.color = hexColor(col, t.color);
             t.gen = p["gen"].i(-1); t.seed = p["semilla"].i(); t.exam = p["examen"].num(); sc.tracks.push_back(std::move(t));
         }
-        for (size_t k = 0; k < s["comparaciones"].size(); k++) { const Json& c = s["comparaciones"].at(k); sc.ratios.push_back({c["texto"].str(), c["veredicto"].str(), c["r"].num(), c["lo"].num(), c["hi"].num(), c["n"].i()}); }
+        for (size_t k = 0; k < s["comparaciones"].size(); k++) { const Json& c = s["comparaciones"].at(k); sc.ratios.push_back({shortOlder(c["texto"].str()), c["veredicto"].str(), c["r"].num(), c["lo"].num(), c["hi"].num(), c["n"].i()}); }
         const Json& g = s["grafico"]; StoryChart& ch = sc.chart; ch.type = g["tipo"].str(); ch.title = g["titulo"].str();
-        for (size_t k = 0; k < g["series"].size(); k++) { const Json& q = g["series"].at(k); ch.series.push_back({q["nombre"].str(), hexColor(q["color"].str(), 0xA9B4C2), q["media"].num(), nums(q["valores"])}); }
-        for (size_t k = 0; k < g["filas"].size(); k++) { const Json& q = g["filas"].at(k); ch.rows.push_back({q["nombre"].str(), nums(q["valores"]), q["elegida"].boolean()}); }
+        for (size_t k = 0; k < g["series"].size(); k++) { const Json& q = g["series"].at(k); ch.series.push_back({shortOlder(q["nombre"].str()), hexColor(q["color"].str(), 0xA9B4C2), q["media"].num(), nums(q["valores"])}); }
+        for (size_t k = 0; k < g["filas"].size(); k++) { const Json& q = g["filas"].at(k); ch.rows.push_back({shortOlder(q["nombre"].str()), nums(q["valores"]), q["elegida"].boolean()}); }
         if (g.has("referencia")) { ch.ref_name = g["referencia"]["nombre"].str(); ch.ref = g["referencia"]["valor"].num(NAN); }
         ch.x = nums(g["x"]); ch.mean = nums(g["media"]); ch.lo = nums(g["lo"]); ch.hi = nums(g["hi"]);
         for (double v : nums(g["marcas"])) ch.marks.push_back(static_cast<int>(v));
         scenes.push_back(std::move(sc));
     }
     if (robots.empty() || questions.empty() || scenes.empty()) { err = "historia.json no tiene escenas"; return false; }
+    // el eje de las barras es el mismo en todas las preguntas de un robot: si algún punto pasa del que trae el archivo, se alarga hasta un número par
+    for (auto& r : robots) for (auto& s : scenes) if (s.robot == r.id && s.chart.type == "barras") for (auto& q : s.chart.series) {
+        r.axis = std::max(r.axis, std::ceil(q.mean / 2) * 2);
+        for (double v : q.values) r.axis = std::max(r.axis, std::ceil(v / 2) * 2);
+    }
     return true;
 }
 

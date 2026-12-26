@@ -1,0 +1,9 @@
+[
+ {"que": "AOS con estado (Q-learning tabular) desde las 10 peores mezclas: Walker2d", "cuando": "27 de diciembre", "estado": "corriendo", "elementos": ["peores10", "peores10_detalle", "regla_p10", "curvas_p10", "q_tabla", "q_entrenamiento", "q_operadores"]},
+ {"que": "AOS con estado (Q-learning tabular) con el premio nuevo, desde las 10 peores mezclas, en los tres robots", "cuando": "29 de diciembre", "estado": "corriendo", "elementos": ["q_premio_nuevo"]},
+ {"que": "Líneas de referencia de Walker2d: las tasas estándar de NEAT y la mejor mezcla fija", "cuando": "29 de diciembre", "estado": "en_cola", "elementos": ["peores10"]},
+ {"que": "AOS sin estado (AP) con el premio nuevo, en los tres robots", "cuando": "29 de diciembre", "estado": "en_cola", "elementos": ["ap_mejorar"]},
+ {"que": "El control del premio nuevo: AP igual en todo lo demás, sin ese premio", "cuando": "30 de diciembre", "estado": "en_cola", "elementos": ["ap_mejorar"]},
+ {"que": "Confirmación con 10 semillas nuevas por mezcla, en los tres robots", "cuando": "Cerca del 3 de enero", "estado": "en_cola", "elementos": ["confirmacion", "objetivos"]},
+ {"que": "Se cierran los datos y se escribe", "cuando": "6 de enero", "estado": "plan", "elementos": []}
+]

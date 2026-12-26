@@ -15,7 +15,7 @@ for m in $MEZCLAS; do for r in $ROBOTS; do for s in $(seq "$S0" "$S1"); do
   case $m in uniforme) P=$UNI ;; alea[1-5]) P=$(tr -d ' \n' < "data/rates/aleatoria_${m#alea}.txt") ;; *) echo "mezcla desconocida $m" >&2; exit 1 ;; esac
   fl=$(fenotipo "$r"); e=$(echo "$fl" | awk '{print $2}'); d=runs_cluster/SONDA_$r/$e/$m/s$s
   [ -f "$d/.g$GENS" ] && continue
-  echo "$BIN ${fl/--pop 150/--pop 20} --target-species 2 --crossover 0.75 --test-every 375 --checkpoint-every 25 --keep-checkpoints --selector static --probs $P --seed $s --threads 2 --gens $GENS --out $d --quiet && touch $d/.g$GENS"
+  echo "$BIN ${fl/--pop 150/--pop 20} --target-species 2 --crossover 0.75 --test-every 375 --checkpoint-every 25 --keep-checkpoints --selector static --probs $P --seed $s --threads 2 --gens $GENS --out $d --quiet && echo $GENS > $d/.g$GENS"
 done; done; done > "$T"
 echo "$(date '+%F %T') $(wc -l < "$T") corridas, $JOBS a la vez"
 [ "${DRY:-0}" = 1 ] && { head -1 "$T"; rm -f "$T"; exit 0; }

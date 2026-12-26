@@ -1,0 +1,14 @@
+# Lo mismo que data/ciclo/SUITE.txt con la primera versión del AOS con estado simple (`aprende`). Sólo se usa si el piloto la deja adoptada (metodología, secciones 36 y 53).
+# Las cinco tareas MuJoCo de Gymnasium que faltaban, con NEAT tal como se usa, con y sin AOS (docs/metodologia-aos.md, sección 50). Los cuatro brazos de la sección 42 y, desde el 23 dic, 12:51, los dos de la 42.1 (repartir parejo, solo y con el AOS con estado encima); nada se ajustó en estas tareas salvo la ganancia, que se eligió con NEAT estándar.
+# robots: ip swimmer cheetah reacher pusher
+# semillas: 851-890
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R11
+estandar | --selector static --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_aprende | --selector forma --op-mask --probs 0.50,0.10,0.12,0.05,0.03,0.04,0.05,0.05,0.03,0.02,0.01
+est_congelar | --selector static --probs 0.649351,0.129870,0.000000,0.000000,0.000000,0.051948,0.064935,0.064935,0.038961,0.000000,0.000000
+uniforme | --selector static --probs @uniforme
+uni_aprende | --selector forma --op-mask --probs @uniforme

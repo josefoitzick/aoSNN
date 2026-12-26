@@ -1,0 +1,11 @@
+robot,casilla,operador,decisiones,corridas,de,fuente
+idp,0,add_conn,1,40,entrenamiento,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+idp,1,add_conn,16,40,entrenamiento,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+idp,2,add_conn,1521,40,entrenamiento,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+idp,5,add_conn,394,40,entrenamiento,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+idp,8,add_conn,28,40,entrenamiento,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+hopper,0,del_node,10,50,prueba,neat-snn/logs/trabajo/lectura_hopper/salida/casillas.csv
+hopper,1,del_node,3379,50,prueba,neat-snn/logs/trabajo/lectura_hopper/salida/casillas.csv
+hopper,2,flip_polarity,1054,50,prueba,neat-snn/logs/trabajo/lectura_hopper/salida/casillas.csv
+hopper,4,del_node,20,50,prueba,neat-snn/logs/trabajo/lectura_hopper/salida/casillas.csv
+hopper,5,flip_polarity,537,50,prueba,neat-snn/logs/trabajo/lectura_hopper/salida/casillas.csv

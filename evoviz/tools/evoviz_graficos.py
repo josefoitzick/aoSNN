@@ -334,7 +334,7 @@ def inflan():
             R[b] = (n, y[-1], np.mean(list(ex.values())) / u[2]); S.append(dict(nombre=f"{n} · {R[b][2]:.1f} {u[3]}", color=c, x=xs, y=[round(v, 1) for v in y], grosor=1.0))
         a, p, d, e = (R[k] for k in ("ref_uniforme", "ref_pesos", "ref_defecto", "ref_estructura")); q = lambda z: unidad(r, z[2], True)  # noqa: E731
         if r == "idp":
-            t = f"En {EN[r]}, con la uniforme las redes crecen hasta {a[1]:.0f} neuronas y el resultado cae a {unidad(r, a[2])}; cargada a pesos quedan en {p[1]:.0f} y llega a {q(p)}. Pero el tamaño es un síntoma: con un tope de 16 neuronas ocultas, la uniforme sigue en {tope:.1f} s."
+            t = f"En {EN[r]}, con la uniforme las redes crecen hasta {a[1]:.0f} neuronas y el resultado cae a {unidad(r, a[2])}; cargada a pesos quedan en {p[1]:.0f} y llega a {q(p)}. Ponerle un tope a la red no basta: con un máximo de 16 neuronas ocultas, la uniforme sigue en {tope:.1f} s."
         else:
             t = f"En {EN[r]} la uniforme no las infla ({a[1]:.0f} neuronas) y es {'la que más rinde' if a[2] >= max(z[2] for z in R.values()) - 1e-9 else 'de las que más rinden'} ({q(a)}). Sí crecen con la mezcla por defecto ({d[1]:.0f}; {q(d)}) y con la cargada a estructura ({e[1]:.0f}; {q(e)}). Cargada a pesos no crecen, y tampoco alcanza ({q(p)})."
         top = max(max(s["y"]) for s in S); paso = 100 if top > 250 else 50
@@ -477,7 +477,7 @@ def aprende():
             t0 = f"No: en los {CUANTAS[len(ap)]} robots carga el mismo operador, {nom(alto['idp'])} ({lista(f'{100 * ap[r][alto[r]]:.0f} % en {EN[r]}' for r in ap)}). La mezcla afinada de cada robot carga otros."
         else:
             otros = [r for r in ap if r not in carga]
-            t0 = f"No: en {lista(EN[r] for r in carga)} carga {nom(alto[carga[0]])} ({100 * ap[carga[0]][alto[carga[0]]]:.0f} %). En los demás pone cerca del {100 * np.mean([fav[r] for r in otros]):.0f} % en un solo operador, pero cambia de favorito casi en cada generación y en promedio ninguno pasa del {100 * max(max(ap[r]) for r in otros):.0f} %. Se parece poco a la afinada de cada robot (correlación de {min(parec):.2f} a {max(parec):.2f}).".replace("-", "−")
+            t0 = f"No: en {lista(EN[r] for r in carga)} carga {nom(alto[carga[0]])} ({100 * ap[carga[0]][alto[carga[0]]]:.0f} %). En los demás pone cerca del {100 * np.mean([fav[r] for r in otros]):.0f} % en un solo operador, pero el favorito casi nunca es el mismo de una anotación a la siguiente (se anota cada 20 generaciones) y en promedio ninguno pasa del {100 * max(max(ap[r]) for r in otros):.0f} %. Se parece poco a la afinada de cada robot (correlación de {min(parec):.2f} a {max(parec):.2f}).".replace("-", "−")
         grupos = []
         for r in op:
             g = next((q for q in grupos if np.allclose(op[q[0]], op[r])), None)

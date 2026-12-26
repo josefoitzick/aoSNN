@@ -1,0 +1,8 @@
+# Sólo si el piloto deja como AOS con estado simple a la primera versión (aprende): los dos brazos que le faltarían a la sección 39.2 (MALOTROS.txt), con sus mismas semillas y en la misma máquina. No está en la cola.
+# robots: idp
+# semillas: 1541-1550
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R11
+sinborrar_aprende | --selector forma --probs 0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111,0.111111 --portfolio data/portafolios/sin_borrar.txt --op-mask
+rala_aprende | --selector forma --probs @uniforme --init-conn 0 --op-mask

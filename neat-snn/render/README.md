@@ -16,3 +16,14 @@ fuera de pantalla. En mullo funciona sin pantalla con EGL de Mesa por software (
 Entornos con traza de qpos: `mjant*`, `mjhopper*`, `mjwalker*`, `mjhalfcheetah*`, `mjswimmer*`, `mjip*`; `mjidp*` guarda
 x, θ1, θ2 y la acción (formato de `viz/neat_viz`). Requiere `pip install imageio-ffmpeg` en el venv. `traces/` y `videos/` no se
 versionan (se regeneran en ~2 min).
+
+## Las 10 peores mezclas, solas y con un AOS encima
+
+`dos_paneles.py` busca solo las corridas de la sección 35 de la metodología, elige de cada mezcla la de examen mediano y muestra su episodio mediano de 9 nuevos. En el péndulo son dos paneles; en Hopper y Walker2d, una carrera con una pista por mezcla y a escala.
+
+```bash
+MUJOCO_GL=egl LP_NUM_THREADS=6 ~/neat-venv/bin/python render/dos_paneles.py idp mantiene render/videos/peores10_idp.mp4 --speed 2 --segundos 50      # en mullo
+MUJOCO_GL=egl LP_NUM_THREADS=6 ~/neat-venv/bin/python render/dos_paneles.py hopper mantiene render/videos/peores10_hopper.mp4
+```
+
+Brazos: `mantiene` y `simple` (segunda y primera versión del AOS con estado simple), `ap` (AOS sin estado), `critico` (AOS con estado de árboles), `uniforme`. El `.json` de al lado dice qué corridas se muestran.

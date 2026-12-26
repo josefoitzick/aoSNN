@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace neat {
 
@@ -25,6 +26,15 @@ std::vector<size_t> mutableNeurons(const Genome& g) {
     return idx;
 }
 
+// Índices de las conexiones que se pueden apagar, partir o borrar: todas, salvo con --sensor-atado la última directa y encendida de cada sensor.
+std::vector<size_t> sueltas(const Genome& g, const Config& cfg) {
+    const std::vector<char> atada = cfg.sensor_atado ? g.atadas() : std::vector<char>(g.connections.size(), 0);
+    std::vector<size_t> idx;
+    for (size_t i = 0; i < atada.size(); i++)
+        if (!atada[i]) idx.push_back(i);
+    return idx;
+}
+
 } // namespace
 
 // ---------------------------------------------------------------- AddNode
@@ -33,7 +43,7 @@ bool AddNode::apply(MutationContext& ctx) {
     Genome& g = ctx.g;
     if (g.numHidden() >= ctx.cfg.max_hidden) return false;
     std::vector<size_t> enabled;
-    for (size_t i = 0; i < g.connections.size(); i++)
+    for (size_t i : sueltas(g, ctx.cfg))
         if (g.connections[i].enabled) enabled.push_back(i);
     if (enabled.empty()) return false;
 
@@ -67,14 +77,27 @@ bool AddNode::apply(MutationContext& ctx) {
 bool AddConnection::apply(MutationContext& ctx) {
     Genome& g = ctx.g;
     // Candidatos: pre cualquiera, post no-entrada, sin conexión previa, sin ciclo si feed-forward
+    // Se marca a qué neuronas llega ya cada una: la misma lista, en el mismo orden, sin recorrer todas las conexiones por cada pareja
+    // (con 540 neuronas y 1450 conexiones, de 0.3 s a menos de 1 ms por aplicación).
     std::vector<std::pair<int,int>> cands;
-    for (const auto& a : g.neurons)
-        for (const auto& b : g.neurons) {
-            if (b.role == Role::Input || a.id == b.id) continue;
-            if (g.hasConnection(a.id, b.id)) continue;
+    const size_t n = g.neurons.size();
+    std::unordered_map<int, size_t> pos; pos.reserve(2 * n);
+    for (size_t i = 0; i < n; i++) pos.emplace(g.neurons[i].id, i);
+    std::vector<std::vector<size_t>> llega(n);
+    for (const auto& c : g.connections) {
+        const auto a = pos.find(c.pre), b = pos.find(c.post);
+        if (a != pos.end() && b != pos.end()) llega[a->second].push_back(b->second);
+    }
+    std::vector<size_t> marca(n, n);                          // marca[j] == i: la neurona i ya tiene conexión con la j
+    for (size_t i = 0; i < n; i++) {
+        for (size_t j : llega[i]) marca[j] = i;
+        for (size_t j = 0; j < n; j++) {
+            const auto& a = g.neurons[i]; const auto& b = g.neurons[j];
+            if (b.role == Role::Input || a.id == b.id || marca[j] == i) continue;
             if (!ctx.cfg.recurrent && g.createsCycle(a.id, b.id)) continue;
             cands.emplace_back(a.id, b.id);
         }
+    }
     if (cands.empty()) return false;
     auto [pre, post] = pick(cands, ctx.rng);
     std::uniform_real_distribution<double> w(0.0, ctx.cfg.w_init_max);
@@ -90,8 +113,9 @@ bool AddConnection::apply(MutationContext& ctx) {
 bool DeleteConnection::apply(MutationContext& ctx) {
     Genome& g = ctx.g;
     if (g.connections.size() <= 1) return false;
-    std::uniform_int_distribution<size_t> d(0, g.connections.size() - 1);
-    g.connections.erase(g.connections.begin() + d(ctx.rng));
+    std::vector<size_t> idx = sueltas(g, ctx.cfg);
+    if (idx.empty()) return false;
+    g.connections.erase(g.connections.begin() + pick(idx, ctx.rng));
     return true;
 }
 
@@ -116,8 +140,9 @@ bool DeleteNode::apply(MutationContext& ctx) {
 
 bool ToggleEnable::apply(MutationContext& ctx) {
     Genome& g = ctx.g;
-    if (g.connections.empty()) return false;
-    ConnectionGene& c = pick(g.connections, ctx.rng);
+    std::vector<size_t> idx = sueltas(g, ctx.cfg);
+    if (idx.empty()) return false;
+    ConnectionGene& c = g.connections[pick(idx, ctx.rng)];
     c.enabled = !c.enabled;
     return true;
 }
@@ -248,7 +273,13 @@ struct Podar : Operator {
         const double thr = ctx.cfg.prune_frac * ctx.cfg.w_max;
         const size_t n0 = g.connections.size(), h0 = g.neurons.size();
         std::vector<ConnectionGene> keep;
-        for (const auto& c : g.connections) if (c.enabled && c.magnitude >= thr) keep.push_back(c);
+        std::unordered_map<int, const ConnectionGene*> fuerte;   // --sensor-atado: cada sensor conserva al menos su conexión directa encendida más fuerte
+        if (ctx.cfg.sensor_atado) for (const auto& c : g.connections)
+            if (c.enabled && g.directa(c)) { auto& f = fuerte[c.pre]; if (!f || c.magnitude > f->magnitude) f = &c; }
+        for (const auto& c : g.connections) {
+            const auto f = fuerte.find(c.pre);
+            if (c.enabled && (c.magnitude >= thr || (f != fuerte.end() && f->second == &c))) keep.push_back(c);
+        }
         if (keep.empty()) {   // no dejar la red sin conexiones: conserva la más fuerte
             keep.push_back(*std::max_element(g.connections.begin(), g.connections.end(),
                 [](const ConnectionGene& a, const ConnectionGene& b) { return a.magnitude < b.magnitude; }));
@@ -270,9 +301,11 @@ struct Podar : Operator {
         if (g.connections.empty()) return false;   // no debería ocurrir; el llamador prueba otro operador con una copia intacta
         if (g.connections.size() == n0 && g.neurons.size() == h0) {   // nada que podar: borra la conexión más débil
             if (!ctx.cfg.prune_fallback) return false;   // v2b: sin peso muerto no se aplica (el llamador sortea otro operador)
-            auto it = std::min_element(g.connections.begin(), g.connections.end(),
-                [](const ConnectionGene& a, const ConnectionGene& b) { return a.magnitude < b.magnitude; });
-            g.connections.erase(it);
+            const std::vector<size_t> idx = sueltas(g, ctx.cfg);
+            if (idx.empty()) return false;
+            const size_t i = *std::min_element(idx.begin(), idx.end(),
+                [&](size_t a, size_t b) { return g.connections[a].magnitude < g.connections[b].magnitude; });
+            g.connections.erase(g.connections.begin() + i);
         }
         return true;
     }
@@ -296,14 +329,16 @@ std::vector<OperatorEntry> makeOperatorPortfolioV2() {
 // ---------------------------------------------------------------- aplicabilidad (--op-mask)
 
 bool AddNode::applicable(const Genome& g, const Config& cfg) const {
-    return g.numHidden() < cfg.max_hidden && std::any_of(g.connections.begin(), g.connections.end(), [](const ConnectionGene& c) { return c.enabled; });
+    const std::vector<size_t> idx = sueltas(g, cfg);
+    return g.numHidden() < cfg.max_hidden && std::any_of(idx.begin(), idx.end(), [&](size_t i) { return g.connections[i].enabled; });
 }
 bool AddConnection::applicable(const Genome& g, const Config& cfg) const {
     if (!cfg.recurrent) return true;                                        // el control de ciclos lo hace apply()
     const size_t post = g.neurons.size() - g.numInputs();
     return g.connections.size() < g.neurons.size() * post - post;           // pares pre -> post posibles, sin autoconexiones
 }
-bool DeleteConnection::applicable(const Genome& g, const Config&) const { return g.connections.size() > 1; }
+bool DeleteConnection::applicable(const Genome& g, const Config& cfg) const { return g.connections.size() > 1 && !sueltas(g, cfg).empty(); }
+bool ToggleEnable::applicable(const Genome& g, const Config& cfg) const { return !sueltas(g, cfg).empty(); }
 bool DeleteNode::applicable(const Genome& g, const Config&) const { return g.numHidden() > 0; }
 
 // ---------------------------------------------------------------- Portafolio de archivo
@@ -316,7 +351,8 @@ struct ParamOp : Operator {
     bool wantsMate() const override { return kind == "cruce"; }
     bool applicable(const Genome& g, const Config& cfg) const override {
         if (kind == "mas_neurona" || kind == "mas_conex" || kind == "menos_conex" || kind == "menos_neurona") return base[0]->applicable(g, cfg);
-        if (kind == "pesos" || kind == "reasignar" || kind == "signo" || kind == "toggle") return !g.connections.empty();
+        if (kind == "toggle") return !sueltas(g, cfg).empty();
+        if (kind == "pesos" || kind == "reasignar" || kind == "signo") return !g.connections.empty();
         return true;
     }
     // Índices elegidos entre `size`: cada uno con probabilidad frac (al menos uno) o n distintos al azar.
@@ -356,12 +392,16 @@ struct ParamOp : Operator {
             }
             return !idx.empty();
         }
+        if (kind == "toggle") {   // con --sensor-atado: si apagar una deja a otra de las elegidas como la última de su sensor, esa otra se salta
+            const std::vector<size_t> idx = sueltas(g, c);
+            for (size_t j : choose(idx.size(), rng)) if (!c.sensor_atado || !g.atadas()[idx[j]]) g.connections[idx[j]].enabled = !g.connections[idx[j]].enabled;
+            return !idx.empty();
+        }
         for (size_t j : choose(g.connections.size(), rng)) {
             ConnectionGene& w = g.connections[j];
             if (kind == "pesos") w.magnitude = clampd(w.magnitude + std::normal_distribution<double>(0.0, sigma)(rng), 0.0, c.w_max);
             else if (kind == "reasignar") w.magnitude = std::uniform_real_distribution<double>(0.0, c.w_max)(rng);
-            else if (kind == "signo") w.excitatory = !w.excitatory;
-            else w.enabled = !w.enabled;
+            else w.excitatory = !w.excitatory;   // signo
         }
         return !g.connections.empty();
     }

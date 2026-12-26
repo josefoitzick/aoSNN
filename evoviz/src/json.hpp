@@ -1,5 +1,6 @@
 // evoviz: JSON mínimo (lectura y escritura) para el catálogo, los manifiestos y los ajustes. Sin dependencias.
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -46,6 +47,10 @@ struct Json {
         o.emplace_back(key, std::move(v)); return *this;
     }
     Json& push(Json v) { type = Arr; a.push_back(std::move(v)); return *this; }
+    Json& drop(const std::string& key) {
+        o.erase(std::remove_if(o.begin(), o.end(), [&](const std::pair<std::string, Json>& kv) { return kv.first == key; }), o.end());
+        return *this;
+    }
 
     std::string dump(int indent = -1, int depth = 0) const {
         std::string out;

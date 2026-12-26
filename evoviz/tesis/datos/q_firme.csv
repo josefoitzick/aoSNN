@@ -1,0 +1,7 @@
+robot,corridas,de_cada_100,fuente
+idp,10,32.85,neat-snn/logs/trabajo/espera_25dic/entrenamiento/salida/remuestra_idp.csv
+idp,20,55.3,neat-snn/logs/trabajo/espera_25dic/entrenamiento/salida/remuestra_idp.csv
+idp,40,74.6,neat-snn/logs/trabajo/espera_25dic/entrenamiento/salida/remuestra_idp.csv
+idp,65,82.75,neat-snn/logs/trabajo/espera_25dic/entrenamiento/salida/remuestra_idp.csv
+idp,90,85.4,neat-snn/logs/trabajo/espera_25dic/entrenamiento/salida/remuestra_idp.csv
+idp,100,86.75,neat-snn/logs/trabajo/espera_25dic/entrenamiento/salida/remuestra_idp.csv

@@ -1,0 +1,12 @@
+robot,tanda,con,antes,corridas,nivel,error,fracasan,fuente
+idp,0,0,0,100,15.8067,1.2981,59,neat-snn/results/rl_episodios.csv
+idp,2,140,140,40,33.6,1.4,3,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+idp,3,140,180,40,33.4,1.0,0,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+idp,4,180,220,40,37.0,0.9,1,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/registro_entrenamiento_qn.txt
+hopper,0,0,0,100,11.0643,0.3931,14,neat-snn/results/rl_episodios.csv
+hopper,1,100,100,40,13.1105,0.3713,0,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn1_hopper_hopper
+hopper,2,140,140,40,11.5856,0.5905,4,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn2_hopper_hopper
+hopper,3,180,180,40,11.683,0.6225,5,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn3_hopper_hopper
+hopper,4,220,220,40,13.782,0.4192,1,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn4_hopper_hopper
+walker,0,0,0,100,9.3424,0.3454,19,neat-snn/results/rl_episodios.csv
+walker,1,100,100,40,11.4812,0.4773,2,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn1_walker_walker

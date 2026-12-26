@@ -1,4 +1,4 @@
-# La tabla de la tesis con el AOS con estado simple, recursos limitados (docs/metodologia-aos.md, sección 48). Si la regla de adopción deja la primera versión, quitar «--forma-modo mantiene».
+# La tabla de la tesis con el AOS con estado simple, recursos limitados (docs/metodologia-aos.md, sección 48). Si la regla de adopción deja la primera versión, quitar «--forma-modo mantiene». Si ya corrieron con la otra versión, mover antes las carpetas runs_cluster/AR_TABLAes_* a runs_cluster/_mantiene/, porque el lanzador se salta las que ya tienen examen.
 # robots: idp hopper walker
 # semillas: 711-720
 # gens: 7500

@@ -2,9 +2,11 @@
 // uniones), líneas con banda, nube de puntos y áreas apiladas. Los usan el Estudio y la pestaña Gráficos; los datos son los de graficos.hpp.
 #pragma once
 #include "app_state.hpp"
+#include "nombres.hpp"
+#include "texto.hpp"
 
-const unsigned ARM_COL[3] = {0xA9B4C2, 0xFF8A3D, 0x2FDC9B}, TUNED_COL = 0x4F9BFF;                // mezcla fija, AOS sin estado, AOS con estado; mezcla afinada
-const unsigned OPGROUP_COL[5] = {0x9085e9, 0xc98500, 0x1e9db0, 0xd55181, 0x7f9c2e};              // grupos de operadores (validados para daltonismo en este orden, con rótulo al lado)
+// Las tres fases de la tabla y la mezcla afinada. La tercera es la versión anterior del AOS con estado: va en verde apagado, porque el vivo es del Q-learning
+const unsigned ARM_COL[3] = {0xA9B4C2, 0xFF8A3D, 0x6FA38D}, TUNED_COL = 0x4F9BFF;
 
 namespace chart {
 
@@ -46,11 +48,40 @@ inline std::string tickText(const GrAxis& a, double v, bool last) { return ui::f
 
 inline float rowsHeight(const std::vector<GrRow>& rows, float rowh, float headh, bool axis_name) { float h = 0; for (auto& r : rows) h += r.head ? headh : rowh; return h + ui::px(axis_name ? 40 : 22); }
 
+// La letra de una fila según su alto, y si la nota le cabe debajo del nombre
+struct RowLook { ImFont *plain, *strong; bool big, stack; };
+inline RowLook rowLook(float rowh) {
+    const bool big = rowh >= ui::px(44);
+    return {big ? ui::F.body : ui::F.small, big ? ui::F.bodyM : ui::F.smallM, big, rowh >= ui::px(38)};
+}
+// El nombre de una fila en `w`: entero si cabe; si no, con «(anterior)» en vez de «(versión anterior)»; si la fila es alta (`h`), en dos líneas; y si no, cortado
+constexpr float NAME_LEAD = 1.14f;
+inline std::string rowName(ImFont* f, const std::string& name, float w, float h) {
+    if (ui::textSize(f, name).x <= w) return name;
+    const std::string brief = evoviz::shortOlder(name); const size_t cut = ui::wrapLines(f, brief, w).find('\n');
+    if (cut == std::string::npos || h < 2 * ui::rowOf(f, NAME_LEAD)) return ui::ellipsize(f, brief, w);
+    return brief.substr(0, cut) + "\n" + ui::ellipsize(f, brief.substr(cut + 1), w);
+}
+// Lo que ocupa el nombre más largo, con su nota. brief: con «(anterior)» en vez de «(versión anterior)»
+inline float namesWidth(const std::vector<GrRow>& R, float rowh, bool brief = false) {
+    const RowLook k = rowLook(rowh); float w = 0;
+    for (auto& r : R) if (!r.head) {
+        const float name = ui::textSize(r.on ? k.strong : k.plain, brief ? evoviz::shortOlder(r.name) : r.name).x, note = r.note.empty() ? 0.f : ui::textSize(ui::F.tiny, r.note).x;
+        w = std::max(w, k.stack ? std::max(name, note) : note > 0 ? name + note + ui::px(8) : name);
+    }
+    return w;
+}
+// El alto de las filas: el que se pide o, si algún nombre no cabe en `lw`, uno donde quepan dos líneas
+inline float rowFor(const std::vector<GrRow>& R, float rowh, float lw) {
+    if (namesWidth(R, rowh, true) <= lw - ui::px(10)) return rowh;
+    return std::max(rowh, ui::px(rowLook(rowh).big ? 60 : 37));
+}
+
 // Filas con un eje común. rowh = alto de cada fila; lw = ancho de los rótulos (0 = el que haga falta)
 inline Hit rows(const char* id, ImVec2 p, float w, const std::vector<GrRow>& R, const GrAxis& ax, float rowh, float lw = 0, unsigned bg = ui::BG1, float headh = 0) {
-    ImDrawList* dl = ImGui::GetWindowDrawList(); Hit hit; if (headh <= 0) headh = ui::px(30); const bool big = rowh >= ui::px(44), stack = rowh >= ui::px(38); ImFont *fn = big ? ui::F.body : ui::F.small, *fm = big ? ui::F.bodyM : ui::F.smallM;
+    ImDrawList* dl = ImGui::GetWindowDrawList(); Hit hit; if (headh <= 0) headh = ui::px(30); const RowLook look = rowLook(rowh); const bool big = look.big, stack = look.stack; ImFont *fn = look.plain, *fm = look.strong;
     float vw = 0; for (auto& r : R) if (!r.value.empty()) vw = std::max(vw, ui::textSize(fm, r.value).x + ui::px(12));
-    if (lw <= 0) { for (auto& r : R) if (!r.head) { const float a = ui::textSize(r.on ? fm : fn, r.name).x, b = r.note.empty() ? 0.f : ui::textSize(ui::F.tiny, r.note).x; lw = std::max(lw, stack ? std::max(a, b) : b > 0 ? a + b + ui::px(8) : a); } lw = std::min(lw + ui::px(20), w * 0.46f); }
+    if (lw <= 0) lw = std::min(namesWidth(R, rowh) + ui::px(20), w * 0.5f);
     const float top = std::isfinite(ax.ref) && !ax.ref_name.empty() && !R.empty() && !R[0].head ? ui::px(20) : 0.f;          // lugar para el nombre de la línea de referencia
     const float x0 = p.x + lw, x1 = p.x + w - std::max(vw, ui::px(14)), H = rowsHeight(R, rowh, headh, !ax.name.empty()) + top, y1 = p.y + H - ui::px(ax.name.empty() ? 22 : 40); hit.height = H;
     ImGui::SetCursorScreenPos(p); ImGui::InvisibleButton(id, ImVec2(w, H)); const bool in = ImGui::IsItemHovered(), click = ImGui::IsItemClicked(); const ImVec2 m = ImGui::GetIO().MousePos;
@@ -61,16 +92,19 @@ inline Hit rows(const char* id, ImVec2 p, float w, const std::vector<GrRow>& R, 
         if (R[i].on || hv) dl->AddRectFilled(ImVec2(p.x - ui::px(8), y + ui::px(1)), ImVec2(p.x + w + ui::px(4), y + h - ui::px(1)), ui::hex(ui::BG3, hv && !R[i].on ? 0.7f : 1.f), ui::px(7)); y += h;
     }
     const float g0 = p.y + top + (!R.empty() && R[0].head ? headh : 0);
-    for (size_t k = 0; k < ax.ticks.size(); k++) { const float x = at(ax, ax.ticks[k], x0, x1); dl->AddLine(ImVec2(x, g0), ImVec2(x, y1), ui::hex(0xffffff, 0.08f)); ui::drawTextCentered(dl, ui::F.tiny, ImVec2(x, y1 + ui::px(11)), ui::hex(ui::TEXT3), tickText(ax, ax.ticks[k], k + 1 == ax.ticks.size())); }
+    for (size_t k = 0; k < ax.ticks.size(); k++) { const float x = at(ax, ax.ticks[k], x0, x1); dl->AddLine(ImVec2(x, g0), ImVec2(x, y1), ui::hex(ui::INK, 0.08f)); ui::drawTextCentered(dl, ui::F.tiny, ImVec2(x, y1 + ui::px(11)), ui::hex(ui::TEXT3), tickText(ax, ax.ticks[k], k + 1 == ax.ticks.size())); }
     if (!ax.name.empty()) ui::drawTextCentered(dl, ui::F.tiny, ImVec2((x0 + x1) * 0.5f, y1 + ui::px(28)), ui::hex(ui::TEXT3), ax.name);
     if (std::isfinite(ax.ref)) dashV(dl, at(ax, ax.ref, x0, x1), g0, y1, ui::hex(ax.ref_color), ui::px(2));
     y = p.y + top; float best = ui::px(13);
     for (size_t i = 0; i < R.size(); i++) {
         const GrRow& r = R[i]; const float h = r.head ? headh : rowh, cy = y + h * 0.5f;
         if (r.head) { if (i) dl->AddRectFilled(ImVec2(p.x, y + ui::px(1)), ImVec2(p.x + w, y + h), ui::hex(bg)); ui::drawText(dl, ui::F.bodyM, ImVec2(p.x, y + h - ui::px(6) - ui::F.bodyM->FontSize), ui::hex(ui::TEXT), r.name); if (!r.note.empty()) ui::drawText(dl, ui::F.small, ImVec2(p.x + ui::textSize(ui::F.bodyM, r.name).x + ui::px(10), y + h - ui::px(6.5f) - ui::F.small->FontSize), ui::hex(ui::TEXT3), r.note); y += h; continue; }
-        const bool two = stack && !r.note.empty(); ImFont* f = r.on ? fm : fn; const std::string nm = ui::ellipsize(f, r.name, std::max(ui::px(60), lw - ui::px(10) - (two || r.note.empty() ? 0.f : ui::textSize(ui::F.tiny, r.note).x + ui::px(8))));
-        ui::drawText(dl, f, ImVec2(p.x, two ? cy - f->FontSize - ui::px(0.5f) : cy - f->FontSize * 0.5f), ui::hex(r.on ? ui::TEXT : ui::TEXT2), nm);
-        if (!r.note.empty()) { if (two) ui::drawText(dl, ui::F.tiny, ImVec2(p.x, cy + ui::px(2)), ui::hex(ui::TEXT3), ui::ellipsize(ui::F.tiny, r.note, lw - ui::px(10))); else ui::drawText(dl, ui::F.tiny, ImVec2(p.x + ui::textSize(f, nm).x + ui::px(8), cy - ui::F.tiny->FontSize * 0.5f + ui::px(0.5f)), ui::hex(ui::TEXT3), r.note); }
+        const bool below = stack && !r.note.empty(); ImFont* f = r.on ? fm : fn; const float note_w = ui::textSize(ui::F.tiny, r.note).x;          // below: la nota va debajo del nombre; si no, al lado
+        const std::string nm = rowName(f, r.name, std::max(ui::px(60), lw - ui::px(10) - (below || r.note.empty() ? 0.f : note_w + ui::px(8))), below ? h - ui::F.tiny->FontSize - ui::px(6) : h);
+        const float up = (ui::countLines(nm) - 1) * ui::rowOf(f, NAME_LEAD) * 0.5f;          // con dos líneas, lo que sube la primera
+        ui::drawLines(dl, f, ImVec2(p.x, (below ? cy - f->FontSize - ui::px(0.5f) : cy - f->FontSize * 0.5f) - up), ui::hex(r.on ? ui::TEXT : ui::TEXT2), nm, NAME_LEAD);
+        if (below) ui::drawText(dl, ui::F.tiny, ImVec2(p.x, cy + ui::px(2) + up), ui::hex(ui::TEXT3), ui::ellipsize(ui::F.tiny, r.note, lw - ui::px(10)));
+        else if (!r.note.empty()) ui::drawText(dl, ui::F.tiny, ImVec2(p.x + ui::textSize(f, nm).x + ui::px(8), cy - ui::F.tiny->FontSize * 0.5f + ui::px(0.5f)), ui::hex(ui::TEXT3), r.note);
         if (std::isfinite(r.bar)) {
             const float bh = std::min(ui::px(big ? 24 : 20), h * 0.56f), xb = std::max(x0 + ui::px(3), at(ax, r.bar, x0, x1)); dl->AddRectFilled(ImVec2(x0, cy - bh * 0.5f), ImVec2(xb, cy + bh * 0.5f), ui::hex(r.bar_color, 0.92f), ui::px(4), ImDrawFlags_RoundCornersRight);
             if (!r.value.empty()) ui::drawText(dl, fm, ImVec2(xb + ui::px(8), cy - fm->FontSize * 0.5f), ui::hex(ui::TEXT), r.value);
@@ -122,7 +156,7 @@ inline void lines(const char* id, ImVec2 p, ImVec2 z, const std::vector<GrSeries
     if (end_names) for (auto& s : S) mr = std::max(mr, ui::textSize(ui::F.small, s.name).x + ui::px(16));
     const float x0 = p.x + ml + ui::px(9), x1 = p.x + z.x - mr, y0 = p.y + ui::px(ay.name.empty() ? 8 : 32), y1 = p.y + z.y - ui::px(ax.name.empty() ? 24 : 40); if (!ay.name.empty()) ui::drawText(dl, ui::F.small, p, ui::hex(ui::TEXT2), "↑ " + ay.name);
     ImGui::SetCursorScreenPos(p); ImGui::InvisibleButton(id, z); const bool in = ImGui::IsItemHovered(); const ImVec2 m = ImGui::GetIO().MousePos;
-    for (size_t k = 0; k < ay.ticks.size(); k++) { const float y = at(ay, ay.ticks[k], y1, y0); dl->AddLine(ImVec2(x0, y), ImVec2(x1, y), ui::hex(0xffffff, k == 0 ? 0.2f : 0.08f)); ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 - ui::px(7), y - ui::F.tiny->FontSize * 0.5f), ui::hex(ui::TEXT3), tickText(ay, ay.ticks[k], k + 1 == ay.ticks.size())); }
+    for (size_t k = 0; k < ay.ticks.size(); k++) { const float y = at(ay, ay.ticks[k], y1, y0); dl->AddLine(ImVec2(x0, y), ImVec2(x1, y), ui::hex(ui::INK, k == 0 ? 0.2f : 0.08f)); ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 - ui::px(7), y - ui::F.tiny->FontSize * 0.5f), ui::hex(ui::TEXT3), tickText(ay, ay.ticks[k], k + 1 == ay.ticks.size())); }
     for (size_t k = 0; k < ax.ticks.size(); k++) ui::drawTextCentered(dl, ui::F.tiny, ImVec2(at(ax, ax.ticks[k], x0, x1), y1 + ui::px(12)), ui::hex(ui::TEXT3), tickText(ax, ax.ticks[k], k + 1 == ax.ticks.size()));
     if (!ax.name.empty()) ui::drawTextCentered(dl, ui::F.tiny, ImVec2((x0 + x1) * 0.5f, y1 + ui::px(29)), ui::hex(ui::TEXT3), ax.name);
     if (std::isfinite(ay.ref)) { const float y = at(ay, ay.ref, y1, y0); dashH(dl, y, x0, x1, ui::hex(ay.ref_color), ui::px(1.8f)); if (!ay.ref_name.empty()) ui::drawText(dl, ui::F.tiny, ImVec2(x0 + ui::px(6), y - ui::F.tiny->FontSize - ui::px(3)), ui::hex(0x9cc6ff), ay.ref_name); }
@@ -147,23 +181,56 @@ inline void lines(const char* id, ImVec2 p, ImVec2 z, const std::vector<GrSeries
     }
 }
 
+// Los nombres de los puntos resaltados, cada uno alrededor del suyo. Se prueban juntos todos los lugares y queda la combinación que menos tapa: `cost` es
+// lo que cuesta un lugar por sí solo, y dos nombres encimados suman 40
+struct NamePlaces {
+    std::vector<std::vector<ImVec4>> box; std::vector<std::vector<float>> cost; std::vector<size_t> best;
+    void solve() { pick.assign(box.size(), 0); best = pick; least = 1e9f; go(0, 0); }
+private:
+    std::vector<size_t> pick; float least = 0;
+    void go(size_t i, float sum) {
+        if (sum >= least) return;
+        if (i == box.size()) { least = sum; best = pick; return; }
+        for (size_t k = 0; k < box[i].size(); k++) {
+            float c = sum + cost[i][k]; const ImVec4& b = box[i][k];
+            for (size_t j = 0; j < i; j++) { const ImVec4& u = box[j][pick[j]]; if (b.x < u.z && b.z > u.x && b.y < u.w && b.w > u.y) c += 40; }
+            pick[i] = k; go(i + 1, c);
+        }
+    }
+};
+
 // Nube de puntos: los resaltados llevan su nombre
 inline void cloud(const char* id, ImVec2 p, ImVec2 z, const std::vector<GrPoint>& P, const GrAxis& ax, const GrAxis& ay, unsigned bg = ui::BG1) {
     ImDrawList* dl = ImGui::GetWindowDrawList(); const float x0 = p.x + ui::px(50), x1 = p.x + z.x - ui::px(16), y0 = p.y + ui::px(26), y1 = p.y + z.y - ui::px(42);
     ImGui::SetCursorScreenPos(p); ImGui::InvisibleButton(id, z); const bool in = ImGui::IsItemHovered(); const ImVec2 m = ImGui::GetIO().MousePos;
-    for (size_t k = 0; k < ay.ticks.size(); k++) { const float y = at(ay, ay.ticks[k], y1, y0); dl->AddLine(ImVec2(x0, y), ImVec2(x1, y), ui::hex(0xffffff, 0.08f)); ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 - ui::px(8), y - ui::F.tiny->FontSize * 0.5f), ui::hex(ui::TEXT3), tickText(ay, ay.ticks[k], false)); }
-    for (size_t k = 0; k < ax.ticks.size(); k++) { const float x = at(ax, ax.ticks[k], x0, x1); dl->AddLine(ImVec2(x, y0), ImVec2(x, y1), ui::hex(0xffffff, 0.08f)); ui::drawTextCentered(dl, ui::F.tiny, ImVec2(x, y1 + ui::px(12)), ui::hex(ui::TEXT3), tickText(ax, ax.ticks[k], false)); }
+    for (size_t k = 0; k < ay.ticks.size(); k++) { const float y = at(ay, ay.ticks[k], y1, y0); dl->AddLine(ImVec2(x0, y), ImVec2(x1, y), ui::hex(ui::INK, 0.08f)); ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 - ui::px(8), y - ui::F.tiny->FontSize * 0.5f), ui::hex(ui::TEXT3), tickText(ay, ay.ticks[k], false)); }
+    for (size_t k = 0; k < ax.ticks.size(); k++) { const float x = at(ax, ax.ticks[k], x0, x1); dl->AddLine(ImVec2(x, y0), ImVec2(x, y1), ui::hex(ui::INK, 0.08f)); ui::drawTextCentered(dl, ui::F.tiny, ImVec2(x, y1 + ui::px(12)), ui::hex(ui::TEXT3), tickText(ax, ax.ticks[k], false)); }
     if (!ax.name.empty()) ui::drawTextCentered(dl, ui::F.small, ImVec2((x0 + x1) * 0.5f, y1 + ui::px(31)), ui::hex(ui::TEXT2), ax.name + " →");
     if (!ay.name.empty()) ui::drawText(dl, ui::F.small, ImVec2(p.x, p.y), ui::hex(ui::TEXT2), "↑ " + ay.name);
     if (std::isfinite(ax.ref)) dashV(dl, at(ax, ax.ref, x0, x1), y0, y1, ui::hex(ax.ref_color), ui::px(1.8f)); if (std::isfinite(ay.ref)) dashH(dl, at(ay, ay.ref, y1, y0), x0, x1, ui::hex(ay.ref_color), ui::px(1.8f));
     int hot = -1; float best = ui::px(16);
     for (int pass = 0; pass < 2; pass++) for (size_t i = 0; i < P.size(); i++) { if (P[i].on != (pass == 1)) continue; const ImVec2 c(at(ax, P[i].x, x0, x1), at(ay, P[i].y, y1, y0)); mark(dl, c, ui::px(P[i].on ? 7.5f : 5.f), P[i].color, P[i].shape, bg, P[i].on ? 1.f : 0.8f);
         if (in) { const float d = std::hypot(m.x - c.x, m.y - c.y); if (d < best) { best = d; hot = static_cast<int>(i); } } }
-    std::vector<ImVec4> used;            // nombres de los resaltados: arriba, abajo o al lado, donde no tapen a otro
+    // los nombres de los resaltados: a los lados, arriba o abajo de su punto y, si ahí tapan algo, un poco más lejos
+    NamePlaces names; std::vector<const GrPoint*> who; const float px4 = ui::px(4), px1 = ui::px(1);
     for (auto& q : P) if (q.on) {
-        const ImVec2 c(at(ax, q.x, x0, x1), at(ay, q.y, y1, y0)), ts = ui::textSize(ui::F.smallM, q.name); const ImVec2 cand[5] = {ImVec2(c.x + ui::px(13), c.y - ts.y * 0.5f), ImVec2(c.x - ts.x - ui::px(13), c.y - ts.y * 0.5f), ImVec2(c.x - ts.x * 0.5f, c.y - ts.y - ui::px(11)), ImVec2(c.x - ts.x * 0.5f, c.y + ui::px(11)), ImVec2(c.x + ui::px(10), c.y - ts.y - ui::px(9))};
-        ImVec2 b = cand[0]; float bz = 1e9f; for (auto& k : cand) { float cost = 0; if (k.x < x0 || k.x + ts.x > x1 + ui::px(12) || k.y < y0 - ui::px(6)) cost += 50; for (auto& u : used) if (k.x < u.z && k.x + ts.x > u.x && k.y < u.w && k.y + ts.y > u.y) cost += 40; for (auto& o : P) { const ImVec2 e(at(ax, o.x, x0, x1), at(ay, o.y, y1, y0)); if (&o != &q && e.x > k.x - ui::px(4) && e.x < k.x + ts.x + ui::px(4) && e.y > k.y - ui::px(4) && e.y < k.y + ts.y + ui::px(4)) cost += 6; } if (std::isfinite(ax.ref)) { const float xr = at(ax, ax.ref, x0, x1); if (xr > k.x - ui::px(4) && xr < k.x + ts.x + ui::px(4)) cost += 8; } if (cost < bz) { bz = cost; b = k; } }
-        used.push_back(ImVec4(b.x, b.y, b.x + ts.x, b.y + ts.y)); dl->AddRectFilled(ImVec2(b.x - ui::px(4), b.y - ui::px(1)), ImVec2(b.x + ts.x + ui::px(4), b.y + ts.y + ui::px(1)), ui::hex(bg, 0.75f), ui::px(4)); ui::drawText(dl, ui::F.smallM, b, ui::hex(ui::TEXT), q.name);
+        const ImVec2 c(at(ax, q.x, x0, x1), at(ay, q.y, y1, y0)), ts = ui::textSize(ui::F.smallM, q.name); const float mid = c.x - ts.x * 0.5f, side = c.y - ts.y * 0.5f, g = ui::px(13), v = ui::px(11);
+        const ImVec2 spots[] = {{c.x + g, side}, {c.x - ts.x - g, side}, {mid, c.y - ts.y - v}, {mid, c.y + v}, {c.x + ui::px(10), c.y - ts.y - ui::px(9)},
+                                {c.x - ts.x - ui::px(10), c.y - ts.y - ui::px(9)}, {c.x - ts.x - ui::px(10), c.y + ui::px(9)}, {c.x + ui::px(10), c.y + ui::px(9)}, {mid, c.y - ts.y - 2 * v}, {mid, c.y + 2 * v}};
+        std::vector<ImVec4> box; std::vector<float> cost;
+        for (auto& k : spots) {
+            const ImVec4 b(k.x - px4, k.y - px1, k.x + ts.x + px4, k.y + ts.y + px1); float z = box.size() < 5 ? 0.f : 3.f;
+            if (k.x < x0 || k.x + ts.x > x1 + ui::px(12) || k.y < y0 - ui::px(6)) z += 50;
+            for (auto& o : P) { const ImVec2 e(at(ax, o.x, x0, x1), at(ay, o.y, y1, y0)); if (&o != &q && e.x > b.x && e.x < b.z && e.y > k.y - px4 && e.y < k.y + ts.y + px4) z += 6; }
+            if (std::isfinite(ax.ref)) { const float xr = at(ax, ax.ref, x0, x1); if (xr > b.x && xr < b.z) z += 8; }
+            box.push_back(b); cost.push_back(z);
+        }
+        names.box.push_back(std::move(box)); names.cost.push_back(std::move(cost)); who.push_back(&q);
+    }
+    names.solve();
+    for (size_t i = 0; i < who.size(); i++) {
+        const ImVec4& b = names.box[i][names.best[i]];
+        dl->AddRectFilled(ImVec2(b.x, b.y), ImVec2(b.z, b.w), ui::hex(bg, 0.75f), px4); ui::drawText(dl, ui::F.smallM, ImVec2(b.x + px4, b.y + px1), ui::hex(ui::TEXT), who[i]->name);
     }
     if (hot >= 0) tip(P[hot].tip.empty() ? P[hot].name : P[hot].tip);
 }
@@ -178,7 +245,7 @@ inline void areas(const char* id, ImVec2 p, ImVec2 z, const std::vector<double>&
     for (size_t k = 0; k + 1 < names.size(); k++) { std::vector<ImVec2> q; for (size_t i = 0; i < x.size(); i++) { double a = 0; for (size_t j = 0; j <= k; j++) a += v[i][j]; q.push_back(ImVec2(X(x[i]), y1 - (y1 - y0) * static_cast<float>(std::min(1.0, a)))); } dl->AddPolyline(q.data(), static_cast<int>(q.size()), ui::hex(ui::BG1), 0, ui::px(2)); }
     for (double f : {0.0, 0.5, 1.0}) ui::drawTextCentered(dl, ui::F.tiny, ImVec2(std::max(x0 + ui::px(4), std::min(x1 - ui::px(14), X(f * xm))), y1 + ui::px(11)), ui::hex(ui::TEXT3), ui::fmt("%g", std::round(f * xm)));
     ui::drawTextCentered(dl, ui::F.tiny, ImVec2((x0 + x1) * 0.5f, y1 + ui::px(27)), ui::hex(ui::TEXT3), xname);
-    if (in && m.x >= x0 && m.x <= x1) { size_t b = 0; const double q = (m.x - x0) / (x1 - x0) * xm; for (size_t i = 0; i < x.size(); i++) if (std::fabs(x[i] - q) < std::fabs(x[b] - q)) b = i; dl->AddLine(ImVec2(X(x[b]), y0), ImVec2(X(x[b]), y1), ui::hex(0xffffff, 0.8f), 1.f); std::string t = xname + ui::fmt(" %g", x[b]); for (size_t k = names.size(); k-- > 0;) t += "\n" + names[k] + ui::fmt(": %.0f %%", 100 * v[b][k]); tip(t); }
+    if (in && m.x >= x0 && m.x <= x1) { size_t b = 0; const double q = (m.x - x0) / (x1 - x0) * xm; for (size_t i = 0; i < x.size(); i++) if (std::fabs(x[i] - q) < std::fabs(x[b] - q)) b = i; dl->AddLine(ImVec2(X(x[b]), y0), ImVec2(X(x[b]), y1), ui::hex(ui::INK, 0.8f), 1.f); std::string t = xname + ui::fmt(" %g", x[b]); for (size_t k = names.size(); k-- > 0;) t += "\n" + names[k] + ui::fmt(": %.0f %%", 100 * v[b][k]); tip(t); }
 }
 
 // Eje redondo de 0 a algo más que `top`

@@ -1,0 +1,13 @@
+# Referencias de la prueba de las neuronas de motor (docs/metodologia-aos.md, sección 61). Escrito el 24 dic 2026, 18:23, con 0 corridas. Las cien mezclas van en MOTORES_idp.txt.
+# x3_parejo = repartir parejo con seis neuronas de motor, semillas 801 a 840 (dos líneas). x3_optuna = la mezcla de Optuna con seis. x3_ap = el AOS sin estado (AP) desde repartir parejo, con seis.
+# ap = el AOS sin estado (AP) desde repartir parejo, sin cambio: no estaba corrido con estas semillas a media corrida. Son 100 corridas.
+# robots: idp
+# semillas: 801-820
+# gens: 3750
+# te: 375
+# binario: build/neat_snn_R15
+x3_optuna | --motor-copias 3 --keep-checkpoints --selector static --probs @optuna
+x3_ap | --motor-copias 3 --keep-checkpoints --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme
+ap | --keep-checkpoints --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme
+x3_parejo | --motor-copias 3 --keep-checkpoints --selector static --probs @uniforme
+x3_parejo | {s+20} --motor-copias 3 --keep-checkpoints --selector static --probs @uniforme

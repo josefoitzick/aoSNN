@@ -1,0 +1,18 @@
+# Sección 62.1, prueba A, proteger desde el inicio: las 10 peores mezclas; el brazo atado, con su tope de ocultas. Escrito por analysis/sana.py
+# robots: walker
+# semillas: 1-5
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R16
+# ocultas: 11
+m056__atada | {s+1000} {h=3} --selector static --probs @m056 --sensor-atado --tie-rule chica
+m097__atada | {s+1015} {h=3} --selector static --probs @m097 --sensor-atado --tie-rule chica
+m039__atada | {s+1030} {h=3} --selector static --probs @m039 --sensor-atado --tie-rule chica
+m016__atada | {s+1045} {h=3} --selector static --probs @m016 --sensor-atado --tie-rule chica
+m004__atada | {s+1060} {h=3} --selector static --probs @m004 --sensor-atado --tie-rule chica
+m026__atada | {s+1075} {h=3} --selector static --probs @m026 --sensor-atado --tie-rule chica
+m009__atada | {s+1090} {h=3} --selector static --probs @m009 --sensor-atado --tie-rule chica
+m047__atada | {s+1105} {h=3} --selector static --probs @m047 --sensor-atado --tie-rule chica
+m069__atada | {s+1120} {h=3} --selector static --probs @m069 --sensor-atado --tie-rule chica
+m092__atada | {s+1135} {h=3} --selector static --probs @m092 --sensor-atado --tie-rule chica

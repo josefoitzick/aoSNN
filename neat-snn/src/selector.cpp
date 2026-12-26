@@ -827,6 +827,57 @@ void FormaSelector::load(std::istream& is) {
     recompute();
 }
 
+// ---------------------------------------------------------------- Q-learning y SARSA dentro de la corrida
+
+int QSelector::cell(double neurons, double conns) const {
+    const double a = neurons / p.n0, b = conns / p.c0;
+    return ((a > 1.25) + (a > 3.0)) * 3 + (b > 0.4) + (b > 1.5);
+}
+
+std::vector<double> QSelector::policy(int s, const std::vector<char>* can) const {
+    std::vector<double> q(n, 0.0); int best = -1, m = 0;
+    for (int i = 0; i < n; i++) {
+        if (can && !(*can)[i]) continue;
+        m++; if (best < 0 || Q[s * n + i] > Q[s * n + best]) best = i;
+    }
+    if (best < 0) return q;
+    if (p.temp > 0.0) {                                    // softmax: se resta el mejor valor para que la exponencial no se desborde
+        double z = 0.0;
+        for (int i = 0; i < n; i++) if (!can || (*can)[i]) { q[i] = std::exp((Q[s * n + i] - Q[s * n + best]) / p.temp); z += q[i]; }
+        for (double& x : q) x /= z;
+        return q;
+    }
+    for (int i = 0; i < n; i++) if (!can || (*can)[i]) q[i] = p.eps / m;
+    q[best] += 1.0 - p.eps;
+    return q;
+}
+
+int QSelector::select(Rng& rng) {
+    const auto q = policy(here, nullptr);
+    std::discrete_distribution<int> d(q.begin(), q.end());
+    return d(rng);
+}
+
+void QSelector::transition(int s, int op, double r, double neurons, double conns, int sana) {
+    const int t = p.estado == "tamano" ? cell(neurons, conns) : p.estado == "sana" ? sana : 0;
+    double next = Q[t * n]; for (int i = 1; i < n; i++) next = std::max(next, Q[t * n + i]);              // Q-learning: la mejor acción
+    if (p.sarsa) {                                                                                          // SARSA: lo que su propia política haría ahí
+        const auto q = policy(t, nullptr); next = 0; for (int i = 0; i < n; i++) next += q[i] * Q[t * n + i];
+    }
+    Q[s * n + op] += p.alpha * (r + p.gamma * next - Q[s * n + op]);
+}
+
+void QSelector::save(std::ostream& os) const {
+    os.precision(17); os << (p.estado == "tamano" ? "qtabla" : "qtabla_" + p.estado) << " " << n << " " << here << "\n";
+    for (size_t i = 0; i < Q.size(); i++) os << Q[i] << ((i + 1) % n ? " " : "\n");
+}
+
+void QSelector::load(std::istream& is) {
+    std::string tag; int m; is >> tag >> m >> here;
+    if (tag != (p.estado == "tamano" ? "qtabla" : "qtabla_" + p.estado) || m != n) throw std::runtime_error("checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)");
+    for (double& x : Q) is >> x;
+}
+
 // ---------------------------------------------------------------- factory
 
 std::unique_ptr<OperatorSelector> makeSelector(const std::string& kind,

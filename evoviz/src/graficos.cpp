@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
+#include "nombres.hpp"
 
 namespace evoviz {
 
@@ -21,10 +22,10 @@ static GrAxis axisOf(const Json& j) {
 
 bool Graficos::load(const std::string& file, std::string& err) {
     std::ifstream f(file, std::ios::binary); if (!f) { err = "no existe " + file; return false; }
-    const std::string txt((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); std::string e; const Json j = Json::parse(txt, &e);
+    const std::string txt((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); std::string e; const Json j = Json::parse(asInThesis(txt), &e);
     if (!j.isObj()) { err = file + ": " + e; return false; }
     *this = Graficos(); date = j["fecha"].str();
-    for (size_t i = 0; i < j["secciones"].size(); i++) { const Json& q = j["secciones"].at(i); sections.push_back({q["id"].str(), q["nombre"].str(), q["detalle"].str()}); }
+    for (size_t i = 0; i < j["secciones"].size(); i++) { const Json& q = j["secciones"].at(i); sections.push_back({q["id"].str(), shortOlder(q["nombre"].str()), q["detalle"].str()}); }
     for (size_t i = 0; i < j["graficos"].size(); i++) {
         const Json& q = j["graficos"].at(i); Grafico g; g.id = q["id"].str(); g.section = q["seccion"].str(); g.brief = q["corto"].str(); g.question = q["pregunta"].str(); g.answer = q["respuesta"].str(); g.how = q["leer"].str(); g.source = q["fuente"].str(); g.key = q["esencial"].boolean();
         for (size_t k = 0; k < q["selectores"].size(); k++) g.picks.push_back({q["selectores"].at(k)["nombre"].str(), strs(q["selectores"].at(k)["opciones"])});

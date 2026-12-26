@@ -1,10 +1,11 @@
-// evoviz: los datos y las simulaciones de la tesis, sección por sección. Todo está en este equipo: no se conecta a los clusters.
-//   evoviz                          abre «Explicar»: la historia de la tesis, por robot y por pregunta
+// evoviz: la tesis entera en una app. Todo está en este equipo: no se conecta a los clusters.
+//   evoviz                          abre «Tesis»: las figuras, las tablas y los textos del informe, por capítulo
 //   evoviz <carpeta de campaña>...  abre esas carpetas directamente en el Visor   [--env E] [--root <neat-snn>] [--race] [--top]
 //   evoviz --probar                 recorre todas las pantallas, pantalla completa y un video, dice si algo falla y se cierra (un minuto)
 //   evoviz --avanzado               agrega el catálogo de campañas de los clusters (se conecta por ssh; ya no hace falta para mirar los resultados)
-// Pestañas: Explicar (escenas preparadas), Gráficos (los esenciales de la tesis), Biblioteca (la tabla camino × caso × fase × robot, y todas las
-// corridas), Estudio (una casilla por dentro) y Visor (cualquier corrida: sensores, motores, disparos y diagnóstico).
+// Tres pestañas: Tesis (lo que arma evoviz/tools/tesis, más el avance y las notas del autor), Explicar (escenas preparadas con los robots) y Corridas:
+// la Tabla (camino × caso × fase × robot), las Campañas, el Estudio (una casilla por dentro) y el Visor (cualquier corrida: sensores, motores,
+// disparos y diagnóstico). Se vuelve siempre igual: con Esc o con las migas de pan.
 // Ventana GLFW + ImGui/ImPlot; la escena la dibuja MuJoCo. La lógica de cada cuadro no depende de GLFW: tests/shot.cpp la
 // reutiliza con un contexto EGL sin pantalla (define EVOVIZ_NO_MAIN e incluye este archivo) para sacar capturas en el servidor.
 #include <imgui.h>
@@ -18,18 +19,19 @@
 #include "view_story.hpp"
 #include "view_tabla.hpp"
 #include "view_corridas.hpp"
-#include "view_graficos.hpp"
+#include "view_buscar.hpp"
+#include "probar.hpp"
 #include <csignal>
 
-static const char* EVOVIZ_VERSION = "4.0";
+static const char* EVOVIZ_VERSION = "5.0";
 
 // La letra crece con la ventana (13 pulgadas en Full HD, proyector en pantalla completa); «Tamaño de la letra» en Ajustes la multiplica
 static float fitScale(float w, float h) { return std::max(1.f, std::min(2.f, std::round(std::min(w / 1480.f, h / 830.f) * 20.f) / 20.f)); }
 
 // Fuentes, estilo y mapas de color; `display_scale` = escala de la pantalla × tamaño de la ventana
 static void setupUI(App& a, float display_scale) {
-    ui::loadFonts(std::string(EVOVIZ_DIR) + "/assets/fonts", std::max(0.6f, a.lib.ui_scale * display_scale));
-    ui::applyStyle(); ensureColormaps();
+    ui::loadFonts(std::string(EVOVIZ_DIR) + "/assets/fonts", std::max(0.6f, a.lib.ui_scale * display_scale)); a.refont = false;
+    ui::setTheme(a.light()); ui::applyStyle(); ensureColormaps();
     ImGui::GetIO().IniFilename = nullptr;
 }
 
@@ -38,7 +40,10 @@ static void setupUI(App& a, float display_scale) {
 static std::set<int> g_quiet_jobs;      // trabajos automáticos: si fallan no interrumpen con un aviso
 
 static void tick(App& a, double dt) {
-    a.now = nowUnix();
+    a.now = nowUnix(); tesisTick(a);
+    if (ui::LIGHT != a.light()) { ui::setTheme(a.light()); ui::applyStyle(); ensureColormaps(); }      // claro u oscuro: aquí, fuera del cuadro de ImGui
+    if (a.ts.present && a.view != View::Tesis) presentStop(a);
+    if (isRuns(a.view)) a.runs_view = a.view;
     for (auto& j : a.lib.poll()) {
         const int st = j->state.load(); const bool quiet = g_quiet_jobs.count(j->id) > 0;
         if (st == Job::Failed && j->kind != "test" && !quiet) a.toast(j->title + ": " + friendlyError(j->error()), 2);
@@ -76,52 +81,7 @@ static void tick(App& a, double dt) {
         const int n = robotsInSelection(a);
         if (a.dirty && a.auto_load && !a.job && !a.camp_load && hasBody(a.envName()) && n > 0 && n <= 48 && !ImGui::GetIO().MouseDown[0]) a.requestLoad();
     }
-    for (size_t i = 0; i < a.toasts.size();) { if (a.now - a.toasts[i].t0 > (a.toasts[i].level == 2 ? 10.0 : 5.0)) a.toasts.erase(a.toasts.begin() + i); else i++; }
-}
-
-static void goTab(App& a, View v) { if (a.view == v) return; a.view = v; }
-
-// La barra de arriba: siempre la misma en todas las pestañas
-static void topBar(App& a, const Layout& L, bool& rebuild_fonts) {
-    const float h = Layout::bar(), cy = h * 0.5f; ImGui::SetNextWindowPos(ImVec2(0, 0)); ImGui::SetNextWindowSize(ImVec2(static_cast<float>(L.ww), h));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-    ImGui::Begin("##top", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollbar);
-    ImDrawList* dl = ImGui::GetWindowDrawList(); dl->AddLine(ImVec2(0, h - 1), ImVec2(static_cast<float>(L.ww), h - 1), ui::hex(ui::LINE));
-    // marca: el icono de la app (assets/icon) y el nombre; si falta el archivo, un bloque con degradado
-    float x = ui::LOGO.ok ? ui::px(10) : ui::px(16);
-    { const float sz = ui::LOGO.ok ? ui::LOGO.size : ui::px(30);
-      if (!ui::drawLogo(dl, ImVec2(x, cy - sz * 0.5f))) ui::gradRect(dl, ImVec2(x, cy - sz * 0.5f), ImVec2(x + sz, cy + sz * 0.5f), ui::px(9), ui::ACCENT, ui::MINT, 1.f, true);
-      x += sz + ui::px(ui::LOGO.ok ? 6 : 10); ui::drawText(dl, ui::F.h2, ImVec2(x, cy - ui::F.h2->FontSize * 0.5f - ui::px(1)), ui::hex(ui::TEXT), "evoviz"); x += ui::textSize(ui::F.h2, "evoviz").x + ui::px(20); }
-    // pestañas: la actual va en el color del acento y subrayada
-    struct Nav { View v; const char* label; const char* tip; bool adv; };
-    static const Nav navs[] = {{View::Story, "Explicar", "La historia de la tesis en cinco preguntas, con los robots", false}, {View::Graphs, "Gráficos", "Los gráficos esenciales para entender la tesis", false}, {View::Table, "Biblioteca", "Todos los resultados: camino, caso, fase y robot", false},
-        {View::Cell, "Estudio", "Un experimento por dentro: robots, resultado, aprendizaje, operadores y red", false}, {View::Viewer, "Visor", "Cualquier corrida en detalle: sensores, motores, disparos y diagnóstico", false},
-        {View::Home, "Catálogo", "Campañas de los clusters", true}, {View::Study, "Campaña", "Resultados de una campaña del catálogo", true}, {View::Status, "Estado", "Qué corre en cada cluster", true}, {View::Settings, "Máquinas", "Conexión con los clusters", true}};
-    float need = 0; for (auto& n : navs) if (!n.adv || a.advanced) need += ui::textSize(ui::F.h3, n.label).x + ui::px(28); const float right = a.advanced ? ui::px(240) : ui::px(100); ImFont* f = x + need > L.ww - right ? ui::F.smallM : ui::F.h3;
-    for (auto& n : navs) {
-        if (n.adv && !a.advanced) continue;
-        const std::string txt = n.label; const ImVec2 ts = ui::textSize(f, txt); const float w = ts.x + ui::px(f == ui::F.h3 ? 26 : 18);
-        ImGui::SetCursorScreenPos(ImVec2(x, 0)); ImGui::InvisibleButton(n.label, ImVec2(w, h)); const bool hov = ImGui::IsItemHovered(), sel = a.view == n.v; if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand); if (ImGui::IsItemClicked()) goTab(a, n.v); ui::tooltip(n.tip);
-        ui::drawText(dl, f, ImVec2(x + (w - ts.x) * 0.5f, cy - ts.y * 0.5f), ui::hex(sel || hov ? ui::ACCENT_HI : ui::TEXT), txt); if (sel) dl->AddRectFilled(ImVec2(x + (w - ts.x) * 0.5f, h - ui::px(3)), ImVec2(x + (w + ts.x) * 0.5f, h), ui::hex(ui::ACCENT_HI), ui::px(2));
-        x += w + ui::px(2);
-    }
-    // a la derecha: pantalla completa y ajustes
-    float rx = L.ww - ui::px(50); ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(18))); if (ui::iconButton("full", a.fullscreen ? ICON_FA_COMPRESS : ICON_FA_EXPAND, a.fullscreen ? "Salir de pantalla completa (F11 o Esc)" : "Pantalla completa (F11)", false, ui::px(36))) a.toggle_full = true;
-    rx -= ui::px(42); ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(18))); if (ui::iconButton("prefs", ICON_FA_SLIDERS, "Ajustes", false, ui::px(36))) ImGui::OpenPopup("##prefs");
-    ImGui::SetNextWindowPos(ImVec2(L.ww - ui::px(12), h + ui::px(6)), ImGuiCond_Always, ImVec2(1, 0)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ui::px(18), ui::px(14)));
-    if (ImGui::BeginPopup("##prefs")) {
-        ui::caption("Tamaño de la letra"); static const char* sz[] = {"Chico", "Normal", "Grande", "Muy grande"}; static const float sv[] = {0.88f, 1.f, 1.15f, 1.3f}; int c = 1; for (int i = 0; i < 4; i++) if (std::fabs(a.lib.ui_scale - sv[i]) < std::fabs(a.lib.ui_scale - sv[c])) c = i;
-        if (ui::segmented("size", sz, 4, &c)) { a.lib.ui_scale = sv[c]; rebuild_fonts = true; a.lib.saveSettings(); }
-        ui::vspace(4); ui::caption("Imagen de los robots"); static const char* ql[] = {"Rápida", "Media", "Mejor"}; if (ui::segmented("quality", ql, 3, &a.quality)) a.lib.saveSettings(); ui::text(ui::F.tiny, ui::TEXT3, "Si los robots se ven a saltos, elige «Rápida».");
-        ui::vspace(4); ui::caption("Datos"); ui::text(ui::F.small, ui::TEXT2, datosDir()); if (a.tb.ok) ui::text(ui::F.tiny, ui::TEXT3, "Números del " + a.tb.T.date + "  ·  evoviz " + EVOVIZ_VERSION); ui::text(ui::F.tiny, ui::TEXT3, "Para traer corridas nuevas: python3 evoviz/tools/evoviz_datos.py");
-        ImGui::EndPopup();
-    }
-    ImGui::PopStyleVar();
-    if (a.advanced) {
-        const bool busy = a.lib.busy(); const float bw = ui::px(128); rx -= bw + ui::px(8); ImGui::SetCursorScreenPos(ImVec2(rx, cy - ui::px(16)));
-        if (ui::button("refresh", busy ? "Trabajando" : "Actualizar", busy ? ui::BtnSecondary : ui::BtnPrimary, busy ? nullptr : ICON_FA_ARROWS_ROTATE, bw, !busy, ui::px(32))) a.lib.refreshAll(); if (busy) ui::drawSpinner(dl, ImVec2(rx + ui::px(16), cy), ui::px(6)); ui::tooltip("Lee de nuevo las campañas de todas las máquinas (F5)");
-    }
-    ImGui::End(); ImGui::PopStyleVar();
+    for (size_t i = 0; i < a.toasts.size();) { if (a.now - a.toasts[i].t0 > a.toasts[i].life()) a.toasts.erase(a.toasts.begin() + i); else i++; }
 }
 
 static void statusBar(App& a, const Layout& L) {
@@ -154,7 +114,7 @@ static void drawToasts(App& a, const Layout& L) {
         const ImVec2 ts = f->CalcTextSizeA(f->FontSize, FLT_MAX, w - 2 * pad - ui::px(24), it->msg.c_str());
         const float h = ts.y + 2 * pad; const ImVec2 p(L.ww - w - ui::px(16), y - h);
         const unsigned ic = it->level == 2 ? ui::CRIT : it->level == 1 ? ui::WARN : it->level == 3 ? ui::GOOD : ui::ACCENT_HI;
-        const float age = static_cast<float>(a.now - it->t0), life = it->level == 2 ? 10.f : 5.f, al = std::min(1.f, std::min(age / 0.15f, (life - age) / 0.4f));
+        const float age = static_cast<float>(a.now - it->t0), life = static_cast<float>(it->life()), al = std::min(1.f, std::min(age / 0.15f, (life - age) / 0.4f));
         dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ui::hex(ui::BG3, al), ui::px(9)); dl->AddRect(p, ImVec2(p.x + w, p.y + h), ui::hex(ui::LINE2, al), ui::px(9));
         dl->AddRectFilled(p, ImVec2(p.x + ui::px(4), p.y + h), ui::hex(ic, al), ui::px(9), ImDrawFlags_RoundCornersLeft);
         dl->AddText(f, f->FontSize, ImVec2(p.x + pad + ui::px(6), p.y + pad), ui::hex(ui::TEXT, al), it->msg.c_str(), nullptr, w - 2 * pad - ui::px(24));
@@ -166,6 +126,7 @@ static void drawToasts(App& a, const Layout& L) {
 static void drawUI(App& a, const Layout& L, bool scene_drawn, bool& rebuild_fonts) {
     const View v = a.view; const ImVec2 pos(0, L.top), size(static_cast<float>(L.ww), L.wh - L.top - L.status);       // v: la pestaña con la que se calculó L (un clic puede cambiarla a mitad del cuadro)
     switch (v) {
+        case View::Tesis: viewTesis(a, pos, size); break;
         case View::Story: viewStory(a, L, scene_drawn); break;
         case View::Graphs: viewGraphs(a, pos, size); break;
         case View::Table: viewTable(a, pos, size); break;
@@ -176,15 +137,55 @@ static void drawUI(App& a, const Layout& L, bool scene_drawn, bool& rebuild_font
         case View::Status: viewStatus(a, pos, size); break;
         case View::Settings: viewSettings(a, pos, size, rebuild_fonts); break;
     }
-    topBar(a, L, rebuild_fonts);
+    topBar(a, L, rebuild_fonts, EVOVIZ_VERSION); backStrip(a, L);
     if (L.status > 0) statusBar(a, L);
-    drawToasts(a, L);
+    if (a.ts.present && a.view == View::Tesis) viewPresent(a, L);
+    else drawToasts(a, L);                               // al presentar no sale ningún aviso: lo proyectado queda limpio
+    if (a.ts.find) viewFind(a, L);
+}
+
+// Esc retrocede siempre de a un paso, y primero cierra lo que esté encima
+static void escape(App& a) {
+    TesisState& s = a.ts;
+    if (s.find) findClose(a);
+    else if (ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) ImGui::ClosePopupToLevel(0, true);
+    else if (s.editor.active) { s.editor.active = false; notesFlush(a, true); }
+    else if (ImGui::GetIO().WantTextInput) {}                    // un cuadro de texto lo usa para dejar de escribir
+    else if (s.present) presentStop(a);
+    else if (!stepBack(a) && a.fullscreen) a.toggle_full = true;
+}
+
+// ¿Se pidió buscar? Con Ctrl+K en cualquier parte, o con «/» si no se está escribiendo. Se mira el signo y no la tecla: en el teclado en español es Mayús+7
+static bool wantsFind(const App& a) {
+    const ImGuiIO& io = ImGui::GetIO(); if (a.ts.find) return false;
+    if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_K, false)) return true;
+    if (io.WantTextInput || a.ts.editor.active) return false;
+    for (ImWchar c : io.InputQueueCharacters) if (c == '/') return true;
+    return false;
+}
+
+static void tesisKeys(App& a) {
+    TesisState& s = a.ts; const ImGuiIO& io = ImGui::GetIO(); if (io.WantTextInput || io.KeyCtrl || io.KeyAlt || !s.ok) return;
+    const float line = ui::px(60), page = io.DisplaySize.y * 0.8f; auto hit = [](ImGuiKey k, bool repeat = true) { return ImGui::IsKeyPressed(k, repeat); };
+    if (hit(ImGuiKey_DownArrow)) s.nudge = line; if (hit(ImGuiKey_UpArrow)) s.nudge = -line;
+    if (hit(ImGuiKey_PageDown) || hit(ImGuiKey_Space)) s.nudge = page; if (hit(ImGuiKey_PageUp)) s.nudge = -page;
+    if (hit(ImGuiKey_Home)) s.nudge = -1e6f; if (hit(ImGuiKey_End)) s.nudge = 1e6f;
+    if (s.at.page != TsPlace::Item) return;
+    const TsItem* go = hit(ImGuiKey_RightArrow, false) ? tesisNext(s.T, s.at.id, 1) : hit(ImGuiKey_LeftArrow, false) ? tesisNext(s.T, s.at.id, -1) : nullptr;
+    if (go) { tesisGo(a, TsPlace::Item, go->id, Go::Side); return; }
+    const TsItem* it = s.T.find(s.at.id); if (it && hit(ImGuiKey_P, false) && presentable(*it)) presentStart(a);
 }
 
 // Teclado y ratón
 static void handleInput(App& a, const Layout& L) {
-    ImGuiIO& io = ImGui::GetIO();
-    if (ImGui::IsKeyPressed(ImGuiKey_F11, false) || (a.fullscreen && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) a.toggle_full = true;
+    ImGuiIO& io = ImGui::GetIO(); const bool covered = a.ts.find || a.ts.present || a.ts.editor.active;      // con algo encima, las teclas de la pantalla de abajo no actúan
+    if (ImGui::IsKeyPressed(ImGuiKey_F11, false)) { a.toggle_full = true; a.ts.present_full = false; }
+    if (wantsFind(a)) { a.ts.find = a.ts.find_new = true; return; }
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) { escape(a); return; }
+    if (ImGui::IsMouseClicked(3) && !covered) { stepBack(a); return; }                                       // el botón «atrás» del ratón
+    if (a.ts.present && !a.ts.find) { presentKeys(a); return; }
+    if (covered) return;
+    if (a.view == View::Tesis) { tesisKeys(a); return; }
     if (a.view == View::Story) { storyKeys(a, L); return; }
     if (a.view == View::Cell) { tablaKeys(a, L); return; }
     if (a.view == View::Graphs) { graphKeys(a); return; }
@@ -252,7 +253,7 @@ static bool parseArgs(App& a, int argc, char** argv, std::vector<std::string>& d
         else if (s == "--top") a.top_view = true;
         else if (s == "--avanzado") advanced = true;
         else if (s == "--probar") probe = true;
-        else if (s == "-h" || s == "--help") { std::fprintf(stderr, "uso: evoviz [carpeta de campaña...] [--probar] [--avanzado] [--env <env>] [--root <neat-snn>] [--race] [--top]\n     sin carpetas abre «Explicar»; con --avanzado agrega el catálogo de los clusters\n"); return false; }
+        else if (s == "-h" || s == "--help") { std::fprintf(stderr, "uso: evoviz [carpeta de campaña...] [--probar] [--avanzado] [--env <env>] [--root <neat-snn>] [--race] [--top]\n     sin carpetas abre «Tesis»; con carpetas, el Visor; con --avanzado agrega el catálogo de los clusters\n"); return false; }
         else dirs.push_back(s);
     }
     return true;
@@ -261,12 +262,17 @@ static bool parseArgs(App& a, int argc, char** argv, std::vector<std::string>& d
 // ---------------------------------------------------------------- main
 
 #ifndef EVOVIZ_NO_MAIN
+// ¿Hay algo moviéndose en la pantalla, o por llegar a ella? Si no, la página está quieta
+static bool lively(const App& a, bool scene_drawn) {
+    return scene_drawn || a.recording || a.job || a.camp_load || !a.toasts.empty() || a.lib.busy() || building(a) || Textures::get().busy() || ImGui::IsAnyMouseDown();
+}
+
 int main(int argc, char** argv) {
     std::signal(SIGPIPE, SIG_IGN);       // si ffmpeg muere a mitad de un video se avisa; sin esto se cerraría la app entera
     App a; std::vector<std::string> dirs; std::string want_env; bool advanced = false, probe = false;
     if (!parseArgs(a, argc, argv, dirs, want_env, advanced, probe)) return 1;
     a.lib.init(a.root);
-    storyInit(a); tablaInit(a); corridasInit(a); graphsInit(a); a.advanced = advanced; if (advanced) a.view = View::Home; else if (a.story.ok && dirs.empty()) a.view = View::Story;
+    storyInit(a); tablaInit(a); corridasInit(a); graphsInit(a); tesisInit(a); a.advanced = advanced; a.view = advanced ? View::Home : View::Tesis;
     if (!a.story.ok) { a.now = nowUnix(); a.toast("«Explicar» no se pudo abrir: " + a.story.err, 2); }
 
     if (!glfwInit()) { std::fprintf(stderr, "glfwInit falló\n"); return 1; }
@@ -307,9 +313,14 @@ int main(int argc, char** argv) {
     if (!dirs.empty()) { a.openDirs(dirs, dirs.size() == 1 ? std::filesystem::path(dirs[0]).filename().string() : std::to_string(dirs.size()) + " campañas"); if (a.camp_load) a.camp_load->want_env = want_env; }
 
     auto last = std::chrono::steady_clock::now();
-    Layout L; bool rebuild = false; int wx = 0, wy = 0, pw = win_w, ph = win_h; double slow = 0; int nslow = 0;
+    Probe autotest; Layout L; bool rebuild = false; int wx = 0, wy = 0, pw = win_w, ph = win_h; double slow = 0; int nslow = 0;
+    const double REST = 0.25; double awake = glfwGetTime() + 3; bool scene_before = false;
     while (!glfwWindowShouldClose(win)) {
-        glfwPollEvents();
+        // Con la página quieta se dibuja 4 veces por segundo y no 60: la app puede quedar abierta todo el día al lado del procesador de texto
+        // sin calentar el equipo. El ratón, el teclado o un cambio de la ventana la despiertan en el acto
+        if (probe || glfwGetTime() < awake || lively(a, scene_before)) glfwPollEvents();
+        else { const double t0 = glfwGetTime(); glfwWaitEventsTimeout(REST); if (glfwGetTime() - t0 < 0.9 * REST) awake = glfwGetTime() + 1.5; }
+        if (ImGui::GetCurrentContext()->InputEventsQueue.Size > 0) awake = glfwGetTime() + 1.5;
         if (a.toggle_full) {       // pantalla completa en el monitor donde está la ventana (sirve con proyector) y vuelta
             a.toggle_full = false;
             if (!a.fullscreen) {
@@ -323,7 +334,7 @@ int main(int argc, char** argv) {
         glfwGetFramebufferSize(win, &W, &H); glfwGetWindowSize(win, &ww, &wh);
         const float f = ww > 0 && wh > 0 ? fitScale(ww / display_scale, wh / display_scale) : fit;      // al soltar el borde de la ventana, no en cada paso del arrastre
         if (f != fit_next) { fit_next = f; fit_t = glfwGetTime(); } else if (f != fit && glfwGetTime() - fit_t > 0.15) { fit = f; rebuild = true; }
-        if (rebuild) { setupUI(a, display_scale * fit); ImGui_ImplOpenGL3_DestroyFontsTexture(); ImGui_ImplOpenGL3_CreateFontsTexture(); rebuild = false; }
+        if (rebuild || a.refont) { setupUI(a, display_scale * fit); ImGui_ImplOpenGL3_DestroyFontsTexture(); ImGui_ImplOpenGL3_CreateFontsTexture(); rebuild = false; }
         L.set(W, H, ww, wh, a);
         auto now = std::chrono::steady_clock::now(); double dt = std::chrono::duration<double>(now - last).count(); last = now;
         const View before = a.view; tick(a, dt); if (a.view != before) L.set(W, H, ww, wh, a);
@@ -335,12 +346,13 @@ int main(int argc, char** argv) {
         handleInput(a, L);
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-        captureScene(a, L, scene_drawn);
+        captureScene(a, L, scene_drawn); scene_before = scene_drawn;
         glfwSwapBuffers(win);
-        if (probe) { if (storyProbe(a, L, dt)) glfwSetWindowShouldClose(win, 1); }
+        if (probe && autotest.step(a, L, dt)) glfwSetWindowShouldClose(win, 1);
     }
     if (a.job) a.job->cancel = true;
     for (auto& j : a.lib.jobs) j->cancel = true;
+    tesisClose(a);
     a.vw.close(); a.lib.saveSettings();
     ImGui_ImplOpenGL3_Shutdown(); ImGui_ImplGlfw_Shutdown(); ImPlot::DestroyContext(); ImGui::DestroyContext();
     glfwDestroyWindow(win); glfwTerminate();

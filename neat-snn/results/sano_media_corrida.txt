@@ -1,2 +1,4 @@
 # examen medio de la mejor referencia a media corrida, 40 semillas (801-840), recursos limitados; lo usa analysis/nivel_sano.py
 idp 36.4
+hopper 12.5999
+walker 10.8068

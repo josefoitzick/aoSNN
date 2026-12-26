@@ -1,0 +1,47 @@
+# Sección 62.1, prueba A, proteger desde el inicio: las 10 peores mezclas. Escrito por analysis/sana.py
+# robots: idp
+# semillas: 1-5
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R16
+m092__qsana | {s+1000} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m092
+m092__apc | {s+1000} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m092
+m092__apsana | {s+1000} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m092
+m092__ap35 | {s+1000} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m092
+m007__qsana | {s+1015} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007
+m007__apc | {s+1015} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007
+m007__apsana | {s+1015} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007
+m007__ap35 | {s+1015} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m007
+m056__qsana | {s+1030} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m056
+m056__apc | {s+1030} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m056
+m056__apsana | {s+1030} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m056
+m056__ap35 | {s+1030} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m056
+m086__qsana | {s+1045} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m086
+m086__apc | {s+1045} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m086
+m086__apsana | {s+1045} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m086
+m086__ap35 | {s+1045} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m086
+m097__qsana | {s+1060} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m097
+m097__apc | {s+1060} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m097
+m097__apsana | {s+1060} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m097
+m097__ap35 | {s+1060} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m097
+m001__qsana | {s+1075} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m001
+m001__apc | {s+1075} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m001
+m001__apsana | {s+1075} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m001
+m001__ap35 | {s+1075} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m001
+m024__qsana | {s+1090} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m024
+m024__apc | {s+1090} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m024
+m024__apsana | {s+1090} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m024
+m024__ap35 | {s+1090} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m024
+m058__qsana | {s+1105} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m058
+m058__apc | {s+1105} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m058
+m058__apsana | {s+1105} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m058
+m058__ap35 | {s+1105} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m058
+m034__qsana | {s+1120} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m034
+m034__apc | {s+1120} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m034
+m034__apsana | {s+1120} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m034
+m034__ap35 | {s+1120} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m034
+m050__qsana | {s+1135} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m050
+m050__apc | {s+1135} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m050
+m050__apsana | {s+1135} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m050
+m050__ap35 | {s+1135} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @m050

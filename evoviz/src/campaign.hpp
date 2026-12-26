@@ -21,7 +21,7 @@ struct TestRow { int gen = 0; double best_fit = 0, probe_gen_best = 0, best_ever
 struct ArmStyle { std::string label, family; int fam = 0, variant = 0, order = 0; float rgb[3] = {0.55f, 0.57f, 0.6f}; bool reference = false; };
 ArmStyle armStyle(const std::string& cond);
 void setArmNames(const std::map<std::string, std::string>& names);      // nombres en palabras de los brazos de la campaña abierta (evoviz/numeros/corridas.json)
-int armRole(const std::string& name);              // por el nombre en palabras: 9 mezcla fija, 10 mezcla afinada, 11 AOS sin estado, 12 AOS con estado, 0 otra cosa
+int armRole(const std::string& name);              // por el nombre en palabras: 9 mezcla fija, 10 mezcla afinada, 11 AOS sin estado, 12 AOS con estado, versiones anteriores, 13 AOS con estado de la tesis (Q-learning tabular), 0 otra cosa
 void armRoleColor(int role, float rgb[3]);
 std::string armShort(const std::string& name);           // el mismo nombre, corto: «AOS sin estado · uniforme»
 std::string opWords(const std::string& code);           // operador en palabras: add_node -> agregar neurona

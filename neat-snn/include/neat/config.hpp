@@ -32,6 +32,8 @@ struct Config {
     double init_conn           = 1.0;    // red inicial: 1 = entradas x salidas completa; (0,1) = cada par con esa probabilidad; 0 = una entrada a todas las salidas
     bool   init_exacta         = false;  // con init_conn entre 0 y 1: exactamente esa parte de los pares, sorteados sin repetir (en cada red, otro sorteo)
     std::string tie_rule       = "suma"; // cruce entre padres con el mismo fitness: suma = genes disjuntos y excedentes de los dos (histórico); chica = sólo los de la red con menos conexiones (código original de NEAT)
+    int    motor_copias        = 1;      // cada neurona de salida existe esta cantidad de veces y la orden de su canal es el promedio de las copias (metodología, sección 61); 1 = como siempre
+    bool   sensor_atado        = false;  // ningún operador ni cruce puede dejar a un sensor sin su última conexión directa encendida a una neurona de salida (metodología, sección 61)
     bool   recurrent           = true;   // la SNN tiene memoria de membrana; permitir ciclos
     int    max_hidden          = 64;
 
@@ -55,6 +57,22 @@ struct Config {
     // Cuidar el tamaño en la selección y no en los operadores (rival del AOS con estado, metodología, sección 45): al elegir padres, el fitness lleva un castigo de
     // talla * desvío del fitness de la población * duplicaciones de distancia al tamaño pedido (forma_n_obj, forma_c_obj). Los campeones y los registros usan el fitness de siempre.
     double talla               = 0.0;    // 0 = sin castigo (histórico)
+    // Cuidar el tamaño en el premio del AOS sin estado (rival del AOS con estado, metodología, sección 52): al premio de cada hijo se le resta premio_talla * las
+    // duplicaciones que se alejó del tamaño pedido respecto de su padre más apto, sumando neuronas y conexiones (si se acercó, se le suma). El AOS sigue eligiendo sin mirar el
+    // estado: sólo cambia lo que se premia. AP corta el premio en 0, como siempre.
+    double premio_talla        = 0.0;    // 0 = premio de siempre (histórico)
+    // La red sana como señal del AOS (metodología, sección 62). Daño de una red = sensores sueltos + neuronas que pasan de la parte entera de (1 + sana_cuota) * las iniciales.
+    // Señal de un hijo = su daño justo antes del operador (después del cruce) menos el de justo después: positiva si el operador arregló la red. El premio lleva además premio_sana * la
+    // señal, o sólo eso con premio = solo-sana; los ancestros (lineage_depth) cobran sólo del premio de siempre. Sensor suelto: con «directo», el que no tiene ninguna conexión encendida
+    // y con peso distinto de cero a una neurona de salida; con «camino», el que no llega a ninguna por conexiones así, pasando por donde sea.
+    double premio_sana         = 0.0;    // 0 = premio de siempre (histórico)
+    std::string premio         = "siempre", sana_sensor = "directo";
+    double sana_cuota          = 0.25;
+    // q y sarsa: casillas de la tabla (tamano = las 9 de siempre; sana = 2 * (hay algún sensor suelto) + (sobran neuronas); nada = una sola) y reparto de los hijos (egreedy = lo de
+    // siempre; softmax = proporcional a exp(Q / q_temp) entre los que el hijo puede recibir). Con algo de esto cambiado, o con premio_sana > 0, la primera generación se sortea con
+    // --probs, como en los demás AOS; sin eso q y sarsa ignoran --probs, como en R14 y R15.
+    std::string q_estado       = "tamano", q_reparto = "egreedy";
+    double q_temp              = 0.0;    // 0 = sin dar; softmax lo exige
     // Sonda de operadores (--opprobe): no evoluciona; aplica cada operador del archivo a los padres de la población de un punto de control
     std::string opprobe_menu, opprobe_ckpt, opprobe_out;
     int    opprobe_children    = 60;

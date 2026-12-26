@@ -1,0 +1,510 @@
+# ¿El péndulo se hunde porque cada sensor cuelga de sólo dos neuronas de motor? Las cien mezclas con cada cambio (docs/metodologia-aos.md, sección 61). Escrito el 24 dic 2026, 18:23, con 0 corridas.
+# x3 = seis neuronas de motor (cada una existe tres veces). x6 = doce (seis veces). atado = las dos de siempre, pero ningún sensor puede quedarse sin su última conexión directa encendida.
+# Todo lo demás es igual al filtro de la sección 34 (runs_cluster/AZ100_idp), que da las mismas mezclas sin cambio. x3 y atado con las semillas 801 y 802; x6 con una por mezcla, 801 en las impares y 802 en las pares. Son 500 corridas.
+# Las mezclas van de la que más tardó sin cambio a la que menos, para que las lentas partan primero. El orden no cambia ningún resultado.
+# Las referencias van en MOTORESref_idp.txt (100 corridas). Se lee una sola vez, con las 600 terminadas: analysis/motores.py.
+# robots: idp
+# semillas: 801-801
+# gens: 3750
+# te: 375
+# binario: build/neat_snn_R15
+x6_m047 | --motor-copias 6 --keep-checkpoints --selector static --probs @m047
+x3_m047 | --motor-copias 3 --keep-checkpoints --selector static --probs @m047
+atado_m047 | --sensor-atado --keep-checkpoints --selector static --probs @m047
+x3_m047 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m047
+atado_m047 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m047
+x6_m079 | --motor-copias 6 --keep-checkpoints --selector static --probs @m079
+x3_m079 | --motor-copias 3 --keep-checkpoints --selector static --probs @m079
+atado_m079 | --sensor-atado --keep-checkpoints --selector static --probs @m079
+x3_m079 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m079
+atado_m079 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m079
+x6_m043 | --motor-copias 6 --keep-checkpoints --selector static --probs @m043
+x3_m043 | --motor-copias 3 --keep-checkpoints --selector static --probs @m043
+atado_m043 | --sensor-atado --keep-checkpoints --selector static --probs @m043
+x3_m043 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m043
+atado_m043 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m043
+x6_m014 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m014
+x3_m014 | --motor-copias 3 --keep-checkpoints --selector static --probs @m014
+atado_m014 | --sensor-atado --keep-checkpoints --selector static --probs @m014
+x3_m014 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m014
+atado_m014 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m014
+x6_m044 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m044
+x3_m044 | --motor-copias 3 --keep-checkpoints --selector static --probs @m044
+atado_m044 | --sensor-atado --keep-checkpoints --selector static --probs @m044
+x3_m044 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m044
+atado_m044 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m044
+x6_m009 | --motor-copias 6 --keep-checkpoints --selector static --probs @m009
+x3_m009 | --motor-copias 3 --keep-checkpoints --selector static --probs @m009
+atado_m009 | --sensor-atado --keep-checkpoints --selector static --probs @m009
+x3_m009 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m009
+atado_m009 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m009
+x6_m029 | --motor-copias 6 --keep-checkpoints --selector static --probs @m029
+x3_m029 | --motor-copias 3 --keep-checkpoints --selector static --probs @m029
+atado_m029 | --sensor-atado --keep-checkpoints --selector static --probs @m029
+x3_m029 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m029
+atado_m029 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m029
+x6_m049 | --motor-copias 6 --keep-checkpoints --selector static --probs @m049
+x3_m049 | --motor-copias 3 --keep-checkpoints --selector static --probs @m049
+atado_m049 | --sensor-atado --keep-checkpoints --selector static --probs @m049
+x3_m049 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m049
+atado_m049 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m049
+x6_m090 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m090
+x3_m090 | --motor-copias 3 --keep-checkpoints --selector static --probs @m090
+atado_m090 | --sensor-atado --keep-checkpoints --selector static --probs @m090
+x3_m090 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m090
+atado_m090 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m090
+x6_m087 | --motor-copias 6 --keep-checkpoints --selector static --probs @m087
+x3_m087 | --motor-copias 3 --keep-checkpoints --selector static --probs @m087
+atado_m087 | --sensor-atado --keep-checkpoints --selector static --probs @m087
+x3_m087 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m087
+atado_m087 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m087
+x6_m060 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m060
+x3_m060 | --motor-copias 3 --keep-checkpoints --selector static --probs @m060
+atado_m060 | --sensor-atado --keep-checkpoints --selector static --probs @m060
+x3_m060 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m060
+atado_m060 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m060
+x6_m048 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m048
+x3_m048 | --motor-copias 3 --keep-checkpoints --selector static --probs @m048
+atado_m048 | --sensor-atado --keep-checkpoints --selector static --probs @m048
+x3_m048 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m048
+atado_m048 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m048
+x6_m051 | --motor-copias 6 --keep-checkpoints --selector static --probs @m051
+x3_m051 | --motor-copias 3 --keep-checkpoints --selector static --probs @m051
+atado_m051 | --sensor-atado --keep-checkpoints --selector static --probs @m051
+x3_m051 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m051
+atado_m051 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m051
+x6_m038 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m038
+x3_m038 | --motor-copias 3 --keep-checkpoints --selector static --probs @m038
+atado_m038 | --sensor-atado --keep-checkpoints --selector static --probs @m038
+x3_m038 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m038
+atado_m038 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m038
+x6_m026 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m026
+x3_m026 | --motor-copias 3 --keep-checkpoints --selector static --probs @m026
+atado_m026 | --sensor-atado --keep-checkpoints --selector static --probs @m026
+x3_m026 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m026
+atado_m026 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m026
+x6_m069 | --motor-copias 6 --keep-checkpoints --selector static --probs @m069
+x3_m069 | --motor-copias 3 --keep-checkpoints --selector static --probs @m069
+atado_m069 | --sensor-atado --keep-checkpoints --selector static --probs @m069
+x3_m069 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m069
+atado_m069 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m069
+x6_m019 | --motor-copias 6 --keep-checkpoints --selector static --probs @m019
+x3_m019 | --motor-copias 3 --keep-checkpoints --selector static --probs @m019
+atado_m019 | --sensor-atado --keep-checkpoints --selector static --probs @m019
+x3_m019 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m019
+atado_m019 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m019
+x6_m077 | --motor-copias 6 --keep-checkpoints --selector static --probs @m077
+x3_m077 | --motor-copias 3 --keep-checkpoints --selector static --probs @m077
+atado_m077 | --sensor-atado --keep-checkpoints --selector static --probs @m077
+x3_m077 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m077
+atado_m077 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m077
+x6_m055 | --motor-copias 6 --keep-checkpoints --selector static --probs @m055
+x3_m055 | --motor-copias 3 --keep-checkpoints --selector static --probs @m055
+atado_m055 | --sensor-atado --keep-checkpoints --selector static --probs @m055
+x3_m055 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m055
+atado_m055 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m055
+x6_m003 | --motor-copias 6 --keep-checkpoints --selector static --probs @m003
+x3_m003 | --motor-copias 3 --keep-checkpoints --selector static --probs @m003
+atado_m003 | --sensor-atado --keep-checkpoints --selector static --probs @m003
+x3_m003 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m003
+atado_m003 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m003
+x6_m032 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m032
+x3_m032 | --motor-copias 3 --keep-checkpoints --selector static --probs @m032
+atado_m032 | --sensor-atado --keep-checkpoints --selector static --probs @m032
+x3_m032 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m032
+atado_m032 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m032
+x6_m004 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m004
+x3_m004 | --motor-copias 3 --keep-checkpoints --selector static --probs @m004
+atado_m004 | --sensor-atado --keep-checkpoints --selector static --probs @m004
+x3_m004 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m004
+atado_m004 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m004
+x6_m040 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m040
+x3_m040 | --motor-copias 3 --keep-checkpoints --selector static --probs @m040
+atado_m040 | --sensor-atado --keep-checkpoints --selector static --probs @m040
+x3_m040 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m040
+atado_m040 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m040
+x6_m063 | --motor-copias 6 --keep-checkpoints --selector static --probs @m063
+x3_m063 | --motor-copias 3 --keep-checkpoints --selector static --probs @m063
+atado_m063 | --sensor-atado --keep-checkpoints --selector static --probs @m063
+x3_m063 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m063
+atado_m063 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m063
+x6_m070 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m070
+x3_m070 | --motor-copias 3 --keep-checkpoints --selector static --probs @m070
+atado_m070 | --sensor-atado --keep-checkpoints --selector static --probs @m070
+x3_m070 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m070
+atado_m070 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m070
+x6_m027 | --motor-copias 6 --keep-checkpoints --selector static --probs @m027
+x3_m027 | --motor-copias 3 --keep-checkpoints --selector static --probs @m027
+atado_m027 | --sensor-atado --keep-checkpoints --selector static --probs @m027
+x3_m027 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m027
+atado_m027 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m027
+x6_m072 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m072
+x3_m072 | --motor-copias 3 --keep-checkpoints --selector static --probs @m072
+atado_m072 | --sensor-atado --keep-checkpoints --selector static --probs @m072
+x3_m072 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m072
+atado_m072 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m072
+x6_m015 | --motor-copias 6 --keep-checkpoints --selector static --probs @m015
+x3_m015 | --motor-copias 3 --keep-checkpoints --selector static --probs @m015
+atado_m015 | --sensor-atado --keep-checkpoints --selector static --probs @m015
+x3_m015 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m015
+atado_m015 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m015
+x6_m045 | --motor-copias 6 --keep-checkpoints --selector static --probs @m045
+x3_m045 | --motor-copias 3 --keep-checkpoints --selector static --probs @m045
+atado_m045 | --sensor-atado --keep-checkpoints --selector static --probs @m045
+x3_m045 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m045
+atado_m045 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m045
+x6_m035 | --motor-copias 6 --keep-checkpoints --selector static --probs @m035
+x3_m035 | --motor-copias 3 --keep-checkpoints --selector static --probs @m035
+atado_m035 | --sensor-atado --keep-checkpoints --selector static --probs @m035
+x3_m035 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m035
+atado_m035 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m035
+x6_m025 | --motor-copias 6 --keep-checkpoints --selector static --probs @m025
+x3_m025 | --motor-copias 3 --keep-checkpoints --selector static --probs @m025
+atado_m025 | --sensor-atado --keep-checkpoints --selector static --probs @m025
+x3_m025 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m025
+atado_m025 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m025
+x6_m041 | --motor-copias 6 --keep-checkpoints --selector static --probs @m041
+x3_m041 | --motor-copias 3 --keep-checkpoints --selector static --probs @m041
+atado_m041 | --sensor-atado --keep-checkpoints --selector static --probs @m041
+x3_m041 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m041
+atado_m041 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m041
+x6_m023 | --motor-copias 6 --keep-checkpoints --selector static --probs @m023
+x3_m023 | --motor-copias 3 --keep-checkpoints --selector static --probs @m023
+atado_m023 | --sensor-atado --keep-checkpoints --selector static --probs @m023
+x3_m023 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m023
+atado_m023 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m023
+x6_m022 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m022
+x3_m022 | --motor-copias 3 --keep-checkpoints --selector static --probs @m022
+atado_m022 | --sensor-atado --keep-checkpoints --selector static --probs @m022
+x3_m022 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m022
+atado_m022 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m022
+x6_m052 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m052
+x3_m052 | --motor-copias 3 --keep-checkpoints --selector static --probs @m052
+atado_m052 | --sensor-atado --keep-checkpoints --selector static --probs @m052
+x3_m052 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m052
+atado_m052 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m052
+x6_m100 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m100
+x3_m100 | --motor-copias 3 --keep-checkpoints --selector static --probs @m100
+atado_m100 | --sensor-atado --keep-checkpoints --selector static --probs @m100
+x3_m100 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m100
+atado_m100 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m100
+x6_m068 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m068
+x3_m068 | --motor-copias 3 --keep-checkpoints --selector static --probs @m068
+atado_m068 | --sensor-atado --keep-checkpoints --selector static --probs @m068
+x3_m068 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m068
+atado_m068 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m068
+x6_m089 | --motor-copias 6 --keep-checkpoints --selector static --probs @m089
+x3_m089 | --motor-copias 3 --keep-checkpoints --selector static --probs @m089
+atado_m089 | --sensor-atado --keep-checkpoints --selector static --probs @m089
+x3_m089 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m089
+atado_m089 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m089
+x6_m016 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m016
+x3_m016 | --motor-copias 3 --keep-checkpoints --selector static --probs @m016
+atado_m016 | --sensor-atado --keep-checkpoints --selector static --probs @m016
+x3_m016 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m016
+atado_m016 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m016
+x6_m028 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m028
+x3_m028 | --motor-copias 3 --keep-checkpoints --selector static --probs @m028
+atado_m028 | --sensor-atado --keep-checkpoints --selector static --probs @m028
+x3_m028 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m028
+atado_m028 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m028
+x6_m082 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m082
+x3_m082 | --motor-copias 3 --keep-checkpoints --selector static --probs @m082
+atado_m082 | --sensor-atado --keep-checkpoints --selector static --probs @m082
+x3_m082 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m082
+atado_m082 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m082
+x6_m096 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m096
+x3_m096 | --motor-copias 3 --keep-checkpoints --selector static --probs @m096
+atado_m096 | --sensor-atado --keep-checkpoints --selector static --probs @m096
+x3_m096 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m096
+atado_m096 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m096
+x6_m099 | --motor-copias 6 --keep-checkpoints --selector static --probs @m099
+x3_m099 | --motor-copias 3 --keep-checkpoints --selector static --probs @m099
+atado_m099 | --sensor-atado --keep-checkpoints --selector static --probs @m099
+x3_m099 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m099
+atado_m099 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m099
+x6_m036 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m036
+x3_m036 | --motor-copias 3 --keep-checkpoints --selector static --probs @m036
+atado_m036 | --sensor-atado --keep-checkpoints --selector static --probs @m036
+x3_m036 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m036
+atado_m036 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m036
+x6_m054 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m054
+x3_m054 | --motor-copias 3 --keep-checkpoints --selector static --probs @m054
+atado_m054 | --sensor-atado --keep-checkpoints --selector static --probs @m054
+x3_m054 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m054
+atado_m054 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m054
+x6_m074 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m074
+x3_m074 | --motor-copias 3 --keep-checkpoints --selector static --probs @m074
+atado_m074 | --sensor-atado --keep-checkpoints --selector static --probs @m074
+x3_m074 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m074
+atado_m074 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m074
+x6_m017 | --motor-copias 6 --keep-checkpoints --selector static --probs @m017
+x3_m017 | --motor-copias 3 --keep-checkpoints --selector static --probs @m017
+atado_m017 | --sensor-atado --keep-checkpoints --selector static --probs @m017
+x3_m017 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m017
+atado_m017 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m017
+x6_m039 | --motor-copias 6 --keep-checkpoints --selector static --probs @m039
+x3_m039 | --motor-copias 3 --keep-checkpoints --selector static --probs @m039
+atado_m039 | --sensor-atado --keep-checkpoints --selector static --probs @m039
+x3_m039 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m039
+atado_m039 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m039
+x6_m078 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m078
+x3_m078 | --motor-copias 3 --keep-checkpoints --selector static --probs @m078
+atado_m078 | --sensor-atado --keep-checkpoints --selector static --probs @m078
+x3_m078 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m078
+atado_m078 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m078
+x6_m013 | --motor-copias 6 --keep-checkpoints --selector static --probs @m013
+x3_m013 | --motor-copias 3 --keep-checkpoints --selector static --probs @m013
+atado_m013 | --sensor-atado --keep-checkpoints --selector static --probs @m013
+x3_m013 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m013
+atado_m013 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m013
+x6_m058 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m058
+x3_m058 | --motor-copias 3 --keep-checkpoints --selector static --probs @m058
+atado_m058 | --sensor-atado --keep-checkpoints --selector static --probs @m058
+x3_m058 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m058
+atado_m058 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m058
+x6_m088 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m088
+x3_m088 | --motor-copias 3 --keep-checkpoints --selector static --probs @m088
+atado_m088 | --sensor-atado --keep-checkpoints --selector static --probs @m088
+x3_m088 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m088
+atado_m088 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m088
+x6_m031 | --motor-copias 6 --keep-checkpoints --selector static --probs @m031
+x3_m031 | --motor-copias 3 --keep-checkpoints --selector static --probs @m031
+atado_m031 | --sensor-atado --keep-checkpoints --selector static --probs @m031
+x3_m031 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m031
+atado_m031 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m031
+x6_m056 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m056
+x3_m056 | --motor-copias 3 --keep-checkpoints --selector static --probs @m056
+atado_m056 | --sensor-atado --keep-checkpoints --selector static --probs @m056
+x3_m056 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m056
+atado_m056 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m056
+x6_m080 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m080
+x3_m080 | --motor-copias 3 --keep-checkpoints --selector static --probs @m080
+atado_m080 | --sensor-atado --keep-checkpoints --selector static --probs @m080
+x3_m080 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m080
+atado_m080 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m080
+x6_m018 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m018
+x3_m018 | --motor-copias 3 --keep-checkpoints --selector static --probs @m018
+atado_m018 | --sensor-atado --keep-checkpoints --selector static --probs @m018
+x3_m018 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m018
+atado_m018 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m018
+x6_m057 | --motor-copias 6 --keep-checkpoints --selector static --probs @m057
+x3_m057 | --motor-copias 3 --keep-checkpoints --selector static --probs @m057
+atado_m057 | --sensor-atado --keep-checkpoints --selector static --probs @m057
+x3_m057 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m057
+atado_m057 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m057
+x6_m053 | --motor-copias 6 --keep-checkpoints --selector static --probs @m053
+x3_m053 | --motor-copias 3 --keep-checkpoints --selector static --probs @m053
+atado_m053 | --sensor-atado --keep-checkpoints --selector static --probs @m053
+x3_m053 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m053
+atado_m053 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m053
+x6_m006 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m006
+x3_m006 | --motor-copias 3 --keep-checkpoints --selector static --probs @m006
+atado_m006 | --sensor-atado --keep-checkpoints --selector static --probs @m006
+x3_m006 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m006
+atado_m006 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m006
+x6_m008 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m008
+x3_m008 | --motor-copias 3 --keep-checkpoints --selector static --probs @m008
+atado_m008 | --sensor-atado --keep-checkpoints --selector static --probs @m008
+x3_m008 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m008
+atado_m008 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m008
+x6_m094 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m094
+x3_m094 | --motor-copias 3 --keep-checkpoints --selector static --probs @m094
+atado_m094 | --sensor-atado --keep-checkpoints --selector static --probs @m094
+x3_m094 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m094
+atado_m094 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m094
+x6_m085 | --motor-copias 6 --keep-checkpoints --selector static --probs @m085
+x3_m085 | --motor-copias 3 --keep-checkpoints --selector static --probs @m085
+atado_m085 | --sensor-atado --keep-checkpoints --selector static --probs @m085
+x3_m085 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m085
+atado_m085 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m085
+x6_m064 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m064
+x3_m064 | --motor-copias 3 --keep-checkpoints --selector static --probs @m064
+atado_m064 | --sensor-atado --keep-checkpoints --selector static --probs @m064
+x3_m064 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m064
+atado_m064 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m064
+x6_m010 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m010
+x3_m010 | --motor-copias 3 --keep-checkpoints --selector static --probs @m010
+atado_m010 | --sensor-atado --keep-checkpoints --selector static --probs @m010
+x3_m010 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m010
+atado_m010 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m010
+x6_m037 | --motor-copias 6 --keep-checkpoints --selector static --probs @m037
+x3_m037 | --motor-copias 3 --keep-checkpoints --selector static --probs @m037
+atado_m037 | --sensor-atado --keep-checkpoints --selector static --probs @m037
+x3_m037 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m037
+atado_m037 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m037
+x6_m024 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m024
+x3_m024 | --motor-copias 3 --keep-checkpoints --selector static --probs @m024
+atado_m024 | --sensor-atado --keep-checkpoints --selector static --probs @m024
+x3_m024 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m024
+atado_m024 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m024
+x6_m093 | --motor-copias 6 --keep-checkpoints --selector static --probs @m093
+x3_m093 | --motor-copias 3 --keep-checkpoints --selector static --probs @m093
+atado_m093 | --sensor-atado --keep-checkpoints --selector static --probs @m093
+x3_m093 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m093
+atado_m093 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m093
+x6_m011 | --motor-copias 6 --keep-checkpoints --selector static --probs @m011
+x3_m011 | --motor-copias 3 --keep-checkpoints --selector static --probs @m011
+atado_m011 | --sensor-atado --keep-checkpoints --selector static --probs @m011
+x3_m011 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m011
+atado_m011 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m011
+x6_m021 | --motor-copias 6 --keep-checkpoints --selector static --probs @m021
+x3_m021 | --motor-copias 3 --keep-checkpoints --selector static --probs @m021
+atado_m021 | --sensor-atado --keep-checkpoints --selector static --probs @m021
+x3_m021 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m021
+atado_m021 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m021
+x6_m042 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m042
+x3_m042 | --motor-copias 3 --keep-checkpoints --selector static --probs @m042
+atado_m042 | --sensor-atado --keep-checkpoints --selector static --probs @m042
+x3_m042 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m042
+atado_m042 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m042
+x6_m061 | --motor-copias 6 --keep-checkpoints --selector static --probs @m061
+x3_m061 | --motor-copias 3 --keep-checkpoints --selector static --probs @m061
+atado_m061 | --sensor-atado --keep-checkpoints --selector static --probs @m061
+x3_m061 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m061
+atado_m061 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m061
+x6_m065 | --motor-copias 6 --keep-checkpoints --selector static --probs @m065
+x3_m065 | --motor-copias 3 --keep-checkpoints --selector static --probs @m065
+atado_m065 | --sensor-atado --keep-checkpoints --selector static --probs @m065
+x3_m065 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m065
+atado_m065 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m065
+x6_m005 | --motor-copias 6 --keep-checkpoints --selector static --probs @m005
+x3_m005 | --motor-copias 3 --keep-checkpoints --selector static --probs @m005
+atado_m005 | --sensor-atado --keep-checkpoints --selector static --probs @m005
+x3_m005 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m005
+atado_m005 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m005
+x6_m062 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m062
+x3_m062 | --motor-copias 3 --keep-checkpoints --selector static --probs @m062
+atado_m062 | --sensor-atado --keep-checkpoints --selector static --probs @m062
+x3_m062 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m062
+atado_m062 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m062
+x6_m066 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m066
+x3_m066 | --motor-copias 3 --keep-checkpoints --selector static --probs @m066
+atado_m066 | --sensor-atado --keep-checkpoints --selector static --probs @m066
+x3_m066 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m066
+atado_m066 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m066
+x6_m002 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m002
+x3_m002 | --motor-copias 3 --keep-checkpoints --selector static --probs @m002
+atado_m002 | --sensor-atado --keep-checkpoints --selector static --probs @m002
+x3_m002 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m002
+atado_m002 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m002
+x6_m020 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m020
+x3_m020 | --motor-copias 3 --keep-checkpoints --selector static --probs @m020
+atado_m020 | --sensor-atado --keep-checkpoints --selector static --probs @m020
+x3_m020 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m020
+atado_m020 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m020
+x6_m030 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m030
+x3_m030 | --motor-copias 3 --keep-checkpoints --selector static --probs @m030
+atado_m030 | --sensor-atado --keep-checkpoints --selector static --probs @m030
+x3_m030 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m030
+atado_m030 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m030
+x6_m012 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m012
+x3_m012 | --motor-copias 3 --keep-checkpoints --selector static --probs @m012
+atado_m012 | --sensor-atado --keep-checkpoints --selector static --probs @m012
+x3_m012 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m012
+atado_m012 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m012
+x6_m033 | --motor-copias 6 --keep-checkpoints --selector static --probs @m033
+x3_m033 | --motor-copias 3 --keep-checkpoints --selector static --probs @m033
+atado_m033 | --sensor-atado --keep-checkpoints --selector static --probs @m033
+x3_m033 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m033
+atado_m033 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m033
+x6_m098 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m098
+x3_m098 | --motor-copias 3 --keep-checkpoints --selector static --probs @m098
+atado_m098 | --sensor-atado --keep-checkpoints --selector static --probs @m098
+x3_m098 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m098
+atado_m098 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m098
+x6_m076 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m076
+x3_m076 | --motor-copias 3 --keep-checkpoints --selector static --probs @m076
+atado_m076 | --sensor-atado --keep-checkpoints --selector static --probs @m076
+x3_m076 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m076
+atado_m076 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m076
+x6_m046 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m046
+x3_m046 | --motor-copias 3 --keep-checkpoints --selector static --probs @m046
+atado_m046 | --sensor-atado --keep-checkpoints --selector static --probs @m046
+x3_m046 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m046
+atado_m046 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m046
+x6_m073 | --motor-copias 6 --keep-checkpoints --selector static --probs @m073
+x3_m073 | --motor-copias 3 --keep-checkpoints --selector static --probs @m073
+atado_m073 | --sensor-atado --keep-checkpoints --selector static --probs @m073
+x3_m073 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m073
+atado_m073 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m073
+x6_m091 | --motor-copias 6 --keep-checkpoints --selector static --probs @m091
+x3_m091 | --motor-copias 3 --keep-checkpoints --selector static --probs @m091
+atado_m091 | --sensor-atado --keep-checkpoints --selector static --probs @m091
+x3_m091 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m091
+atado_m091 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m091
+x6_m071 | --motor-copias 6 --keep-checkpoints --selector static --probs @m071
+x3_m071 | --motor-copias 3 --keep-checkpoints --selector static --probs @m071
+atado_m071 | --sensor-atado --keep-checkpoints --selector static --probs @m071
+x3_m071 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m071
+atado_m071 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m071
+x6_m084 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m084
+x3_m084 | --motor-copias 3 --keep-checkpoints --selector static --probs @m084
+atado_m084 | --sensor-atado --keep-checkpoints --selector static --probs @m084
+x3_m084 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m084
+atado_m084 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m084
+x6_m081 | --motor-copias 6 --keep-checkpoints --selector static --probs @m081
+x3_m081 | --motor-copias 3 --keep-checkpoints --selector static --probs @m081
+atado_m081 | --sensor-atado --keep-checkpoints --selector static --probs @m081
+x3_m081 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m081
+atado_m081 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m081
+x6_m092 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m092
+x3_m092 | --motor-copias 3 --keep-checkpoints --selector static --probs @m092
+atado_m092 | --sensor-atado --keep-checkpoints --selector static --probs @m092
+x3_m092 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m092
+atado_m092 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m092
+x6_m095 | --motor-copias 6 --keep-checkpoints --selector static --probs @m095
+x3_m095 | --motor-copias 3 --keep-checkpoints --selector static --probs @m095
+atado_m095 | --sensor-atado --keep-checkpoints --selector static --probs @m095
+x3_m095 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m095
+atado_m095 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m095
+x6_m001 | --motor-copias 6 --keep-checkpoints --selector static --probs @m001
+x3_m001 | --motor-copias 3 --keep-checkpoints --selector static --probs @m001
+atado_m001 | --sensor-atado --keep-checkpoints --selector static --probs @m001
+x3_m001 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m001
+atado_m001 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m001
+x6_m050 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m050
+x3_m050 | --motor-copias 3 --keep-checkpoints --selector static --probs @m050
+atado_m050 | --sensor-atado --keep-checkpoints --selector static --probs @m050
+x3_m050 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m050
+atado_m050 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m050
+x6_m075 | --motor-copias 6 --keep-checkpoints --selector static --probs @m075
+x3_m075 | --motor-copias 3 --keep-checkpoints --selector static --probs @m075
+atado_m075 | --sensor-atado --keep-checkpoints --selector static --probs @m075
+x3_m075 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m075
+atado_m075 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m075
+x6_m067 | --motor-copias 6 --keep-checkpoints --selector static --probs @m067
+x3_m067 | --motor-copias 3 --keep-checkpoints --selector static --probs @m067
+atado_m067 | --sensor-atado --keep-checkpoints --selector static --probs @m067
+x3_m067 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m067
+atado_m067 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m067
+x6_m097 | --motor-copias 6 --keep-checkpoints --selector static --probs @m097
+x3_m097 | --motor-copias 3 --keep-checkpoints --selector static --probs @m097
+atado_m097 | --sensor-atado --keep-checkpoints --selector static --probs @m097
+x3_m097 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m097
+atado_m097 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m097
+x6_m059 | --motor-copias 6 --keep-checkpoints --selector static --probs @m059
+x3_m059 | --motor-copias 3 --keep-checkpoints --selector static --probs @m059
+atado_m059 | --sensor-atado --keep-checkpoints --selector static --probs @m059
+x3_m059 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m059
+atado_m059 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m059
+x6_m086 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m086
+x3_m086 | --motor-copias 3 --keep-checkpoints --selector static --probs @m086
+atado_m086 | --sensor-atado --keep-checkpoints --selector static --probs @m086
+x3_m086 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m086
+atado_m086 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m086
+x6_m083 | --motor-copias 6 --keep-checkpoints --selector static --probs @m083
+x3_m083 | --motor-copias 3 --keep-checkpoints --selector static --probs @m083
+atado_m083 | --sensor-atado --keep-checkpoints --selector static --probs @m083
+x3_m083 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m083
+atado_m083 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m083
+x6_m007 | --motor-copias 6 --keep-checkpoints --selector static --probs @m007
+x3_m007 | --motor-copias 3 --keep-checkpoints --selector static --probs @m007
+atado_m007 | --sensor-atado --keep-checkpoints --selector static --probs @m007
+x3_m007 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m007
+atado_m007 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m007
+x6_m034 | {s+1} --motor-copias 6 --keep-checkpoints --selector static --probs @m034
+x3_m034 | --motor-copias 3 --keep-checkpoints --selector static --probs @m034
+atado_m034 | --sensor-atado --keep-checkpoints --selector static --probs @m034
+x3_m034 | {s+1} --motor-copias 3 --keep-checkpoints --selector static --probs @m034
+atado_m034 | {s+1} --sensor-atado --keep-checkpoints --selector static --probs @m034

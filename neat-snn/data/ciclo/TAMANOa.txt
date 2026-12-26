@@ -1,0 +1,16 @@
+# Redes del tamaño que se pida (docs/metodologia-aos.md, sección 40), sólo si el piloto deja la primera versión del AOS con estado simple (`aprende`), que cuida una zona. Escrito el 23 dic 2026 antes de leer ningún piloto de Hopper o Walker2d.
+# La zona es lo pedido más o menos 10 % en conexiones (en `n4`, `n4c4` y `n2c2` también más o menos 5 % en neuronas). `normal` lleva la zona de siempre: hasta 1.1 veces las neuronas y de 0.8 a 1.5 veces las conexiones.
+# Los rivales q012, q025 y q050 no dependen de la versión: son los de TAMANO.txt.
+# robots: idp hopper walker
+# semillas: 1401-1420
+# gens: 7500
+# te: 150
+# reeval: 10
+# binario: build/neat_snn_R13
+normal | --selector forma --op-mask --forma-hijo --probs @uniforme --tie-rule chica
+c012 | --selector forma --op-mask --forma-hijo --probs @uniforme --forma-n 1 --forma-c-lo 0.108 --forma-c-hi 0.132 --tie-rule chica
+c025 | --selector forma --op-mask --forma-hijo --probs @uniforme --forma-n 1 --forma-c-lo 0.225 --forma-c-hi 0.275 --tie-rule chica
+c050 | --selector forma --op-mask --forma-hijo --probs @uniforme --forma-n 1 --forma-c-lo 0.45 --forma-c-hi 0.55 --tie-rule chica
+n4 | --selector forma --op-mask --forma-hijo --probs @uniforme --forma-n 4.2 --forma-n-lo 3.8 --forma-c-lo 0.9 --forma-c-hi 1.1 --tie-rule chica
+n4c4 | [idp hopper] --selector forma --op-mask --forma-hijo --probs @uniforme --forma-n 4.2 --forma-n-lo 3.8 --forma-c-lo 3.6 --forma-c-hi 4.4 --tie-rule chica
+n2c2 | [walker] --selector forma --op-mask --forma-hijo --probs @uniforme --forma-n 2.1 --forma-n-lo 1.9 --forma-c-lo 1.8 --forma-c-hi 2.2 --tie-rule chica

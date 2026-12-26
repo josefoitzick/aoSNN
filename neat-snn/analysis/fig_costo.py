@@ -1,30 +1,25 @@
 #!/usr/bin/env python3
-"""¿Cuánto trabaja la red final de cada método? (docs/notes/autoresearch-aos.md, punto 27 de «Por qué tiene sentido mirar el tamaño de la red»). Recursos limitados (20 redes, 7500 generaciones), corridas viejas ya leídas.
-Trabajo = eventos de sinapsis por segundo de robot: cada impulso llega a todas las conexiones activas que salen de su neurona. Los cuenta analysis/costo_red.cpp repitiendo al campeón en 5 episodios nuevos.
-
-  python3 analysis/fig_costo.py      tabla, razones con intervalo y results/figs_azar100/costo_red.png
-"""
-import os
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-rng = np.random.default_rng(27); d = pd.read_csv("results/costo_red/corridas_viejas.csv")
-ROB = {"idp": ("Péndulo doble", "s"), "hopper": ("Hopper", "m"), "walker": ("Walker2d", "m")}
-MET = {"NEAT estándar": (("F1P20", "ref_defecto"), "#8A8F98", "s"), "AOS sin estado (AP)": (("F1N", "uni__ap"), "#1F5FA8", "o"), "AOS con estado (árboles)": (("F2P20", "crit4_uni"), "#D9661F", "o"), "mezcla de Optuna": (("F1P20", "ref_optuna20"), "#14213D", "D"), "mezcla uniforme": (("F1P20", "ref_uniforme"), "#B9A15A", "^")}
-def saca(r, m): (c, b) = MET[m][0]; return d[(d.robot == r) & (d.campana == c) & (d.brazo == b)]
-def ic(v, f): v = np.asarray(v, float); return np.percentile(f(v[rng.integers(0, len(v), (10000, len(v)))], axis=1), [2.5, 97.5])
-INK, TXT, BG = "#14213D", "#4A5568", "#F7F6F2"
-plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 14, "axes.edgecolor": "#C9CDD3", "axes.labelcolor": TXT, "xtick.color": TXT, "ytick.color": TXT, "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG, "axes.spines.top": False, "axes.spines.right": False})
-fig, ax = plt.subplots(1, 3, figsize=(16, 5.8))
-for x, (r, (nom, u)) in zip(ax, ROB.items()):
-    print(f"\n{nom}"); base = saca(r, "NEAT estándar")
-    for m, (_, col, mk) in MET.items():
-        t = saca(r, m)
-        if t.empty: continue
-        e, ex = t.eventos_por_s.median(), t.examen.mean(); a, b = ic(t.eventos_por_s, np.median), ic(t.examen, np.mean)
-        k = 10000; q = np.median(base.eventos_por_s.values[rng.integers(0, len(base), (k, len(base)))], axis=1) / np.median(t.eventos_por_s.values[rng.integers(0, len(t), (k, len(t)))], axis=1); lo, hi = np.percentile(q, [2.5, 97.5])
-        print(f"  {m:26s} n {len(t):2d}  {ex:5.1f} {u} [{b[0]:.1f}, {b[1]:.1f}]   neuronas {t.neuronas.median():5.0f}  conexiones {t.conexiones_activas.median():5.0f}   eventos/s {e:7.0f} [{a[0]:.0f}, {a[1]:.0f}]   estándar / éste {base.eventos_por_s.median() / e:5.1f} [{lo:.1f}, {hi:.1f}]")
-        x.plot(a, [ex, ex], color=col, lw=1.6, alpha=.55, zorder=2); x.plot([e, e], b, color=col, lw=1.6, alpha=.55, zorder=2); x.scatter([e], [ex], s=150, color=col, marker=mk, edgecolors=BG, linewidths=1.8, zorder=3, label=m)
-    x.set_xscale("log"); x.set_ylim(0, None); x.grid(True, color="#E3E3DE", lw=.8); x.set_axisbelow(True); x.tick_params(length=0, which="both"); x.set_title(nom, loc="left", color=INK, fontweight="bold", fontsize=17)
-    lo, hi = {"idp": (600, 2.2e4), "hopper": (2200, 6e4), "walker": (1.1e4, 1.1e5)}[r]; x.set_xlim(lo, hi); T = [v for v in (1000, 3000, 10000, 30000, 100000) if lo <= v <= hi]; x.set_xticks(T); x.set_xticklabels([f"{v // 1000} mil" for v in T]); x.minorticks_off()
-    x.set_xlabel("sinapsis activadas por segundo"); x.set_ylabel("examen (s)" if u == "s" else "examen (m)"); x.yaxis.set_major_locator(plt.MaxNLocator(5))
-h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=5, frameon=False, fontsize=14, handletextpad=.3, columnspacing=2.0); fig.tight_layout(rect=(0, .07, 1, 1)); fig.savefig("results/figs_azar100/costo_red.png", dpi=125); print("\nresults/figs_azar100/costo_red.png")
+"""Cuánto aguanta y cuánto cuesta correr la red que entrega cada forma de seguir (docs/metodologia-aos.md, sección 63.1, «Lo que cuesta correr cada red»). Descriptivo, sin regla previa.
+  python3 analysis/fig_costo.py     lee results/siempre.csv (examen) y results/costo_red/siempre.csv (scripts_costo_red.sh siempre) -> results/figs_azar100/costo.png
+Punto = una forma de seguir: promedio del examen de sus 40 corridas y mediana de las operaciones de sinapsis por segundo de sus 40 redes. Barras: 95 % (t para el examen, remuestreo para la mediana)."""
+import os, sys, re; os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import numpy as np, pandas as pd
+from scipy.stats import t as TS
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib.patheffects import withStroke
+INK, TXT, BG, ORA, AZU, GRI = "#14213D", "#4A5568", "#F7F6F2", "#D9661F", "#2A5FA5", "#8A93A0"
+plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 14, "xtick.color": TXT, "ytick.color": TXT, "text.color": TXT, "axes.labelcolor": TXT, "axes.edgecolor": "#C9CDD3", "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False, "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG})
+# brazo, nombre, color, corrimiento del rótulo (puntos), alineación
+BR = [("q", "AOS con estado\n(Q-learning)", AZU, (-14, -38), "right"), ("gemelo", "el mismo, sin\nmirar la red", GRI, (-14, -38), "right"), ("fija", "mezcla fija que\nborra lo mismo", GRI, (-14, 2), "right"), ("reparar", "mezcla fija\nescrita a mano", GRI, (14, 8), "left"), ("ap", "AOS sin estado", ORA, (-14, -26), "right"), ("parejo", "repartir parejo", GRI, (14, 8), "left"), ("seguir", "seguir con las\ntasas de NEAT", GRI, (-14, -38), "right")]
+E = pd.read_csv("results/siempre.csv"); E = E[E.vuelta == 1]
+C = pd.read_csv("results/costo_red/siempre.csv"); m = C.carpeta.str.extract(r"/p(\d+)__(\w+)_s(\d+)$"); C = C[m[0].notna()]; m = m[m[0].notna()]; C["poblacion"], C["brazo"], C["semilla"] = m[0].astype(int), m[1], m[2].astype(int)
+D = E.merge(C[["poblacion", "brazo", "semilla", "eventos_por_s"]], on=["poblacion", "brazo", "semilla"], how="inner")
+fig, a = plt.subplots(figsize=(9.2, 6.3)); fig.subplots_adjust(left=.085, right=.97, top=.8, bottom=.125); g = np.random.default_rng(1); F = []
+for b, nom, col, off, ha in BR:
+    d = D[D.brazo == b]; assert len(d) == 40, (b, len(d))
+    y = d.examen; my = y.mean(); ey = y.std(ddof=1) / 40 ** .5 * TS.ppf(.975, 39); x = d.eventos_por_s.to_numpy(); mx = np.median(x); lo, hi = np.percentile([np.median(g.choice(x, 40)) for _ in range(4000)], [2.5, 97.5])
+    a.plot([mx, mx], [my - ey, my + ey], color=col, lw=2.6, alpha=.45, solid_capstyle="round", zorder=2); a.plot([lo, hi], [my, my], color=col, lw=2.6, alpha=.45, solid_capstyle="round", zorder=2); a.plot(mx, my, "o", ms=15, color=col, mec=BG, mew=2, zorder=4)
+    a.annotate(nom, (mx, my), xytext=off, textcoords="offset points", ha=ha, va="bottom", fontsize=13, color=col if col != GRI else TXT, fontweight="bold" if col != GRI else "normal", linespacing=1.05, zorder=5, path_effects=[withStroke(linewidth=4, foreground=BG)]); F.append((b, my, ey, mx, lo, hi))
+a.set_xscale("log"); a.set_xlim(470, 60000); a.set_ylim(8, 40); a.set_xticks([1000, 3000, 10000, 30000], ["1 000", "3 000", "10 000", "30 000"]); a.xaxis.set_minor_locator(matplotlib.ticker.NullLocator()); a.set_yticks([10, 20, 30, 40]); a.tick_params(length=0); a.grid(color="#E3E3DE", lw=.8); a.set_axisbelow(True)
+a.set_xlabel("operaciones de sinapsis por segundo de la red (cada raya, tres veces más)"); a.text(0, 1.02, "segundos en pie (de 50)", transform=a.transAxes, fontsize=13, color=TXT, ha="left", va="bottom")
+fig.text(.02, .945, "La red arreglada aguanta más y trabaja menos", fontsize=17.5, color=INK, fontweight="bold"); fig.text(.02, .89, "Doble péndulo. 40 corridas normales de NEAT que se llenaron de neuronas, seguidas de siete formas", fontsize=14, color=TXT)
+fig.savefig("results/figs_azar100/costo.png", dpi=110); print(pd.DataFrame(F, columns="brazo examen mas_menos costo bajo alto".split()).round(1).to_string(index=False))

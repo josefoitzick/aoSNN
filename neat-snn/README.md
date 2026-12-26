@@ -1,7 +1,7 @@
 # neat-snn — NEAT con selección adaptativa de operadores sobre SNN de Izhikevich
 
 Capa evolutiva (NEAT + AOS) construida sobre el núcleo de `../snn-simulator`
-(neurona de Izhikevich + red con sinapsis de conductancia). El simulador se usa
+(neurona de Izhikevich + red con sinapsis de corriente que decae exponencialmente). El simulador se usa
 sólo como **fenotipo**: por cada evaluación se construye una `Network` fresca
 desde el genoma; las mutaciones nunca tocan la `Network`.
 

@@ -1,0 +1,17 @@
+# Sección 62.1, prueba A, proteger desde el inicio: las 10 peores mezclas; el gemelo. Escrito por analysis/sana.py
+# robots: walker
+# semillas: 1-5
+# gens: 7500
+# te: 375
+# reeval: 10
+# binario: build/neat_snn_R16
+m056__bsana | {s+1000} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m056
+m097__bsana | {s+1015} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m097
+m039__bsana | {s+1030} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m039
+m016__bsana | {s+1045} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m016
+m004__bsana | {s+1060} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m004
+m026__bsana | {s+1075} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m026
+m009__bsana | {s+1090} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m009
+m047__bsana | {s+1105} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m047
+m069__bsana | {s+1120} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m069
+m092__bsana | {s+1135} {h=3} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m092

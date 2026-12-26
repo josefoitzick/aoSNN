@@ -1,0 +1,428 @@
+# Sección 62.1, prueba B, segunda vuelta: rescatar 60 poblaciones dañadas de otras mezclas. Escrito por analysis/sana.py
+# robots: walker
+# semillas: 1-1
+# gens: 7500
+# te: 75
+# reeval: 10
+# binario: build/neat_snn_R16
+# desde: runs_cluster/AZ100_{robot}/{env}/{de}/s{s}@3750
+m001_801__seguir | {s+7100} {de=m001} {sde=801} {h=2} --selector static --probs @m001 --keep-checkpoints
+m001_802__seguir | {s+7101} {de=m001} {sde=802} {h=2} --selector static --probs @m001 --keep-checkpoints
+m002_802__seguir | {s+7102} {de=m002} {sde=802} {h=2} --selector static --probs @m002 --keep-checkpoints
+m003_801__seguir | {s+7103} {de=m003} {sde=801} {h=2} --selector static --probs @m003 --keep-checkpoints
+m005_801__seguir | {s+7104} {de=m005} {sde=801} {h=2} --selector static --probs @m005 --keep-checkpoints
+m006_802__seguir | {s+7105} {de=m006} {sde=802} {h=4} --selector static --probs @m006 --keep-checkpoints
+m006_803__seguir | {s+7106} {de=m006} {sde=803} {h=4} --selector static --probs @m006 --keep-checkpoints
+m006_805__seguir | {s+7107} {de=m006} {sde=805} {h=4} --selector static --probs @m006 --keep-checkpoints
+m007_801__seguir | {s+7108} {de=m007} {sde=801} {h=2} --selector static --probs @m007 --keep-checkpoints
+m007_802__seguir | {s+7109} {de=m007} {sde=802} {h=2} --selector static --probs @m007 --keep-checkpoints
+m007_803__seguir | {s+7110} {de=m007} {sde=803} {h=2} --selector static --probs @m007 --keep-checkpoints
+m007_804__seguir | {s+7111} {de=m007} {sde=804} {h=2} --selector static --probs @m007 --keep-checkpoints
+m007_805__seguir | {s+7112} {de=m007} {sde=805} {h=2} --selector static --probs @m007 --keep-checkpoints
+m007_806__seguir | {s+7113} {de=m007} {sde=806} {h=2} --selector static --probs @m007 --keep-checkpoints
+m014_802__seguir | {s+7114} {de=m014} {sde=802} {h=4} --selector static --probs @m014 --keep-checkpoints
+m022_802__seguir | {s+7115} {de=m022} {sde=802} {h=2} --selector static --probs @m022 --keep-checkpoints
+m022_803__seguir | {s+7116} {de=m022} {sde=803} {h=2} --selector static --probs @m022 --keep-checkpoints
+m022_804__seguir | {s+7117} {de=m022} {sde=804} {h=2} --selector static --probs @m022 --keep-checkpoints
+m025_801__seguir | {s+7118} {de=m025} {sde=801} {h=4} --selector static --probs @m025 --keep-checkpoints
+m028_801__seguir | {s+7119} {de=m028} {sde=801} {h=2} --selector static --probs @m028 --keep-checkpoints
+m030_801__seguir | {s+7120} {de=m030} {sde=801} {h=2} --selector static --probs @m030 --keep-checkpoints
+m030_802__seguir | {s+7121} {de=m030} {sde=802} {h=2} --selector static --probs @m030 --keep-checkpoints
+m030_804__seguir | {s+7122} {de=m030} {sde=804} {h=2} --selector static --probs @m030 --keep-checkpoints
+m032_801__seguir | {s+7123} {de=m032} {sde=801} {h=4} --selector static --probs @m032 --keep-checkpoints
+m035_801__seguir | {s+7124} {de=m035} {sde=801} {h=4} --selector static --probs @m035 --keep-checkpoints
+m035_804__seguir | {s+7125} {de=m035} {sde=804} {h=4} --selector static --probs @m035 --keep-checkpoints
+m037_802__seguir | {s+7126} {de=m037} {sde=802} {h=2} --selector static --probs @m037 --keep-checkpoints
+m044_804__seguir | {s+7127} {de=m044} {sde=804} {h=4} --selector static --probs @m044 --keep-checkpoints
+m045_801__seguir | {s+7128} {de=m045} {sde=801} {h=2} --selector static --probs @m045 --keep-checkpoints
+m048_801__seguir | {s+7129} {de=m048} {sde=801} {h=4} --selector static --probs @m048 --keep-checkpoints
+m049_801__seguir | {s+7130} {de=m049} {sde=801} {h=4} --selector static --probs @m049 --keep-checkpoints
+m049_802__seguir | {s+7131} {de=m049} {sde=802} {h=4} --selector static --probs @m049 --keep-checkpoints
+m055_801__seguir | {s+7132} {de=m055} {sde=801} {h=4} --selector static --probs @m055 --keep-checkpoints
+m058_801__seguir | {s+7133} {de=m058} {sde=801} {h=2} --selector static --probs @m058 --keep-checkpoints
+m059_801__seguir | {s+7134} {de=m059} {sde=801} {h=2} --selector static --probs @m059 --keep-checkpoints
+m060_801__seguir | {s+7135} {de=m060} {sde=801} {h=4} --selector static --probs @m060 --keep-checkpoints
+m064_802__seguir | {s+7136} {de=m064} {sde=802} {h=2} --selector static --probs @m064 --keep-checkpoints
+m065_801__seguir | {s+7137} {de=m065} {sde=801} {h=2} --selector static --probs @m065 --keep-checkpoints
+m070_802__seguir | {s+7138} {de=m070} {sde=802} {h=4} --selector static --probs @m070 --keep-checkpoints
+m071_801__seguir | {s+7139} {de=m071} {sde=801} {h=2} --selector static --probs @m071 --keep-checkpoints
+m075_801__seguir | {s+7140} {de=m075} {sde=801} {h=2} --selector static --probs @m075 --keep-checkpoints
+m076_801__seguir | {s+7141} {de=m076} {sde=801} {h=2} --selector static --probs @m076 --keep-checkpoints
+m079_802__seguir | {s+7142} {de=m079} {sde=802} {h=4} --selector static --probs @m079 --keep-checkpoints
+m080_802__seguir | {s+7143} {de=m080} {sde=802} {h=2} --selector static --probs @m080 --keep-checkpoints
+m080_803__seguir | {s+7144} {de=m080} {sde=803} {h=2} --selector static --probs @m080 --keep-checkpoints
+m080_804__seguir | {s+7145} {de=m080} {sde=804} {h=2} --selector static --probs @m080 --keep-checkpoints
+m081_801__seguir | {s+7146} {de=m081} {sde=801} {h=2} --selector static --probs @m081 --keep-checkpoints
+m083_801__seguir | {s+7147} {de=m083} {sde=801} {h=2} --selector static --probs @m083 --keep-checkpoints
+m083_802__seguir | {s+7148} {de=m083} {sde=802} {h=2} --selector static --probs @m083 --keep-checkpoints
+m087_801__seguir | {s+7149} {de=m087} {sde=801} {h=4} --selector static --probs @m087 --keep-checkpoints
+m087_803__seguir | {s+7150} {de=m087} {sde=803} {h=4} --selector static --probs @m087 --keep-checkpoints
+m087_804__seguir | {s+7151} {de=m087} {sde=804} {h=4} --selector static --probs @m087 --keep-checkpoints
+m090_801__seguir | {s+7152} {de=m090} {sde=801} {h=4} --selector static --probs @m090 --keep-checkpoints
+m090_804__seguir | {s+7153} {de=m090} {sde=804} {h=4} --selector static --probs @m090 --keep-checkpoints
+m094_801__seguir | {s+7154} {de=m094} {sde=801} {h=2} --selector static --probs @m094 --keep-checkpoints
+m096_801__seguir | {s+7155} {de=m096} {sde=801} {h=4} --selector static --probs @m096 --keep-checkpoints
+m096_802__seguir | {s+7156} {de=m096} {sde=802} {h=4} --selector static --probs @m096 --keep-checkpoints
+m096_804__seguir | {s+7157} {de=m096} {sde=804} {h=4} --selector static --probs @m096 --keep-checkpoints
+m096_805__seguir | {s+7158} {de=m096} {sde=805} {h=2} --selector static --probs @m096 --keep-checkpoints
+m098_802__seguir | {s+7159} {de=m098} {sde=802} {h=2} --selector static --probs @m098 --keep-checkpoints
+m001_801__qsana | {s+7100} {de=m001} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m001 --keep-checkpoints
+m001_801__bsana | {s+7100} {de=m001} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m001 --keep-checkpoints
+m001_801__apsana | {s+7100} {de=m001} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m001 --keep-checkpoints
+m001_801__apc | {s+7100} {de=m001} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m001 --keep-checkpoints
+m001_801__parejoc | {s+7100} {de=m001} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m001_801__fijac | {s+7100} {de=m001} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m001_802__qsana | {s+7101} {de=m001} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m001 --keep-checkpoints
+m001_802__bsana | {s+7101} {de=m001} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m001 --keep-checkpoints
+m001_802__apsana | {s+7101} {de=m001} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m001 --keep-checkpoints
+m001_802__apc | {s+7101} {de=m001} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m001 --keep-checkpoints
+m001_802__parejoc | {s+7101} {de=m001} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m001_802__fijac | {s+7101} {de=m001} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m002_802__qsana | {s+7102} {de=m002} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m002 --keep-checkpoints
+m002_802__bsana | {s+7102} {de=m002} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m002 --keep-checkpoints
+m002_802__apsana | {s+7102} {de=m002} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m002 --keep-checkpoints
+m002_802__apc | {s+7102} {de=m002} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m002 --keep-checkpoints
+m002_802__parejoc | {s+7102} {de=m002} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m002_802__fijac | {s+7102} {de=m002} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m003_801__qsana | {s+7103} {de=m003} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m003 --keep-checkpoints
+m003_801__bsana | {s+7103} {de=m003} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m003 --keep-checkpoints
+m003_801__apsana | {s+7103} {de=m003} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m003 --keep-checkpoints
+m003_801__apc | {s+7103} {de=m003} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m003 --keep-checkpoints
+m003_801__parejoc | {s+7103} {de=m003} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m003_801__fijac | {s+7103} {de=m003} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m005_801__qsana | {s+7104} {de=m005} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m005 --keep-checkpoints
+m005_801__bsana | {s+7104} {de=m005} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m005 --keep-checkpoints
+m005_801__apsana | {s+7104} {de=m005} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m005 --keep-checkpoints
+m005_801__apc | {s+7104} {de=m005} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m005 --keep-checkpoints
+m005_801__parejoc | {s+7104} {de=m005} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m005_801__fijac | {s+7104} {de=m005} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m006_802__qsana | {s+7105} {de=m006} {sde=802} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_802__bsana | {s+7105} {de=m006} {sde=802} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_802__apsana | {s+7105} {de=m006} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m006 --keep-checkpoints
+m006_802__apc | {s+7105} {de=m006} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_802__parejoc | {s+7105} {de=m006} {sde=802} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m006_802__fijac | {s+7105} {de=m006} {sde=802} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m006_803__qsana | {s+7106} {de=m006} {sde=803} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_803__bsana | {s+7106} {de=m006} {sde=803} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_803__apsana | {s+7106} {de=m006} {sde=803} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m006 --keep-checkpoints
+m006_803__apc | {s+7106} {de=m006} {sde=803} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_803__parejoc | {s+7106} {de=m006} {sde=803} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m006_803__fijac | {s+7106} {de=m006} {sde=803} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m006_805__qsana | {s+7107} {de=m006} {sde=805} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_805__bsana | {s+7107} {de=m006} {sde=805} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_805__apsana | {s+7107} {de=m006} {sde=805} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m006 --keep-checkpoints
+m006_805__apc | {s+7107} {de=m006} {sde=805} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m006 --keep-checkpoints
+m006_805__parejoc | {s+7107} {de=m006} {sde=805} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m006_805__fijac | {s+7107} {de=m006} {sde=805} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m007_801__qsana | {s+7108} {de=m007} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_801__bsana | {s+7108} {de=m007} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_801__apsana | {s+7108} {de=m007} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007 --keep-checkpoints
+m007_801__apc | {s+7108} {de=m007} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_801__parejoc | {s+7108} {de=m007} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m007_801__fijac | {s+7108} {de=m007} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m007_802__qsana | {s+7109} {de=m007} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_802__bsana | {s+7109} {de=m007} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_802__apsana | {s+7109} {de=m007} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007 --keep-checkpoints
+m007_802__apc | {s+7109} {de=m007} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_802__parejoc | {s+7109} {de=m007} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m007_802__fijac | {s+7109} {de=m007} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m007_803__qsana | {s+7110} {de=m007} {sde=803} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_803__bsana | {s+7110} {de=m007} {sde=803} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_803__apsana | {s+7110} {de=m007} {sde=803} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007 --keep-checkpoints
+m007_803__apc | {s+7110} {de=m007} {sde=803} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_803__parejoc | {s+7110} {de=m007} {sde=803} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m007_803__fijac | {s+7110} {de=m007} {sde=803} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m007_804__qsana | {s+7111} {de=m007} {sde=804} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_804__bsana | {s+7111} {de=m007} {sde=804} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_804__apsana | {s+7111} {de=m007} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007 --keep-checkpoints
+m007_804__apc | {s+7111} {de=m007} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_804__parejoc | {s+7111} {de=m007} {sde=804} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m007_804__fijac | {s+7111} {de=m007} {sde=804} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m007_805__qsana | {s+7112} {de=m007} {sde=805} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_805__bsana | {s+7112} {de=m007} {sde=805} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_805__apsana | {s+7112} {de=m007} {sde=805} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007 --keep-checkpoints
+m007_805__apc | {s+7112} {de=m007} {sde=805} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_805__parejoc | {s+7112} {de=m007} {sde=805} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m007_805__fijac | {s+7112} {de=m007} {sde=805} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m007_806__qsana | {s+7113} {de=m007} {sde=806} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_806__bsana | {s+7113} {de=m007} {sde=806} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_806__apsana | {s+7113} {de=m007} {sde=806} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m007 --keep-checkpoints
+m007_806__apc | {s+7113} {de=m007} {sde=806} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m007 --keep-checkpoints
+m007_806__parejoc | {s+7113} {de=m007} {sde=806} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m007_806__fijac | {s+7113} {de=m007} {sde=806} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m014_802__qsana | {s+7114} {de=m014} {sde=802} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m014 --keep-checkpoints
+m014_802__bsana | {s+7114} {de=m014} {sde=802} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m014 --keep-checkpoints
+m014_802__apsana | {s+7114} {de=m014} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m014 --keep-checkpoints
+m014_802__apc | {s+7114} {de=m014} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m014 --keep-checkpoints
+m014_802__parejoc | {s+7114} {de=m014} {sde=802} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m014_802__fijac | {s+7114} {de=m014} {sde=802} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m022_802__qsana | {s+7115} {de=m022} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_802__bsana | {s+7115} {de=m022} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_802__apsana | {s+7115} {de=m022} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m022 --keep-checkpoints
+m022_802__apc | {s+7115} {de=m022} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_802__parejoc | {s+7115} {de=m022} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m022_802__fijac | {s+7115} {de=m022} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m022_803__qsana | {s+7116} {de=m022} {sde=803} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_803__bsana | {s+7116} {de=m022} {sde=803} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_803__apsana | {s+7116} {de=m022} {sde=803} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m022 --keep-checkpoints
+m022_803__apc | {s+7116} {de=m022} {sde=803} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_803__parejoc | {s+7116} {de=m022} {sde=803} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m022_803__fijac | {s+7116} {de=m022} {sde=803} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m022_804__qsana | {s+7117} {de=m022} {sde=804} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_804__bsana | {s+7117} {de=m022} {sde=804} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_804__apsana | {s+7117} {de=m022} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m022 --keep-checkpoints
+m022_804__apc | {s+7117} {de=m022} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m022 --keep-checkpoints
+m022_804__parejoc | {s+7117} {de=m022} {sde=804} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m022_804__fijac | {s+7117} {de=m022} {sde=804} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m025_801__qsana | {s+7118} {de=m025} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m025 --keep-checkpoints
+m025_801__bsana | {s+7118} {de=m025} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m025 --keep-checkpoints
+m025_801__apsana | {s+7118} {de=m025} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m025 --keep-checkpoints
+m025_801__apc | {s+7118} {de=m025} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m025 --keep-checkpoints
+m025_801__parejoc | {s+7118} {de=m025} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m025_801__fijac | {s+7118} {de=m025} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m028_801__qsana | {s+7119} {de=m028} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m028 --keep-checkpoints
+m028_801__bsana | {s+7119} {de=m028} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m028 --keep-checkpoints
+m028_801__apsana | {s+7119} {de=m028} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m028 --keep-checkpoints
+m028_801__apc | {s+7119} {de=m028} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m028 --keep-checkpoints
+m028_801__parejoc | {s+7119} {de=m028} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m028_801__fijac | {s+7119} {de=m028} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m030_801__qsana | {s+7120} {de=m030} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_801__bsana | {s+7120} {de=m030} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_801__apsana | {s+7120} {de=m030} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m030 --keep-checkpoints
+m030_801__apc | {s+7120} {de=m030} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_801__parejoc | {s+7120} {de=m030} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m030_801__fijac | {s+7120} {de=m030} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m030_802__qsana | {s+7121} {de=m030} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_802__bsana | {s+7121} {de=m030} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_802__apsana | {s+7121} {de=m030} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m030 --keep-checkpoints
+m030_802__apc | {s+7121} {de=m030} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_802__parejoc | {s+7121} {de=m030} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m030_802__fijac | {s+7121} {de=m030} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m030_804__qsana | {s+7122} {de=m030} {sde=804} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_804__bsana | {s+7122} {de=m030} {sde=804} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_804__apsana | {s+7122} {de=m030} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m030 --keep-checkpoints
+m030_804__apc | {s+7122} {de=m030} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m030 --keep-checkpoints
+m030_804__parejoc | {s+7122} {de=m030} {sde=804} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m030_804__fijac | {s+7122} {de=m030} {sde=804} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m032_801__qsana | {s+7123} {de=m032} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m032 --keep-checkpoints
+m032_801__bsana | {s+7123} {de=m032} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m032 --keep-checkpoints
+m032_801__apsana | {s+7123} {de=m032} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m032 --keep-checkpoints
+m032_801__apc | {s+7123} {de=m032} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m032 --keep-checkpoints
+m032_801__parejoc | {s+7123} {de=m032} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m032_801__fijac | {s+7123} {de=m032} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m035_801__qsana | {s+7124} {de=m035} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m035 --keep-checkpoints
+m035_801__bsana | {s+7124} {de=m035} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m035 --keep-checkpoints
+m035_801__apsana | {s+7124} {de=m035} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m035 --keep-checkpoints
+m035_801__apc | {s+7124} {de=m035} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m035 --keep-checkpoints
+m035_801__parejoc | {s+7124} {de=m035} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m035_801__fijac | {s+7124} {de=m035} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m035_804__qsana | {s+7125} {de=m035} {sde=804} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m035 --keep-checkpoints
+m035_804__bsana | {s+7125} {de=m035} {sde=804} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m035 --keep-checkpoints
+m035_804__apsana | {s+7125} {de=m035} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m035 --keep-checkpoints
+m035_804__apc | {s+7125} {de=m035} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m035 --keep-checkpoints
+m035_804__parejoc | {s+7125} {de=m035} {sde=804} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m035_804__fijac | {s+7125} {de=m035} {sde=804} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m037_802__qsana | {s+7126} {de=m037} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m037 --keep-checkpoints
+m037_802__bsana | {s+7126} {de=m037} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m037 --keep-checkpoints
+m037_802__apsana | {s+7126} {de=m037} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m037 --keep-checkpoints
+m037_802__apc | {s+7126} {de=m037} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m037 --keep-checkpoints
+m037_802__parejoc | {s+7126} {de=m037} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m037_802__fijac | {s+7126} {de=m037} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m044_804__qsana | {s+7127} {de=m044} {sde=804} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m044 --keep-checkpoints
+m044_804__bsana | {s+7127} {de=m044} {sde=804} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m044 --keep-checkpoints
+m044_804__apsana | {s+7127} {de=m044} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m044 --keep-checkpoints
+m044_804__apc | {s+7127} {de=m044} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m044 --keep-checkpoints
+m044_804__parejoc | {s+7127} {de=m044} {sde=804} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m044_804__fijac | {s+7127} {de=m044} {sde=804} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m045_801__qsana | {s+7128} {de=m045} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m045 --keep-checkpoints
+m045_801__bsana | {s+7128} {de=m045} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m045 --keep-checkpoints
+m045_801__apsana | {s+7128} {de=m045} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m045 --keep-checkpoints
+m045_801__apc | {s+7128} {de=m045} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m045 --keep-checkpoints
+m045_801__parejoc | {s+7128} {de=m045} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m045_801__fijac | {s+7128} {de=m045} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m048_801__qsana | {s+7129} {de=m048} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m048 --keep-checkpoints
+m048_801__bsana | {s+7129} {de=m048} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m048 --keep-checkpoints
+m048_801__apsana | {s+7129} {de=m048} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m048 --keep-checkpoints
+m048_801__apc | {s+7129} {de=m048} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m048 --keep-checkpoints
+m048_801__parejoc | {s+7129} {de=m048} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m048_801__fijac | {s+7129} {de=m048} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m049_801__qsana | {s+7130} {de=m049} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m049 --keep-checkpoints
+m049_801__bsana | {s+7130} {de=m049} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m049 --keep-checkpoints
+m049_801__apsana | {s+7130} {de=m049} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m049 --keep-checkpoints
+m049_801__apc | {s+7130} {de=m049} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m049 --keep-checkpoints
+m049_801__parejoc | {s+7130} {de=m049} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m049_801__fijac | {s+7130} {de=m049} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m049_802__qsana | {s+7131} {de=m049} {sde=802} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m049 --keep-checkpoints
+m049_802__bsana | {s+7131} {de=m049} {sde=802} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m049 --keep-checkpoints
+m049_802__apsana | {s+7131} {de=m049} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m049 --keep-checkpoints
+m049_802__apc | {s+7131} {de=m049} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m049 --keep-checkpoints
+m049_802__parejoc | {s+7131} {de=m049} {sde=802} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m049_802__fijac | {s+7131} {de=m049} {sde=802} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m055_801__qsana | {s+7132} {de=m055} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m055 --keep-checkpoints
+m055_801__bsana | {s+7132} {de=m055} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m055 --keep-checkpoints
+m055_801__apsana | {s+7132} {de=m055} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m055 --keep-checkpoints
+m055_801__apc | {s+7132} {de=m055} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m055 --keep-checkpoints
+m055_801__parejoc | {s+7132} {de=m055} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m055_801__fijac | {s+7132} {de=m055} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m058_801__qsana | {s+7133} {de=m058} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m058 --keep-checkpoints
+m058_801__bsana | {s+7133} {de=m058} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m058 --keep-checkpoints
+m058_801__apsana | {s+7133} {de=m058} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m058 --keep-checkpoints
+m058_801__apc | {s+7133} {de=m058} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m058 --keep-checkpoints
+m058_801__parejoc | {s+7133} {de=m058} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m058_801__fijac | {s+7133} {de=m058} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m059_801__qsana | {s+7134} {de=m059} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m059 --keep-checkpoints
+m059_801__bsana | {s+7134} {de=m059} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m059 --keep-checkpoints
+m059_801__apsana | {s+7134} {de=m059} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m059 --keep-checkpoints
+m059_801__apc | {s+7134} {de=m059} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m059 --keep-checkpoints
+m059_801__parejoc | {s+7134} {de=m059} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m059_801__fijac | {s+7134} {de=m059} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m060_801__qsana | {s+7135} {de=m060} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m060 --keep-checkpoints
+m060_801__bsana | {s+7135} {de=m060} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m060 --keep-checkpoints
+m060_801__apsana | {s+7135} {de=m060} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m060 --keep-checkpoints
+m060_801__apc | {s+7135} {de=m060} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m060 --keep-checkpoints
+m060_801__parejoc | {s+7135} {de=m060} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m060_801__fijac | {s+7135} {de=m060} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m064_802__qsana | {s+7136} {de=m064} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m064 --keep-checkpoints
+m064_802__bsana | {s+7136} {de=m064} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m064 --keep-checkpoints
+m064_802__apsana | {s+7136} {de=m064} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m064 --keep-checkpoints
+m064_802__apc | {s+7136} {de=m064} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m064 --keep-checkpoints
+m064_802__parejoc | {s+7136} {de=m064} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m064_802__fijac | {s+7136} {de=m064} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m065_801__qsana | {s+7137} {de=m065} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m065 --keep-checkpoints
+m065_801__bsana | {s+7137} {de=m065} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m065 --keep-checkpoints
+m065_801__apsana | {s+7137} {de=m065} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m065 --keep-checkpoints
+m065_801__apc | {s+7137} {de=m065} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m065 --keep-checkpoints
+m065_801__parejoc | {s+7137} {de=m065} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m065_801__fijac | {s+7137} {de=m065} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m070_802__qsana | {s+7138} {de=m070} {sde=802} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m070 --keep-checkpoints
+m070_802__bsana | {s+7138} {de=m070} {sde=802} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m070 --keep-checkpoints
+m070_802__apsana | {s+7138} {de=m070} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m070 --keep-checkpoints
+m070_802__apc | {s+7138} {de=m070} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m070 --keep-checkpoints
+m070_802__parejoc | {s+7138} {de=m070} {sde=802} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m070_802__fijac | {s+7138} {de=m070} {sde=802} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m071_801__qsana | {s+7139} {de=m071} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m071 --keep-checkpoints
+m071_801__bsana | {s+7139} {de=m071} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m071 --keep-checkpoints
+m071_801__apsana | {s+7139} {de=m071} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m071 --keep-checkpoints
+m071_801__apc | {s+7139} {de=m071} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m071 --keep-checkpoints
+m071_801__parejoc | {s+7139} {de=m071} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m071_801__fijac | {s+7139} {de=m071} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m075_801__qsana | {s+7140} {de=m075} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m075 --keep-checkpoints
+m075_801__bsana | {s+7140} {de=m075} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m075 --keep-checkpoints
+m075_801__apsana | {s+7140} {de=m075} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m075 --keep-checkpoints
+m075_801__apc | {s+7140} {de=m075} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m075 --keep-checkpoints
+m075_801__parejoc | {s+7140} {de=m075} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m075_801__fijac | {s+7140} {de=m075} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m076_801__qsana | {s+7141} {de=m076} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m076 --keep-checkpoints
+m076_801__bsana | {s+7141} {de=m076} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m076 --keep-checkpoints
+m076_801__apsana | {s+7141} {de=m076} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m076 --keep-checkpoints
+m076_801__apc | {s+7141} {de=m076} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m076 --keep-checkpoints
+m076_801__parejoc | {s+7141} {de=m076} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m076_801__fijac | {s+7141} {de=m076} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m079_802__qsana | {s+7142} {de=m079} {sde=802} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m079 --keep-checkpoints
+m079_802__bsana | {s+7142} {de=m079} {sde=802} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m079 --keep-checkpoints
+m079_802__apsana | {s+7142} {de=m079} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m079 --keep-checkpoints
+m079_802__apc | {s+7142} {de=m079} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m079 --keep-checkpoints
+m079_802__parejoc | {s+7142} {de=m079} {sde=802} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m079_802__fijac | {s+7142} {de=m079} {sde=802} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m080_802__qsana | {s+7143} {de=m080} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_802__bsana | {s+7143} {de=m080} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_802__apsana | {s+7143} {de=m080} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m080 --keep-checkpoints
+m080_802__apc | {s+7143} {de=m080} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_802__parejoc | {s+7143} {de=m080} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m080_802__fijac | {s+7143} {de=m080} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m080_803__qsana | {s+7144} {de=m080} {sde=803} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_803__bsana | {s+7144} {de=m080} {sde=803} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_803__apsana | {s+7144} {de=m080} {sde=803} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m080 --keep-checkpoints
+m080_803__apc | {s+7144} {de=m080} {sde=803} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_803__parejoc | {s+7144} {de=m080} {sde=803} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m080_803__fijac | {s+7144} {de=m080} {sde=803} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m080_804__qsana | {s+7145} {de=m080} {sde=804} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_804__bsana | {s+7145} {de=m080} {sde=804} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_804__apsana | {s+7145} {de=m080} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m080 --keep-checkpoints
+m080_804__apc | {s+7145} {de=m080} {sde=804} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m080 --keep-checkpoints
+m080_804__parejoc | {s+7145} {de=m080} {sde=804} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m080_804__fijac | {s+7145} {de=m080} {sde=804} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m081_801__qsana | {s+7146} {de=m081} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m081 --keep-checkpoints
+m081_801__bsana | {s+7146} {de=m081} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m081 --keep-checkpoints
+m081_801__apsana | {s+7146} {de=m081} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m081 --keep-checkpoints
+m081_801__apc | {s+7146} {de=m081} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m081 --keep-checkpoints
+m081_801__parejoc | {s+7146} {de=m081} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m081_801__fijac | {s+7146} {de=m081} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m083_801__qsana | {s+7147} {de=m083} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m083 --keep-checkpoints
+m083_801__bsana | {s+7147} {de=m083} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m083 --keep-checkpoints
+m083_801__apsana | {s+7147} {de=m083} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m083 --keep-checkpoints
+m083_801__apc | {s+7147} {de=m083} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m083 --keep-checkpoints
+m083_801__parejoc | {s+7147} {de=m083} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m083_801__fijac | {s+7147} {de=m083} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m083_802__qsana | {s+7148} {de=m083} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m083 --keep-checkpoints
+m083_802__bsana | {s+7148} {de=m083} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m083 --keep-checkpoints
+m083_802__apsana | {s+7148} {de=m083} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m083 --keep-checkpoints
+m083_802__apc | {s+7148} {de=m083} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m083 --keep-checkpoints
+m083_802__parejoc | {s+7148} {de=m083} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m083_802__fijac | {s+7148} {de=m083} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m087_801__qsana | {s+7149} {de=m087} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_801__bsana | {s+7149} {de=m087} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_801__apsana | {s+7149} {de=m087} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m087 --keep-checkpoints
+m087_801__apc | {s+7149} {de=m087} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_801__parejoc | {s+7149} {de=m087} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m087_801__fijac | {s+7149} {de=m087} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m087_803__qsana | {s+7150} {de=m087} {sde=803} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_803__bsana | {s+7150} {de=m087} {sde=803} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_803__apsana | {s+7150} {de=m087} {sde=803} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m087 --keep-checkpoints
+m087_803__apc | {s+7150} {de=m087} {sde=803} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_803__parejoc | {s+7150} {de=m087} {sde=803} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m087_803__fijac | {s+7150} {de=m087} {sde=803} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m087_804__qsana | {s+7151} {de=m087} {sde=804} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_804__bsana | {s+7151} {de=m087} {sde=804} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_804__apsana | {s+7151} {de=m087} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m087 --keep-checkpoints
+m087_804__apc | {s+7151} {de=m087} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m087 --keep-checkpoints
+m087_804__parejoc | {s+7151} {de=m087} {sde=804} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m087_804__fijac | {s+7151} {de=m087} {sde=804} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m090_801__qsana | {s+7152} {de=m090} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m090 --keep-checkpoints
+m090_801__bsana | {s+7152} {de=m090} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m090 --keep-checkpoints
+m090_801__apsana | {s+7152} {de=m090} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m090 --keep-checkpoints
+m090_801__apc | {s+7152} {de=m090} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m090 --keep-checkpoints
+m090_801__parejoc | {s+7152} {de=m090} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m090_801__fijac | {s+7152} {de=m090} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m090_804__qsana | {s+7153} {de=m090} {sde=804} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m090 --keep-checkpoints
+m090_804__bsana | {s+7153} {de=m090} {sde=804} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m090 --keep-checkpoints
+m090_804__apsana | {s+7153} {de=m090} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m090 --keep-checkpoints
+m090_804__apc | {s+7153} {de=m090} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m090 --keep-checkpoints
+m090_804__parejoc | {s+7153} {de=m090} {sde=804} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m090_804__fijac | {s+7153} {de=m090} {sde=804} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m094_801__qsana | {s+7154} {de=m094} {sde=801} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m094 --keep-checkpoints
+m094_801__bsana | {s+7154} {de=m094} {sde=801} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m094 --keep-checkpoints
+m094_801__apsana | {s+7154} {de=m094} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m094 --keep-checkpoints
+m094_801__apc | {s+7154} {de=m094} {sde=801} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m094 --keep-checkpoints
+m094_801__parejoc | {s+7154} {de=m094} {sde=801} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m094_801__fijac | {s+7154} {de=m094} {sde=801} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m096_801__qsana | {s+7155} {de=m096} {sde=801} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_801__bsana | {s+7155} {de=m096} {sde=801} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_801__apsana | {s+7155} {de=m096} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m096 --keep-checkpoints
+m096_801__apc | {s+7155} {de=m096} {sde=801} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_801__parejoc | {s+7155} {de=m096} {sde=801} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m096_801__fijac | {s+7155} {de=m096} {sde=801} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m096_802__qsana | {s+7156} {de=m096} {sde=802} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_802__bsana | {s+7156} {de=m096} {sde=802} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_802__apsana | {s+7156} {de=m096} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m096 --keep-checkpoints
+m096_802__apc | {s+7156} {de=m096} {sde=802} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_802__parejoc | {s+7156} {de=m096} {sde=802} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m096_802__fijac | {s+7156} {de=m096} {sde=802} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m096_804__qsana | {s+7157} {de=m096} {sde=804} {h=4} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_804__bsana | {s+7157} {de=m096} {sde=804} {h=4} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_804__apsana | {s+7157} {de=m096} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m096 --keep-checkpoints
+m096_804__apc | {s+7157} {de=m096} {sde=804} {h=4} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_804__parejoc | {s+7157} {de=m096} {sde=804} {h=4} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m096_804__fijac | {s+7157} {de=m096} {sde=804} {h=4} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m096_805__qsana | {s+7158} {de=m096} {sde=805} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_805__bsana | {s+7158} {de=m096} {sde=805} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_805__apsana | {s+7158} {de=m096} {sde=805} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m096 --keep-checkpoints
+m096_805__apc | {s+7158} {de=m096} {sde=805} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m096 --keep-checkpoints
+m096_805__parejoc | {s+7158} {de=m096} {sde=805} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m096_805__fijac | {s+7158} {de=m096} {sde=805} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints
+m098_802__qsana | {s+7159} {de=m098} {sde=802} {h=2} --selector q --q-estado sana --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m098 --keep-checkpoints
+m098_802__bsana | {s+7159} {de=m098} {sde=802} {h=2} --selector q --q-estado nada --premio-sana 1 --premio solo-sana --q-reparto softmax --q-temp 0.1 --rl-alpha 0.1 --rl-gamma 0.2 --op-mask --tie-rule chica --probs @m098 --keep-checkpoints
+m098_802__apsana | {s+7159} {de=m098} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --premio-sana 1 --tie-rule chica --probs @m098 --keep-checkpoints
+m098_802__apc | {s+7159} {de=m098} {sde=802} {h=2} --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --op-mask --tie-rule chica --probs @m098 --keep-checkpoints
+m098_802__parejoc | {s+7159} {de=m098} {sde=802} {h=2} --selector static --probs @uniforme --op-mask --tie-rule chica --keep-checkpoints
+m098_802__fijac | {s+7159} {de=m098} {sde=802} {h=2} --selector static --probs 0.041429,0.041428,0.150000,0.005000,0.041429,0.041429,0.041428,0.041429,0.041428,0.005000,0.550000 --op-mask --tie-rule chica --keep-checkpoints

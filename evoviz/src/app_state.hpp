@@ -15,15 +15,18 @@
 #include <vector>
 #include "campaign.hpp"
 #include "library.hpp"
+#include "operadores.hpp"
 #include "replay.hpp"
 #include "scene.hpp"
 #include "stats.hpp"
 #include "story.hpp"
 #include "tabla.hpp"
 #include "graficos.hpp"
+#include "tesis.hpp"
 #include "video.hpp"
 #include "workers.hpp"
 #include "ui_theme.hpp"
+#include "editor.hpp"
 
 #ifndef EVOVIZ_ROOT
 #define EVOVIZ_ROOT "."
@@ -31,9 +34,10 @@
 
 using namespace evoviz;
 
-// Pestañas de la app: Story = Explicar, Graphs = Gráficos, Table = Biblioteca, Cell = Estudio, Viewer = Visor.
-// Home, Study, Status y Settings son el catálogo de campañas de los clusters: sólo con --avanzado.
-enum class View { Story, Graphs, Table, Cell, Viewer, Home, Study, Status, Settings };
+// Las pantallas de la app. Arriba se ven tres pestañas: «Tesis» (Tesis; de su índice cuelga Graphs, la lista de gráficos), «Explicar» (Story) y
+// «Corridas» (Table: la tabla y las campañas; Cell: el Estudio; Viewer: el Visor). Home, Study, Status y Settings son el catálogo de campañas de
+// los clusters: sólo con --avanzado.
+enum class View { Story, Graphs, Table, Cell, Viewer, Home, Study, Status, Settings, Tesis };
 
 // ---------------------------------------------------------------- simulación de episodios en segundo plano
 
@@ -128,7 +132,11 @@ static std::shared_ptr<CampLoad> startCampLoad(const std::vector<std::string>& d
     return cl;
 }
 
-struct Toast { std::string msg; int level = 0; double t0 = 0; };
+// Un aviso en la esquina. stays: cuántos segundos queda; 0, lo de siempre
+struct Toast {
+    std::string msg; int level = 0; double t0 = 0, stays = 0;
+    double life() const { return stays > 0 ? stays : level == 2 ? 10 : std::max(5.0, 0.08 * msg.size()); }      // lo que toma leerlo
+};
 
 // ---------------------------------------------------------------- estado
 
@@ -144,7 +152,7 @@ struct StoryState {
 // Disparos de la red del robot elegido en el Estudio: se vuelve a correr su episodio en segundo plano
 struct TelJob { std::atomic<bool> done{false}; bool ok = false; neat::Telemetry tel; std::string err; };
 
-// Biblioteca y Estudio: la tabla de la tesis (camino × fase × caso × robot) con todas sus corridas en este equipo
+// Tabla y Estudio: la tabla de la tesis (camino × fase × caso × robot) con todas sus corridas en este equipo
 struct TablaState {
     Tabla T; bool ok = false; std::string err; int versus = 0, part = 0;          // versus: 0 = contra la mezcla afinada, 1 = contra la misma mezcla fija. part: 0 = la tabla, 1 = todas las corridas
     int path = 2, phase = 1, kase = 1, robot = 0, mix = 0, tab = 0;                // lo elegido en el Estudio. path y kase: 0 = todos; phase y robot: -1 = todos; mix: 0 = todas las aleatorias
@@ -158,8 +166,41 @@ struct TablaState {
     bool whole() const { return path > 0 && phase >= 0 && kase > 0 && robot >= 0; }            // una sola casilla (si no, un grupo)
 };
 
+// Pestaña «Tesis»: dónde se está. id: el capítulo o el elemento
+struct TsPlace { enum Page { Home, Chapter, Item } page = Home; std::string id; float scroll = 0; };
+
+// construye.py corriendo en segundo plano, a pedido del botón «Actualizar»
+struct BuildJob { std::atomic<bool> done{false}, cancel{false}; std::atomic<int> code{0}; std::mutex m; std::string line; std::string last() { std::lock_guard<std::mutex> l(m); return line; } };
+
+struct TesisState {
+    Tesis T; bool ok = false; std::string err;
+    long long stamp = 0; double checked = 0; int fails = 0;                 // la fecha del tesis.json leído, cuándo se miró por última vez y cuántas veces seguidas no se pudo leer
+    std::map<std::string, size_t> before; std::set<std::string> changed;    // la huella de cada elemento y cuáles cambiaron desde que se abrió la app
+    TsPlace at; float scroll_to = 0, nudge = 0;                            // scroll_to: altura pedida para el próximo cuadro (-1 = ninguna); nudge: lo que piden las flechas
+    std::map<std::string, bool> folds;                                      // capítulos abiertos o cerrados a mano en el índice (si no, se ve abierto el actual)
+    bool reveal = false;                                                    // que el índice muestre el elemento actual
+    int filter = 0; std::string filter_of; bool all_dues = false;           // filter: la clase de elementos que se ve en el capítulo (0 = todas); all_dues: el calendario entero en Inicio
+    std::string focus; bool focus_new = false;                              // el término o la referencia a la que se llegó desde el buscador; focus_new: todavía hay que llevarla a la vista
+    bool paper = false, explore = false;                                    // en la ficha: «Ver como en el informe» y «Explorar los datos»
+    Notes notes; ui::NoteEditor editor; std::string editing; double typed = 0, tried = 0; bool keep = true;      // editing: de qué elemento es el cuadro de notas; typed: última tecla; tried: último intento de guardar; keep = false: no escribir el archivo
+    Uses uses; std::map<std::string, TsChanges> news; double uses_tried = 0;      // uses: lo que el autor se llevó; news: de eso, lo que cambió desde entonces
+    std::string news_open; bool all_news = false;                           // news_open: la ficha con «Ver qué cambió» abierto; all_news: en Inicio, la lista entera
+    std::map<std::string, TsTaken> renewed;                                 // cómo eran los que se pusieron al día de una vez en Inicio: para deshacerlo, hasta que se sale de ahí
+    bool present = false, present_full = false; double present_from = 0;    // «Presentar»; present_full: la pantalla completa la pidió la presentación
+    bool find = false, find_new = false; char query[128] = ""; int find_sel = 0;      // el buscador
+    std::shared_ptr<BuildJob> build;
+};
+
+// Un lugar de la app, para poder volver a él
+struct Place {
+    View view = View::Tesis; TsPlace ts;
+    int part = 0, path = 0, phase = 0, kase = 0, robot = 0, mix = 0, tab = 0;      // la tabla y el Estudio
+    int section = 0, campaign = 0, run_robot = 0;                                  // las campañas
+    int scene_robot = 0, question = 0, chart = 0;                                  // Explicar y la lista de gráficos
+};
+
 struct GraphState { Graficos G; bool ok = false, all = false; std::string err; int cur = 0; std::vector<int> pick; std::map<std::string, std::string> last; bool scroll_top = false; };      // all: todos o sólo los esenciales; last: última opción elegida por nombre de selector
-struct RunsState { Corridas C; bool ok = false; std::string err; int section = 0, campaign = 0, robot = 0; bool scroll_top = false; };                                             // Biblioteca, «Todas las corridas»
+struct RunsState { Corridas C; bool ok = false; std::string err; int section = 0, campaign = 0, robot = 0; bool scroll_top = false; };                                             // Corridas, «Campañas»
 
 // Tareas con robot en 3D: las de MuJoCo que guardan la posición del cuerpo. De las otras (doble poste, carro, alunizaje…) el Visor muestra curvas y operadores
 static bool hasBody(const std::string& env) { for (const char* p : {"mjidp", "mjip", "mjhopper", "mjwalker", "mjant", "mjhalfcheetah", "mjswimmer"}) if (env.rfind(p, 0) == 0) return true; return false; }
@@ -167,13 +208,50 @@ static bool hasBody(const std::string& env) { for (const char* p : {"mjidp", "mj
 struct App {
     std::string root = EVOVIZ_ROOT;
     Library lib;
-    View view = View::Table; bool advanced = false;                                            // advanced (--avanzado): además, el catálogo de los clusters
+    View view = View::Tesis; bool advanced = false;                                            // advanced (--avanzado): además, el catálogo de los clusters
     StoryState story; bool fullscreen = false, toggle_full = false, machines_read = false;     // las máquinas se leen recién al entrar al catálogo
-    TablaState tb; GraphState gr; RunsState rn;
+    TesisState ts; TablaState tb; GraphState gr; RunsState rn;
+
+    // --- claro u oscuro: se guarda en los ajustes y se aplica en el próximo tick, fuera del cuadro de ImGui
+    bool light() const { const auto it = lib.prefs.find("tema"); return it != lib.prefs.end() && it->second == "claro"; }
+    void setLight(bool on) { lib.prefs["tema"] = on ? "claro" : "oscuro"; lib.saveSettings(); }
+
+    // --- volver: los lugares por los que se pasó siguiendo un enlace. Esc y las migas de pan retroceden por aquí
+    bool refont = false;                                   // hay signos nuevos que mostrar: rehacer las letras antes del próximo cuadro
+    std::vector<Place> back; View runs_view = View::Table;                                     // runs_view: lo último que se vio en Corridas
+    Place here() const {
+        Place p; p.view = view; p.ts = ts.at;
+        p.part = tb.part; p.path = tb.path; p.phase = tb.phase; p.kase = tb.kase; p.robot = tb.robot; p.mix = tb.mix; p.tab = tb.tab;
+        p.section = rn.section; p.campaign = rn.campaign; p.run_robot = rn.robot;
+        p.scene_robot = story.robot; p.question = story.question; p.chart = gr.cur;
+        return p;
+    }
+    void remember() { back.push_back(here()); if (back.size() > 40) back.erase(back.begin()); }
+    void goTo(const Place& p) {
+        view = p.view;
+        if (view == View::Tesis) { ts.at = p.ts; ts.scroll_to = p.ts.scroll; ts.reveal = true; ts.explore = false; }
+        if (view == View::Table) { tb.part = p.part; rn.section = p.section; rn.campaign = p.campaign; rn.robot = p.run_robot; }
+        if (view == View::Cell && (tb.path != p.path || tb.phase != p.phase || tb.kase != p.kase || tb.robot != p.robot || tb.mix != p.mix)) {
+            tb.path = p.path; tb.phase = p.phase; tb.kase = p.kase; tb.robot = p.robot; tb.mix = p.mix; tb.tab = p.tab; tb.want = tb.scroll_top = true;
+        }
+        if (view == View::Story && (story.robot != p.scene_robot || story.question != p.question)) { story.want_robot = p.scene_robot; story.want_question = p.question; }
+        if (view == View::Graphs && gr.cur != p.chart) { gr.cur = p.chart; gr.pick.clear(); gr.scroll_top = true; }
+    }
+    bool goBack() { if (back.empty()) return false; const Place p = back.back(); back.pop_back(); goTo(p); return true; }
+    // La ficha (o la página de Tesis) desde la que se llegó hasta aquí; nullptr si no se vino de ahí
+    const Place* fromTesis() const { for (size_t i = back.size(); i-- > 0;) if (back[i].view == View::Tesis) return &back[i]; return nullptr; }
+    bool stripped() const { return view != View::Tesis && fromTesis(); }      // bajo la barra va la franja «Volver a la ficha»
+    void backToTesis() { while (!back.empty() && back.back().view != View::Tesis) back.pop_back(); goBack(); }
+    // Cambiar a otra pantalla de Corridas con el selector no es seguir un enlace: se olvida lo andado, salvo la ficha de la que se vino
+    void hop(View v) { while (!back.empty() && back.back().view != View::Tesis) back.pop_back(); view = v; }
+
     bool rec_new = false;                                                                      // la grabación se pidió en este cuadro: el video parte en el siguiente
     int rec_w = 0, rec_h = 0;                                                                  // tamaño con que partió la grabación
     std::vector<Toast> toasts; double now = 0;
-    void toast(const std::string& m, int level = 0) { toasts.push_back({m, level, now}); if (toasts.size() > 4) toasts.erase(toasts.begin()); }
+    void toast(const std::string& m, int level = 0, double stays = 0) {
+        if (stays > 0) toasts.erase(std::remove_if(toasts.begin(), toasts.end(), [](const Toast& t) { return t.stays > 0; }), toasts.end());      // el largo de antes ya no sirve
+        toasts.push_back({m, level, now, stays}); if (toasts.size() > 4) toasts.erase(toasts.begin());
+    }
 
     // --- vigilancia: lectura periódica de las máquinas y avisos de lo que cambió entre dos lecturas
     std::map<std::string, std::vector<int>> seen; double last_auto = 0;
@@ -193,8 +271,8 @@ struct App {
         }
         seen = std::move(cur);
     }
-    // --- biblioteca
-    char search[96] = ""; std::string f_phase; int f_state = 0; std::set<std::string> expanded; std::string home_sel;   // home_sel = estudio abierto en la Biblioteca ("máquina/id")
+    // --- catálogo (--avanzado)
+    char search[96] = ""; std::string f_phase; int f_state = 0; std::set<std::string> expanded; std::string home_sel;   // home_sel = estudio abierto en el Catálogo ("máquina/id")
     // --- estudio abierto
     std::string st_machine, st_id; int st_metric = 0, st_col = 0, st_tab = 0; std::string st_ref; std::set<std::string> st_shown; bool st_shown_init = false; int st_optuna = 0;
     void openStudy(const std::string& m, const std::string& id) { st_machine = m; st_id = id; st_col = 0; st_ref.clear(); st_shown.clear(); st_shown_init = false; st_tab = 0; st_optuna = 0; view = View::Study; }

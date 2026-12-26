@@ -8,6 +8,7 @@
 #   brazo | {s+1015} opciones            (opcional: ese brazo usa la semilla de la cabecera más 1015; sirve para dar semillas propias a cada mezcla)
 #   brazo | {h=6} opciones               (opcional: ese brazo usa 6 hebras en vez de 2; el resultado no cambia. Para los que inflan la red y retrasan la lectura)
 #   brazo | {de=m092} opciones           (opcional: en «# desde:», {de} se reemplaza por m092; sirve para que cada brazo parta de las poblaciones de otra mezcla)
+#   brazo | {sde=802} opciones           (opcional: en «# desde:», {s} se reemplaza por 802 y no por la semilla del brazo; sirve para seguir varias veces la misma población con otro azar)
 #   # binario: build/neat_snn_R3       (opcional; si no, R1. El AOS con estado que aprende solo, --selector forma, necesita R3)
 #   # ocultas: 128                     (opcional: tope de neuronas ocultas distinto del de siempre, 512; sólo para corridas de entrenamiento)
 #   # camino: amplios                    (opcional: población 150 y 10 especies, como la fase 1 con recursos amplios; usar gens 1000 y te 50)
@@ -22,6 +23,7 @@ ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"; source fenotipo_congelado.sh; [ 
 P=${1:?archivo de la prueba}; NOM=$(basename "$P" .txt)
 cab() { sed -n "s/^# *$1: *//p" "$P" | head -1 | sed 's/ *(.*//'; }
 BIN=${BIN:-$(cab binario)}; BIN=${BIN:-build/neat_snn_R1}; case $BIN in *_R[1-4]) [ ! -x build/neat_snn_R5 ] || BIN=build/neat_snn_R5 ;; esac   # R5 = los anteriores bit a bit, con el motor rápido (metodología, sección 41); R6 = R5 más el modo «mantiene»
+case $BIN in *_R[1-9]|*_R1[0-2]) [ ! -x build/neat_snn_R13 ] || BIN=build/neat_snn_R13 ;; esac   # R13 = todos los anteriores bit a bit; agregar conexión ya no se vuelve lento con la red grande (sección 41.1)
 [ -x "$BIN" ] || { echo "falta $BIN"; exit 1; }
 ROBOTS=${ROBOTS:-$(cab robots)}; SEM=$(cab semillas); S0=${S0:-${SEM%-*}}; S1=${S1:-${SEM#*-}}; GENS=${GENS:-$(cab gens)}; TE=${TE:-$(cab te)}; TE=${TE:-375}; DESDE=$(cab desde); REE=$(cab reeval); CAM=$(cab camino); OCU=$(cab ocultas); RUN=${RUN:-parallel}; PFX=AR
 [ "${SMOKE:-0}" = 1 ] && { GENS=8; TE=4; S1=$S0; PFX=ARsmoke; [ -z "$DESDE" ] || GENS=$(( ${DESDE##*@} + 8 )); }
@@ -37,11 +39,12 @@ for s0 in $(seq "$S0" "$S1"); do for r in $ROBOTS; do fl=$(fenotipo "$r"); e=$(e
     if [[ $o =~ \{s\+([0-9]+)\} ]]; then s=$((s0 + BASH_REMATCH[1])); o=${o/"${BASH_REMATCH[0]}"/}; fi
     h=2; if [[ $o =~ \{h=([0-9]+)\} ]]; then h=${BASH_REMATCH[1]}; o=${o/"${BASH_REMATCH[0]}"/}; fi
     de=""; if [[ $o =~ \{de=([a-z0-9_]+)\} ]]; then de=${BASH_REMATCH[1]}; o=${o/"${BASH_REMATCH[0]}"/}; fi
+    sde=$s; if [[ $o =~ \{sde=([0-9]+)\} ]]; then sde=${BASH_REMATCH[1]}; o=${o/"${BASH_REMATCH[0]}"/}; fi
     for m in $(echo "$o" | grep -oE '@[a-z0-9]+' | sort -u); do v=$(mix "$r" "${m#@}") && [ -n "$v" ] || { echo "mezcla desconocida $m en $b" >&2; exit 1; }; o=${o//$m/$v}; done
     d=runs_cluster/${PFX}_${NOM}_$r/$e/$b/s$s; [ -s "$d/generalization${REE:+_reeval}.txt" ] && continue      # terminada = con su examen hecho (el campeón se escribe antes)
     c="$BIN $fl ${POB:+$POB }--crossover 0.75 --test-every $TE --checkpoint-every $TE ${REE:+--reeval-top $REE --reeval-episodes 30 }$o --seed $s --threads $h --gens $GENS --out $d --quiet"
     if [ -n "$DESDE" ]; then
-      a=${DESDE%@*}; g=${DESDE##*@}; a=${a//\{robot\}/$r}; a=${a//\{env\}/$e}; a=${a//\{s\}/$s}; a=${a//\{de\}/$de}; k=$(printf '%s/ckpt/gen_%05d.txt' "$a" "$g")
+      a=${DESDE%@*}; g=${DESDE##*@}; a=${a//\{robot\}/$r}; a=${a//\{env\}/$e}; a=${a//\{s\}/$sde}; a=${a//\{de\}/$de}; k=$(printf '%s/ckpt/gen_%05d.txt' "$a" "$g")
       [ -f "$k" ] || [ -n "${ESPERA:-}" ] || [ "${DRY:-0}" = 1 ] || { echo "falta $k" >&2; exit 1; }
       echo "{ [ -f $d/checkpoint.txt ] || { mkdir -p $d && cp $a/gen.csv $a/ops.csv $a/lineage.csv $a/test.csv $d/ && cp $k $d/checkpoint.tmp && mv $d/checkpoint.tmp $d/checkpoint.txt; }; } && $c --adopt" >> "$T"
     else echo "$c" >> "$T"; fi

@@ -1,0 +1,20 @@
+# ¿Dónde hay que mirar el tamaño de la red, en el premio o en el estado? (docs/metodologia-aos.md, sección 52; 23 dic 2026)
+# premio10m y premio100m: el AOS sin estado de la tesis (AP) con el tamaño de la red en el premio, con peso 10 y 100, y sorteando sólo entre los operadores que el hijo puede recibir (la m).
+# Desde mezclas malas, con las semillas de la sección 49 (RIVAL_idp.txt), que corre los otros brazos.
+# robots: idp
+# semillas: 1421-1440
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R12
+uni__ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @uniforme
+a1__ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @alea1
+a3__ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @alea3
+a4__ap | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --probs @alea4
+uni__premio10m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 10 --op-mask --probs @uniforme
+a1__premio10m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 10 --op-mask --probs @alea1
+a3__premio10m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 10 --op-mask --probs @alea3
+a4__premio10m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 10 --op-mask --probs @alea4
+uni__premio100m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 100 --op-mask --probs @uniforme
+a1__premio100m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 100 --op-mask --probs @alea1
+a3__premio100m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 100 --op-mask --probs @alea3
+a4__premio100m | --selector ap --pmin 0.02 --beta 0.8 --aos-window 300 --credit rank --lineage 3 --premio-talla 100 --op-mask --probs @alea4

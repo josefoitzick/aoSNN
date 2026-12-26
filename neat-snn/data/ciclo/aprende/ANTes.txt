@@ -1,0 +1,14 @@
+# Lo mismo que data/ciclo/ANTes.txt con la primera versión del AOS con estado simple (`aprende`). Sólo se usa si el piloto la deja adoptada (metodología, secciones 36 y 53).
+# El AOS con estado simple (segunda versión, «mantiene») en Ant, desde las siete partidas de la tabla (metodología, sección 44). Semillas 701-705 en xi y 706-710 en mullo, las mismas de sus mezclas fijas y del AOS sin estado (F1N_ant y C3P20_ant), en la misma máquina.
+# robots: ant
+# semillas: 701-710
+# gens: 7500
+# te: 375
+# binario: build/neat_snn_R6
+uni__aprende | {h=4} --selector forma --probs @uniforme --op-mask
+opt__aprende | {h=4} --selector forma --probs @optuna --op-mask
+a1__aprende | {h=4} --selector forma --probs @alea1 --op-mask
+a2__aprende | {h=4} --selector forma --probs @alea2 --op-mask
+a3__aprende | {h=4} --selector forma --probs @alea3 --op-mask
+a4__aprende | {h=4} --selector forma --probs @alea4 --op-mask
+a5__aprende | {h=4} --selector forma --probs @alea5 --op-mask

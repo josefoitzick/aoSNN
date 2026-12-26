@@ -1,0 +1,13 @@
+robot,sensores,corridas,examen,bajo,alto
+idp,todos,20,27.939,24.568,31.077
+idp,sin velocidades,10,1.013,0.96,1.061
+idp,razón,0,0.036,0.032,0.041
+hopper,todos,20,10.919,9.556,12.068
+hopper,sin velocidades,10,6.52,5.527,7.499
+hopper,razón,0,0.597,0.489,0.722
+walker,todos,20,9.545,8.207,10.726
+walker,sin velocidades,10,11.012,10.128,11.84
+walker,razón,0,1.154,0.997,1.362
+ant,todos,20,47.095,43.714,49.845
+ant,sin velocidades,10,47.815,43.155,51.928
+ant,razón,0,1.015,0.901,1.133

@@ -1,0 +1,1301 @@
+robot,tamano,mezcla,sueltos,directas,ocultas,parte_redes_sanas,parte_redes_llenas,parte_redes_con_sensor_suelto,corrida_sana,clase
+Reacher (Gymnasium),10_4,m001,1.0,0.0,7.95,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m002,0.135,0.3991,0.0,0.0,0.0,1.0,0.75,dañada
+Reacher (Gymnasium),10_4,m003,0.3425,0.2588,66.6,0.0,1.0,1.0,0.35,dañada
+Reacher (Gymnasium),10_4,m004,1.0,0.0,407.825,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m005,0.8062,0.0484,0.05,0.0,0.0,1.0,0.55,dañada
+Reacher (Gymnasium),10_4,m006,0.0,0.9028,279.15,0.0,1.0,0.0,0.1,dañada
+Reacher (Gymnasium),10_4,m007,0.98,0.005,1.95,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m008,0.0,0.8738,0.525,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m009,0.2525,0.3394,372.95,0.0,1.0,0.5,0.0,dañada
+Reacher (Gymnasium),10_4,m010,0.005,0.8612,0.8,0.9,0.0,0.1,1.0,sana
+Reacher (Gymnasium),10_4,m011,1.0,0.0,48.525,0.0,1.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m012,0.0138,0.8544,2.175,0.75,0.0,0.25,1.0,sana
+Reacher (Gymnasium),10_4,m013,0.0,0.8894,2.0,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m014,0.05,0.5181,86.075,0.0,1.0,0.775,0.35,dañada
+Reacher (Gymnasium),10_4,m015,0.7038,0.0869,0.9,0.0,0.0,1.0,0.25,dañada
+Reacher (Gymnasium),10_4,m016,0.0,0.81,512.0,0.0,1.0,0.0,0.0,dañada
+Reacher (Gymnasium),10_4,m017,0.8288,0.0428,223.675,0.0,1.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m018,0.9288,0.0178,88.175,0.0,1.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m019,0.05,0.4053,70.775,0.0,1.0,1.0,0.25,dañada
+Reacher (Gymnasium),10_4,m020,0.0,0.8159,1.9,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m021,0.9862,0.0034,14.2,0.0,0.0,1.0,0.1,dañada
+Reacher (Gymnasium),10_4,m022,0.0662,0.4619,25.025,0.0,0.5,0.65,0.9,dañada
+Reacher (Gymnasium),10_4,m023,0.1962,0.3584,90.25,0.0,1.0,1.0,0.25,dañada
+Reacher (Gymnasium),10_4,m024,1.0,0.0,222.95,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m025,0.0962,0.3506,512.0,0.0,1.0,0.75,0.0,dañada
+Reacher (Gymnasium),10_4,m026,0.3562,0.2231,479.45,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m027,0.53,0.14,341.0,0.0,1.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m028,0.0,0.9031,0.475,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m029,0.7163,0.0897,387.5,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m030,0.5312,0.185,0.5,0.0,0.0,1.0,0.65,dañada
+Reacher (Gymnasium),10_4,m031,0.0,0.8491,323.425,0.0,1.0,0.0,0.05,dañada
+Reacher (Gymnasium),10_4,m032,0.49,0.1525,342.85,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m033,0.9,0.0297,4.85,0.0,0.0,1.0,0.45,dañada
+Reacher (Gymnasium),10_4,m034,0.9988,0.0003,2.325,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m035,0.0,0.625,482.675,0.0,1.0,0.0,0.0,dañada
+Reacher (Gymnasium),10_4,m036,0.0,0.8963,0.325,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m037,0.0,0.8981,0.2,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m038,0.0,0.6216,46.175,0.0,1.0,0.0,0.4,dañada
+Reacher (Gymnasium),10_4,m039,0.0038,0.6297,8.375,0.925,0.0,0.075,1.0,sana
+Reacher (Gymnasium),10_4,m040,0.1875,0.3709,31.175,0.0,0.025,1.0,0.55,dañada
+Reacher (Gymnasium),10_4,m041,0.0,0.8659,2.9,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m042,0.0,0.8716,0.525,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m043,0.08,0.3875,394.15,0.0,1.0,0.975,0.05,dañada
+Reacher (Gymnasium),10_4,m044,0.0262,0.5406,207.1,0.0,1.0,0.5,0.15,dañada
+Reacher (Gymnasium),10_4,m045,0.1112,0.6206,1.375,0.5,0.0,0.5,0.9,sana
+Reacher (Gymnasium),10_4,m046,0.155,0.4031,2.1,0.0,0.0,1.0,0.9,dañada
+Reacher (Gymnasium),10_4,m047,0.0,0.8247,510.95,0.0,1.0,0.0,0.0,dañada
+Reacher (Gymnasium),10_4,m048,0.0825,0.5847,489.675,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m049,0.025,0.5891,512.0,0.0,1.0,0.5,0.0,dañada
+Reacher (Gymnasium),10_4,m050,0.9775,0.0056,3.125,0.0,0.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m051,0.9775,0.0056,19.95,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m052,0.1262,0.3581,4.175,0.0,0.0,1.0,0.55,dañada
+Reacher (Gymnasium),10_4,m053,0.0162,0.6362,3.125,0.675,0.0,0.325,1.0,sana
+Reacher (Gymnasium),10_4,m054,0.0,0.8862,0.7,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m055,0.0012,0.5759,511.85,0.0,1.0,0.025,0.0,dañada
+Reacher (Gymnasium),10_4,m056,1.0,0.0,265.1,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m057,0.3,0.2503,0.525,0.0,0.0,1.0,0.7,dañada
+Reacher (Gymnasium),10_4,m058,1.0,0.0,58.075,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m059,0.9888,0.0028,1.275,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m060,0.925,0.0188,361.725,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m061,0.8425,0.0394,0.65,0.0,0.0,1.0,0.25,dañada
+Reacher (Gymnasium),10_4,m062,0.0,0.9219,0.25,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m063,0.185,0.3131,56.025,0.0,1.0,1.0,0.35,dañada
+Reacher (Gymnasium),10_4,m064,0.0575,0.5453,1.525,0.25,0.0,0.75,0.7,dañada
+Reacher (Gymnasium),10_4,m065,0.1762,0.4388,46.525,0.0,1.0,1.0,0.4,dañada
+Reacher (Gymnasium),10_4,m066,0.48,0.1612,3.425,0.0,0.0,1.0,0.55,dañada
+Reacher (Gymnasium),10_4,m067,0.955,0.0112,1.15,0.0,0.0,1.0,0.2,dañada
+Reacher (Gymnasium),10_4,m068,0.0,0.9125,0.25,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m069,0.0,0.7697,511.1,0.0,1.0,0.0,0.0,dañada
+Reacher (Gymnasium),10_4,m070,0.38,0.2109,264.725,0.0,1.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m071,0.8738,0.0375,1.375,0.0,0.0,1.0,0.15,dañada
+Reacher (Gymnasium),10_4,m072,0.02,0.7447,482.225,0.0,1.0,0.4,0.05,dañada
+Reacher (Gymnasium),10_4,m073,0.8738,0.0316,0.025,0.0,0.0,1.0,0.1,dañada
+Reacher (Gymnasium),10_4,m074,0.0,0.8772,0.05,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m075,0.715,0.0731,1.95,0.0,0.0,1.0,0.2,dañada
+Reacher (Gymnasium),10_4,m076,1.0,0.0,37.425,0.0,0.5,1.0,0.15,dañada
+Reacher (Gymnasium),10_4,m077,0.3825,0.2234,61.275,0.0,1.0,1.0,0.35,dañada
+Reacher (Gymnasium),10_4,m078,0.0,0.8953,0.475,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m079,0.0,0.8212,124.025,0.0,1.0,0.0,0.25,dañada
+Reacher (Gymnasium),10_4,m080,0.0,0.8984,1.175,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m081,0.0038,0.7403,0.1,0.925,0.0,0.075,1.0,sana
+Reacher (Gymnasium),10_4,m082,0.0,0.8544,0.0,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m083,1.0,0.0,2.725,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m084,0.9388,0.0159,2.825,0.0,0.0,1.0,0.25,dañada
+Reacher (Gymnasium),10_4,m085,0.0,0.8472,3.225,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m086,0.9562,0.0109,0.0,0.0,0.0,1.0,0.1,dañada
+Reacher (Gymnasium),10_4,m087,0.0,0.8188,170.425,0.0,1.0,0.0,0.15,dañada
+Reacher (Gymnasium),10_4,m088,0.0,0.8959,0.0,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m089,0.0,0.8659,0.8,1.0,0.0,0.0,1.0,sana
+Reacher (Gymnasium),10_4,m090,0.1612,0.3428,488.025,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m091,0.9838,0.0041,66.575,0.0,1.0,1.0,0.1,dañada
+Reacher (Gymnasium),10_4,m092,1.0,0.0,69.225,0.0,1.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m093,0.0062,0.7753,0.475,0.875,0.0,0.125,1.0,sana
+Reacher (Gymnasium),10_4,m094,0.7412,0.0647,4.85,0.0,0.0,1.0,0.35,dañada
+Reacher (Gymnasium),10_4,m095,0.97,0.0075,11.275,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m096,1.0,0.0,142.15,0.0,1.0,1.0,0.05,dañada
+Reacher (Gymnasium),10_4,m097,1.0,0.0,21.5,0.0,0.0,1.0,0.0,dañada
+Reacher (Gymnasium),10_4,m098,0.995,0.0012,3.1,0.0,0.0,1.0,0.2,dañada
+Reacher (Gymnasium),10_4,m099,0.1512,0.3147,216.725,0.0,1.0,1.0,0.1,dañada
+Reacher (Gymnasium),10_4,m100,0.2962,0.3031,78.0,0.0,1.0,1.0,0.35,dañada
+Hopper (conocido),11_6,m001,0.9989,0.0002,24.85,0.0,0.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m002,0.0045,0.5405,0.0,0.9,0.0,0.1,1.0,sana
+Hopper (conocido),11_6,m003,0.0523,0.3708,63.575,0.0,1.0,1.0,0.4,dañada
+Hopper (conocido),11_6,m004,1.0,0.0,394.95,0.0,1.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m005,0.0432,0.3822,0.025,0.475,0.0,0.525,1.0,dañada
+Hopper (conocido),11_6,m006,0.0,0.8951,294.125,0.0,1.0,0.0,0.05,dañada
+Hopper (conocido),11_6,m007,0.9841,0.0027,2.375,0.0,0.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m008,0.0,0.8786,1.0,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m009,0.0432,0.3939,333.975,0.0,1.0,0.5,0.05,dañada
+Hopper (conocido),11_6,m010,0.0,0.8936,0.225,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m011,0.9795,0.0034,51.525,0.0,1.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m012,0.0,0.8956,1.575,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m013,0.0,0.9178,1.5,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m014,0.0193,0.5294,93.35,0.0,1.0,0.425,0.25,dañada
+Hopper (conocido),11_6,m015,0.8364,0.0292,0.35,0.0,0.0,1.0,0.55,dañada
+Hopper (conocido),11_6,m016,0.0,0.8057,511.975,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m017,0.3261,0.1831,217.3,0.0,1.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m018,0.9239,0.0127,107.0,0.0,1.0,1.0,0.2,dañada
+Hopper (conocido),11_6,m019,0.0227,0.5246,74.425,0.0,1.0,0.5,0.45,dañada
+Hopper (conocido),11_6,m020,0.0,0.8595,0.9,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m021,0.9739,0.0044,18.45,0.0,0.0,1.0,0.15,dañada
+Hopper (conocido),11_6,m022,0.0318,0.4943,19.75,0.525,0.0,0.475,0.75,sana
+Hopper (conocido),11_6,m023,0.0227,0.5205,105.475,0.0,1.0,0.5,0.15,dañada
+Hopper (conocido),11_6,m024,1.0,0.0,197.95,0.0,1.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m025,0.0398,0.4447,502.275,0.0,1.0,0.7,0.0,dañada
+Hopper (conocido),11_6,m026,0.1068,0.2739,448.0,0.0,1.0,0.75,0.0,dañada
+Hopper (conocido),11_6,m027,0.1205,0.2436,328.15,0.0,1.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m028,0.0,0.8826,5.375,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m029,0.2727,0.189,398.4,0.0,1.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m030,0.0193,0.5472,0.85,0.65,0.0,0.35,1.0,sana
+Hopper (conocido),11_6,m031,0.0,0.8847,319.875,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m032,0.2045,0.2356,315.2,0.0,1.0,1.0,0.05,dañada
+Hopper (conocido),11_6,m033,0.1636,0.3292,20.425,0.0,0.0,1.0,0.9,dañada
+Hopper (conocido),11_6,m034,1.0,0.0,5.5,0.0,0.0,1.0,0.05,dañada
+Hopper (conocido),11_6,m035,0.0,0.6903,500.6,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m036,0.0,0.9044,0.025,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m037,0.0,0.9265,0.4,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m038,0.0,0.7153,58.225,0.0,1.0,0.0,0.55,dañada
+Hopper (conocido),11_6,m039,0.0011,0.5591,24.625,0.975,0.0,0.025,0.8,sana
+Hopper (conocido),11_6,m040,0.0239,0.5112,45.55,0.0,1.0,0.5,0.6,dañada
+Hopper (conocido),11_6,m041,0.0,0.8729,0.725,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m042,0.0,0.8983,0.975,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m043,0.0227,0.3951,378.675,0.0,1.0,0.5,0.0,dañada
+Hopper (conocido),11_6,m044,0.0,0.5225,174.225,0.0,1.0,0.0,0.1,dañada
+Hopper (conocido),11_6,m045,0.0,0.658,5.3,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m046,0.0034,0.6229,0.975,0.925,0.0,0.075,1.0,sana
+Hopper (conocido),11_6,m047,0.0,0.8487,511.45,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m048,0.0034,0.617,433.0,0.0,1.0,0.075,0.0,dañada
+Hopper (conocido),11_6,m049,0.0216,0.5377,511.8,0.0,1.0,0.475,0.0,dañada
+Hopper (conocido),11_6,m050,0.95,0.0083,2.6,0.0,0.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m051,0.9443,0.0093,17.0,0.0,0.0,1.0,0.2,dañada
+Hopper (conocido),11_6,m052,0.0,0.7155,0.025,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m053,0.0,0.7534,3.625,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m054,0.0,0.8686,0.825,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m055,0.0,0.6328,511.5,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m056,0.9886,0.0019,253.6,0.0,1.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m057,0.0193,0.5458,0.825,0.575,0.0,0.425,1.0,sana
+Hopper (conocido),11_6,m058,0.9909,0.0015,28.95,0.0,0.5,1.0,0.05,dañada
+Hopper (conocido),11_6,m059,0.967,0.0055,4.575,0.0,0.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m060,0.8409,0.0265,377.575,0.0,1.0,1.0,0.05,dañada
+Hopper (conocido),11_6,m061,0.8875,0.0231,0.0,0.0,0.0,1.0,0.55,dañada
+Hopper (conocido),11_6,m062,0.0,0.9485,0.225,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m063,0.033,0.4388,64.0,0.0,1.0,0.7,0.4,dañada
+Hopper (conocido),11_6,m064,0.0318,0.4474,0.7,0.5,0.0,0.5,0.95,sana
+Hopper (conocido),11_6,m065,0.0,0.5413,32.2,0.5,0.5,0.0,0.85,sana
+Hopper (conocido),11_6,m066,0.033,0.4112,5.575,0.275,0.0,0.725,1.0,dañada
+Hopper (conocido),11_6,m067,0.9909,0.0015,0.525,0.0,0.0,1.0,0.35,dañada
+Hopper (conocido),11_6,m068,0.0,0.9436,0.0,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m069,0.0,0.804,511.325,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m070,0.2091,0.2117,277.125,0.0,1.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m071,0.967,0.0055,4.125,0.0,0.0,1.0,0.3,dañada
+Hopper (conocido),11_6,m072,0.0,0.7729,510.375,0.0,1.0,0.0,0.0,dañada
+Hopper (conocido),11_6,m073,0.9239,0.0127,0.025,0.0,0.0,1.0,0.25,dañada
+Hopper (conocido),11_6,m074,0.0,0.9225,0.15,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m075,0.2057,0.2396,1.5,0.0,0.0,1.0,0.85,dañada
+Hopper (conocido),11_6,m076,0.3659,0.1672,41.975,0.0,1.0,1.0,0.6,dañada
+Hopper (conocido),11_6,m077,0.15,0.285,35.35,0.0,0.5,1.0,0.75,dañada
+Hopper (conocido),11_6,m078,0.0,0.9034,0.0,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m079,0.0,0.9015,143.65,0.0,1.0,0.0,0.15,dañada
+Hopper (conocido),11_6,m080,0.0,0.9068,1.5,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m081,0.0,0.7125,0.05,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m082,0.0,0.9314,0.125,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m083,0.9795,0.0034,0.2,0.0,0.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m084,0.6011,0.1053,2.775,0.0,0.0,1.0,0.7,dañada
+Hopper (conocido),11_6,m085,0.0,0.871,0.325,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m086,0.9261,0.0138,0.175,0.0,0.0,1.0,0.2,dañada
+Hopper (conocido),11_6,m087,0.0,0.8617,151.725,0.0,1.0,0.0,0.2,dañada
+Hopper (conocido),11_6,m088,0.0,0.9098,0.0,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m089,0.0,0.8708,0.5,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m090,0.0227,0.4314,490.9,0.0,1.0,0.5,0.0,dañada
+Hopper (conocido),11_6,m091,1.0,0.0,46.65,0.0,1.0,1.0,0.2,dañada
+Hopper (conocido),11_6,m092,1.0,0.0,45.925,0.0,1.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m093,0.0,0.8506,0.025,1.0,0.0,0.0,1.0,sana
+Hopper (conocido),11_6,m094,0.0239,0.4758,2.825,0.5,0.0,0.5,1.0,sana
+Hopper (conocido),11_6,m095,0.9932,0.0011,12.975,0.0,0.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m096,1.0,0.0,136.975,0.0,1.0,1.0,0.15,dañada
+Hopper (conocido),11_6,m097,0.9864,0.0023,14.35,0.0,0.0,1.0,0.0,dañada
+Hopper (conocido),11_6,m098,0.7398,0.0553,5.15,0.0,0.0,1.0,0.5,dañada
+Hopper (conocido),11_6,m099,0.1239,0.3284,206.025,0.0,1.0,1.0,0.1,dañada
+Hopper (conocido),11_6,m100,0.0773,0.4545,80.0,0.0,1.0,1.0,0.3,dañada
+Hopper stand (dm_control),15_8,m001,0.96,0.005,25.3,0.0,0.0,1.0,0.1,dañada
+Hopper stand (dm_control),15_8,m002,0.0,0.7085,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m003,0.0,0.5617,67.875,0.0,1.0,0.0,0.45,dañada
+Hopper stand (dm_control),15_8,m004,0.8833,0.0146,348.275,0.0,1.0,1.0,0.0,dañada
+Hopper stand (dm_control),15_8,m005,0.0,0.5809,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m006,0.0,0.8808,244.925,0.0,1.0,0.0,0.1,dañada
+Hopper stand (dm_control),15_8,m007,0.995,0.0006,3.4,0.0,0.0,1.0,0.25,dañada
+Hopper stand (dm_control),15_8,m008,0.0,0.9128,1.975,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m009,0.0158,0.4876,332.875,0.0,1.0,0.475,0.05,dañada
+Hopper stand (dm_control),15_8,m010,0.0,0.9209,0.45,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m011,0.9767,0.0029,33.325,0.0,0.5,1.0,0.3,dañada
+Hopper stand (dm_control),15_8,m012,0.0,0.9054,1.05,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m013,0.0,0.9258,2.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m014,0.0,0.6259,85.775,0.0,1.0,0.0,0.35,dañada
+Hopper stand (dm_control),15_8,m015,0.0208,0.4101,0.0,0.375,0.0,0.625,1.0,dañada
+Hopper stand (dm_control),15_8,m016,0.0,0.8477,511.9,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m017,0.0658,0.2143,186.475,0.0,1.0,1.0,0.1,dañada
+Hopper stand (dm_control),15_8,m018,0.5817,0.0596,67.1,0.0,1.0,1.0,0.3,dañada
+Hopper stand (dm_control),15_8,m019,0.0,0.5841,59.625,0.0,1.0,0.0,0.5,dañada
+Hopper stand (dm_control),15_8,m020,0.0,0.8732,1.4,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m021,0.9608,0.0051,7.35,0.0,0.0,1.0,0.5,dañada
+Hopper stand (dm_control),15_8,m022,0.0,0.6528,35.325,0.5,0.5,0.0,0.65,sana
+Hopper stand (dm_control),15_8,m023,0.0,0.6344,115.975,0.0,1.0,0.0,0.15,dañada
+Hopper stand (dm_control),15_8,m024,1.0,0.0,167.1,0.0,1.0,1.0,0.2,dañada
+Hopper stand (dm_control),15_8,m025,0.0,0.5073,492.25,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m026,0.0333,0.3903,437.45,0.0,1.0,0.5,0.0,dañada
+Hopper stand (dm_control),15_8,m027,0.0,0.3559,319.15,0.0,1.0,0.0,0.05,dañada
+Hopper stand (dm_control),15_8,m028,0.0,0.8703,5.9,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m029,0.0808,0.2865,384.6,0.0,1.0,0.925,0.0,dañada
+Hopper stand (dm_control),15_8,m030,0.0,0.6725,0.2,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m031,0.0,0.8678,312.6,0.0,1.0,0.0,0.05,dañada
+Hopper stand (dm_control),15_8,m032,0.0883,0.3039,298.225,0.0,1.0,1.0,0.05,dañada
+Hopper stand (dm_control),15_8,m033,0.0125,0.4984,31.075,0.45,0.175,0.375,0.75,dañada
+Hopper stand (dm_control),15_8,m034,0.9925,0.0009,2.525,0.0,0.0,1.0,0.15,dañada
+Hopper stand (dm_control),15_8,m035,0.0,0.7191,509.525,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m036,0.0,0.9476,0.1,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m037,0.0,0.9318,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m038,0.0,0.7972,73.45,0.0,1.0,0.0,0.5,dañada
+Hopper stand (dm_control),15_8,m039,0.0,0.741,12.2,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m040,0.0,0.6342,69.3,0.05,0.95,0.0,0.55,dañada
+Hopper stand (dm_control),15_8,m041,0.0,0.8583,6.4,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m042,0.0,0.9212,0.075,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m043,0.0075,0.5026,368.5,0.0,1.0,0.225,0.0,dañada
+Hopper stand (dm_control),15_8,m044,0.0,0.6329,194.775,0.0,1.0,0.0,0.15,dañada
+Hopper stand (dm_control),15_8,m045,0.0,0.7998,0.975,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m046,0.0,0.6853,0.475,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m047,0.0,0.8376,511.95,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m048,0.0,0.6921,465.525,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m049,0.0,0.6515,511.975,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m050,0.9858,0.0018,2.6,0.0,0.0,1.0,0.3,dañada
+Hopper stand (dm_control),15_8,m051,0.9167,0.012,12.25,0.0,0.0,1.0,0.4,dañada
+Hopper stand (dm_control),15_8,m052,0.0,0.6055,0.625,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m053,0.0,0.844,3.35,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m054,0.0,0.9069,0.7,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m055,0.0,0.6522,511.975,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m056,1.0,0.0,241.3,0.0,1.0,1.0,0.05,dañada
+Hopper stand (dm_control),15_8,m057,0.0,0.6979,2.725,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m058,0.9908,0.0011,30.55,0.0,0.5,1.0,0.25,dañada
+Hopper stand (dm_control),15_8,m059,0.9775,0.0028,8.8,0.0,0.0,1.0,0.25,dañada
+Hopper stand (dm_control),15_8,m060,0.5783,0.061,405.3,0.0,1.0,1.0,0.05,dañada
+Hopper stand (dm_control),15_8,m061,0.095,0.2661,0.0,0.025,0.0,0.975,0.95,dañada
+Hopper stand (dm_control),15_8,m062,0.0,0.9324,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m063,0.0,0.5929,43.525,0.0,1.0,0.0,0.65,dañada
+Hopper stand (dm_control),15_8,m064,0.0,0.5455,1.4,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m065,0.0,0.7084,45.55,0.0,1.0,0.0,0.55,dañada
+Hopper stand (dm_control),15_8,m066,0.0,0.6745,7.875,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m067,0.045,0.3127,0.75,0.25,0.0,0.75,1.0,dañada
+Hopper stand (dm_control),15_8,m068,0.0,0.9358,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m069,0.0,0.8049,511.8,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m070,0.0017,0.3564,254.275,0.0,1.0,0.05,0.1,dañada
+Hopper stand (dm_control),15_8,m071,0.9267,0.0093,1.375,0.0,0.0,1.0,0.6,dañada
+Hopper stand (dm_control),15_8,m072,0.0,0.8227,491.8,0.0,1.0,0.0,0.0,dañada
+Hopper stand (dm_control),15_8,m073,0.7625,0.04,0.775,0.0,0.0,1.0,0.65,dañada
+Hopper stand (dm_control),15_8,m074,0.0,0.9282,0.375,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m075,0.0275,0.5024,0.275,0.5,0.0,0.5,1.0,sana
+Hopper stand (dm_control),15_8,m076,0.0167,0.3624,34.075,0.0,0.5,0.5,0.7,dañada
+Hopper stand (dm_control),15_8,m077,0.0,0.4706,24.575,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m078,0.0,0.9372,0.475,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m079,0.0,0.8824,135.25,0.0,1.0,0.0,0.1,dañada
+Hopper stand (dm_control),15_8,m080,0.0,0.9179,1.5,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m081,0.0,0.7484,0.025,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m082,0.0,0.9027,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m083,0.9783,0.003,2.0,0.0,0.0,1.0,0.2,dañada
+Hopper stand (dm_control),15_8,m084,0.0008,0.5047,0.175,0.975,0.0,0.025,1.0,sana
+Hopper stand (dm_control),15_8,m085,0.0,0.9033,1.5,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m086,0.98,0.0025,0.3,0.0,0.0,1.0,0.45,dañada
+Hopper stand (dm_control),15_8,m087,0.0,0.8759,195.55,0.0,1.0,0.0,0.1,dañada
+Hopper stand (dm_control),15_8,m088,0.0,0.9157,0.15,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m089,0.0,0.9023,0.975,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m090,0.0033,0.5335,480.375,0.0,1.0,0.1,0.0,dañada
+Hopper stand (dm_control),15_8,m091,0.9275,0.0091,24.775,0.0,0.0,1.0,0.45,dañada
+Hopper stand (dm_control),15_8,m092,1.0,0.0,56.275,0.0,1.0,1.0,0.1,dañada
+Hopper stand (dm_control),15_8,m093,0.0,0.9104,0.0,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m094,0.0,0.5579,5.875,1.0,0.0,0.0,1.0,sana
+Hopper stand (dm_control),15_8,m095,0.985,0.0019,9.0,0.0,0.0,1.0,0.25,dañada
+Hopper stand (dm_control),15_8,m096,0.7275,0.0382,120.125,0.0,1.0,1.0,0.2,dañada
+Hopper stand (dm_control),15_8,m097,1.0,0.0,11.3,0.0,0.0,1.0,0.1,dañada
+Hopper stand (dm_control),15_8,m098,0.0675,0.2806,5.175,0.0,0.0,1.0,1.0,dañada
+Hopper stand (dm_control),15_8,m099,0.0167,0.4005,218.175,0.0,1.0,0.5,0.1,dañada
+Hopper stand (dm_control),15_8,m100,0.0,0.5324,71.025,0.0,1.0,0.0,0.4,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m001,0.9985,0.0001,9.275,0.0,0.0,1.0,0.2,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m002,0.0,0.7721,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m003,0.0,0.6764,63.525,0.0,1.0,0.0,0.45,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m004,0.4934,0.0584,349.6,0.0,1.0,1.0,0.05,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m005,0.0,0.7716,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m006,0.0,0.927,249.4,0.0,1.0,0.0,0.1,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m007,0.989,0.0009,3.15,0.0,0.0,1.0,0.45,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m008,0.0,0.901,0.175,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m009,0.0,0.6056,304.675,0.0,1.0,0.0,0.1,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m010,0.0,0.926,0.25,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m011,0.9993,0.0001,19.925,0.0,0.0,1.0,0.6,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m012,0.0,0.921,0.375,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m013,0.0,0.9266,4.025,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m014,0.0,0.6378,101.225,0.0,1.0,0.0,0.25,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m015,0.0,0.4397,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m016,0.0,0.8807,512.0,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m017,0.0,0.3915,212.65,0.0,1.0,0.0,0.15,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m018,0.0463,0.2303,73.5,0.0,1.0,0.5,0.35,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m019,0.0,0.7058,76.95,0.0,1.0,0.0,0.35,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m020,0.0,0.9057,0.775,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m021,0.0353,0.2325,3.65,0.3,0.0,0.7,1.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m022,0.0,0.7639,19.15,1.0,0.0,0.0,0.75,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m023,0.0,0.7238,132.6,0.0,1.0,0.0,0.2,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m024,1.0,0.0,115.8,0.0,1.0,1.0,0.3,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m025,0.0,0.601,474.3,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m026,0.0,0.5004,432.375,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m027,0.0,0.437,340.675,0.0,1.0,0.0,0.05,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m028,0.0,0.8925,5.45,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m029,0.0,0.3746,373.375,0.0,1.0,0.0,0.05,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m030,0.0,0.7914,0.325,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m031,0.0,0.8798,309.7,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m032,0.0,0.4186,336.875,0.0,1.0,0.0,0.05,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m033,0.0,0.6643,11.45,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m034,0.9949,0.0004,1.975,0.0,0.0,1.0,0.4,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m035,0.0,0.7892,496.35,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m036,0.0,0.9288,0.2,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m037,0.0,0.9253,0.15,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m038,0.0,0.8401,78.975,0.0,1.0,0.0,0.25,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m039,0.0,0.7964,34.425,0.5,0.5,0.0,0.85,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m040,0.0,0.7705,77.575,0.0,1.0,0.0,0.3,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m041,0.0,0.9002,9.95,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m042,0.0,0.9128,0.225,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m043,0.0,0.6005,377.125,0.0,1.0,0.0,0.05,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m044,0.0,0.732,176.125,0.0,1.0,0.0,0.2,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m045,0.0,0.8336,2.45,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m046,0.0,0.7813,0.625,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m047,0.0,0.8604,511.95,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m048,0.0,0.755,468.725,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m049,0.0,0.7062,511.925,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m050,0.9985,0.0001,4.6,0.0,0.0,1.0,0.65,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m051,0.4338,0.0607,13.425,0.0,0.0,1.0,0.75,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m052,0.0,0.7129,4.575,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m053,0.0,0.8952,3.65,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m054,0.0,0.9281,0.65,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m055,0.0,0.6951,511.8,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m056,1.0,0.0,211.65,0.0,1.0,1.0,0.2,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m057,0.0,0.784,1.35,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m058,1.0,0.0,15.525,0.0,0.0,1.0,0.5,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m059,0.9831,0.0014,2.4,0.0,0.0,1.0,0.5,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m060,0.1,0.1852,389.45,0.0,1.0,1.0,0.1,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m061,0.0,0.5045,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m062,0.0,0.9554,0.3,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m063,0.0,0.7412,43.0,0.0,1.0,0.0,0.7,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m064,0.0,0.7188,2.525,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m065,0.0,0.7904,42.525,0.0,1.0,0.0,0.75,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m066,0.0,0.7453,0.3,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m067,0.0,0.5724,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m068,0.0,0.9317,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m069,0.0,0.8374,511.825,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m070,0.0,0.5252,250.45,0.0,1.0,0.0,0.1,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m071,0.0118,0.3328,0.425,0.6,0.0,0.4,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m072,0.0,0.84,457.5,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m073,0.0169,0.3047,0.025,0.425,0.0,0.575,1.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m074,0.0,0.9225,0.225,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m075,0.0,0.5863,1.8,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m076,0.0,0.5128,20.975,0.925,0.075,0.0,0.9,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m077,0.0,0.6813,37.875,0.5,0.5,0.0,0.8,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m078,0.0,0.9311,0.2,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m079,0.0,0.8863,111.125,0.0,1.0,0.0,0.3,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m080,0.0,0.9248,0.425,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m081,0.0,0.8678,0.3,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m082,0.0,0.9115,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m083,0.9853,0.0012,1.175,0.0,0.0,1.0,0.35,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m084,0.0,0.6588,0.25,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m085,0.0,0.9206,0.55,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m086,0.0338,0.1958,0.025,0.025,0.0,0.975,1.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m087,0.0,0.8909,171.575,0.0,1.0,0.0,0.15,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m088,0.0,0.9206,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m089,0.0,0.9257,0.75,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m090,0.0,0.6448,496.75,0.0,1.0,0.0,0.0,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m091,0.0691,0.2065,25.95,0.0,0.5,1.0,0.7,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m092,1.0,0.0,44.475,0.0,1.0,1.0,0.15,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m093,0.0,0.8873,0.0,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m094,0.0,0.7134,0.975,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m095,0.9978,0.0002,4.825,0.0,0.0,1.0,0.6,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m096,0.3838,0.0748,72.175,0.0,1.0,1.0,0.55,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m097,1.0,0.0,24.875,0.0,0.0,1.0,0.25,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m098,0.0,0.589,7.7,1.0,0.0,0.0,1.0,sana
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m099,0.0,0.5826,182.1,0.0,1.0,0.0,0.15,dañada
+Walker2d (conocido) y HalfCheetah (Gymnasium),17_12,m100,0.0,0.687,75.275,0.0,1.0,0.0,0.35,dañada
+Pusher (Gymnasium),19_14,m001,0.9914,0.0006,14.65,0.0,0.0,1.0,0.3,dañada
+Pusher (Gymnasium),19_14,m002,0.0,0.8123,0.025,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m003,0.0,0.7304,69.55,0.0,1.0,0.0,0.4,dañada
+Pusher (Gymnasium),19_14,m004,0.1178,0.1187,351.7,0.0,1.0,1.0,0.05,dañada
+Pusher (Gymnasium),19_14,m005,0.0,0.7794,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m006,0.0,0.9087,265.6,0.0,1.0,0.0,0.1,dañada
+Pusher (Gymnasium),19_14,m007,0.9954,0.0003,5.025,0.0,0.0,1.0,0.65,dañada
+Pusher (Gymnasium),19_14,m008,0.0,0.8972,2.175,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m009,0.0,0.6297,339.3,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m010,0.0,0.9253,0.175,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m011,0.3013,0.0979,10.225,0.0,0.0,1.0,0.85,dañada
+Pusher (Gymnasium),19_14,m012,0.0,0.915,1.775,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m013,0.0,0.9274,3.5,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m014,0.0,0.6958,96.3,0.0,1.0,0.0,0.2,dañada
+Pusher (Gymnasium),19_14,m015,0.0,0.5671,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m016,0.0,0.8764,512.0,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m017,0.0,0.4515,228.425,0.0,1.0,0.0,0.05,dañada
+Pusher (Gymnasium),19_14,m018,0.0,0.3809,91.325,0.0,1.0,0.0,0.25,dañada
+Pusher (Gymnasium),19_14,m019,0.0,0.7452,84.05,0.0,1.0,0.0,0.35,dañada
+Pusher (Gymnasium),19_14,m020,0.0,0.9199,0.75,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m021,0.0112,0.3514,1.15,0.575,0.0,0.425,1.0,sana
+Pusher (Gymnasium),19_14,m022,0.0,0.7801,38.625,0.5,0.5,0.0,0.8,sana
+Pusher (Gymnasium),19_14,m023,0.0,0.7716,143.05,0.0,1.0,0.0,0.15,dañada
+Pusher (Gymnasium),19_14,m024,1.0,0.0,103.025,0.0,1.0,1.0,0.5,dañada
+Pusher (Gymnasium),19_14,m025,0.0,0.6209,497.325,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m026,0.0,0.5633,441.875,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m027,0.0,0.5277,299.875,0.0,1.0,0.0,0.1,dañada
+Pusher (Gymnasium),19_14,m028,0.0,0.8775,7.975,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m029,0.0,0.4483,352.575,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m030,0.0,0.8352,0.025,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m031,0.0,0.8921,296.975,0.0,1.0,0.0,0.05,dañada
+Pusher (Gymnasium),19_14,m032,0.0,0.4882,314.275,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m033,0.0,0.7181,19.925,1.0,0.0,0.0,0.85,sana
+Pusher (Gymnasium),19_14,m034,0.9888,0.0008,2.85,0.0,0.0,1.0,0.55,dañada
+Pusher (Gymnasium),19_14,m035,0.0,0.8103,485.55,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m036,0.0,0.933,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m037,0.0,0.925,0.35,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m038,0.0,0.8651,94.15,0.0,1.0,0.0,0.35,dañada
+Pusher (Gymnasium),19_14,m039,0.0,0.8118,11.825,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m040,0.0,0.784,58.0,0.0,1.0,0.0,0.3,dañada
+Pusher (Gymnasium),19_14,m041,0.0,0.9086,1.9,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m042,0.0,0.9312,1.075,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m043,0.0,0.6499,376.95,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m044,0.0,0.7447,181.425,0.0,1.0,0.0,0.05,dañada
+Pusher (Gymnasium),19_14,m045,0.0,0.723,9.075,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m046,0.0,0.8079,0.2,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m047,0.0,0.8791,511.875,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m048,0.0,0.7808,470.625,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m049,0.0,0.7032,511.975,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m050,0.2395,0.1088,0.775,0.0,0.0,1.0,0.95,dañada
+Pusher (Gymnasium),19_14,m051,0.0132,0.2334,10.225,0.5,0.0,0.5,1.0,sana
+Pusher (Gymnasium),19_14,m052,0.0,0.6989,8.325,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m053,0.0,0.8757,0.925,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m054,0.0,0.9288,0.4,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m055,0.0,0.7286,511.875,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m056,1.0,0.0,204.375,0.0,1.0,1.0,0.3,dañada
+Pusher (Gymnasium),19_14,m057,0.0,0.794,2.6,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m058,0.9743,0.0018,10.7,0.0,0.0,1.0,0.6,dañada
+Pusher (Gymnasium),19_14,m059,0.9717,0.002,2.45,0.0,0.0,1.0,0.65,dañada
+Pusher (Gymnasium),19_14,m060,0.0401,0.2168,321.875,0.0,1.0,1.0,0.1,dañada
+Pusher (Gymnasium),19_14,m061,0.0,0.5664,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m062,0.0,0.9466,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m063,0.0,0.7633,47.525,0.0,1.0,0.0,0.55,dañada
+Pusher (Gymnasium),19_14,m064,0.0,0.6593,1.7,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m065,0.0,0.8051,58.775,0.0,1.0,0.0,0.55,dañada
+Pusher (Gymnasium),19_14,m066,0.0,0.775,0.7,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m067,0.0,0.6658,0.05,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m068,0.0,0.9225,0.05,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m069,0.0,0.8307,511.925,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m070,0.0,0.5641,248.6,0.0,1.0,0.0,0.1,dañada
+Pusher (Gymnasium),19_14,m071,0.0,0.4515,0.2,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m072,0.0,0.87,499.175,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m073,0.0,0.4228,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m074,0.0,0.9325,0.05,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m075,0.0,0.655,0.35,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m076,0.0,0.6044,27.475,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m077,0.0,0.7129,55.075,0.0,1.0,0.0,0.6,dañada
+Pusher (Gymnasium),19_14,m078,0.0,0.9082,0.1,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m079,0.0,0.9089,139.375,0.0,1.0,0.0,0.1,dañada
+Pusher (Gymnasium),19_14,m080,0.0,0.9242,0.55,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m081,0.0,0.8535,0.1,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m082,0.0,0.927,0.025,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m083,1.0,0.0,0.225,0.0,0.0,1.0,0.5,dañada
+Pusher (Gymnasium),19_14,m084,0.0,0.7164,0.175,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m085,0.0,0.9194,1.775,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m086,0.0211,0.2938,0.025,0.2,0.0,0.8,1.0,dañada
+Pusher (Gymnasium),19_14,m087,0.0,0.896,157.3,0.0,1.0,0.0,0.1,dañada
+Pusher (Gymnasium),19_14,m088,0.0,0.9263,0.0,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m089,0.0,0.9255,1.05,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m090,0.0,0.6672,499.4,0.0,1.0,0.0,0.0,dañada
+Pusher (Gymnasium),19_14,m091,0.0,0.3428,25.3,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m092,0.9974,0.0002,50.825,0.0,1.0,1.0,0.2,dañada
+Pusher (Gymnasium),19_14,m093,0.0,0.8969,0.1,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m094,0.0,0.7774,1.275,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m095,0.5112,0.0401,3.775,0.0,0.0,1.0,0.85,dañada
+Pusher (Gymnasium),19_14,m096,0.0263,0.2772,108.6,0.0,1.0,0.5,0.3,dañada
+Pusher (Gymnasium),19_14,m097,1.0,0.0,14.325,0.0,0.0,1.0,0.35,dañada
+Pusher (Gymnasium),19_14,m098,0.0,0.666,3.5,1.0,0.0,0.0,1.0,sana
+Pusher (Gymnasium),19_14,m099,0.0,0.6073,190.125,0.0,1.0,0.0,0.1,dañada
+Pusher (Gymnasium),19_14,m100,0.0,0.7044,66.5,0.0,1.0,0.0,0.5,dañada
+Walker stand (dm_control),24_12,m001,0.9912,0.0007,7.45,0.0,0.0,1.0,0.35,dañada
+Walker stand (dm_control),24_12,m002,0.0,0.8219,0.025,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m003,0.0,0.7247,67.55,0.0,1.0,0.0,0.4,dañada
+Walker stand (dm_control),24_12,m004,0.125,0.1526,356.775,0.0,1.0,1.0,0.05,dañada
+Walker stand (dm_control),24_12,m005,0.0,0.7838,0.0,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m006,0.0,0.9142,255.45,0.0,1.0,0.0,0.1,dañada
+Walker stand (dm_control),24_12,m007,0.9969,0.0003,5.6,0.0,0.0,1.0,0.65,dañada
+Walker stand (dm_control),24_12,m008,0.0,0.9108,2.375,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m009,0.0,0.6661,321.25,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m010,0.0,0.9207,0.525,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m011,0.1984,0.1407,7.6,0.0,0.0,1.0,0.85,dañada
+Walker stand (dm_control),24_12,m012,0.0,0.9186,1.375,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m013,0.0,0.93,3.025,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m014,0.0,0.7094,81.125,0.0,1.0,0.0,0.35,dañada
+Walker stand (dm_control),24_12,m015,0.0,0.6101,0.5,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m016,0.0,0.8721,512.0,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m017,0.0,0.5212,217.9,0.0,1.0,0.0,0.1,dañada
+Walker stand (dm_control),24_12,m018,0.0021,0.419,73.4,0.0,1.0,0.1,0.3,dañada
+Walker stand (dm_control),24_12,m019,0.0,0.7654,82.55,0.0,1.0,0.0,0.35,dañada
+Walker stand (dm_control),24_12,m020,0.0,0.9191,0.75,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m021,0.0,0.3709,1.7,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m022,0.0,0.7952,32.675,0.5,0.5,0.0,0.65,sana
+Walker stand (dm_control),24_12,m023,0.0,0.7559,156.775,0.0,1.0,0.0,0.15,dañada
+Walker stand (dm_control),24_12,m024,1.0,0.0,102.5,0.0,1.0,1.0,0.45,dañada
+Walker stand (dm_control),24_12,m025,0.0,0.6386,488.525,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m026,0.0,0.5859,457.15,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m027,0.0099,0.5093,294.55,0.0,1.0,0.475,0.05,dañada
+Walker stand (dm_control),24_12,m028,0.0,0.8751,18.625,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m029,0.0,0.4705,384.725,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m030,0.0,0.8273,0.6,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m031,0.0,0.899,292.0,0.0,1.0,0.0,0.05,dañada
+Walker stand (dm_control),24_12,m032,0.0,0.5345,313.625,0.0,1.0,0.0,0.1,dañada
+Walker stand (dm_control),24_12,m033,0.0,0.7484,2.5,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m034,0.9979,0.0002,1.55,0.0,0.0,1.0,0.6,dañada
+Walker stand (dm_control),24_12,m035,0.0,0.8129,508.025,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m036,0.0,0.9323,0.025,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m037,0.0,0.9264,0.25,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m038,0.0,0.8509,85.15,0.0,1.0,0.0,0.35,dañada
+Walker stand (dm_control),24_12,m039,0.0,0.8313,27.3,0.5,0.5,0.0,0.9,sana
+Walker stand (dm_control),24_12,m040,0.0,0.7898,45.9,0.0,1.0,0.0,0.55,dañada
+Walker stand (dm_control),24_12,m041,0.0,0.9273,4.5,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m042,0.0,0.9251,0.8,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m043,0.0,0.6572,384.925,0.0,1.0,0.0,0.05,dañada
+Walker stand (dm_control),24_12,m044,0.0,0.7533,192.175,0.0,1.0,0.0,0.15,dañada
+Walker stand (dm_control),24_12,m045,0.0,0.765,4.175,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m046,0.0,0.8271,0.7,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m047,0.0,0.8851,511.7,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m048,0.0,0.76,475.375,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m049,0.0,0.7121,512.0,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m050,0.1568,0.166,0.275,0.0,0.0,1.0,0.95,dañada
+Walker stand (dm_control),24_12,m051,0.012,0.2737,6.275,0.425,0.0,0.575,1.0,dañada
+Walker stand (dm_control),24_12,m052,0.0,0.7273,4.075,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m053,0.0,0.8794,0.775,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m054,0.0,0.9149,0.5,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m055,0.0,0.7527,511.525,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m056,1.0,0.0,212.55,0.0,1.0,1.0,0.2,dañada
+Walker stand (dm_control),24_12,m057,0.0,0.8174,0.05,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m058,0.9854,0.0012,14.7,0.0,0.0,1.0,0.6,dañada
+Walker stand (dm_control),24_12,m059,0.9667,0.0028,1.925,0.0,0.0,1.0,0.75,dañada
+Walker stand (dm_control),24_12,m060,0.0354,0.2945,357.025,0.0,1.0,1.0,0.05,dañada
+Walker stand (dm_control),24_12,m061,0.0,0.6025,0.675,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m062,0.0,0.9414,0.0,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m063,0.0,0.7561,41.5,0.5,0.5,0.0,0.75,sana
+Walker stand (dm_control),24_12,m064,0.0,0.711,0.95,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m065,0.0,0.8223,39.525,0.5,0.5,0.0,0.8,sana
+Walker stand (dm_control),24_12,m066,0.0,0.8267,3.525,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m067,0.0,0.6658,0.1,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m068,0.0,0.9342,0.0,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m069,0.0,0.8418,511.375,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m070,0.0,0.5678,248.225,0.0,1.0,0.0,0.1,dañada
+Walker stand (dm_control),24_12,m071,0.0,0.4989,1.4,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m072,0.0,0.8671,461.575,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m073,0.0,0.5237,0.5,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m074,0.0,0.9443,0.125,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m075,0.0,0.6828,0.175,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m076,0.0,0.637,44.575,0.0,1.0,0.0,0.8,dañada
+Walker stand (dm_control),24_12,m077,0.0,0.748,46.275,0.0,1.0,0.0,0.65,dañada
+Walker stand (dm_control),24_12,m078,0.0,0.9342,0.05,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m079,0.0,0.9012,144.25,0.0,1.0,0.0,0.2,dañada
+Walker stand (dm_control),24_12,m080,0.0,0.9266,2.5,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m081,0.0,0.8573,0.475,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m082,0.0,0.912,0.0,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m083,0.9995,0.0,2.25,0.0,0.0,1.0,0.5,dañada
+Walker stand (dm_control),24_12,m084,0.0,0.7415,2.55,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m085,0.0,0.9146,0.975,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m086,0.0,0.3166,0.0,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m087,0.0,0.8991,173.475,0.0,1.0,0.0,0.15,dañada
+Walker stand (dm_control),24_12,m088,0.0,0.9292,0.125,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m089,0.0,0.9249,1.575,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m090,0.0,0.6546,504.775,0.0,1.0,0.0,0.0,dañada
+Walker stand (dm_control),24_12,m091,0.0005,0.3747,14.025,0.975,0.0,0.025,1.0,sana
+Walker stand (dm_control),24_12,m092,0.9995,0.0,57.85,0.0,1.0,1.0,0.2,dañada
+Walker stand (dm_control),24_12,m093,0.0,0.9095,0.75,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m094,0.0,0.7776,1.725,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m095,0.1359,0.1461,1.125,0.0,0.0,1.0,0.9,dañada
+Walker stand (dm_control),24_12,m096,0.0484,0.2559,79.275,0.0,1.0,1.0,0.5,dañada
+Walker stand (dm_control),24_12,m097,0.9932,0.0006,13.8,0.0,0.0,1.0,0.4,dañada
+Walker stand (dm_control),24_12,m098,0.0,0.6764,4.425,1.0,0.0,0.0,1.0,sana
+Walker stand (dm_control),24_12,m099,0.0,0.6,208.125,0.0,1.0,0.0,0.1,dañada
+Walker stand (dm_control),24_12,m100,0.0,0.7442,83.55,0.0,1.0,0.0,0.3,dañada
+Ant (conocido a medias),27_16,m001,0.9986,0.0001,6.675,0.0,0.0,1.0,0.6,dañada
+Ant (conocido a medias),27_16,m002,0.0,0.8509,0.2,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m003,0.0,0.7717,63.6,0.0,1.0,0.0,0.5,dañada
+Ant (conocido a medias),27_16,m004,0.0088,0.2781,362.1,0.0,1.0,0.475,0.05,dañada
+Ant (conocido a medias),27_16,m005,0.0,0.8572,0.475,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m006,0.0,0.9148,259.3,0.0,1.0,0.0,0.05,dañada
+Ant (conocido a medias),27_16,m007,0.0324,0.207,0.6,0.5,0.0,0.5,1.0,sana
+Ant (conocido a medias),27_16,m008,0.0,0.9354,2.25,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m009,0.0,0.7238,359.2,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m010,0.0,0.9373,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m011,0.0,0.3548,8.45,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m012,0.0,0.9128,1.225,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m013,0.0,0.9359,3.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m014,0.0,0.744,97.875,0.0,1.0,0.0,0.25,dañada
+Ant (conocido a medias),27_16,m015,0.0,0.7075,0.025,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m016,0.0,0.8878,511.95,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m017,0.0,0.6039,217.275,0.0,1.0,0.0,0.1,dañada
+Ant (conocido a medias),27_16,m018,0.0,0.541,89.4,0.0,1.0,0.0,0.4,dañada
+Ant (conocido a medias),27_16,m019,0.0,0.8023,72.3,0.0,1.0,0.0,0.4,dañada
+Ant (conocido a medias),27_16,m020,0.0,0.9065,0.65,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m021,0.0,0.5486,2.25,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m022,0.0,0.8414,15.875,1.0,0.0,0.0,0.8,sana
+Ant (conocido a medias),27_16,m023,0.0,0.8115,169.525,0.0,1.0,0.0,0.15,dañada
+Ant (conocido a medias),27_16,m024,0.1185,0.1351,63.55,0.0,1.0,1.0,0.5,dañada
+Ant (conocido a medias),27_16,m025,0.0,0.7061,466.125,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m026,0.0,0.6477,436.175,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m027,0.0,0.6417,288.025,0.0,1.0,0.0,0.05,dañada
+Ant (conocido a medias),27_16,m028,0.0,0.8896,10.775,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m029,0.0,0.5902,429.425,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m030,0.0,0.8573,0.375,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m031,0.0,0.9086,278.75,0.0,1.0,0.0,0.05,dañada
+Ant (conocido a medias),27_16,m032,0.0,0.6409,345.2,0.0,1.0,0.0,0.1,dañada
+Ant (conocido a medias),27_16,m033,0.0,0.8094,30.65,0.5,0.5,0.0,0.65,sana
+Ant (conocido a medias),27_16,m034,0.0569,0.1525,0.525,0.0,0.0,1.0,1.0,dañada
+Ant (conocido a medias),27_16,m035,0.0,0.8329,489.075,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m036,0.0,0.9323,0.4,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m037,0.0,0.9312,0.65,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m038,0.0,0.8937,88.05,0.0,1.0,0.0,0.4,dañada
+Ant (conocido a medias),27_16,m039,0.0,0.8617,12.575,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m040,0.0,0.8356,33.75,0.5,0.5,0.0,0.9,sana
+Ant (conocido a medias),27_16,m041,0.0,0.9276,0.35,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m042,0.0,0.9201,0.15,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m043,0.0,0.7056,366.6,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m044,0.0,0.8005,177.1,0.0,1.0,0.0,0.15,dañada
+Ant (conocido a medias),27_16,m045,0.0,0.7729,5.775,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m046,0.0,0.8644,0.075,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m047,0.0,0.8917,511.825,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m048,0.0,0.8111,451.525,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m049,0.0,0.7584,512.0,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m050,0.0,0.4191,0.675,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m051,0.0,0.4551,5.55,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m052,0.0,0.7894,2.75,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m053,0.0,0.8866,4.35,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m054,0.0,0.9214,0.425,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m055,0.0,0.7837,511.85,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m056,1.0,0.0,103.5,0.0,1.0,1.0,0.5,dañada
+Ant (conocido a medias),27_16,m057,0.0,0.856,4.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m058,0.044,0.2115,6.925,0.0,0.0,1.0,1.0,dañada
+Ant (conocido a medias),27_16,m059,0.0278,0.2041,1.5,0.5,0.0,0.5,1.0,sana
+Ant (conocido a medias),27_16,m060,0.0,0.3762,387.05,0.0,1.0,0.0,0.05,dañada
+Ant (conocido a medias),27_16,m061,0.0,0.6959,0.1,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m062,0.0,0.9225,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m063,0.0,0.8141,52.7,0.0,1.0,0.0,0.55,dañada
+Ant (conocido a medias),27_16,m064,0.0,0.7329,0.65,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m065,0.0,0.8475,25.525,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m066,0.0,0.8292,4.15,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m067,0.0,0.7442,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m068,0.0,0.9308,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m069,0.0,0.8566,511.575,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m070,0.0,0.6519,237.65,0.0,1.0,0.0,0.1,dañada
+Ant (conocido a medias),27_16,m071,0.0,0.6286,2.1,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m072,0.0,0.8818,436.3,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m073,0.0,0.6074,0.425,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m074,0.0,0.9339,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m075,0.0,0.7282,0.6,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m076,0.0,0.7149,37.375,0.0,1.0,0.0,0.8,dañada
+Ant (conocido a medias),27_16,m077,0.0,0.8029,36.025,0.5,0.5,0.0,0.75,sana
+Ant (conocido a medias),27_16,m078,0.0,0.9212,1.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m079,0.0,0.9139,125.45,0.0,1.0,0.0,0.3,dañada
+Ant (conocido a medias),27_16,m080,0.0,0.9252,0.975,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m081,0.0,0.8952,0.475,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m082,0.0,0.9294,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m083,0.3176,0.0833,0.325,0.0,0.0,1.0,0.9,dañada
+Ant (conocido a medias),27_16,m084,0.0,0.7837,0.275,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m085,0.0,0.9302,0.5,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m086,0.0,0.5099,0.0,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m087,0.0,0.915,169.125,0.0,1.0,0.0,0.2,dañada
+Ant (conocido a medias),27_16,m088,0.0,0.9345,0.2,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m089,0.0,0.9277,0.275,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m090,0.0,0.7424,487.725,0.0,1.0,0.0,0.0,dañada
+Ant (conocido a medias),27_16,m091,0.0,0.5511,5.175,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m092,0.9889,0.0007,40.475,0.0,1.0,1.0,0.4,dañada
+Ant (conocido a medias),27_16,m093,0.0,0.9185,0.025,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m094,0.0,0.8095,0.45,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m095,0.0,0.3339,2.95,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m096,0.0,0.4729,78.125,0.0,1.0,0.0,0.35,dañada
+Ant (conocido a medias),27_16,m097,0.9972,0.0002,13.35,0.0,0.0,1.0,0.6,dañada
+Ant (conocido a medias),27_16,m098,0.0,0.7629,1.225,1.0,0.0,0.0,1.0,sana
+Ant (conocido a medias),27_16,m099,0.0,0.7185,219.675,0.0,1.0,0.0,0.1,dañada
+Ant (conocido a medias),27_16,m100,0.0,0.7787,73.1,0.0,1.0,0.0,0.35,dañada
+InvertedPendulum (Gymnasium),4_2,m001,0.9094,0.0453,8.25,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m002,0.6,0.2078,0.0,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m003,0.7875,0.1062,65.3,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m004,1.0,0.0,419.0,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m005,0.8625,0.0688,0.1,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m006,0.0,0.9344,276.425,0.0,1.0,0.0,0.05,dañada
+InvertedPendulum (Gymnasium),4_2,m007,0.9531,0.0234,2.7,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m008,0.0719,0.7094,0.3,0.45,0.0,0.55,0.45,dañada
+InvertedPendulum (Gymnasium),4_2,m009,0.8625,0.0688,321.25,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m010,0.1094,0.6047,0.45,0.3,0.0,0.7,0.15,dañada
+InvertedPendulum (Gymnasium),4_2,m011,1.0,0.0,54.975,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m012,0.2406,0.5547,0.9,0.05,0.0,0.95,0.15,dañada
+InvertedPendulum (Gymnasium),4_2,m013,0.0625,0.7609,0.5,0.55,0.0,0.45,0.9,sana
+InvertedPendulum (Gymnasium),4_2,m014,0.25,0.4922,72.725,0.0,1.0,1.0,0.15,dañada
+InvertedPendulum (Gymnasium),4_2,m015,0.5594,0.2516,0.025,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m016,0.075,0.7469,511.95,0.0,1.0,0.575,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m017,1.0,0.0,230.325,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m018,1.0,0.0,69.525,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m019,0.5156,0.2719,77.025,0.0,1.0,1.0,0.05,dañada
+InvertedPendulum (Gymnasium),4_2,m020,0.3531,0.3703,0.45,0.05,0.0,0.95,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m021,0.9875,0.0062,10.7,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m022,0.6,0.2297,3.125,0.0,0.0,1.0,0.05,dañada
+InvertedPendulum (Gymnasium),4_2,m023,0.6156,0.2312,32.15,0.0,0.5,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m024,1.0,0.0,217.4,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m025,0.5656,0.2172,497.325,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m026,0.8375,0.0812,455.45,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m027,1.0,0.0,344.375,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m028,0.1312,0.6203,0.95,0.125,0.0,0.875,0.5,dañada
+InvertedPendulum (Gymnasium),4_2,m029,1.0,0.0,389.575,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m030,0.9531,0.0234,1.575,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m031,0.0625,0.7172,328.425,0.0,1.0,0.5,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m032,0.9656,0.0172,334.95,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m033,1.0,0.0,12.55,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m034,0.9562,0.0219,1.5,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m035,0.4562,0.3,467.65,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m036,0.05,0.8109,0.3,0.7,0.0,0.3,0.55,sana
+InvertedPendulum (Gymnasium),4_2,m037,0.1531,0.6516,0.45,0.425,0.0,0.575,0.5,dañada
+InvertedPendulum (Gymnasium),4_2,m038,0.4656,0.2937,27.55,0.0,0.5,1.0,0.35,dañada
+InvertedPendulum (Gymnasium),4_2,m039,0.4375,0.3172,8.75,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m040,0.8156,0.1141,11.125,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m041,0.0688,0.6672,0.825,0.525,0.0,0.475,0.2,sana
+InvertedPendulum (Gymnasium),4_2,m042,0.0188,0.8172,0.325,0.85,0.0,0.15,0.5,sana
+InvertedPendulum (Gymnasium),4_2,m043,0.9375,0.0312,373.15,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m044,0.4375,0.3125,168.8,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m045,0.4844,0.35,3.075,0.0,0.0,1.0,0.05,dañada
+InvertedPendulum (Gymnasium),4_2,m046,0.6875,0.2,0.325,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m047,0.0969,0.7375,511.375,0.0,1.0,0.5,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m048,0.3281,0.4047,454.925,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m049,0.5625,0.3109,511.85,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m050,0.9469,0.0266,8.25,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m051,0.95,0.025,21.625,0.0,0.25,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m052,0.2219,0.5766,1.725,0.225,0.0,0.775,0.15,dañada
+InvertedPendulum (Gymnasium),4_2,m053,0.325,0.4312,2.375,0.15,0.0,0.85,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m054,0.1375,0.6594,0.425,0.125,0.0,0.875,0.35,dañada
+InvertedPendulum (Gymnasium),4_2,m055,0.3969,0.3156,511.45,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m056,1.0,0.0,291.6,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m057,0.8156,0.1094,0.25,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m058,1.0,0.0,70.025,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m059,0.9688,0.0156,5.3,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m060,0.9375,0.0312,412.825,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m061,0.8375,0.0812,0.225,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m062,0.0,0.8547,0.15,1.0,0.0,0.0,0.95,sana
+InvertedPendulum (Gymnasium),4_2,m063,1.0,0.0,49.025,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m064,0.475,0.3047,1.525,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m065,0.7625,0.1188,29.275,0.0,0.5,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m066,0.8344,0.1047,5.95,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m067,0.9312,0.0344,0.725,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m068,0.0438,0.7938,0.15,0.65,0.0,0.35,0.85,sana
+InvertedPendulum (Gymnasium),4_2,m069,0.0812,0.7172,511.725,0.0,1.0,0.5,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m070,1.0,0.0,297.5,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m071,0.9812,0.0141,3.8,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m072,0.1188,0.6406,492.65,0.0,1.0,0.5,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m073,0.8875,0.0562,0.25,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m074,0.1875,0.5844,0.4,0.275,0.0,0.725,0.45,dañada
+InvertedPendulum (Gymnasium),4_2,m075,0.575,0.25,2.225,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m076,0.975,0.0125,24.975,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m077,0.9219,0.0391,54.025,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m078,0.0562,0.6797,1.05,0.55,0.0,0.45,0.7,sana
+InvertedPendulum (Gymnasium),4_2,m079,0.0375,0.7859,109.55,0.0,1.0,0.3,0.35,dañada
+InvertedPendulum (Gymnasium),4_2,m080,0.0406,0.7875,0.025,0.75,0.0,0.25,0.55,sana
+InvertedPendulum (Gymnasium),4_2,m081,0.3031,0.4219,0.75,0.125,0.0,0.875,0.05,dañada
+InvertedPendulum (Gymnasium),4_2,m082,0.2031,0.5531,0.1,0.175,0.0,0.825,0.4,dañada
+InvertedPendulum (Gymnasium),4_2,m083,0.9625,0.0188,1.825,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m084,0.8688,0.0656,2.225,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m085,0.0906,0.5828,1.225,0.4,0.0,0.6,0.15,dañada
+InvertedPendulum (Gymnasium),4_2,m086,0.8281,0.0891,0.0,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m087,0.125,0.5688,164.925,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m088,0.2344,0.5219,0.5,0.25,0.0,0.75,0.3,dañada
+InvertedPendulum (Gymnasium),4_2,m089,0.3375,0.4406,0.725,0.025,0.0,0.975,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m090,0.8125,0.0938,499.2,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m091,1.0,0.0,76.8,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m092,1.0,0.0,87.6,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m093,0.3062,0.4328,0.3,0.0,0.0,1.0,0.15,dañada
+InvertedPendulum (Gymnasium),4_2,m094,0.775,0.1281,4.85,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m095,1.0,0.0,15.775,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m096,1.0,0.0,163.25,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m097,0.9688,0.0156,4.1,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m098,1.0,0.0,14.475,0.0,0.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m099,0.75,0.1562,211.675,0.0,1.0,1.0,0.0,dañada
+InvertedPendulum (Gymnasium),4_2,m100,0.75,0.125,76.775,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m001,0.9719,0.007,8.4,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m002,0.95,0.0125,0.225,0.0,0.0,1.0,0.2,dañada
+Point mass fácil y difícil (dm_control),4_4,m003,0.3125,0.2305,73.625,0.0,1.0,1.0,0.15,dañada
+Point mass fácil y difícil (dm_control),4_4,m004,1.0,0.0,428.425,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m005,0.95,0.0125,1.225,0.0,0.0,1.0,0.1,dañada
+Point mass fácil y difícil (dm_control),4_4,m006,0.0,0.8852,261.325,0.0,1.0,0.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m007,0.9938,0.0016,2.8,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m008,0.0,0.8945,0.275,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m009,0.4562,0.1609,344.075,0.0,1.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m010,0.0,0.8203,2.0,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m011,0.9719,0.007,50.1,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m012,0.0281,0.775,1.575,0.775,0.0,0.225,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m013,0.0,0.9172,0.975,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m014,0.0,0.6031,72.2,0.0,1.0,0.0,0.45,dañada
+Point mass fácil y difícil (dm_control),4_4,m015,0.6156,0.1164,0.325,0.0,0.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m016,0.0031,0.757,511.725,0.0,1.0,0.025,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m017,0.875,0.0312,266.25,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m018,0.8906,0.0273,122.225,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m019,0.3094,0.2258,59.5,0.0,1.0,1.0,0.3,dañada
+Point mass fácil y difícil (dm_control),4_4,m020,0.0,0.7875,0.875,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m021,1.0,0.0,28.075,0.0,0.5,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m022,0.3125,0.2383,36.8,0.0,0.5,1.0,0.3,dañada
+Point mass fácil y difícil (dm_control),4_4,m023,0.1938,0.3141,119.975,0.0,1.0,1.0,0.3,dañada
+Point mass fácil y difícil (dm_control),4_4,m024,1.0,0.0,245.35,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m025,0.2406,0.3289,486.7,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m026,0.6094,0.0977,464.7,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m027,0.8125,0.0469,347.75,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m028,0.0,0.8305,1.75,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m029,1.0,0.0,385.0,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m030,0.9281,0.018,0.525,0.0,0.0,1.0,0.15,dañada
+Point mass fácil y difícil (dm_control),4_4,m031,0.0,0.7672,334.1,0.0,1.0,0.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m032,0.7219,0.0695,367.0,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m033,0.95,0.0125,11.65,0.0,0.0,1.0,0.1,dañada
+Point mass fácil y difícil (dm_control),4_4,m034,1.0,0.0,4.125,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m035,0.1125,0.5555,511.5,0.0,1.0,0.9,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m036,0.0,0.818,0.025,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m037,0.0,0.8984,0.2,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m038,0.1094,0.5102,41.475,0.0,0.5,0.5,0.5,dañada
+Point mass fácil y difícil (dm_control),4_4,m039,0.1188,0.4023,8.475,0.175,0.0,0.825,0.8,dañada
+Point mass fácil y difícil (dm_control),4_4,m040,0.3406,0.2359,52.525,0.0,1.0,1.0,0.25,dañada
+Point mass fácil y difícil (dm_control),4_4,m041,0.0,0.8172,1.3,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m042,0.0,0.8391,0.475,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m043,0.125,0.2984,403.275,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m044,0.0625,0.4062,159.6,0.0,1.0,0.5,0.15,dañada
+Point mass fácil y difícil (dm_control),4_4,m045,0.0625,0.5688,5.2,0.5,0.0,0.5,0.85,sana
+Point mass fácil y difícil (dm_control),4_4,m046,0.65,0.1094,1.425,0.0,0.0,1.0,0.25,dañada
+Point mass fácil y difícil (dm_control),4_4,m047,0.0,0.7758,511.65,0.0,1.0,0.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m048,0.0,0.4789,473.6,0.0,1.0,0.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m049,0.0625,0.4453,511.775,0.0,1.0,0.5,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m050,0.9938,0.0016,3.6,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m051,0.9656,0.0086,9.3,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m052,0.2375,0.3094,0.725,0.275,0.0,0.725,0.65,dañada
+Point mass fácil y difícil (dm_control),4_4,m053,0.1094,0.4695,1.95,0.275,0.0,0.725,0.95,dañada
+Point mass fácil y difícil (dm_control),4_4,m054,0.0,0.8305,1.65,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m055,0.1219,0.4391,511.575,0.0,1.0,0.975,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m056,1.0,0.0,284.075,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m057,0.9281,0.018,2.675,0.0,0.0,1.0,0.15,dañada
+Point mass fácil y difícil (dm_control),4_4,m058,1.0,0.0,51.275,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m059,0.9531,0.0117,4.5,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m060,1.0,0.0,408.525,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m061,0.8594,0.0352,0.025,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m062,0.0,0.9359,0.0,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m063,0.6781,0.1141,48.2,0.0,1.0,1.0,0.2,dañada
+Point mass fácil y difícil (dm_control),4_4,m064,0.3625,0.2703,3.375,0.0,0.0,1.0,0.25,dañada
+Point mass fácil y difícil (dm_control),4_4,m065,0.1875,0.3352,44.0,0.0,1.0,1.0,0.35,dañada
+Point mass fácil y difícil (dm_control),4_4,m066,0.8156,0.0461,4.55,0.0,0.0,1.0,0.15,dañada
+Point mass fácil y difícil (dm_control),4_4,m067,0.9875,0.0031,1.375,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m068,0.0,0.893,0.0,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m069,0.0,0.732,511.0,0.0,1.0,0.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m070,0.8312,0.0422,293.65,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m071,0.9969,0.0008,3.15,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m072,0.0,0.668,477.45,0.0,1.0,0.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m073,0.7531,0.0656,0.5,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m074,0.0,0.8719,0.125,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m075,0.7375,0.0664,2.025,0.0,0.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m076,0.875,0.0312,23.975,0.0,0.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m077,0.875,0.0312,49.5,0.0,0.5,1.0,0.25,dañada
+Point mass fácil y difícil (dm_control),4_4,m078,0.0,0.8297,0.225,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m079,0.0,0.7617,107.05,0.0,1.0,0.0,0.25,dañada
+Point mass fácil y difícil (dm_control),4_4,m080,0.0,0.7961,0.85,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m081,0.0188,0.6445,0.35,0.85,0.0,0.15,0.75,sana
+Point mass fácil y difícil (dm_control),4_4,m082,0.0,0.8586,0.0,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m083,0.9125,0.0219,1.0,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m084,0.9688,0.0078,3.45,0.0,0.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m085,0.0,0.7492,2.025,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m086,0.8969,0.0258,0.125,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m087,0.0,0.8219,162.025,0.0,1.0,0.0,0.2,dañada
+Point mass fácil y difícil (dm_control),4_4,m088,0.0,0.9461,0.025,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m089,0.0,0.6984,2.125,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m090,0.1875,0.4172,511.15,0.0,1.0,0.5,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m091,1.0,0.0,68.275,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m092,1.0,0.0,71.725,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m093,0.0,0.7383,0.05,1.0,0.0,0.0,1.0,sana
+Point mass fácil y difícil (dm_control),4_4,m094,0.8812,0.0297,4.975,0.0,0.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m095,0.9844,0.0039,6.825,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m096,1.0,0.0,151.15,0.0,1.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m097,1.0,0.0,13.025,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m098,1.0,0.0,23.975,0.0,0.0,1.0,0.0,dañada
+Point mass fácil y difícil (dm_control),4_4,m099,0.625,0.1094,226.55,0.0,1.0,1.0,0.05,dañada
+Point mass fácil y difícil (dm_control),4_4,m100,0.4281,0.2008,73.55,0.0,1.0,1.0,0.2,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m001,0.9975,0.0012,9.85,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m002,0.8375,0.0812,0.625,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m003,0.95,0.025,86.55,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m004,1.0,0.0,417.075,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m005,0.9775,0.0113,0.925,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m006,0.0,0.9288,263.6,0.0,1.0,0.0,0.05,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m007,1.0,0.0,2.85,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m008,0.0425,0.7475,0.025,0.7,0.0,0.3,0.8,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m009,0.75,0.125,318.3,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m010,0.075,0.7025,0.425,0.275,0.0,0.725,0.35,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m011,1.0,0.0,60.525,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m012,0.1125,0.6825,1.85,0.25,0.0,0.75,0.7,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m013,0.0,0.9088,0.025,1.0,0.0,0.0,1.0,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m014,0.3325,0.365,79.725,0.0,1.0,1.0,0.15,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m015,0.83,0.085,1.45,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m016,0.0725,0.7962,511.975,0.0,1.0,0.725,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m017,0.95,0.025,251.6,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m018,1.0,0.0,93.925,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m019,0.61,0.195,61.275,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m020,0.3225,0.4663,0.625,0.0,0.0,1.0,0.15,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m021,0.965,0.0175,8.3,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m022,0.4275,0.4062,7.475,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m023,0.515,0.3062,111.775,0.0,1.0,1.0,0.05,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m024,1.0,0.0,247.5,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m025,0.4875,0.3012,512.0,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m026,0.8,0.125,456.65,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m027,1.0,0.0,354.3,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m028,0.0675,0.7225,4.025,0.325,0.0,0.675,0.95,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m029,0.95,0.025,400.25,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m030,0.9575,0.0213,2.375,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m031,0.0325,0.745,321.375,0.0,1.0,0.325,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m032,0.9675,0.0162,354.775,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m033,1.0,0.0,18.3,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m034,0.9875,0.0062,3.3,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m035,0.2775,0.4862,495.95,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m036,0.1575,0.655,0.175,0.275,0.0,0.725,0.85,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m037,0.025,0.8112,0.0,0.75,0.0,0.25,0.75,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m038,0.3025,0.4212,82.275,0.0,1.0,1.0,0.15,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m039,0.525,0.3362,14.425,0.0,0.0,1.0,0.05,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m040,0.895,0.0525,14.55,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m041,0.1225,0.7138,3.575,0.4,0.0,0.6,0.75,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m042,0.105,0.7212,0.15,0.25,0.0,0.75,0.35,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m043,0.65,0.1838,393.65,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m044,0.395,0.3025,179.95,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m045,0.325,0.4612,2.475,0.0,0.0,1.0,0.05,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m046,0.8125,0.0938,1.6,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m047,0.05,0.8125,511.9,0.0,1.0,0.5,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m048,0.2575,0.4312,468.275,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m049,0.4625,0.3188,512.0,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m050,0.87,0.065,2.75,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m051,1.0,0.0,16.0,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m052,0.3525,0.365,4.725,0.05,0.0,0.95,0.15,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m053,0.4175,0.38,2.275,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m054,0.1175,0.74,1.9,0.15,0.0,0.85,0.65,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m055,0.2025,0.5438,511.775,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m056,1.0,0.0,280.6,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m057,0.875,0.0625,5.125,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m058,1.0,0.0,49.625,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m059,0.985,0.0075,0.625,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m060,1.0,0.0,353.575,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m061,0.88,0.06,0.0,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m062,0.0,0.94,0.4,1.0,0.0,0.0,1.0,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m063,0.72,0.14,63.1,0.0,1.0,1.0,0.05,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m064,0.6225,0.2438,2.425,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m065,0.85,0.075,23.525,0.0,0.5,1.0,0.1,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m066,0.9725,0.0138,3.775,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m067,0.915,0.0425,3.0,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m068,0.045,0.8262,0.0,0.55,0.0,0.45,0.95,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m069,0.0925,0.7425,511.1,0.0,1.0,0.925,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m070,0.9,0.05,286.65,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m071,0.88,0.06,4.05,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m072,0.105,0.71,469.95,0.0,1.0,0.5,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m073,0.7525,0.1275,0.875,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m074,0.0975,0.73,0.075,0.45,0.0,0.55,0.6,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m075,0.5975,0.2088,3.25,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m076,0.825,0.1112,11.425,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m077,0.95,0.025,61.95,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m078,0.01,0.8925,0.425,0.9,0.0,0.1,1.0,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m079,0.0,0.8475,132.55,0.0,1.0,0.0,0.2,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m080,0.0375,0.73,0.6,0.625,0.0,0.375,0.8,sana
+"Cartpole, cuatro tareas (dm_control)",5_2,m081,0.6825,0.1925,0.425,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m082,0.165,0.625,0.025,0.15,0.0,0.85,0.5,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m083,0.9475,0.0262,0.925,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m084,0.9625,0.0188,1.5,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m085,0.1325,0.6313,0.6,0.325,0.0,0.675,0.5,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m086,0.88,0.06,0.025,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m087,0.05,0.8138,139.475,0.0,1.0,0.5,0.1,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m088,0.1125,0.74,0.475,0.4,0.0,0.6,0.7,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m089,0.29,0.51,0.3,0.0,0.0,1.0,0.2,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m090,0.6,0.25,510.825,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m091,1.0,0.0,75.4,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m092,1.0,0.0,76.825,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m093,0.1225,0.5662,0.175,0.15,0.0,0.85,0.25,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m094,0.9525,0.0238,5.3,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m095,0.995,0.0025,17.925,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m096,1.0,0.0,163.375,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m097,1.0,0.0,13.925,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m098,1.0,0.0,15.4,0.0,0.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m099,1.0,0.0,209.7,0.0,1.0,1.0,0.0,dañada
+"Cartpole, cuatro tareas (dm_control)",5_2,m100,0.745,0.1275,78.95,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m001,1.0,0.0,19.875,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m002,0.4583,0.2021,0.65,0.0,0.0,1.0,0.3,dañada
+Reacher fácil y difícil (dm_control),6_4,m003,0.2271,0.2906,80.55,0.0,1.0,1.0,0.3,dañada
+Reacher fácil y difícil (dm_control),6_4,m004,1.0,0.0,394.325,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m005,0.9625,0.0094,0.7,0.0,0.0,1.0,0.3,dañada
+Reacher fácil y difícil (dm_control),6_4,m006,0.0,0.8557,275.775,0.0,1.0,0.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m007,0.9833,0.0042,2.15,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m008,0.0,0.8786,0.1,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m009,0.1771,0.3068,347.7,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m010,0.0,0.8823,0.325,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m011,1.0,0.0,63.9,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m012,0.0,0.8042,5.3,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m013,0.0,0.8807,1.0,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m014,0.0896,0.5245,109.15,0.0,1.0,0.5,0.25,dañada
+Reacher fácil y difícil (dm_control),6_4,m015,0.7938,0.063,0.65,0.0,0.0,1.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m016,0.0,0.7849,511.975,0.0,1.0,0.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m017,0.9812,0.0047,230.675,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m018,1.0,0.0,115.35,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m019,0.2,0.3781,74.575,0.0,1.0,1.0,0.3,dañada
+Reacher fácil y difícil (dm_control),6_4,m020,0.0,0.7828,0.5,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m021,0.8812,0.0297,15.4,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m022,0.0292,0.4245,21.975,0.275,0.5,0.325,0.95,dañada
+Reacher fácil y difícil (dm_control),6_4,m023,0.2917,0.2427,64.825,0.0,1.0,1.0,0.35,dañada
+Reacher fácil y difícil (dm_control),6_4,m024,1.0,0.0,218.0,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m025,0.2583,0.3219,504.575,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m026,0.5458,0.1135,440.45,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m027,0.7375,0.0661,324.325,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m028,0.0,0.8766,1.425,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m029,0.8229,0.0547,351.85,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m030,0.9042,0.024,0.775,0.0,0.0,1.0,0.3,dañada
+Reacher fácil y difícil (dm_control),6_4,m031,0.0,0.8115,307.975,0.0,1.0,0.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m032,0.6708,0.0823,335.6,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m033,0.9729,0.0068,11.0,0.0,0.0,1.0,0.25,dañada
+Reacher fácil y difícil (dm_control),6_4,m034,0.9979,0.0005,5.275,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m035,0.0417,0.5521,510.9,0.0,1.0,0.5,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m036,0.0021,0.9042,0.05,0.975,0.0,0.025,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m037,0.0,0.9083,0.2,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m038,0.0042,0.587,49.525,0.025,0.975,0.05,0.8,dañada
+Reacher fácil y difícil (dm_control),6_4,m039,0.1062,0.449,12.5,0.125,0.0,0.875,0.8,dañada
+Reacher fácil y difícil (dm_control),6_4,m040,0.3083,0.249,24.525,0.0,0.5,1.0,0.4,dañada
+Reacher fácil y difícil (dm_control),6_4,m041,0.0,0.8089,5.2,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m042,0.0,0.8516,0.525,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m043,0.2979,0.3203,378.05,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m044,0.1,0.4474,175.375,0.0,1.0,1.0,0.15,dañada
+Reacher fácil y difícil (dm_control),6_4,m045,0.15,0.5391,4.65,0.5,0.0,0.5,0.8,sana
+Reacher fácil y difícil (dm_control),6_4,m046,0.5021,0.1849,1.65,0.0,0.0,1.0,0.55,dañada
+Reacher fácil y difícil (dm_control),6_4,m047,0.0,0.8495,511.375,0.0,1.0,0.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m048,0.0125,0.4542,459.55,0.0,1.0,0.15,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m049,0.0083,0.4625,512.0,0.0,1.0,0.1,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m050,0.8917,0.0271,2.35,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m051,0.95,0.0125,17.375,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m052,0.1312,0.4635,3.375,0.475,0.0,0.525,0.55,dañada
+Reacher fácil y difícil (dm_control),6_4,m053,0.0188,0.6599,0.75,0.775,0.0,0.225,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m054,0.0,0.7839,0.575,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m055,0.0,0.6318,511.7,0.0,1.0,0.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m056,1.0,0.0,300.05,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m057,0.875,0.0312,4.95,0.0,0.0,1.0,0.4,dañada
+Reacher fácil y difícil (dm_control),6_4,m058,1.0,0.0,49.075,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m059,0.8875,0.0281,1.725,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m060,1.0,0.0,393.275,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m061,0.7958,0.0521,1.075,0.0,0.0,1.0,0.15,dañada
+Reacher fácil y difícil (dm_control),6_4,m062,0.0,0.9198,0.05,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m063,0.2292,0.2448,67.55,0.0,1.0,1.0,0.45,dañada
+Reacher fácil y difícil (dm_control),6_4,m064,0.2375,0.2823,2.425,0.0,0.0,1.0,0.65,dañada
+Reacher fácil y difícil (dm_control),6_4,m065,0.1771,0.2818,25.375,0.0,0.0,1.0,0.55,dañada
+Reacher fácil y difícil (dm_control),6_4,m066,0.6875,0.1115,3.225,0.0,0.0,1.0,0.4,dañada
+Reacher fácil y difícil (dm_control),6_4,m067,0.975,0.0062,1.275,0.0,0.0,1.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m068,0.0,0.899,0.05,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m069,0.0,0.7573,511.6,0.0,1.0,0.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m070,0.5583,0.1307,297.825,0.0,1.0,1.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m071,1.0,0.0,6.425,0.0,0.0,1.0,0.1,dañada
+Reacher fácil y difícil (dm_control),6_4,m072,0.0,0.7312,479.9,0.0,1.0,0.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m073,0.7083,0.0844,0.025,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m074,0.0,0.888,0.225,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m075,0.4979,0.1672,0.9,0.0,0.0,1.0,0.2,dañada
+Reacher fácil y difícil (dm_control),6_4,m076,0.9604,0.0099,14.375,0.0,0.0,1.0,0.1,dañada
+Reacher fácil y difícil (dm_control),6_4,m077,1.0,0.0,26.7,0.0,0.0,1.0,0.25,dañada
+Reacher fácil y difícil (dm_control),6_4,m078,0.0,0.9156,0.175,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m079,0.0,0.8104,124.4,0.0,1.0,0.0,0.25,dañada
+Reacher fácil y difícil (dm_control),6_4,m080,0.0,0.8385,0.625,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m081,0.0188,0.6792,0.175,0.775,0.0,0.225,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m082,0.0,0.7453,0.025,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m083,0.9833,0.0042,1.4,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m084,0.7667,0.0583,1.425,0.0,0.0,1.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m085,0.0,0.812,1.925,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m086,0.8729,0.0318,0.4,0.0,0.0,1.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m087,0.0,0.7969,133.9,0.0,1.0,0.0,0.3,dañada
+Reacher fácil y difícil (dm_control),6_4,m088,0.0,0.9099,1.0,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m089,0.0,0.863,1.025,1.0,0.0,0.0,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m090,0.1625,0.3031,493.4,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m091,1.0,0.0,90.025,0.0,1.0,1.0,0.05,dañada
+Reacher fácil y difícil (dm_control),6_4,m092,1.0,0.0,95.125,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m093,0.0167,0.7906,0.275,0.8,0.0,0.2,1.0,sana
+Reacher fácil y difícil (dm_control),6_4,m094,0.7646,0.0641,1.975,0.0,0.0,1.0,0.2,dañada
+Reacher fácil y difícil (dm_control),6_4,m095,0.9833,0.0042,21.025,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m096,1.0,0.0,144.275,0.0,1.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m097,1.0,0.0,10.4,0.0,0.0,1.0,0.0,dañada
+Reacher fácil y difícil (dm_control),6_4,m098,1.0,0.0,14.225,0.0,0.0,1.0,0.1,dañada
+Reacher fácil y difícil (dm_control),6_4,m099,0.4521,0.1682,212.625,0.0,1.0,1.0,0.1,dañada
+Reacher fácil y difícil (dm_control),6_4,m100,0.3104,0.2938,66.45,0.0,1.0,1.0,0.25,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m001,0.9766,0.0059,4.925,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m002,0.2953,0.3016,0.0,0.0,0.0,1.0,0.65,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m003,0.2891,0.2769,58.325,0.0,1.0,1.0,0.4,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m004,1.0,0.0,395.575,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m005,0.9578,0.0207,0.4,0.0,0.0,1.0,0.4,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m006,0.0,0.893,281.175,0.0,1.0,0.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m007,0.9734,0.0066,7.15,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m008,0.0,0.8863,0.75,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m009,0.2812,0.2887,318.375,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m010,0.0,0.8789,0.575,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m011,1.0,0.0,59.025,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m012,0.0016,0.8379,1.05,0.975,0.0,0.025,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m013,0.0,0.9223,1.325,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m014,0.0094,0.4473,90.075,0.0,1.0,0.15,0.25,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m015,0.85,0.0391,1.225,0.0,0.0,1.0,0.2,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m016,0.0,0.7961,511.975,0.0,1.0,0.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m017,0.8875,0.0281,225.475,0.0,1.0,1.0,0.05,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m018,1.0,0.0,81.85,0.0,1.0,1.0,0.05,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m019,0.0781,0.4887,71.5,0.0,1.0,0.75,0.3,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m020,0.0,0.825,0.85,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m021,0.9984,0.0004,12.0,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m022,0.175,0.4195,38.65,0.0,0.65,1.0,0.7,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m023,0.125,0.3902,105.475,0.0,1.0,1.0,0.3,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m024,1.0,0.0,224.375,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m025,0.1234,0.3832,503.15,0.0,1.0,0.975,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m026,0.4406,0.2051,442.375,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m027,0.4453,0.1465,338.175,0.0,1.0,1.0,0.05,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m028,0.0,0.841,2.75,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m029,0.7812,0.0547,363.0,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m030,0.9453,0.0141,1.05,0.0,0.0,1.0,0.3,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m031,0.0,0.8191,294.65,0.0,1.0,0.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m032,0.6766,0.0945,334.925,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m033,0.9656,0.0086,14.825,0.0,0.0,1.0,0.25,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m034,0.9562,0.0109,1.55,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m035,0.0,0.5457,511.325,0.0,1.0,0.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m036,0.0,0.907,0.175,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m037,0.0,0.9047,0.675,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m038,0.0078,0.6945,59.525,0.0,1.0,0.125,0.5,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m039,0.0422,0.5344,17.4,0.625,0.0,0.375,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m040,0.1594,0.3797,52.35,0.0,1.0,0.55,0.15,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m041,0.0,0.9004,1.525,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m042,0.0,0.8605,0.25,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m043,0.1594,0.3496,380.55,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m044,0.0922,0.4586,183.0,0.0,1.0,0.95,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m045,0.0062,0.6223,2.25,0.9,0.0,0.1,0.9,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m046,0.7797,0.0578,1.55,0.0,0.0,1.0,0.45,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m047,0.0,0.784,511.75,0.0,1.0,0.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m048,0.0312,0.573,484.825,0.0,1.0,0.5,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m049,0.0156,0.5828,511.925,0.0,1.0,0.25,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m050,0.9766,0.0059,6.425,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m051,1.0,0.0,21.75,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m052,0.1406,0.4481,1.475,0.5,0.0,0.5,0.75,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m053,0.0312,0.6508,8.55,0.5,0.0,0.5,0.95,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m054,0.0,0.8699,1.3,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m055,0.0625,0.5648,511.775,0.0,1.0,0.5,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m056,1.0,0.0,270.925,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m057,0.6469,0.1055,4.475,0.0,0.0,1.0,0.5,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m058,1.0,0.0,65.925,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m059,0.9594,0.0102,4.875,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m060,1.0,0.0,379.025,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m061,0.7656,0.059,0.975,0.0,0.0,1.0,0.05,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m062,0.0,0.9332,0.4,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m063,0.2359,0.3023,67.925,0.0,1.0,0.925,0.4,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m064,0.0625,0.4535,1.575,0.2,0.0,0.8,0.9,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m065,0.0844,0.4164,39.375,0.0,1.0,1.0,0.75,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m066,0.4562,0.1883,7.0,0.0,0.0,1.0,0.45,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m067,0.9703,0.0074,1.65,0.0,0.0,1.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m068,0.0,0.9504,0.0,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m069,0.0,0.7668,511.825,0.0,1.0,0.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m070,0.4703,0.173,267.575,0.0,1.0,1.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m071,0.9547,0.0121,1.825,0.0,0.0,1.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m072,0.0016,0.809,492.375,0.0,1.0,0.025,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m073,0.7609,0.0641,0.025,0.0,0.0,1.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m074,0.0,0.818,0.3,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m075,0.725,0.0707,1.775,0.0,0.0,1.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m076,0.9672,0.0082,13.775,0.0,0.0,1.0,0.15,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m077,0.3844,0.1785,47.125,0.0,1.0,1.0,0.25,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m078,0.0,0.9207,0.1,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m079,0.0,0.8035,119.725,0.0,1.0,0.0,0.2,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m080,0.0,0.9086,2.25,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m081,0.0016,0.7719,0.175,0.975,0.0,0.025,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m082,0.0,0.8746,0.0,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m083,0.9891,0.0027,2.0,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m084,0.6484,0.1102,1.7,0.0,0.0,1.0,0.25,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m085,0.0016,0.8066,0.625,0.975,0.0,0.025,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m086,0.8531,0.0375,0.325,0.0,0.0,1.0,0.05,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m087,0.0,0.8305,186.675,0.0,1.0,0.0,0.1,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m088,0.0,0.8801,0.575,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m089,0.0,0.8363,1.175,1.0,0.0,0.0,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m090,0.125,0.4004,511.75,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m091,0.9984,0.0004,54.625,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m092,1.0,0.0,79.275,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m093,0.0172,0.7547,0.025,0.725,0.0,0.275,1.0,sana
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m094,0.9047,0.0238,0.7,0.0,0.0,1.0,0.35,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m095,0.9922,0.002,6.2,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m096,1.0,0.0,149.075,0.0,1.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m097,1.0,0.0,12.9,0.0,0.0,1.0,0.0,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m098,1.0,0.0,14.8,0.0,0.0,1.0,0.15,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m099,0.5578,0.1438,196.3,0.0,1.0,1.0,0.05,dañada
+Swimmer (Gymnasium) y Ball in cup (dm_control),8_4,m100,0.0906,0.375,86.05,0.0,1.0,1.0,0.3,dañada
+Doble péndulo (conocido),9_2,m001,1.0,0.0,21.55,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m002,0.9,0.0604,0.45,0.0,0.0,1.0,0.2,dañada
+Doble péndulo (conocido),9_2,m003,0.7236,0.1382,77.775,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m004,1.0,0.0,409.425,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m005,0.8931,0.0535,0.275,0.0,0.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m006,0.0,0.9056,255.1,0.0,1.0,0.0,0.05,dañada
+Doble péndulo (conocido),9_2,m007,0.9861,0.0069,6.55,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m008,0.0472,0.8021,0.625,0.35,0.0,0.65,0.95,dañada
+Doble péndulo (conocido),9_2,m009,0.5681,0.2535,313.5,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m010,0.0333,0.7771,0.475,0.575,0.0,0.425,0.85,sana
+Doble péndulo (conocido),9_2,m011,1.0,0.0,51.875,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m012,0.05,0.7264,2.2,0.45,0.0,0.55,0.8,dañada
+Doble péndulo (conocido),9_2,m013,0.0,0.9062,0.7,1.0,0.0,0.0,1.0,sana
+Doble péndulo (conocido),9_2,m014,0.4319,0.3528,80.975,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m015,0.8833,0.0583,0.625,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m016,0.0792,0.7111,511.925,0.0,1.0,0.9,0.0,dañada
+Doble péndulo (conocido),9_2,m017,0.9875,0.0062,251.775,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m018,1.0,0.0,96.75,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m019,0.5528,0.2743,72.775,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m020,0.05,0.7271,2.425,0.175,0.0,0.825,0.45,dañada
+Doble péndulo (conocido),9_2,m021,0.9542,0.0229,16.7,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m022,0.4722,0.309,40.925,0.0,0.6,1.0,0.15,dañada
+Doble péndulo (conocido),9_2,m023,0.5083,0.2604,105.9,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m024,1.0,0.0,221.4,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m025,0.6139,0.2132,512.0,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m026,0.6958,0.1521,468.975,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m027,0.9167,0.0417,339.975,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m028,0.0194,0.8576,1.25,0.65,0.0,0.35,0.95,sana
+Doble péndulo (conocido),9_2,m029,0.8889,0.0556,350.85,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m030,0.9792,0.0104,1.775,0.0,0.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m031,0.0389,0.7958,319.95,0.0,1.0,0.625,0.0,dañada
+Doble péndulo (conocido),9_2,m032,0.8944,0.0667,314.9,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m033,0.9861,0.0069,20.65,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m034,1.0,0.0,3.875,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m035,0.2139,0.5486,499.8,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m036,0.05,0.8292,0.925,0.3,0.0,0.7,0.95,dañada
+Doble péndulo (conocido),9_2,m037,0.0458,0.8792,0.075,0.375,0.0,0.625,1.0,dañada
+Doble péndulo (conocido),9_2,m038,0.1181,0.5576,67.2,0.0,1.0,1.0,0.35,dañada
+Doble péndulo (conocido),9_2,m039,0.5069,0.2861,5.85,0.0,0.0,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m040,0.5653,0.2729,54.5,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m041,0.0,0.8118,1.525,1.0,0.0,0.0,0.95,sana
+Doble péndulo (conocido),9_2,m042,0.075,0.7778,0.1,0.1,0.0,0.9,0.95,dañada
+Doble péndulo (conocido),9_2,m043,0.4722,0.3472,390.825,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m044,0.3167,0.4111,208.85,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m045,0.2653,0.4854,1.725,0.0,0.0,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m046,0.9125,0.0438,1.275,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m047,0.0278,0.8201,511.75,0.0,1.0,0.5,0.0,dañada
+Doble péndulo (conocido),9_2,m048,0.2597,0.4688,480.025,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m049,0.2569,0.475,512.0,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m050,0.9514,0.0278,1.6,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m051,0.9736,0.0132,26.0,0.0,0.175,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m052,0.4153,0.3201,1.025,0.0,0.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m053,0.2167,0.559,1.7,0.0,0.0,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m054,0.0375,0.8375,0.9,0.375,0.0,0.625,0.85,dañada
+Doble péndulo (conocido),9_2,m055,0.2222,0.5562,511.95,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m056,1.0,0.0,284.525,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m057,0.9639,0.0181,5.825,0.0,0.0,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m058,1.0,0.0,65.65,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m059,0.9708,0.0146,4.175,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m060,1.0,0.0,392.575,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m061,0.7722,0.1222,0.0,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m062,0.0,0.8868,0.2,1.0,0.0,0.0,1.0,sana
+Doble péndulo (conocido),9_2,m063,0.5833,0.2361,66.7,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m064,0.3806,0.3653,0.525,0.0,0.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m065,0.7292,0.1354,34.05,0.0,0.525,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m066,0.8861,0.0569,8.15,0.0,0.0,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m067,0.9528,0.025,0.425,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m068,0.0042,0.8729,0.0,0.925,0.0,0.075,1.0,sana
+Doble péndulo (conocido),9_2,m069,0.0986,0.6847,511.75,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m070,0.7958,0.1021,299.225,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m071,0.975,0.0125,3.9,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m072,0.1111,0.7042,464.075,0.0,1.0,1.0,0.05,dañada
+Doble péndulo (conocido),9_2,m073,0.7847,0.1118,0.025,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m074,0.0514,0.8535,0.15,0.45,0.0,0.55,1.0,dañada
+Doble péndulo (conocido),9_2,m075,0.7208,0.1396,1.0,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m076,0.9958,0.0021,26.55,0.0,0.5,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m077,0.8333,0.0833,49.95,0.0,0.5,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m078,0.0139,0.8785,0.825,0.75,0.0,0.25,0.95,sana
+Doble péndulo (conocido),9_2,m079,0.0,0.809,117.975,0.0,1.0,0.0,0.2,dañada
+Doble péndulo (conocido),9_2,m080,0.0361,0.7604,0.8,0.375,0.0,0.625,1.0,dañada
+Doble péndulo (conocido),9_2,m081,0.1736,0.5917,0.325,0.0,0.0,1.0,0.25,dañada
+Doble péndulo (conocido),9_2,m082,0.0389,0.7757,0.0,0.45,0.0,0.55,0.9,dañada
+Doble péndulo (conocido),9_2,m083,0.9833,0.0083,2.125,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m084,0.9569,0.0215,1.1,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m085,0.0681,0.7312,1.725,0.275,0.0,0.725,0.7,dañada
+Doble péndulo (conocido),9_2,m086,0.925,0.0375,0.15,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m087,0.0514,0.7806,160.2,0.0,1.0,0.75,0.25,dañada
+Doble péndulo (conocido),9_2,m088,0.025,0.809,0.725,0.6,0.0,0.4,0.95,sana
+Doble péndulo (conocido),9_2,m089,0.0472,0.7882,2.0,0.375,0.0,0.625,0.65,dañada
+Doble péndulo (conocido),9_2,m090,0.45,0.3306,506.65,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m091,1.0,0.0,94.225,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m092,1.0,0.0,86.75,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m093,0.1333,0.6889,0.225,0.025,0.0,0.975,0.7,dañada
+Doble péndulo (conocido),9_2,m094,0.9431,0.0285,6.025,0.0,0.0,1.0,0.1,dañada
+Doble péndulo (conocido),9_2,m095,1.0,0.0,12.975,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m096,0.9986,0.0007,146.55,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m097,1.0,0.0,28.075,0.0,0.5,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m098,0.9722,0.0139,15.375,0.0,0.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m099,0.7222,0.1528,226.35,0.0,1.0,1.0,0.0,dañada
+Doble péndulo (conocido),9_2,m100,0.6069,0.1986,77.775,0.0,1.0,1.0,0.0,dañada

@@ -3,7 +3,9 @@
 
   python3 analysis/parejo.py exportar                en mullo: results/parejo.csv, una fila por corrida (biblioteca estándar)
   python3 analysis/parejo.py leer                    aplica la regla escrita, sólo con los tres robots completos; la versión del AOS con estado simple la dice data/politica/elegida.txt
-  python3 analysis/parejo.py inventado               la misma lectura con datos inventados
+  python3 analysis/parejo.py inventado [caso]        la misma lectura con datos inventados: solo (defecto), todos, congelar, bajo, ruido
+
+Corregido el 23 dic 2026, con 0 corridas (metodología, sección 53): la frase del titular depende de qué otros métodos cumplen lo mismo, «falla» y «no falla» tienen su propia prueba, y la lectura 3 usa 98.3 %.
 """
 import csv, glob, os, re, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); CSV = "results/parejo.csv"
@@ -42,20 +44,37 @@ def leer(F):
     for r, (nr, _, u, *_) in ROB.items():
         print(f"\n===== {nr}")
         for b in NOM: a, z = q(B[r, b], 95); t = np.median(T.get((r, b), T[r, "uniforme"]), 0); print(f"  {NOM[b]:33s} {M[r, b]:5.1f} {u} [{a:4.1f}, {z:4.1f}]   {M[r, b] / M[r, 'optuna']:4.2f} de Optuna   n {len(D[r, b])}   red final ×{t[0]:.1f} neuronas, ×{t[1]:.1f} conexiones")
-    pasa = {}
-    for k, b, ic, que in ((1, "estandar", 98.3, "1. principal: contra NEAT con las tasas estándar"), (2, "uniforme", 95, "2. qué pone el AOS: contra repartir parejo solo"), (3, "uni_congelar", 95, "3. contra no tocar la estructura"), (4, "uni_ap", 95, "4. contra el AOS sin estado")):
+    pasa = {}; nom = lambda L: ", ".join(ROB[r][0] for r in L)  # noqa: E731
+    for k, a, b, ic, que in ((1, CON, "estandar", 98.3, "1. principal: contra NEAT con las tasas estándar"), ("1 ap", "uni_ap", "estandar", 98.3, "   lo mismo con el AOS sin estado"), ("1 congelar", "uni_congelar", "estandar", 98.3, "   lo mismo sin tocar la estructura"),
+                             (2, CON, "uniforme", 95, "2. qué pone el AOS con estado: contra repartir parejo solo"), (3, CON, "uni_congelar", 98.3, "3. contra no tocar la estructura (para decir «rinde menos» basta 95 %)"), (4, CON, "uni_ap", 95, "4. contra el AOS sin estado")):
         print(f"\n{que} (razón de promedios, IC {ic:g} %)")
-        for r in ROB: a, z = q(B[r, CON] / B[r, b], ic); pasa[k, r] = 1 if a > 1 else -1 if z < 1 else 0; print(f"  {ROB[r][0]:14s} ×{M[r, CON] / M[r, b]:.2f} [{a:.2f}, {z:.2f}] → " + ("más" if a > 1 else "menos" if z < 1 else "no se distinguen" + (": en este robot la mejora la pone repartir parejo, no el AOS" if k == 2 else "")))
-    uno = all(pasa[1, r] == 1 for r in ROB); mira = any(pasa[3, r] == 1 for r in ROB) and not any(pasa[3, r] == -1 for r in ROB)
-    print("\n5. El peor de los tres robots, en fracción de Optuna, de los cinco métodos que no piden afinar"); W = {}; no = {}
-    for b in list(NOM)[:5]: W[b] = np.min([B[r, b] / B[r, "optuna"] for r in ROB], 0); f = {r: M[r, b] / M[r, "optuna"] for r in ROB}; p = min(f, key=f.get); a, z = q(W[b], 95); no[b] = a > .8; print(f"  {NOM[b]:33s} {f[p]:.2f} ({ROB[p][0]}) [{a:.2f}, {z:.2f}]" + ("   no falla en ningún robot" if no[b] else ""))
-    dif = {b: q(W[CON] - W[b], 98.75) for b in list(NOM)[:4]}; print("  Diferencia del AOS con estado con cada uno (IC 98.75 %): " + "; ".join(f"{NOM[b]} [{a:+.2f}, {z:+.2f}]" for b, (a, z) in dif.items()) + " → " + ("es el que mejor protege" if all(a > 0 for a, _ in dif.values()) else "no se separa de: " + ", ".join(NOM[b] for b, (a, _) in dif.items() if a <= 0)))
-    print("\n¿Titular «sin afinar nada»? " + ("SÍ" if uno and no[CON] and not no["uniforme"] else "NO: " + "; ".join(x for x, y in (("no supera a las tasas estándar en los tres robots", uno), ("falla en algún robot", no[CON]), ("a la uniforme sola le basta", not no["uniforme"])) if not y)))
-    print("¿Hace falta mirar la red? " + ("sí: dejar la estructura quieta rinde menos en " + ", ".join(ROB[r][0] for r in ROB if pasa[3, r] == 1) if mira else "no se puede decir" + ("; repartir parejo sin tocar la estructura tampoco falla en ningún robot, y la frase es «repartir parejo y cuidar el tamaño de la red, de cualquier manera»" if no["uni_congelar"] else "")))
+        for r in ROB:
+            x, z = q(B[r, a] / B[r, b], ic); pasa[k, r] = 1 if x > 1 else -1 if z < 1 or k == 3 and q(B[r, a] / B[r, b], 95)[1] < 1 else 0
+            print(f"  {ROB[r][0]:14s} ×{M[r, a] / M[r, b]:.2f} [{x:.2f}, {z:.2f}] → " + (("más", "no se distinguen", "menos")[1 - pasa[k, r]]) + (f": ahí no se ve que el AOS con estado agregue algo a repartir parejo (entre {100 * (x - 1):+.0f} y {100 * (z - 1):+.0f} %)" if k == 2 and pasa[2, r] == 0 and pasa[1, r] == 1 else ": con este AOS se avanza menos que repartiendo parejo" if k == 2 and pasa[2, r] == -1 else ""))
+    print("\n5. El peor de los tres robots, en fracción de Optuna (en Walker2d, la uniforme), de los cinco métodos que no piden afinar"); W, no, si = {}, {}, {}
+    for b in list(NOM)[:5]:
+        W[b] = np.min([B[r, b] / B[r, "optuna"] for r in ROB], 0); f = {r: M[r, b] / M[r, "optuna"] for r in ROB}; p = min(f, key=f.get); a, z = q(W[b], 95); no[b] = a > .8; si[b] = z < .8
+        print(f"  {NOM[b]:33s} {f[p]:.2f} ({ROB[p][0]}) [{a:.2f}, {z:.2f}]   " + ("no falla en ningún robot" if no[b] else f"falla en {ROB[p][0]}" if si[b] else "no se puede decir que no falle"))
+    dif = {b: q(W[CON] - W[b], 98.75) for b in list(NOM)[:4]}; mas = [NOM[b] for b, (a, z) in dif.items() if z < 0]; ig = [NOM[b] for b, (a, z) in dif.items() if a <= 0 <= z]
+    print("  Diferencia del AOS con estado con cada uno (IC 98.75 %): " + "; ".join(f"{NOM[b]} [{a:+.2f}, {z:+.2f}]" for b, (a, z) in dif.items()) + " → " + ("es el que mejor protege" if not mas and not ig else "; ".join(x for x in ("protegen más que él: " + ", ".join(mas) if mas else "", "no se separa de: " + ", ".join(ig) if ig else "") if x)))
+    cumple = {b: all(pasa[k, r] == 1 for r in ROB) and no[b] for k, b in ((1, CON), ("1 ap", "uni_ap"), ("1 congelar", "uni_congelar"))}; print("\n¿Titular «sin afinar ni una tasa»? ", end="")
+    if cumple[CON] and si["uniforme"]:
+        if no["uni_congelar"]: t = "SÍ, con la otra frase: «sin afinar ni una tasa, repartir parejo y cuidar el tamaño de la red, de cualquier manera, no falla en ningún robot». Con el AOS con estado rinde además más que NEAT con las tasas estándar en los tres robots."
+        else: t = "SÍ: «sin afinar ni una tasa, NEAT con " + ("cualquiera de los dos AOS" if cumple["uni_ap"] else "el AOS con estado") + " rinde más que NEAT con las tasas estándar en los tres robots, y no falla en ninguno»."
+        print(t + "".join(f" En {ROB[r][0]}, con este AOS se avanza menos que repartiendo parejo." for r in ROB if pasa[2, r] == -1))
+        for k, b in (("1 ap", "uni_ap"), ("1 congelar", "uni_congelar")):
+            if no[b]: print(f"   {NOM[b]}: tampoco falla" + (", y también supera a NEAT estándar en los tres robots" if cumple[b] else ", pero no supera a NEAT estándar en " + nom([r for r in ROB if pasa[k, r] != 1])))
+    else:
+        print("NO: " + "; ".join(x for x in ("no supera a las tasas estándar en " + nom([r for r in ROB if pasa[1, r] != 1]) if any(pasa[1, r] != 1 for r in ROB) else "", "" if no[CON] else "falla en algún robot" if si[CON] else "no se puede decir que no falle", "" if si["uniforme"] else "a la uniforme sola le basta" if no["uniforme"] else "no se puede decir que la uniforme sola falle") if x))
+    m3 = [r for r in ROB if pasa[3, r] == 1], [r for r in ROB if pasa[3, r] == -1]
+    print("¿Hace falta mirar la red? " + (f"sí: dejar la estructura quieta rinde menos en {nom(m3[0])}" if m3[0] and not m3[1] else f"depende: dejar la estructura quieta rinde menos en {nom(m3[0])} y más en {nom(m3[1])}" if m3[0] else f"no: dejar la estructura quieta rinde más en {nom(m3[1])}" if m3[1] else "no se ve en ningún robot"))
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["leer"]: leer(list(csv.DictReader(open(CSV))))
 elif __name__ == "__main__" and sys.argv[1:2] == ["inventado"]:
-    print("DATOS INVENTADOS"); P = {"idp": (24.7, 14.1, 35, 36, 35, 36.8, 9), "hopper": (10.1, 12.6, 11.4, 11, 12.7, 13.3, 3), "walker": (8.8, 12.8, 10.6, 10, 12.9, 0, 3)}
+    k = (sys.argv + ["solo"])[2]; print(f"DATOS INVENTADOS: {k}")                      # estandar, uniforme, uni_ap, uni_congelar, con estado, optuna, desvío
+    P = {"solo": {"idp": (24.7, 14.1, 26, 27, 35, 36.8, 5), "hopper": (10.1, 12.6, 9.5, 11, 12.7, 13.3, 2), "walker": (8.8, 12.8, 10.6, 9, 12.9, 0, 2)}, "todos": {"idp": (24.7, 14.1, 35, 35, 35, 36.8, 4), "hopper": (10.1, 12.6, 12.7, 12.7, 12.7, 13.3, 1.5), "walker": (8.8, 12.8, 12.7, 12.7, 12.9, 0, 1.5)},
+         "congelar": {"idp": (24.7, 14.1, 26, 35, 35, 36.8, 4), "hopper": (10.1, 12.6, 9.5, 12.7, 12.7, 13.3, 1.5), "walker": (8.8, 12.8, 10.6, 12.7, 12.9, 0, 1.5)}, "bajo": {"idp": (24.7, 14.1, 26, 27, 35, 36.8, 3), "hopper": (9, 13, 9.5, 11, 12.2, 13.3, 1), "walker": (8.8, 13.2, 10.6, 9, 12.2, 0, 1)},
+         "ruido": {"idp": (30, 28, 30, 30, 31, 36.8, 14), "hopper": (12, 12.6, 12, 12, 12.7, 13.3, 5), "walker": (12, 12.8, 12, 12, 12.9, 0, 5)}}[k]
     leer([dict(robot=r, brazo=b, semilla=s, examen=max(.3, m + rng.normal(0, v[-1])), neuronas=1, conexiones=1) for r, v in P.items() for b, m in zip(("estandar", "uniforme", "uni_ap", "uni_congelar", CON, "optuna"), v) if m for s in (range(1001, 1051) if b == "uniforme" else range(851, 891))])
 elif __name__ == "__main__": sys.exit(__doc__)

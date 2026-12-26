@@ -1,0 +1,127 @@
+seccion,campaña,robot,corridas,evaluaciones
+Antes de la tesis final: robots,Búsqueda de robots,HalfCheetah,89,8010000
+Antes de la tesis final: robots,Búsqueda de robots,Hopper,26,2340000
+Antes de la tesis final: robots,Búsqueda de robots,Péndulo simple,260,23400000
+Antes de la tesis final: robots,Búsqueda de robots,Reacher,47,10575000
+Antes de la tesis final: robots,Búsqueda de robots,Swimmer,40,3600000
+Antes de la tesis final: robots,Búsqueda de robots,Walker2d,60,5400000
+Antes de la tesis final: robots,Doble péndulo: primeras pruebas,Doble péndulo,1635,578895000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Ant,58,1935000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Brazo (DeepMind),20,1800000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Doble péndulo,110,4950000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",HalfCheetah,40,3600000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Hopper,360,27000000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Masa puntual,20,1800000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Pelota en la copa,20,1800000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Reacher,60,13500000
+Antes de la tesis final: robots,"Ganancia, sensores y lectores",Walker2d,222,15930000
+Antes de la tesis final: robots,Tareas de DeepMind Control,Brazo (DeepMind),103,23175000
+Antes de la tesis final: robots,Tareas de DeepMind Control,Carro (DeepMind),27,6075000
+Antes de la tesis final: robots,Tareas de DeepMind Control,Masa puntual,29,6525000
+Antes de la tesis final: robots,Tareas de DeepMind Control,Pelota en la copa,20,1800000
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,Alunizaje,120,15600000
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,Alunizaje con viento,80,7200000
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,Bandido,20,1800000
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,Carro sin posición,160,14400000
+Antes de la tesis final: tareas clásicas,Alunizaje y otras,Péndulo (rl-tools),120,10800000
+Antes de la tesis final: tareas clásicas,Carro con ruido,"Carro, ruido 0.1",300,64800000
+Antes de la tesis final: tareas clásicas,Carro con ruido,"Carro, ruido 0.2",80,18000000
+Antes de la tesis final: tareas clásicas,Corridas largas,"Carro, ruido 0.1",23,17250000
+Antes de la tesis final: tareas clásicas,Corridas largas,Doble poste,200,87000000
+Antes de la tesis final: tareas clásicas,Corridas largas,Repetir cartas,80,18000000
+Antes de la tesis final: tareas clásicas,Doble poste sin velocidades,Doble poste,550,145200000
+Fase 0 · El controlador,Calibración de los sensores,Hopper,10,150000
+Fase 0 · El controlador,Calibración de los sensores,Walker2d,10,150000
+Fase 0 · El controlador,Controlador elegido,Ant,60,1350000
+Fase 0 · El controlador,Controlador elegido,Doble péndulo,60,1350000
+Fase 0 · El controlador,Controlador elegido,Hopper,60,1350000
+Fase 0 · El controlador,Controlador elegido,Walker2d,60,1350000
+Fase 0 · El controlador,Cuántas generaciones,Doble péndulo,20,1800000
+Fase 0 · El controlador,Cuántas generaciones,Hopper,20,1800000
+Fase 0 · El controlador,Grilla de controladores,Ant,1060,23850000
+Fase 0 · El controlador,Grilla de controladores,Doble péndulo,3000,67500000
+Fase 0 · El controlador,Grilla de controladores,Hopper,3000,67500000
+Fase 0 · El controlador,Grilla de controladores,Walker2d,3000,67500000
+Fase 0 · El controlador,Piloto de la grilla,Ant,212,4770000
+Fase 0 · El controlador,Piloto de la grilla,Doble péndulo,1516,68220000
+Fase 0 · El controlador,Piloto de la grilla,Hopper,427,9607500
+Fase 0 · El controlador,Piloto de la grilla,Walker2d,366,8235000
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,Ant,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,Doble péndulo,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,Hopper,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos amplios,Walker2d,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,Ant,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,Doble péndulo,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,Hopper,90,6750000
+Fase 0 · Las mezclas afinadas,Optuna con recursos limitados,Walker2d,90,6750000
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),Ant,246,11070000
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),Doble péndulo,294,13230000
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),Hopper,199,8955000
+Fase 0 · Las mezclas afinadas,Primer Optuna (se rehízo),Walker2d,209,9405000
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,Doble péndulo,250,16750000
+Fase 0 · ¿Importa la mezcla?,Configuraciones de NEAT,Hopper,230,15250000
+Fase 0 · ¿Importa la mezcla?,Mezcla según la genealogía,Doble péndulo,40,6000000
+Fase 0 · ¿Importa la mezcla?,Premio por mantenerse de pie,Hopper,40,6000000
+Fase 0 · ¿Importa la mezcla?,Premio por mantenerse de pie,Walker2d,40,6000000
+Fase 0 · ¿Importa la mezcla?,Quitar operadores en el péndulo,Doble péndulo,40,6000000
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,Ant,30,675000
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,Doble péndulo,90,5400000
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,Hopper,70,3675000
+Fase 0 · ¿Importa la mezcla?,Robots sin velocidades,Walker2d,70,3675000
+Fase 0 · ¿Importa la mezcla?,Tope al tamaño de la red,Doble péndulo,20,3000000
+Fase 0 · ¿Importa la mezcla?,Ventana del controlador,Doble péndulo,20,3000000
+Fase 0 · ¿Importa la mezcla?,Ventana del controlador,Hopper,20,3000000
+Fase 1 · Elegir el AOS sin estado,Ajustes de cada método,Doble péndulo,210,9450000
+Fase 1 · Elegir el AOS sin estado,Ajustes de cada método,Hopper,210,9450000
+Fase 1 · Elegir el AOS sin estado,Ajustes de cada método,Walker2d,210,9450000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos amplios,Doble péndulo,390,58500000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos amplios,Hopper,390,58500000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos amplios,Walker2d,390,58500000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,Ant,60,9000000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,Doble péndulo,500,75000000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,Hopper,500,75000000
+Fase 1 · Elegir el AOS sin estado,Búsqueda con recursos limitados,Walker2d,470,70500000
+Fase 1 · Elegir el AOS sin estado,Corridas largas,Doble péndulo,92,14175000
+Fase 1 · Elegir el AOS sin estado,Partir de una mezcla mala,Doble péndulo,120,18000000
+Fase 1 · Elegir el AOS sin estado,Partir de una mezcla mala,Hopper,120,18000000
+Fase 1 · Elegir el AOS sin estado,Partir de una mezcla mala,Walker2d,120,18000000
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,Doble péndulo,36,3463200
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,Hopper,36,1560000
+Fase 1 · Elegir el AOS sin estado,Pilotos de crédito pareado,Walker2d,36,1560000
+Fase 1 · Elegir el AOS sin estado,Primera prueba de métodos,Doble péndulo,110,4950000
+Fase 1 · Elegir el AOS sin estado,Primera prueba de métodos,Hopper,110,4950000
+Fase 1 · Elegir el AOS sin estado,Primera prueba de métodos,Walker2d,110,4950000
+Fase 2 · AOS con estado,Recursos amplios,Doble péndulo,264,39600000
+Fase 2 · AOS con estado,Recursos amplios,Hopper,247,37050000
+Fase 2 · AOS con estado,Recursos amplios,Walker2d,240,36000000
+Fase 2 · AOS con estado,Recursos limitados,Doble péndulo,452,67800000
+Fase 2 · AOS con estado,Recursos limitados,Hopper,446,66900000
+Fase 2 · AOS con estado,Recursos limitados,Walker2d,381,57150000
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,Doble péndulo,423,61200000
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,Hopper,428,61950000
+Fase 2 · ¿Conviene cambiar la mezcla?,29 mezclas desde el 25 % y el 50 %,Walker2d,403,58200000
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,Doble péndulo,300,43500000
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,Hopper,280,40500000
+Fase 2 · ¿Conviene cambiar la mezcla?,Confirmación de las ramas,Walker2d,300,43500000
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,Doble péndulo,554,80850000
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,Hopper,542,79050000
+Fase 2 · ¿Conviene cambiar la mezcla?,La tarea cambia,Walker2d,527,76800000
+Fase 2 · ¿Conviene cambiar la mezcla?,Seis operadores en vez de once,Doble péndulo,160,24000000
+Fase 2 · ¿Conviene cambiar la mezcla?,Seis operadores en vez de once,Hopper,160,24000000
+Fase 2 · ¿Conviene cambiar la mezcla?,Seis operadores en vez de once,Walker2d,160,24000000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,Ant,100,15000000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,Doble péndulo,150,22500000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,Hopper,150,22500000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: aleatorias,Walker2d,150,22500000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,Ant,120,12750000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,Doble péndulo,140,21000000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,Hopper,140,21000000
+La tabla: mezcla fija y AOS sin estado,Recursos amplios: uniforme y afinada,Walker2d,140,21000000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,Ant,23,3450000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,Doble péndulo,90,13500000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,Hopper,90,13500000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: AOS sin estado,Walker2d,70,10500000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,Ant,14,2100000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,Doble péndulo,100,15000000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,Hopper,100,15000000
+La tabla: mezcla fija y AOS sin estado,Recursos limitados: aleatorias,Walker2d,100,15000000

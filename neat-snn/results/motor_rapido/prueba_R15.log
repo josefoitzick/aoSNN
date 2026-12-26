@@ -1,0 +1,507 @@
+BINARIO R15: R14 más --motor-copias k (cada neurona de salida existe k veces y la orden es el promedio) y --sensor-atado (ningún sensor pierde su última conexión directa encendida).
+Metodología, sección 61. Validado en mullo, 2026-12-24 16:58:00, nice 5, a lo más 8 hebras. Fuentes en ~/aoSNN_r15src (no borrar: el binario usa su MuJoCo por esa ruta). Informe: logs/trabajo/motores/programa/informe.md
+
+867ba1da66d091393f172022822d56ca  build/neat_snn_R13
+6ee100d0d9eaf1ce95d58c0354264f6b  build/neat_snn_R14
+c6cce0dede4edd46a488700d65e253bc  build/neat_snn_R15
+Las pruebas usan copias con el mismo md5 (bin/r14 y bin/r15): el programa que reparte la máquina pone en pausa todo lo que se llame neat_snn y no esté en la cola.
+6ee100d0d9eaf1ce95d58c0354264f6b  logs/trabajo/motores/programa/bin/r14
+c6cce0dede4edd46a488700d65e253bc  logs/trabajo/motores/programa/bin/r15
+
+################ 1. CON LAS OPCIONES APAGADAS: R15 = R14 (scripts_probar_binario.sh, VIEJO=R14, NUEVO=R15)
+
+---- idp
+R15 contra R14, idp, 2026-12-24 16:09:44, mullo
+c6cce0dede4edd46a488700d65e253bc  build/neat_snn_R15
+6ee100d0d9eaf1ce95d58c0354264f6b  build/neat_snn_R14
+== idp: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== idp: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+
+---- hopper
+R15 contra R14, hopper, 2026-12-24 16:09:44, mullo
+c6cce0dede4edd46a488700d65e253bc  build/neat_snn_R15
+6ee100d0d9eaf1ce95d58c0354264f6b  build/neat_snn_R14
+== hopper: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== hopper: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+
+---- walker
+R15 contra R14, walker, 2026-12-24 16:09:44, mullo
+c6cce0dede4edd46a488700d65e253bc  build/neat_snn_R15
+6ee100d0d9eaf1ce95d58c0354264f6b  build/neat_snn_R14
+== walker: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== walker: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+
+################ 1b. LO MISMO EN OTROS 31 MODOS (pruebas/prueba_opciones.sh apagadas)
+R15: opciones nuevas, 2026-12-24 16:37:52, mullo
+c6cce0dede4edd46a488700d65e253bc  r15
+6ee100d0d9eaf1ce95d58c0354264f6b  r14
+== (1b) opciones apagadas: R14 contra R15 en los modos que scripts_probar_binario.sh no compara
+  ok     idp, m092: 40 generaciones
+  ok     hopper, m092: 8 generaciones
+  ok     idp, mascara: 40 generaciones
+  ok     hopper, mascara: 8 generaciones
+  ok     idp, ap_mascara: 40 generaciones
+  ok     hopper, ap_mascara: 8 generaciones
+  ok     idp, sin_vueltas: 40 generaciones
+  ok     hopper, sin_vueltas: 8 generaciones
+  ok     idp, empates_chica: 40 generaciones
+  ok     hopper, empates_chica: 8 generaciones
+  ok     idp, empates_suma: 40 generaciones
+  ok     hopper, empates_suma: 8 generaciones
+  ok     idp, rala: 40 generaciones
+  ok     hopper, rala: 8 generaciones
+  ok     idp, rala_exacta: 40 generaciones
+  ok     hopper, rala_exacta: 8 generaciones
+  ok     idp, una_entrada: 40 generaciones
+  ok     hopper, una_entrada: 8 generaciones
+  ok     idp, v2: 40 generaciones
+  ok     hopper, v2: 8 generaciones
+  ok     idp, v2_mascara: 40 generaciones
+  ok     hopper, v2_mascara: 8 generaciones
+  ok     idp, v2_sin_respaldo: 40 generaciones
+  ok     hopper, v2_sin_respaldo: 8 generaciones
+  ok     idp, v2_ap: 40 generaciones
+  ok     hopper, v2_ap: 8 generaciones
+  ok     idp, archivo: 40 generaciones
+  ok     hopper, archivo: 8 generaciones
+  ok     idp, archivo_mascara: 40 generaciones
+  ok     hopper, archivo_mascara: 8 generaciones
+  ok     idp, fino: 40 generaciones
+  ok     hopper, fino: 8 generaciones
+  ok     idp, tasa: 40 generaciones
+  ok     hopper, tasa: 8 generaciones
+  ok     idp, conteo: 40 generaciones
+  ok     hopper, conteo: 8 generaciones
+  ok     idp, potencial: 40 generaciones
+  ok     hopper, potencial: 8 generaciones
+  ok     idp, primer_pulso: 40 generaciones
+  ok     hopper, primer_pulso: 8 generaciones
+  ok     idp, poisson: 40 generaciones
+  ok     hopper, poisson: 8 generaciones
+  ok     idp, poblacional: 40 generaciones
+  ok     hopper, poblacional: 8 generaciones
+  ok     idp, q: 40 generaciones
+  ok     hopper, q: 8 generaciones
+  ok     idp, sarsa: 40 generaciones
+  ok     hopper, sarsa: 8 generaciones
+  ok     idp, premio: 40 generaciones
+  ok     hopper, premio: 8 generaciones
+  ok     idp, aprende: 40 generaciones
+  ok     hopper, aprende: 8 generaciones
+  ok     idp, individuo: 40 generaciones
+  ok     hopper, individuo: 8 generaciones
+  ok     idp, sharpneat: 40 generaciones
+  ok     hopper, sharpneat: 8 generaciones
+  ok     idp, politica: 40 generaciones
+  ok     hopper, politica: 8 generaciones
+  ok     idp, freno: 40 generaciones
+  ok     hopper, freno: 8 generaciones
+  ok     idp, reeval: 40 generaciones
+  ok     hopper, reeval: 8 generaciones
+  ok     16 corridas de la medición de costo (300 generaciones con robot y 3750 sin robot)
+2026-12-24 16:45:49
+TODO BIEN
+
+################ 1c. MEDIAS CORRIDAS DE LA SECCIÓN 34 REPETIDAS CON R15 APAGADO (pruebas/repite_viejas.sh)
+  ok     m059/s801: 3750 generaciones, iguales gen, ops, lineage, test, campeón y examen
+  ok     m092/s801: 3750 generaciones, iguales gen, ops, lineage, test, campeón y examen
+  ok     m007/s801: 3750 generaciones, iguales gen, ops, lineage, test, campeón y examen
+  ok     uniforme/s804: 3750 generaciones, iguales gen, ops, lineage, test, campeón y examen
+  ok     m024/s801: 3750 generaciones, iguales gen, ops, lineage, test, campeón y examen
+  ok     m023/s801: 3750 generaciones, iguales gen, ops, lineage, test, campeón y examen
+
+################ 2 y 3. CORTADA Y REANUDADA = ENTERA; TRES COPIAS A MANO = UNA (pruebas/prueba_opciones.sh "reanuda copias")
+R15: opciones nuevas, 2026-12-24 16:15:01, mullo
+c6cce0dede4edd46a488700d65e253bc  r15
+6ee100d0d9eaf1ce95d58c0354264f6b  r14
+== (2) cortada con kill -9 y reanudada = entera
+  ok     idp, copias3: hasta la generación 32, cortada en la 16
+  ok     idp, atado: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_atado: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_reeval: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_ap: hasta la generación 32, cortada en la 16
+  ok     idp, atado_ap: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_ap_mascara: hasta la generación 32, cortada en la 16
+  ok     idp, atado_ap_mascara: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_mantiene: hasta la generación 32, cortada en la 16
+  ok     idp, atado_mantiene: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_premio: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_talla: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_q: hasta la generación 32, cortada en la 16
+  ok     idp, atado_q: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_critico: hasta la generación 32, cortada en la 16
+  ok     idp, copias3_tasa: hasta la generación 32, cortada en la 16
+  ok     hopper, copias3: hasta la generación 16, cortada en la 8
+  ok     hopper, atado: hasta la generación 16, cortada en la 8
+  ok     walker, copias3: hasta la generación 12, cortada en la 8
+  ok     walker, atado: hasta la generación 12, cortada en la 8
+  ok     reanudar una población de 6 motores sin --motor-copias se niega
+== (3) --motor-copias
+         idp: las 20 redes iniciales tienen (entradas, salidas, ocultas, conexiones, encendidas) = [(18, 6, 0, 108, 108)]
+  ok     idp: red inicial con 3 copias
+         hopper: las 20 redes iniciales tienen (entradas, salidas, ocultas, conexiones, encendidas) = [(22, 18, 0, 396, 396)]
+  ok     hopper: red inicial con 3 copias
+         walker: las 20 redes iniciales tienen (entradas, salidas, ocultas, conexiones, encendidas) = [(34, 36, 0, 1224, 1224)]
+  ok     walker: red inicial con 3 copias
+  ok     idp 18 entradas, 2 salidas, 1 ocultas, 36 conexiones (3 salen de un motor) -> 2 salidas, 36 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 1 ocultas, 36 conexiones (3 salen de un motor) -> 4 salidas, 69 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 1 ocultas, 36 conexiones (3 salen de un motor) -> 6 salidas, 102 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 1 ocultas, 36 conexiones (3 salen de un motor) -> 10 salidas, 168 conexiones: 100 episodios iguales a los de R14 con una
+         en mjidp: 100 episodios nuevos; media 693.08 mediana 474.65 min 62.71 max 2334.35; >= 9100 (umbral resuelto): 0/100  [sensores: 67905 lecturas, sumas iguales con 17 cifras]
+  ok     idp: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     idp: evaluar la red de una copia con --motor-copias 3 se niega
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 43 conexiones (3 salen de un motor) -> 2 salidas, 43 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 43 conexiones (3 salen de un motor) -> 4 salidas, 82 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 43 conexiones (3 salen de un motor) -> 6 salidas, 121 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 43 conexiones (3 salen de un motor) -> 10 salidas, 199 conexiones: 100 episodios iguales a los de R14 con una
+         en mjidp: 100 episodios nuevos; media 851.16 mediana 558.50 min 72.49 max 4468.53; >= 9100 (umbral resuelto): 0/100  [sensores: 83088 lecturas, sumas iguales con 17 cifras]
+  ok     idp: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     idp: evaluar la red de una copia con --motor-copias 3 se niega
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 35 conexiones (2 salen de un motor) -> 2 salidas, 35 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 35 conexiones (2 salen de un motor) -> 4 salidas, 62 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 35 conexiones (2 salen de un motor) -> 6 salidas, 89 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 3 ocultas, 35 conexiones (2 salen de un motor) -> 10 salidas, 143 conexiones: 100 episodios iguales a los de R14 con una
+         en mjidp: 100 episodios nuevos; media 1064.75 mediana 968.96 min 91.16 max 3735.30; >= 9100 (umbral resuelto): 0/100  [sensores: 103689 lecturas, sumas iguales con 17 cifras]
+  ok     idp: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     idp: evaluar la red de una copia con --motor-copias 3 se niega
+  ok     idp 18 entradas, 2 salidas, 14 ocultas, 49 conexiones (2 salen de un motor) -> 2 salidas, 49 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 14 ocultas, 49 conexiones (2 salen de un motor) -> 4 salidas, 80 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 14 ocultas, 49 conexiones (2 salen de un motor) -> 6 salidas, 111 conexiones: 100 episodios iguales a los de R14 con una
+  ok     idp 18 entradas, 2 salidas, 14 ocultas, 49 conexiones (2 salen de un motor) -> 10 salidas, 173 conexiones: 100 episodios iguales a los de R14 con una
+         en mjidp: 100 episodios nuevos; media 379.53 mediana 369.79 min 90.75 max 726.00; >= 9100 (umbral resuelto): 0/100  [sensores: 37710 lecturas, sumas iguales con 17 cifras]
+  ok     idp: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     idp: evaluar la red de una copia con --motor-copias 3 se niega
+  ok     hopper 22 entradas, 6 salidas, 1 ocultas, 136 conexiones (2 salen de un motor) -> 6 salidas, 136 conexiones: 100 episodios iguales a los de R14 con una
+  ok     hopper 22 entradas, 6 salidas, 1 ocultas, 136 conexiones (2 salen de un motor) -> 12 salidas, 270 conexiones: 100 episodios iguales a los de R14 con una
+  ok     hopper 22 entradas, 6 salidas, 1 ocultas, 136 conexiones (2 salen de un motor) -> 18 salidas, 404 conexiones: 100 episodios iguales a los de R14 con una
+  ok     hopper 22 entradas, 6 salidas, 1 ocultas, 136 conexiones (2 salen de un motor) -> 30 salidas, 672 conexiones: 100 episodios iguales a los de R14 con una
+         en mjhopper_h0: 100 episodios nuevos; media 120.14 mediana 121.47 min 101.43 max 124.17; >= 3800 (umbral resuelto): 0/100  [sensores: 102003 lecturas, sumas iguales con 17 cifras]
+  ok     hopper: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     hopper: evaluar la red de una copia con --motor-copias 3 se niega
+  ok     hopper 22 entradas, 6 salidas, 0 ocultas, 133 conexiones (2 salen de un motor) -> 6 salidas, 133 conexiones: 100 episodios iguales a los de R14 con una
+  ok     hopper 22 entradas, 6 salidas, 0 ocultas, 133 conexiones (2 salen de un motor) -> 12 salidas, 266 conexiones: 100 episodios iguales a los de R14 con una
+  ok     hopper 22 entradas, 6 salidas, 0 ocultas, 133 conexiones (2 salen de un motor) -> 18 salidas, 399 conexiones: 100 episodios iguales a los de R14 con una
+  ok     hopper 22 entradas, 6 salidas, 0 ocultas, 133 conexiones (2 salen de un motor) -> 30 salidas, 665 conexiones: 100 episodios iguales a los de R14 con una
+         en mjhopper_h0: 100 episodios nuevos; media 222.53 mediana 234.32 min 47.81 max 642.92; >= 3800 (umbral resuelto): 0/100  [sensores: 265639 lecturas, sumas iguales con 17 cifras]
+  ok     hopper: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     hopper: evaluar la red de una copia con --motor-copias 3 se niega
+  ok     walker 34 entradas, 12 salidas, 3 ocultas, 415 conexiones (1 salen de un motor) -> 12 salidas, 415 conexiones: 100 episodios iguales a los de R14 con una
+  ok     walker 34 entradas, 12 salidas, 3 ocultas, 415 conexiones (1 salen de un motor) -> 24 salidas, 827 conexiones: 100 episodios iguales a los de R14 con una
+  ok     walker 34 entradas, 12 salidas, 3 ocultas, 415 conexiones (1 salen de un motor) -> 36 salidas, 1239 conexiones: 100 episodios iguales a los de R14 con una
+  ok     walker 34 entradas, 12 salidas, 3 ocultas, 415 conexiones (1 salen de un motor) -> 60 salidas, 2063 conexiones: 100 episodios iguales a los de R14 con una
+         en mjwalker_h0: 100 episodios nuevos; media 160.83 mediana 175.13 min 5.51 max 203.55; >= 3000 (umbral resuelto): 0/100  [sensores: 406198 lecturas, sumas iguales con 17 cifras]
+  ok     walker: evaluar la red de 3 copias sin --motor-copias se niega
+  ok     walker: evaluar la red de una copia con --motor-copias 3 se niega
+2026-12-24 16:22:19
+TODO BIEN
+
+== mismas corridas con 1, 2 y 6 hebras, péndulo, 60 generaciones, 2026-12-24 16:57:17
+  ok     --motor-copias 3
+  ok     --sensor-atado
+  ok     --motor-copias 3 --sensor-atado
+TODO BIEN
+
+################ 4. NINGÚN SENSOR SUELTO (pruebas/prueba_opciones.sh "atado azar")
+R15: opciones nuevas, 2026-12-24 16:15:01, mullo
+c6cce0dede4edd46a488700d65e253bc  r15
+6ee100d0d9eaf1ce95d58c0354264f6b  r14
+== (4) --sensor-atado en el péndulo, 300 generaciones
+         m092_nada_9001: 31 puntos de control, 748 redes revisadas, 704 con algún sensor suelto | g300: sueltos 88.1 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 11.9 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 2, ocultas 9.6, conexiones 7.3
+         m092_nada_9002: 31 puntos de control, 757 redes revisadas, 715 con algún sensor suelto | g300: sueltos 85.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 15.0 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 2, ocultas 9.9, conexiones 9.6
+         m092_nada_9003: 31 puntos de control, 740 redes revisadas, 710 con algún sensor suelto | g300: sueltos 78.6 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 21.4 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 2, ocultas 24.1, conexiones 43.0
+  ok     m092, sin la opción sí las hay
+         m092_atado_9001: 31 puntos de control, 714 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 11.1 %; con una sola: 99.7 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 2, ocultas 0.0, conexiones 18.1
+         m092_atado_9002: 31 puntos de control, 717 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.3 %; peso bajo 1 en todas: 18.3 %; con una sola: 99.7 % (de ésas, en 0: 5.3 %); directas con peso 0: 5.3 %; salidas 2, ocultas 0.7, conexiones 18.3
+         m092_atado_9003: 31 puntos de control, 724 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 10.8 %; peso bajo 1 en todas: 10.8 %; con una sola: 99.2 % (de ésas, en 0: 10.9 %); directas con peso 0: 11.0 %; salidas 2, ocultas 0.1, conexiones 18.4
+  ok     m092, atado: ninguna red con sensores sueltos
+         m092_copias3_9001: 31 puntos de control, 754 redes revisadas, 490 con algún sensor suelto | g300: sueltos 68.3 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 4.2 %; con una sola: 27.5 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 6, ocultas 2.8, conexiones 11.7
+         m092_copias3_9002: 31 puntos de control, 733 redes revisadas, 414 con algún sensor suelto | g300: sueltos 80.6 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.8 %; con una sola: 19.4 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 6, ocultas 1.4, conexiones 6.6
+         m092_copias3_9003: 31 puntos de control, 755 redes revisadas, 484 con algún sensor suelto | g300: sueltos 84.7 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 12.2 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 6, ocultas 5.3, conexiones 7.6
+         m092_copias3_atado_9001: 31 puntos de control, 714 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.6 %; peso bajo 1 en todas: 15.6 %; con una sola: 98.9 % (de ésas, en 0: 5.6 %); directas con peso 0: 5.5 %; salidas 6, ocultas 0.0, conexiones 18.2
+         m092_copias3_atado_9002: 31 puntos de control, 721 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.6 %; peso bajo 1 en todas: 5.6 %; con una sola: 99.7 % (de ésas, en 0: 5.6 %); directas con peso 0: 5.5 %; salidas 6, ocultas 0.0, conexiones 18.1
+         m092_copias3_atado_9003: 31 puntos de control, 710 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.6 %; peso bajo 1 en todas: 5.6 %; con una sola: 90.3 % (de ésas, en 0: 6.2 %); directas con peso 0: 5.1 %; salidas 6, ocultas 4.2, conexiones 25.2
+  ok     m092, copias3_atado: ninguna red con sensores sueltos
+         uniforme_nada_9001: 31 puntos de control, 715 redes revisadas, 658 con algún sensor suelto | g300: sueltos 34.2 % de los sensores; con conexión pero peso 0 en todas: 2.2 %; peso bajo 1 en todas: 2.2 %; con una sola: 37.8 % (de ésas, en 0: 5.9 %); directas con peso 0: 3.0 %; salidas 2, ocultas 5.9, conexiones 30.2
+         uniforme_nada_9002: 31 puntos de control, 732 redes revisadas, 645 con algún sensor suelto | g300: sueltos 69.7 % de los sensores; con conexión pero peso 0 en todas: 1.7 %; peso bajo 1 en todas: 1.7 %; con una sola: 25.6 % (de ésas, en 0: 6.5 %); directas con peso 0: 16.7 %; salidas 2, ocultas 14.1, conexiones 29.2
+         uniforme_nada_9003: 31 puntos de control, 712 redes revisadas, 493 con algún sensor suelto | g300: sueltos 28.6 % de los sensores; con conexión pero peso 0 en todas: 1.1 %; peso bajo 1 en todas: 5.3 %; con una sola: 38.9 % (de ésas, en 0: 2.9 %); directas con peso 0: 2.4 %; salidas 2, ocultas 8.2, conexiones 41.6
+  ok     uniforme, sin la opción sí las hay
+         uniforme_atado_9001: 31 puntos de control, 708 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 8.1 %; peso bajo 1 en todas: 11.7 %; con una sola: 70.6 % (de ésas, en 0: 11.4 %); directas con peso 0: 8.2 %; salidas 2, ocultas 5.0, conexiones 34.2
+         uniforme_atado_9002: 31 puntos de control, 712 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 18.1 %; peso bajo 1 en todas: 18.3 %; con una sola: 96.1 % (de ésas, en 0: 18.8 %); directas con peso 0: 17.4 %; salidas 2, ocultas 9.2, conexiones 35.4
+         uniforme_atado_9003: 31 puntos de control, 709 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 14.4 %; peso bajo 1 en todas: 15.3 %; con una sola: 66.7 % (de ésas, en 0: 21.7 %); directas con peso 0: 11.5 %; salidas 2, ocultas 3.6, conexiones 39.1
+  ok     uniforme, atado: ninguna red con sensores sueltos
+         uniforme_copias3_9001: 31 puntos de control, 714 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 0.0 % (de ésas, en 0: 0.0 %); directas con peso 0: 12.1 %; salidas 6, ocultas 14.4, conexiones 135.2
+         uniforme_copias3_9002: 31 puntos de control, 726 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 0.0 % (de ésas, en 0: 0.0 %); directas con peso 0: 7.5 %; salidas 6, ocultas 7.2, conexiones 111.8
+         uniforme_copias3_9003: 31 puntos de control, 702 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 3.3 % (de ésas, en 0: 0.0 %); directas con peso 0: 9.1 %; salidas 6, ocultas 5.6, conexiones 117.8
+         uniforme_copias3_atado_9001: 31 puntos de control, 715 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 0.8 % (de ésas, en 0: 0.0 %); directas con peso 0: 11.4 %; salidas 6, ocultas 13.3, conexiones 132.2
+         uniforme_copias3_atado_9002: 31 puntos de control, 726 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 0.0 % (de ésas, en 0: 0.0 %); directas con peso 0: 7.5 %; salidas 6, ocultas 7.2, conexiones 111.8
+         uniforme_copias3_atado_9003: 31 puntos de control, 706 redes revisadas, 0 con algún sensor suelto | g300: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 0.0 %; con una sola: 0.0 % (de ésas, en 0: 0.0 %); directas con peso 0: 11.1 %; salidas 6, ocultas 5.8, conexiones 115.7
+  ok     uniforme, copias3_atado: ninguna red con sensores sueltos
+== (4b) --sensor-atado sin robot (puntaje al azar), media corrida, todos los portafolios
+         m092: 151 puntos de control, 3499 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.6 %; peso bajo 1 en todas: 5.8 %; con una sola: 99.4 % (de ésas, en 0: 5.6 %); directas con peso 0: 5.5 %; salidas 2, ocultas 0.0, conexiones 18.1
+  ok     m092
+         uniforme: 151 puntos de control, 3494 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.6 %; peso bajo 1 en todas: 1.1 %; con una sola: 91.7 % (de ésas, en 0: 0.6 %); directas con peso 0: 0.8 %; salidas 2, ocultas 0.1, conexiones 19.7
+  ok     uniforme
+         m092_empates: 151 puntos de control, 3505 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 3.1 %; peso bajo 1 en todas: 19.4 %; con una sola: 99.4 % (de ésas, en 0: 3.1 %); directas con peso 0: 3.0 %; salidas 2, ocultas 0.0, conexiones 18.1
+  ok     m092_empates
+         m092_sin_vueltas: 151 puntos de control, 3485 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.6 %; peso bajo 1 en todas: 8.9 %; con una sola: 99.7 % (de ésas, en 0: 5.6 %); directas con peso 0: 5.5 %; salidas 2, ocultas 0.0, conexiones 18.1
+  ok     m092_sin_vueltas
+         m092_mascara: 151 puntos de control, 3492 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 0.0 %; peso bajo 1 en todas: 10.6 %; con una sola: 97.2 % (de ésas, en 0: 0.0 %); directas con peso 0: 0.0 %; salidas 2, ocultas 0.0, conexiones 18.6
+  ok     m092_mascara
+         ap: 151 puntos de control, 3506 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 9.4 %; peso bajo 1 en todas: 13.6 %; con una sola: 93.9 % (de ésas, en 0: 10.1 %); directas con peso 0: 9.2 %; salidas 2, ocultas 0.0, conexiones 19.1
+  ok     ap
+         mantiene: 151 puntos de control, 3488 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 2.5 %; peso bajo 1 en todas: 2.5 %; con una sola: 60.3 % (de ésas, en 0: 4.1 %); directas con peso 0: 2.2 %; salidas 2, ocultas 1.9, conexiones 36.7
+  ok     mantiene
+         sharpneat: 151 puntos de control, 3494 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 14.7 %; peso bajo 1 en todas: 18.6 %; con una sola: 100.0 % (de ésas, en 0: 14.7 %); directas con peso 0: 14.7 %; salidas 2, ocultas 0.2, conexiones 18.6
+  ok     sharpneat
+         q: 151 puntos de control, 3495 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.6 %; peso bajo 1 en todas: 5.6 %; con una sola: 88.1 % (de ésas, en 0: 0.0 %); directas con peso 0: 9.9 %; salidas 2, ocultas 7.0, conexiones 31.4
+  ok     q
+         islas: 151 puntos de control, 3473 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 1.7 %; peso bajo 1 en todas: 2.8 %; con una sola: 66.7 % (de ésas, en 0: 2.5 %); directas con peso 0: 7.7 %; salidas 2, ocultas 105.0, conexiones 327.5
+  ok     islas
+         v2: 151 puntos de control, 3521 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 5.8 %; peso bajo 1 en todas: 11.9 %; con una sola: 98.6 % (de ésas, en 0: 5.9 %); directas con peso 0: 5.8 %; salidas 2, ocultas 2.3, conexiones 24.9
+  ok     v2
+         v2_mascara: 151 puntos de control, 3513 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 3.9 %; peso bajo 1 en todas: 12.5 %; con una sola: 97.5 % (de ésas, en 0: 4.0 %); directas con peso 0: 3.8 %; salidas 2, ocultas 0.0, conexiones 18.6
+  ok     v2_mascara
+         archivo: 151 puntos de control, 3506 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 11.4 %; peso bajo 1 en todas: 14.7 %; con una sola: 100.0 % (de ésas, en 0: 11.4 %); directas con peso 0: 11.4 %; salidas 2, ocultas 126.7, conexiones 34.0
+  ok     archivo
+         archivo_mascara: 151 puntos de control, 3488 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 10.3 %; peso bajo 1 en todas: 10.3 %; con una sola: 100.0 % (de ésas, en 0: 10.3 %); directas con peso 0: 10.3 %; salidas 2, ocultas 104.2, conexiones 33.5
+  ok     archivo_mascara
+         m092_copias3: 151 puntos de control, 3488 redes revisadas, 0 con algún sensor suelto | g3750: sueltos 0.0 % de los sensores; con conexión pero peso 0 en todas: 6.1 %; peso bajo 1 en todas: 11.4 %; con una sola: 99.2 % (de ésas, en 0: 6.2 %); directas con peso 0: 6.1 %; salidas 6, ocultas 0.0, conexiones 18.1
+  ok     m092_copias3
+2026-12-24 16:32:17
+TODO BIEN
+
+################ 5. PRUEBA DIRECTA DE LAS FUNCIONES (pruebas/prueba_motores.cpp)
+== A. Controlador
+  ok     pendulo, traza (el de la tesis): 36 de 36 iguales bit a bit (ordenes distintas de cero: 95 %; ocultas en promedio: 4.2)
+  ok     pendulo, traza con telemetria: 36 de 36 iguales bit a bit (ordenes distintas de cero: 95 %; ocultas en promedio: 4.2)
+  ok     pendulo, conteo: 36 de 36 iguales bit a bit (ordenes distintas de cero: 50 %; ocultas en promedio: 4.2)
+  ok     pendulo, potencial: 36 de 36 iguales bit a bit (ordenes distintas de cero: 28 %; ocultas en promedio: 4.2)
+  ok     pendulo, primer pulso: 36 de 36 iguales bit a bit (ordenes distintas de cero: 50 %; ocultas en promedio: 4.2)
+  ok     pendulo, entrada de pulsos al azar: 36 de 36 iguales bit a bit (ordenes distintas de cero: 91 %; ocultas en promedio: 4.2)
+  ok     pendulo, entrada poblacional: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 4.7)
+  ok     pendulo, neuronas de tasa: 36 de 36 iguales bit a bit (ordenes distintas de cero: 94 %; ocultas en promedio: 4.2)
+  ok     pendulo, neuronas de tasa, promedio: 36 de 36 iguales bit a bit (ordenes distintas de cero: 61 %; ocultas en promedio: 4.2)
+  ok     pendulo, copias distintas = promedio: diferencia maxima 1.1e-16 (las copias daban ordenes distintas en 100 % de los casos)
+  ok     hopper, traza (el de la tesis): 36 de 36 iguales bit a bit (ordenes distintas de cero: 99 %; ocultas en promedio: 4.6)
+  ok     hopper, traza con telemetria: 36 de 36 iguales bit a bit (ordenes distintas de cero: 99 %; ocultas en promedio: 4.6)
+  ok     hopper, conteo: 36 de 36 iguales bit a bit (ordenes distintas de cero: 32 %; ocultas en promedio: 4.6)
+  ok     hopper, potencial: 36 de 36 iguales bit a bit (ordenes distintas de cero: 33 %; ocultas en promedio: 4.6)
+  ok     hopper, primer pulso: 36 de 36 iguales bit a bit (ordenes distintas de cero: 32 %; ocultas en promedio: 4.6)
+  ok     hopper, entrada de pulsos al azar: 36 de 36 iguales bit a bit (ordenes distintas de cero: 99 %; ocultas en promedio: 4.6)
+  ok     hopper, entrada poblacional: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 3.4)
+  ok     hopper, neuronas de tasa: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 4.6)
+  ok     hopper, neuronas de tasa, promedio: 36 de 36 iguales bit a bit (ordenes distintas de cero: 76 %; ocultas en promedio: 4.6)
+  ok     hopper, copias distintas = promedio: diferencia maxima 2.2e-16 (las copias daban ordenes distintas en 97 % de los casos)
+  ok     walker, traza (el de la tesis): 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.9)
+  ok     walker, traza con telemetria: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.9)
+  ok     walker, conteo: 36 de 36 iguales bit a bit (ordenes distintas de cero: 43 %; ocultas en promedio: 5.9)
+  ok     walker, potencial: 36 de 36 iguales bit a bit (ordenes distintas de cero: 36 %; ocultas en promedio: 5.9)
+  ok     walker, primer pulso: 36 de 36 iguales bit a bit (ordenes distintas de cero: 43 %; ocultas en promedio: 5.9)
+  ok     walker, entrada de pulsos al azar: 36 de 36 iguales bit a bit (ordenes distintas de cero: 99 %; ocultas en promedio: 5.9)
+  ok     walker, entrada poblacional: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.5)
+  ok     walker, neuronas de tasa: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.9)
+  ok     walker, neuronas de tasa, promedio: 36 de 36 iguales bit a bit (ordenes distintas de cero: 86 %; ocultas en promedio: 5.9)
+  ok     walker, copias distintas = promedio: diferencia maxima 2.2e-16 (las copias daban ordenes distintas en 83 % de los casos)
+  ok     ant, traza (el de la tesis): 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.4)
+  ok     ant, traza con telemetria: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.4)
+  ok     ant, conteo: 36 de 36 iguales bit a bit (ordenes distintas de cero: 70 %; ocultas en promedio: 5.4)
+  ok     ant, potencial: 36 de 36 iguales bit a bit (ordenes distintas de cero: 20 %; ocultas en promedio: 5.4)
+  ok     ant, primer pulso: 36 de 36 iguales bit a bit (ordenes distintas de cero: 70 %; ocultas en promedio: 5.4)
+  ok     ant, entrada de pulsos al azar: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.4)
+  ok     ant, entrada poblacional: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.9)
+  ok     ant, neuronas de tasa: 36 de 36 iguales bit a bit (ordenes distintas de cero: 100 %; ocultas en promedio: 5.4)
+  ok     ant, neuronas de tasa, promedio: 36 de 36 iguales bit a bit (ordenes distintas de cero: 93 %; ocultas en promedio: 5.4)
+  ok     ant, copias distintas = promedio: diferencia maxima 1.7e-16 (las copias daban ordenes distintas en 100 % de los casos)
+== B. Operadores y cruce
+  ok     portafolio clasico, 2 motores, con vueltas, sin la opcion: redes con algun sensor suelto 58.44 % (21038 de 36000; 0.85 sensores por red); tras cruzar, antes del operador, 57.78 %; minimo de conexiones 34; no aplicables 1477, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 2 motores, con vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 34; no aplicables 1567, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 2 motores, sin vueltas, sin la opcion: redes con algun sensor suelto 50.23 % (18084 de 36000; 0.85 sensores por red); tras cruzar, antes del operador, 49.37 %; minimo de conexiones 34; no aplicables 1441, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 2 motores, sin vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 33; no aplicables 1594, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 6 motores, con vueltas, sin la opcion: redes con algun sensor suelto 0.01 % (3 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.01 %; minimo de conexiones 104; no aplicables 1406, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 6 motores, con vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 106; no aplicables 1472, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 6 motores, sin vueltas, sin la opcion: redes con algun sensor suelto 0.05 % (17 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.06 %; minimo de conexiones 104; no aplicables 1617, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio clasico, 6 motores, sin vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 105; no aplicables 1542, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 2 motores, con vueltas, sin la opcion: redes con algun sensor suelto 90.93 % (32736 de 36000; 7.30 sensores por red); tras cruzar, antes del operador, 90.12 %; minimo de conexiones 24; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 2 motores, con vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 24; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 2 motores, sin vueltas, sin la opcion: redes con algun sensor suelto 95.37 % (34332 de 36000; 8.69 sensores por red); tras cruzar, antes del operador, 95.02 %; minimo de conexiones 12; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 2 motores, sin vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 19; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 6 motores, con vueltas, sin la opcion: redes con algun sensor suelto 47.58 % (17128 de 36000; 1.33 sensores por red); tras cruzar, antes del operador, 46.94 %; minimo de conexiones 55; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 6 motores, con vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 70; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 6 motores, sin vueltas, sin la opcion: redes con algun sensor suelto 38.86 % (13991 de 36000; 0.74 sensores por red); tras cruzar, antes del operador, 38.38 %; minimo de conexiones 70; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio v2, 6 motores, sin vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 73; no aplicables 0, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 2 motores, con vueltas, sin la opcion: redes con algun sensor suelto 99.28 % (35739 de 36000; 13.57 sensores por red); tras cruzar, antes del operador, 99.14 %; minimo de conexiones 1; no aplicables 2292, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 2 motores, con vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 18; no aplicables 2462, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 2 motores, sin vueltas, sin la opcion: redes con algun sensor suelto 99.37 % (35774 de 36000; 14.57 sensores por red); tras cruzar, antes del operador, 99.25 %; minimo de conexiones 1; no aplicables 2257, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 2 motores, sin vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 18; no aplicables 2489, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 6 motores, con vueltas, sin la opcion: redes con algun sensor suelto 93.31 % (33592 de 36000; 8.88 sensores por red); tras cruzar, antes del operador, 92.60 %; minimo de conexiones 1; no aplicables 2088, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 6 motores, con vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 18; no aplicables 2194, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 6 motores, sin vueltas, sin la opcion: redes con algun sensor suelto 94.02 % (33848 de 36000; 9.88 sensores por red); tras cruzar, antes del operador, 93.70 %; minimo de conexiones 1; no aplicables 2121, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     portafolio de archivo, 6 motores, sin vueltas, --sensor-atado: redes con algun sensor suelto 0.00 % (0 de 36000; 0.00 sensores por red); tras cruzar, antes del operador, 0.00 %; minimo de conexiones 18; no aplicables 2145, y 0 cambiaron igual la red; permiso y aplicacion no calzan en 0 y 0
+  ok     sin conexiones protegidas la opcion no cambia nada (clasico): 20000 de 20000
+  ok     sin conexiones protegidas la opcion no cambia nada (v2): 16667 de 16667
+TODO BIEN
+
+real	13m31.097s
+user	13m31.094s
+sys	0m0.021s
+
+################ 6. PESOS EN 0 (pruebas/pesos_cero.py; 3 semillas, generaciones 100 a 300)
+                              sin conexión   peso 0  peso bajo 1 | de las seis: sin conexión   peso 0 | redes a las que les falta alguna de las seis
+m092, nada                          82.3 %    0.1 %        0.3 % |                    51.6 %    0.1 % | 100.0 %
+m092, atado                          0.0 %    5.2 %       13.7 % |                     0.0 %    1.1 % | 6.5 %
+m092, copias3                       38.5 %    0.9 %        2.6 % |                    17.4 %    1.6 % | 55.7 %
+m092, copias3_atado                  0.0 %    2.4 %        4.6 % |                     0.0 %    0.2 % | 1.3 %
+uniforme, nada                      27.6 %    2.4 %        4.5 % |                    11.4 %    0.3 % | 49.0 %
+uniforme, atado                      0.0 %    6.9 %       12.8 % |                     0.0 %    4.9 % | 28.8 %
+uniforme, copias3                    0.0 %    0.0 %        0.0 % |                     0.0 %    0.0 % | 0.0 %
+uniforme, copias3_atado              0.0 %    0.0 %        0.0 % |                     0.0 %    0.0 % | 0.0 %
+
+################ 7. OPERADORES QUE SE APLICAN DE VERDAD (pruebas/sin_operador.py; 3 semillas, generaciones 100 a 300)
+m092, nada                18.5 hijos con operador por generación | de cada 100: perturb_w 1, reassign_w 3, add_conn 4, add_node 5, toggle 5, flip_polarity 11, neuron_type 10, i_offset 1, tau 1, del_conn 50, del_node 9
+m092, atado               15.6 hijos con operador por generación | de cada 100: perturb_w 1, reassign_w 6, add_conn 8, add_node 2, toggle 2, flip_polarity 21, neuron_type 20, i_offset 1, tau 1, del_conn 30, del_node 6
+m092, copias3             18.5 hijos con operador por generación | de cada 100: perturb_w 1, reassign_w 4, add_conn 4, add_node 5, toggle 5, flip_polarity 11, neuron_type 10, i_offset 1, tau 1, del_conn 53, del_node 6
+m092, copias3_atado       17.7 hijos con operador por generación | de cada 100: perturb_w 1, reassign_w 4, add_conn 5, add_node 5, toggle 5, flip_polarity 13, neuron_type 13, i_offset 1, tau 1, del_conn 48, del_node 5
+uniforme, nada            18.5 hijos con operador por generación | de cada 100: perturb_w 10, reassign_w 9, add_conn 9, add_node 10, toggle 9, flip_polarity 9, neuron_type 9, i_offset 9, tau 9, del_conn 9, del_node 9
+uniforme, atado           18.5 hijos con operador por generación | de cada 100: perturb_w 9, reassign_w 9, add_conn 10, add_node 9, toggle 9, flip_polarity 9, neuron_type 9, i_offset 9, tau 10, del_conn 9, del_node 8
+uniforme, copias3         18.6 hijos con operador por generación | de cada 100: perturb_w 9, reassign_w 9, add_conn 9, add_node 10, toggle 9, flip_polarity 9, neuron_type 9, i_offset 9, tau 9, del_conn 9, del_node 9
+uniforme, copias3_atado   18.7 hijos con operador por generación | de cada 100: perturb_w 9, reassign_w 9, add_conn 9, add_node 10, toggle 9, flip_polarity 9, neuron_type 8, i_offset 9, tau 9, del_conn 9, del_node 9
+
+################ 8. COSTO (pruebas/costo.py, lee_costo.py y media_corrida.py)
+== idp: población 20, 2 hebras, 300 generaciones; tiempo de procesador (suma de las dos hebras)
+                            n  s por generación              veces R14 | pasos por episodio | microseg por paso              veces R14 | neuronas, conexiones al final
+m092, r14                   6            0.1400      1.00 [1.00, 1.00] |               24.9 |              70.4      1.00 [1.00, 1.00] | 30, 10
+m092, r15                   6            0.1414      1.01 [0.98, 1.05] |               24.9 |              71.0      1.01 [0.98, 1.05] | 30, 10
+m092, atado                 6            0.1349      0.97 [0.90, 1.04] |               24.5 |              68.8      0.98 [0.96, 1.00] | 20, 18
+m092, copias3               6            0.1865      1.35 [1.16, 1.54] |               33.3 |              69.8      0.99 [0.94, 1.05] | 25, 7
+m092, copias3_atado         6            0.1862      1.34 [1.20, 1.46] |               32.5 |              71.7      1.02 [0.99, 1.08] | 25, 20
+uniforme, r14               6            0.1900      1.00 [1.00, 1.00] |               33.9 |              69.9      1.00 [1.00, 1.00] | 25, 35
+uniforme, r15               6            0.1908      1.00 [0.97, 1.05] |               33.9 |              70.1      1.00 [0.97, 1.05] | 25, 35
+uniforme, atado             6            0.2187      1.16 [0.97, 1.34] |               39.0 |              70.1      1.00 [0.97, 1.04] | 29, 44
+uniforme, copias3           6            0.2267      1.21 [1.01, 1.38] |               39.8 |              71.2      1.02 [0.99, 1.04] | 28, 105
+uniforme, copias3_atado     6            0.2273      1.22 [1.03, 1.40] |               40.4 |              71.0      1.02 [0.96, 1.06] | 29, 108
+== neutro_9_2: población 20, 2 hebras, 3750 generaciones; tiempo de procesador (suma de las dos hebras)
+                            n  s por generación              veces R14 | pasos por episodio | microseg por paso              veces R14 | neuronas, conexiones al final
+m092, r14                   2            0.0006      1.00 [1.00, 1.00] |                5.4 |               1.5      1.00 [1.00, 1.00] | 97, 2
+m092, r15                   2            0.0007      1.17 [0.99, 1.35] |                5.4 |               1.7      1.17 [0.99, 1.35] | 97, 2
+m092, atado                 2            0.0006      0.89 [0.72, 1.05] |                5.3 |               1.3      0.89 [0.71, 1.06] | 20, 18
+m092, copias3               2            0.0008      1.35 [0.99, 1.70] |                5.3 |               1.9      1.35 [0.99, 1.71] | 136, 7
+m092, copias3_atado         2            0.0006      0.95 [0.88, 1.02] |                5.3 |               1.4      0.95 [0.88, 1.02] | 24, 18
+uniforme, r14               2            0.0004      1.00 [1.00, 1.00] |                5.3 |               1.0      1.00 [1.00, 1.00] | 34, 17
+uniforme, r15               2            0.0006      1.24 [1.17, 1.31] |                5.3 |               1.3      1.24 [1.17, 1.31] | 34, 17
+uniforme, atado             2            0.0007      1.60 [1.52, 1.69] |                5.3 |               1.7      1.60 [1.52, 1.69] | 29, 35
+uniforme, copias3           2            0.0008      1.82 [1.61, 2.03] |                5.3 |               1.9      1.82 [1.61, 2.03] | 31, 13
+uniforme, copias3_atado     2            0.0008      1.87 [1.65, 2.08] |                5.3 |               2.0      1.86 [1.65, 2.08] | 39, 42
+
+las cien mezclas al azar            100 corridas | por pasos  0.78 (de 0.07 a 3.35) | por reloj  2.87 (de 0.15 a 10.93) hebras-hora
+m092                                  1 corridas | por pasos  0.11 (de 0.11 a 0.11) | por reloj  0.32 (de 0.32 a 0.32) hebras-hora
+uniforme                              1 corridas | por pasos  0.30 (de 0.30 a 0.30) | por reloj  0.89 (de 0.89 a 0.89) hebras-hora
+optuna                                1 corridas | por pasos  2.31 (de 2.31 a 2.31) | por reloj  3.98 (de 3.98 a 3.98) hebras-hora
+las cien mezclas al azar            300 corridas | por pasos  0.62 (de 0.07 a 3.35) | por reloj  1.96 (de 0.08 a 10.93) hebras-hora
+m092                                  6 corridas | por pasos  0.13 (de 0.07 a 0.22) | por reloj  0.25 (de 0.09 a 0.63) hebras-hora
+uniforme                              6 corridas | por pasos  0.30 (de 0.18 a 0.52) | por reloj  0.49 (de 0.19 a 0.89) hebras-hora
+optuna                                6 corridas | por pasos  2.01 (de 1.07 a 2.55) | por reloj  2.51 (de 1.06 a 3.98) hebras-hora

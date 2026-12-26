@@ -1,0 +1,11 @@
+# Sólo si el piloto deja como AOS con estado simple a la primera versión (aprende): la misma prueba de data/ciclo/RIVAL_idp.txt (metodología, secciones 45 y 49), con ella en lugar de «mantiene». No está en la cola.
+# Mismas partidas, semillas y máquina que RIVAL_idp.txt, para poder comparar semilla a semilla con los rivales que ya están ahí. Los brazos «mantiene» de RIVAL_idp.txt no se retiran: hacen falta para «mano».
+# robots: idp
+# semillas: 1421-1440
+# gens: 3750
+# te: 75
+# binario: build/neat_snn_R11
+uni__aprende | --selector forma --op-mask --probs @uniforme
+a1__aprende | --selector forma --op-mask --probs @alea1
+a3__aprende | --selector forma --op-mask --probs @alea3
+a4__aprende | --selector forma --op-mask --probs @alea4

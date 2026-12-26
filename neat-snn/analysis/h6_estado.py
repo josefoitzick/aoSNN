@@ -69,13 +69,13 @@ def examen(d):
 
 
 INI = {"hopper": (28, 132), "walker": (46, 408), "idp": (20, 36)}
-from nivel_sano import SANO                                                  # nivel de la mejor referencia a media corrida; es sólo la escala para juntar los robots
+from nivel_sano import SANO, sin_nivel                                       # nivel de la mejor referencia a media corrida; es sólo la escala para juntar los robots
 
 
 def forma(d, r):
-    """¿Termina con la red en forma? Hasta 1.5 veces las neuronas iniciales y entre la mitad y el doble de las conexiones (la definición del cuaderno)."""
+    """¿Termina con la red en forma? Hasta 1.5 veces las neuronas iniciales y entre 2/3 y 1.5 veces las conexiones (la definición del rescate en el cuaderno)."""
     L = open(f"{d}/gen.csv").read().split("\n"); h = L[0].split(","); u = [l for l in L if l][-1].split(","); n, c = float(u[h.index("mean_neurons")]) / INI[r][0], float(u[h.index("mean_conns")]) / INI[r][1]
-    return n <= 1.5 and .5 <= c <= 2
+    return n <= 1.5 and 2 / 3 <= c <= 1.5
 
 
 def rescate(ventaja=None):
@@ -87,6 +87,10 @@ def rescate(ventaja=None):
                 if ventaja is None: D = {int(d.rsplit("/s", 1)[1]): (x / dv, forma(d, r)) for d in glob.glob(f"runs_cluster/AR_H6_{t}_{r}/{e}/{b}/s*") if (x := examen(d)) is not None}
                 else: D = {s: (max(.1, {"idp": 34, "hopper": 10, "walker": 9}[r] * ((1 if t == "sana" else .7) + (ventaja if b in EST else 0) + rng.normal(0, .3))), rng.random() < .5) for s in range(841, 851)} if (b != "optuna" or r == "idp") and not (t == "sana" and b == "igual") else {}
                 Y[r, t, b] = {s: v[0] for s, v in D.items()}; F[r, t, b] = [v[1] for v in D.values()]
+    PIDE = [(r, t, b) for r in ENV for t in ("inflada", "pelada") for b in TODO + ["optuna"] * (r == "idp")] + [(r, "sana", b) for r in ENV for b in ("uniforme", "rescate")]
+    falta = [f"{ENV[r][3]} {t} {b} {len(Y[r, t, b])} de 10" for r, t, b in PIDE if len(Y[r, t, b]) < 10] + (sin_nivel() if ventaja is None else [])
+    if falta: print("incompleto, no se lee (se mira una sola vez, con los tres robots). Falta: " + "; ".join(falta)); return
+    L = [l.split()[0] for l in open("data/politica/elegida.txt") if l.strip() and l[0] != "#"]; ya = len(L) == 2; print("versión adoptada del AOS con estado simple: " + (L[0] if ya else "todavía sin decidir con el piloto; de aprende y mantiene no se escribe ninguna frase (53.1)"))
     listos = []
     for r, (e, dv, u, nom) in ENV.items():
         print(f"\n===== {nom} ({u}; nivel sano {SANO[r]:.1f}). Examen del mejor campeón posterior al cambio, y de cada 100 corridas, cuántas terminan con la red en forma"); ok = True
@@ -95,20 +99,27 @@ def rescate(ventaja=None):
             ok &= t == "sana" or all(len(Y[r, t, b]) >= 10 for b in FIJ + EST)
         if ok: listos.append(r)
     print("\nrobots completos:", listos)
+    for b in FIJ + EST: x = [100 * np.mean(F[r, t, b]) for r in listos for t in ("inflada", "pelada")]; print(f"2. En forma al final, {b}: {np.mean(x):.0f} de cada 100 (de {min(x):.0f} a {max(x):.0f} según robot y red)")
+    G = {b: np.mean([100 * np.mean(F[r, t, b]) for r in listos for t in ("inflada", "pelada")]) for b in MEZ + ["rescate"]}; print("   80 o más con rescate y 30 o menos con uniforme, podar, crecer y ajustar: " + ("se cumple" if G["rescate"] >= 80 and max(G[b] for b in MEZ) <= 30 else "no se cumple") + " (reparar se informa aparte: está hecha para terminar en forma)")
     if not listos: return
-    def tabla(R, e): return [np.array([[Y[r, t, b][s] / SANO[r] for s in sorted(set.intersection(*[set(Y[r, t, x]) for x in FIJ + [e]]))] for b in FIJ + [e]]) for r in R for t in ("inflada", "pelada")]
+    def fijas(r): return FIJ + ["optuna"] * (r == "idp")
+    def tabla(R, e): return [np.array([[Y[r, t, b][s] / SANO[r] for s in sorted(set.intersection(*[set(Y[r, t, x]) for x in fijas(r) + [e]]))] for b in fijas(r) + [e]]) for r in R for t in ("inflada", "pelada")]
+    for r in listos:
+        s = sorted(set(Y[r, "sana", "rescate"]) & set(Y[r, "sana", "uniforme"])); x, y = (np.array([Y[r, "sana", b][k] for k in s]) for b in ("rescate", "uniforme")); i = rng.integers(0, len(s), (10000, len(s))); q = np.percentile(x[i].mean(1) / y[i].mean(1), [2.5, 97.5])
+        print(f"4. No dañar, {ENV[r][3]}: rescate / uniforme en la red sana ×{x.mean() / y.mean():.2f} [{q[0]:.2f}, {q[1]:.2f}] → " + ("no baja de 0.90" if q[0] >= .9 else "baja de 0.90" if q[1] < .9 else f"no se puede decir: entre {q[0]:.2f} y {q[1]:.2f}"))
     def dif(C, W, div):
-        v = 0.; el = np.zeros(len(FIJ))
+        v = 0.; el = np.zeros(len(FIJ) + 1)
         for _ in range(div):
             A, B = [], []
             for y, w in zip(C, W):
                 i = np.flatnonzero(w); rng.shuffle(i); k = len(i) // 2; a, b = i[:k], i[k:]; A.append(y[:, a] @ w[a] / w[a].sum()); B.append(y[:, b] @ w[b] / w[b].sum())
-            c = np.mean(A, 0)[:-1].argmax(); el[c] += 1; B = np.mean(B, 0); v += B[-1] - B[c]
+            for j in range(0, len(A), 2): c = (A[j] + A[j + 1])[:-1].argmax(); el[c] += 2 / len(A); v += (B[j][-1] + B[j + 1][-1] - B[j][c] - B[j + 1][c]) / len(A)
         return v / div, el / div
     for nom, R, e in [(n, R, e) for n, R in [("LOS ROBOTS COMPLETOS JUNTOS", listos)] + [(ENV[r][3], [r]) for r in listos] for e in EST]:
         C = tabla(R, e); uno = [np.ones(y.shape[1]) for y in C]; v, el = dif(C, uno, 1000)
         q = np.percentile([dif(C, [np.bincount(rng.integers(0, y.shape[1], y.shape[1]), minlength=y.shape[1]).astype(float) for y in C], 20)[0] for _ in range(1000)], [0.8333, 99.1667])
-        print(f"{nom}: {e} − mejor mezcla fija = {v:+.2f} del nivel sano [{q[0]:+.2f}, {q[1]:+.2f}] (IC 98.3 %)" + ("   → mirar la red rescata más que cualquier mezcla fija" if q[0] > 0 else "   → no se ve") + "; mejor fija: " + ", ".join(f"{b} {100 * p:.0f} %" for b, p in zip(FIJ, el) if p > .15))
+        c = [int((C[j].mean(1) + C[j + 1].mean(1))[:-1].argmax()) for j in range(0, len(C), 2)]; q[0] = min(q[0], np.percentile(np.mean([d[rng.integers(0, len(d), (10000, len(d)))].mean(1) for d in (y[-1] - y[c[j // 2]] for j, y in enumerate(C))], 0), .8333))
+        print(f"{nom}: {e} − mejor mezcla fija = {v:+.2f} del nivel sano [{q[0]:+.2f}, {q[1]:+.2f}] (IC 98.3 %)" + ("   (informativo)" if nom != "LOS ROBOTS COMPLETOS JUNTOS" else "   (sin frase, 53.1)" if e not in ("rescate", L[0] if ya else "") else "   → mirar la red rescata más que las mezclas fijas que se probaron" if q[0] > 0 else "   → rescata menos que la mejor mezcla fija" if q[1] < 0 else f"   → no se puede decir: entre {q[0]:+.2f} y {q[1]:+.2f}") + "; mejor fija: " + ", ".join(f"{b} {100 * p:.0f} %" for b, p in zip(FIJ + ["optuna"], el) if p > .15))
         for b in ["igual", "ap"] + ["optuna"] * (R == ["idp"]) + FIJ + ["rescate"] * (e != "rescate") + ["aprende"] * (e == "mantiene"):              # informativas, pareadas por población
             P = [np.array([(Y[r, t, e][s] - Y[r, t, b][s]) / SANO[r] for s in sorted(set(Y[r, t, b]) & set(Y[r, t, e]))]) for r in R for t in ("inflada", "pelada")]
             if min(map(len, P)) < 6: continue
@@ -134,17 +145,17 @@ def main():
             print(f)
         S = {t: sorted(set.intersection(*[set(D[t, b]) for b in MEZ])) for t in TIPOS}; n = min(map(len, S.values()))
         P = {t: sorted(set(D[t, "podar"]) & set(D[t, "crecer"])) for t in ("inflada", "pelada")}     # el contraste sólo usa podar y crecer: en el péndulo tienen 20 semillas y las otras dos mezclas, 10
-        if min(map(len, P.values())) < 6: print("  faltan corridas para el contraste"); continue
+        if min(map(len, P.values())) < 10: print(f"  faltan corridas para el contraste (podar y crecer completas: { {t: len(x) for t, x in P.items()} } de 10)"); continue
         m, q95, q99 = contraste([None] + [np.array([[0.0] * len(P[t]), [D[t, "podar"][s] for s in P[t]], [D[t, "crecer"][s] for s in P[t]]]) for t in ("inflada", "pelada")], rng)
         print(f"  CONTRASTE: {m:+.2f} {u}  IC 95 % [{q95[0]:+.2f}, {q95[1]:+.2f}]  IC 99 % [{q99[0]:+.2f}, {q99[1]:+.2f}]  ({' y '.join(str(len(x)) for x in P.values())} semillas: decide el de {95 if min(map(len, P.values())) >= 20 else 99} %)")
-        if n < 6: print(f"  faltan corridas para el valor del estado (semillas completas por tipo: { {t: len(s) for t, s in S.items()} })"); continue
+        if n < 10: print(f"  faltan corridas para el valor del estado (semillas completas por tipo: { {t: len(s) for t, s in S.items()} })"); continue
         Y = [np.array([[D[t, b][s] for s in S[t]] for b in MEZ]) for t in TIPOS]
         v, el, co = valor(Y, rng, 1000); lo, hi = ic(Y, rng)
         print(f"  VALOR DEL ESTADO: {v:+.2f} {u} por red [{lo:+.2f}, {hi:+.2f}] (semillas por tipo {[len(s) for s in S.values()]})")
         print("  mezcla elegida: " + "; ".join(f"{t}: " + ", ".join(f"{b} {100 * p:.0f} %" for b, p in zip(MEZ, el[i]) if p > 0.15) for i, t in enumerate(TIPOS)) + "; común: " + ", ".join(f"{b} {100 * p:.0f} %" for b, p in zip(MEZ, co) if p > 0.15))
         for t, a, b in [("inflada", "podar", "uniforme"), ("pelada", "crecer", "uniforme"), ("inflada", "ap", "uniforme"), ("pelada", "ap", "uniforme"), ("sana", "ap", "uniforme")]:
             s = sorted(set(D[t, a]) & set(D[t, b]))
-            if len(s) < 6: continue
+            if len(s) < 10: print(f"  red {t}: {a} / {b}, faltan corridas ({len(s)} de 10)"); continue
             x, y = np.array([D[t, a][k] for k in s]), np.array([D[t, b][k] for k in s]); i = rng.integers(0, len(s), (5000, len(s))); q = np.percentile(x[i].mean(1) / y[i].mean(1), [2.5, 97.5])
             print(f"  red {t}: {a} / {b} ×{x.mean() / y.mean():.2f} [{q[0]:.2f}, {q[1]:.2f}]  {int((x > y).sum())}/{len(s)} semillas")
 

@@ -1,0 +1,303 @@
+{
+ "stanley2002": {
+  "corta": "Stanley y Miikkulainen (2002)",
+  "texto": "Stanley, K. O. y Miikkulainen, R. (2002). Evolving Neural Networks through Augmenting Topologies. Evolutionary Computation, 10(2), 99–127.",
+  "para_que": "El artículo de NEAT. De ahí sale cómo se cruzan dos redes, cómo se protegen los cambios nuevos y qué tasas usaron.",
+  "enlace": "https://doi.org/10.1162/106365602320169811",
+  "leida": "completa"
+ },
+ "izhikevich2003": {
+  "corta": "Izhikevich (2003)",
+  "texto": "Izhikevich, E. M. (2003). Simple model of spiking neurons. IEEE Transactions on Neural Networks, 14(6), 1569–1572.",
+  "para_que": "El modelo de neurona de los controladores y sus seis tipos.",
+  "enlace": "https://doi.org/10.1109/TNN.2003.820440",
+  "leida": "completa"
+ },
+ "thierens2005": {
+  "corta": "Thierens (2005)",
+  "texto": "Thierens, D. (2005). An adaptive pursuit strategy for allocating operator probabilities. En Proceedings of GECCO 2005, pp. 1539–1546.",
+  "para_que": "El artículo original de AP, el AOS sin estado de la tesis: por qué conviene darle la mayor parte al mejor operador y dejarles un mínimo a los demás. Lo probó en un problema artificial de cinco operadores, no en una evolución.",
+  "enlace": "https://doi.org/10.1145/1068009.1068251",
+  "leida": "las partes que se citan"
+ },
+ "loyola2026": {
+  "corta": "Loyola-Jara et al. (2026)",
+  "texto": "Loyola-Jara, B., Fernández-Rodríguez, G. y Baladron, J. (2026). Evolving spiking neural networks: the role of neuron models and encoding schemes in neuromorphic learning. Frontiers in Neuroscience, 20, 1697163.",
+  "para_que": "El trabajo más cercano que encontramos: NEAT con neuronas de Izhikevich en tareas clásicas de control. No usa robots de MuJoCo ni cambia la mezcla durante la corrida.",
+  "enlace": "https://doi.org/10.3389/fnins.2026.1697163",
+  "leida": "completa"
+ },
+ "mania2018": {
+  "corta": "Mania et al. (2018)",
+  "texto": "Mania, H., Guy, A. y Recht, B. (2018). Simple random search of static linear policies is competitive for reinforcement learning. En Advances in Neural Information Processing Systems 31.",
+  "para_que": "Apoya dos decisiones: quitar el premio por seguir en pie en Hopper y Walker2d, y no esperar que hagan falta redes grandes en estos robots.",
+  "enlace": "https://arxiv.org/abs/1803.07055",
+  "leida": "completa"
+ },
+ "watkins1992": {
+  "corta": "Watkins y Dayan (1992)",
+  "texto": "Watkins, C. J. C. H. y Dayan, P. (1992). Q-learning. Machine Learning, 8(3–4), 279–292.",
+  "para_que": "El artículo de Q-learning, el método del AOS con estado: una tabla con lo que rinde cada operador en cada situación, que se corrige con cada experiencia.",
+  "enlace": "https://doi.org/10.1007/BF00992698",
+  "leida": "las partes que se citan"
+ },
+ "kohl2009": {
+  "corta": "Kohl (2009)",
+  "texto": "Kohl, N. F. (2009). Learning in Fractured Problems with Constructive Neural Network Algorithms. Tesis doctoral, University of Texas at Austin.",
+  "para_que": "SNAP-NEAT, un AOS sin estado dentro de NEAT: elige entre tres formas de agregar estructura. Por eso no se puede decir que poner un AOS sin estado en NEAT sea nuevo. AP sin cambios no le alcanzó, y le cambió el premio y el comienzo.",
+  "enlace": "https://nn.cs.utexas.edu/downloads/papers/kohl.dissertation09.pdf",
+  "leida": "las partes que se citan"
+ },
+ "akiba2019": {
+  "corta": "Akiba et al. (2019)",
+  "texto": "Akiba, T., Sano, S., Yanase, T., Ohta, T. y Koyama, M. (2019). Optuna: A Next-generation Hyperparameter Optimization Framework. En Proceedings of KDD 2019, pp. 2623–2631.",
+  "para_que": "El programa con que se afinó la mezcla de Optuna de cada robot, el nivel que se busca alcanzar.",
+  "enlace": "https://doi.org/10.1145/3292500.3330701",
+  "leida": "sólo el resumen"
+ },
+ "todorov2012": {
+  "corta": "Todorov et al. (2012)",
+  "texto": "Todorov, E., Erez, T. y Tassa, Y. (2012). MuJoCo: A physics engine for model-based control. En IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), pp. 5026–5033.",
+  "para_que": "El simulador de física en que se mueven los tres robots.",
+  "enlace": "https://doi.org/10.1109/IROS.2012.6386109",
+  "leida": "sólo el resumen"
+ },
+ "towers2024": {
+  "corta": "Towers et al. (2024)",
+  "texto": "Towers, M., Kwiatkowski, A., Terry, J., Balis, J. U., De Cola, G. y otros (2024). Gymnasium: A Standard Interface for Reinforcement Learning Environments. arXiv 2407.17032.",
+  "para_que": "La biblioteca de donde salen los tres robots: qué ven, qué mueven, cada cuánto deciden y cuándo termina un episodio.",
+  "enlace": "https://arxiv.org/abs/2407.17032",
+  "leida": "sólo el resumen"
+ },
+ "niehaus2001": {
+  "corta": "Niehaus y Banzhaf (2001)",
+  "texto": "Niehaus, J. y Banzhaf, W. (2001). Adaption of Operator Probabilities in Genetic Programming. En EuroGP 2001, LNCS 2038, pp. 325–336.",
+  "para_que": "Lo más parecido a las cien mezclas: tres métodos que ajustan la mezcla durante la corrida le ganan en promedio a una mezcla sorteada. Ahí la mezcla sorteada es el rival y no el punto de partida.",
+  "enlace": "https://doi.org/10.1007/3-540-45355-5_26",
+  "leida": "completa"
+ },
+ "igel2003": {
+  "corta": "Igel y Kreutz (2003)",
+  "texto": "Igel, C. y Kreutz, M. (2003). Operator adaptation in evolutionary computation and its application to structure optimization of neural networks. Neurocomputing, 55(1–2), 347–361.",
+  "para_que": "Un AOS sin estado en redes que cambian de estructura: parte de repartir parejo y rinde más que quedarse así. Son dos tareas de clasificación, no robots.",
+  "enlace": "https://doi.org/10.1016/S0925-2312(02)00628-8",
+  "leida": "las partes que se citan"
+ },
+ "buzdalova2014": {
+  "corta": "Buzdalova et al. (2014)",
+  "texto": "Buzdalova, A., Kononov, V. y Buzdalov, M. (2014). Selecting evolutionary operators using reinforcement learning: initial explorations. En GECCO 2014 Companion, pp. 1033–1036.",
+  "para_que": "Agregan a propósito un operador que hace daño. A su Q-learning le cuesta 8 % más de generaciones (de 802 a 864) y a elegir al azar, 28 % (de 1296 a 1654). No lo comparan con un AOS sin estado.",
+  "enlace": "https://doi.org/10.1145/2598394.2605681",
+  "leida": "completa"
+ },
+ "jovanovic2026": {
+  "corta": "Jovanović et al. (2026)",
+  "texto": "Jovanović, A., Gavrilović, J. y Matijević, L. (2026). Q-learning-based adaptive operator selection in genetic algorithms for the 0/1 knapsack problem. En SYM-OP-IS 2026, pp. 177–182.",
+  "para_que": "Un Q-learning con tabla cuyos resultados varían 45 % menos de una configuración a otra. Ninguna de esas configuraciones es mala a propósito, y con operadores fijos el mismo algoritmo llega más alto.",
+  "enlace": "https://zenodo.org/records/24786018",
+  "leida": "completa"
+ },
+ "chen2019": {
+  "corta": "Chen et al. (2019)",
+  "texto": "Chen, Y., Meng, G., Zhang, Q., Xiang, S., Huang, C., Mu, L. y Wang, X. (2019). RENAS: Reinforced Evolutionary Neural Architecture Search. En CVPR 2019, pp. 4782–4791.",
+  "para_que": "Aprendizaje por refuerzo que mira la red y decide cómo mutarla. Son redes para clasificar imágenes y no es NEAT, pero impide decir que mirar la red para elegir el operador sea nuevo.",
+  "enlace": "https://doi.org/10.1109/CVPR.2019.00492",
+  "leida": "las partes que se citan"
+ },
+ "kennedy1999": {
+  "corta": "Kennedy y Giraud-Carrier (1999)",
+  "texto": "Kennedy, C. J. y Giraud-Carrier, C. (1999). A Depth Controlling Strategy for Strongly Typed Evolutionary Programming. En GECCO-99, vol. 1, pp. 879–885.",
+  "para_que": "Ya elegían el operador según el tamaño: en programación genética, un programa muy hondo recibe un operador que achica y uno muy bajo, uno que agranda.",
+  "enlace": "https://gpbib.pmacs.upenn.edu/gecco1999/Kennedy_GECCO1999.pdf",
+  "leida": "completa"
+ },
+ "green2004": {
+  "corta": "Green (2004)",
+  "texto": "Green, C. D. (2004). Phased Searching with NEAT: Alternating Between Complexification And Simplification. Página de SharpNEAT, sin revisión de pares.",
+  "para_que": "NEAT que se turna entre agregar y borrar: cuando las redes pasan de un tamaño, apaga los operadores que agregan hasta que dejan de achicarse. Es el antecedente de cuidar el tamaño con los operadores.",
+  "enlace": "https://sharpneat.sourceforge.io/phasedsearch.html",
+  "leida": "completa"
+ },
+ "hadjiivanov2016": {
+  "corta": "Hadjiivanov y Blair (2016)",
+  "texto": "Hadjiivanov, A. y Blair, A. (2016). Complexity-based speciation and genotype representation for neuroevolution. En IEEE Congress on Evolutionary Computation (CEC), pp. 3092–3101.",
+  "para_que": "Ya dice en palabras que la relación entre agregar y borrar neuronas decide si las redes crecen o se achican. La cuenta del tamaño de la tesis le pone números a esa idea.",
+  "enlace": "https://doi.org/10.1109/CEC.2016.7744180",
+  "leida": "completa"
+ },
+ "behjat2019": {
+  "corta": "Behjat et al. (2019)",
+  "texto": "Behjat, A., Chidambaran, S. y Chowdhury, S. (2019). Adaptive Genomic Evolution of Neural Network Topologies (AGENT) for State-to-Action Mapping in Autonomous Agents. En IEEE International Conference on Robotics and Automation (ICRA), pp. 9638–9644.",
+  "para_que": "Cambia las tasas de mutación de NEAT durante la corrida, según cuánto mejora el puntaje. Por eso no se puede decir que cambiar las tasas en NEAT sea nuevo.",
+  "enlace": "https://doi.org/10.1109/ICRA.2019.8793613",
+  "leida": "completa"
+ },
+ "howard2014": {
+  "corta": "Howard et al. (2014)",
+  "texto": "Howard, G., Bull, L., de Lacy Costello, B., Gale, E. y Adamatzky, A. (2014). Evolving Spiking Networks with Variable Resistive Memories. Evolutionary Computation, 22(1), 79–103.",
+  "para_que": "Redes de pulsos evolucionadas para un robot simulado, en que cada red hereda su propia probabilidad de agregar o quitar neuronas. Es lo más cercano a ajustar los operadores en redes de pulsos.",
+  "enlace": "https://doi.org/10.1162/EVCO_a_00103",
+  "leida": "las partes que se citan"
+ },
+ "fialho2010": {
+  "corta": "Fialho (2010)",
+  "texto": "Fialho, Á. (2010). Adaptive Operator Selection for Optimization. Tesis doctoral, Université Paris-Sud XI, Orsay.",
+  "para_que": "Compara AOS sin estado con repartir parejo y con la mejor mezcla fija, como se hace aquí. En sus 24 funciones, tres de ellos, AP incluido, rinden parecido a repartir parejo.",
+  "enlace": "https://groups.csail.mit.edu/EVO-DesignOpt/pb/uploads/Site/FialhoThesisDraft.pdf",
+  "leida": "las partes que se citan"
+ },
+ "francesca2011": {
+  "corta": "Francesca et al. (2011)",
+  "texto": "Francesca, G., Pellegrini, P., Stützle, T. y Birattari, M. (2011). Off-line and On-line Tuning: A Study on Operator Selection for a Memetic Algorithm Applied to the QAP. En EvoCOP 2011, LNCS 6622, pp. 203–214.",
+  "para_que": "La misma pregunta en otro problema: ¿afinar antes o ajustar durante la corrida? Afinar antes gana en general; con el algoritmo más flojo, a veces rinde más ajustar.",
+  "enlace": "https://doi.org/10.1007/978-3-642-20364-0_18",
+  "leida": "completa"
+ },
+ "sharma2019": {
+  "corta": "Sharma et al. (2019)",
+  "texto": "Sharma, M., Komninos, A., López-Ibáñez, M. y Kazakov, D. (2019). Deep reinforcement learning based parameter control in differential evolution. En GECCO 2019, pp. 709–717.",
+  "para_que": "Un AOS con estado entrenado antes con 60 480 corridas y 99 rasgos. No se distingue de los AOS sin estado ya afinados.",
+  "enlace": "https://doi.org/10.1145/3321707.3321813",
+  "leida": "las partes que se citan"
+ },
+ "adriaensen2022": {
+  "corta": "Adriaensen et al. (2022)",
+  "texto": "Adriaensen, S., Biedenkapp, A., Shala, G., Awad, N., Eimer, T., Lindauer, M. y Hutter, F. (2022). Automated Dynamic Algorithm Configuration. Journal of Artificial Intelligence Research, 75, 1633–1699.",
+  "para_que": "Aprender antes una regla para cambiar los parámetros suele costar más que afinarlos, hasta diez veces. Pone en contexto lo que costó entrenar el AOS con estado.",
+  "enlace": "https://doi.org/10.1613/jair.1.13922",
+  "leida": "las partes que se citan"
+ },
+ "salimans2017": {
+  "corta": "Salimans et al. (2017)",
+  "texto": "Salimans, T., Ho, J., Chen, X., Sidor, S. y Sutskever, I. (2017). Evolution Strategies as a Scalable Alternative to Reinforcement Learning. arXiv 1703.03864.",
+  "para_que": "De su tabla 3 sale la cota publicada del doble péndulo: al menos 48.7 s de 50.",
+  "enlace": "https://arxiv.org/abs/1703.03864",
+  "leida": "las partes que se citan"
+ },
+ "pagliuca2020": {
+  "corta": "Pagliuca et al. (2020)",
+  "texto": "Pagliuca, P., Milano, N. y Nolfi, S. (2020). Efficacy of Modern Neuro-Evolutionary Strategies for Continuous Control Optimization. Frontiers in Robotics and AI, 7, 98.",
+  "para_que": "De su tabla 1 salen las cotas publicadas de Hopper y Walker2d, con redes corrientes. Su Walker2d es una versión anterior del que se usa aquí.",
+  "enlace": "https://doi.org/10.3389/frobt.2020.00098",
+  "leida": "las partes que se citan"
+ },
+ "leclei2022": {
+  "corta": "Le Clei y Bellec (2022)",
+  "texto": "Le Clei, M. y Bellec, P. (2022). Neuroevolution of recurrent architectures on control tasks. En GECCO 2022 Companion, pp. 651–654.",
+  "para_que": "Redes corrientes que evolucionan su forma desde cero conexiones y resuelven el doble péndulo de MuJoCo: 9360 puntos con 87 parámetros. Muestra que la tarea se puede resolver con redes chicas.",
+  "enlace": "https://doi.org/10.1145/3520304.3529052",
+  "leida": "completa"
+ },
+ "angeline1994": {
+  "corta": "Angeline et al. (1994)",
+  "texto": "Angeline, P. J., Saunders, G. M. y Pollack, J. B. (1994). An evolutionary algorithm that constructs recurrent neural networks. IEEE Transactions on Neural Networks, 5(1), 54–65.",
+  "para_que": "GNARL, anterior a NEAT: evoluciona a la vez los pesos y la forma de la red, con operadores que agregan y que borran neuronas y conexiones.",
+  "enlace": "https://doi.org/10.1109/72.265960",
+  "leida": "las partes que se citan"
+ },
+ "brette2007": {
+  "corta": "Brette et al. (2007)",
+  "texto": "Brette, R., Rudolph, M., Carnevale, T., Hines, M., Beeman, D., Bower, J. M. y otros (2007). Simulation of networks of spiking neurons: A review of tools and strategies. Journal of Computational Neuroscience, 23(3), 349–398.",
+  "para_que": "Explica las dos formas usuales de sinapsis. Sirve para llamar por su nombre a la nuestra: de corriente, con decaimiento exponencial, y no de conductancia.",
+  "enlace": "https://doi.org/10.1007/s10827-007-0038-6",
+  "leida": "las partes que se citan"
+ },
+ "yik2025": {
+  "corta": "Yik et al. (2025)",
+  "texto": "Yik, J., Van den Berghe, K., den Blanken, D., Bouhadjar, Y., Fabre, M., Hueber, P. y otros (2025). The neurobench framework for benchmarking neuromorphic computing algorithms and systems. Nature Communications, 16, 1545. La primera versión es de 2023, arXiv:2304.04640.",
+  "para_que": "NeuroBench. De ahí sale cómo se mide el trabajo de una red de pulsos: operaciones de sinapsis, una por cada conexión que sale de la neurona que dispara. No cuenta lo que cuesta actualizar cada neurona.",
+  "enlace": "https://doi.org/10.1038/s41467-025-56739-4",
+  "leida": "las partes que se citan"
+ },
+ "handoko2014": {
+  "corta": "Handoko et al. (2014)",
+  "texto": "Handoko, S. D., Nguyen, D. T., Yuan, Z. y Lau, H. C. (2014). Reinforcement learning for adaptive operator selection in memetic search applied to quadratic assignment problem. En GECCO 2014 Companion, pp. 193–194.",
+  "para_que": "Lo más parecido a comparar un AOS con estado y tres AOS sin estado cuando algo está mal elegido. Agregan un operador muy distinto de los demás: AP y otros dos empeoran, y su aprendizaje por refuerzo aguanta. Es un póster de dos páginas, en un problema de asignación.",
+  "enlace": "https://doi.org/10.1145/2598394.2598451",
+  "leida": "completa"
+ },
+ "glickman2000": {
+  "corta": "Glickman y Sycara (2000)",
+  "texto": "Glickman, M. R. y Sycara, K. (2000). Reasons for premature convergence of self-adapting mutation rates. En CEC 2000, pp. 62–69.",
+  "para_que": "Un resultado en contra. Evolucionan los pesos de una red y dejan que la tasa de mutación cambie sola: baja casi a cero y la búsqueda se detiene.",
+  "enlace": "https://doi.org/10.1109/CEC.2000.870276",
+  "leida": "completa"
+ },
+ "whiteson2005": {
+  "corta": "Whiteson et al. (2005)",
+  "texto": "Whiteson, S., Stone, P., Stanley, K. O., Miikkulainen, R. y Kohl, N. (2005). Automatic feature selection in neuroevolution. En Proceedings of GECCO 2005, pp. 1225–1232.",
+  "para_que": "FS-NEAT: la red parte con una sola entrada conectada y la evolución elige qué sensores usa. De ahí sale la prueba en que la red parte casi sin conexiones.",
+  "enlace": "https://doi.org/10.1145/1068009.1068210",
+  "leida": "completa"
+ },
+ "li2014": {
+  "corta": "Li et al. (2014)",
+  "texto": "Li, K., Fialho, Á., Kwong, S. y Zhang, Q. (2014). Adaptive Operator Selection With Bandits for a Multiobjective Evolutionary Algorithm Based on Decomposition. IEEE Transactions on Evolutionary Computation, 18(1), 114–130.",
+  "para_que": "El artículo de FRRMAB, uno de los nueve métodos que se probaron en las 37 variantes de AOS sin estado. Elige el operador de mejor nota y les da un margen a los poco usados; la nota sale de cuánto mejoraron sus últimos hijos.",
+  "enlace": "https://doi.org/10.1109/TEVC.2013.2239648",
+  "leida": "las partes que se citan"
+ },
+ "fialho2010auc": {
+  "corta": "Fialho et al. (2010)",
+  "texto": "Fialho, Á., Schoenauer, M. y Sebag, M. (2010). Toward comparison-based adaptive operator selection. En Proceedings of GECCO 2010, pp. 767–774.",
+  "para_que": "El artículo de AUC-MAB y F-AUC-MAB, dos de los nueve métodos que se probaron en las 37 variantes de AOS sin estado. La nota de un operador sale del lugar en que quedan sus hijos al ordenarlos, y no de cuántos puntos suben.",
+  "enlace": "https://doi.org/10.1145/1830483.1830619",
+  "leida": "las partes que se citan"
+ },
+ "sun2020": {
+  "corta": "Sun y Li (2020)",
+  "texto": "Sun, L. y Li, K. (2020). Adaptive Operator Selection Based on Dynamic Thompson Sampling for MOEA/D. En PPSN 2020, LNCS 12270, pp. 271–284.",
+  "para_que": "El artículo de DYTS, uno de los nueve métodos que se probaron en las 37 variantes de AOS sin estado. Cuenta cuántas veces el hijo de cada operador superó a su padre, olvida de a poco lo más viejo y sortea con esa cuenta.",
+  "enlace": "https://doi.org/10.1007/978-3-030-58115-2_19",
+  "leida": "las partes que se citan"
+ },
+ "sharma2018": {
+  "corta": "Sharma et al. (2018)",
+  "texto": "Sharma, M., López-Ibáñez, M. y Kazakov, D. (2018). Performance Assessment of Recursive Probability Matching for Adaptive Operator Selection in Differential Evolution. En PPSN 2018, LNCS 11102, pp. 321–333.",
+  "para_que": "El artículo de RecPM, uno de los nueve métodos que se probaron en las 37 variantes de AOS sin estado. Es un PM que suma a la nota de cada operador parte de la que tienen los que pueden venir después. Aquí casi no se apartó de repartir parejo.",
+  "enlace": "https://doi.org/10.1007/978-3-319-99259-4_26",
+  "leida": "las partes que se citan"
+ },
+ "goldberg1990": {
+  "corta": "Goldberg (1990)",
+  "texto": "Goldberg, D. E. (1990). Probability matching, the magnitude of reinforcement, and classifier system bidding. Machine Learning, 5(4), 407–425.",
+  "para_que": "De ahí viene PM, uno de los nueve métodos que se probaron en las 37 variantes de AOS sin estado: repartir los hijos en proporción a la nota de cada operador. Se propuso para programas que aprenden reglas, no para elegir operadores.",
+  "enlace": "https://doi.org/10.1007/BF00116878",
+  "leida": "sólo la ficha"
+ },
+ "dacosta2008": {
+  "corta": "DaCosta et al. (2008)",
+  "texto": "DaCosta, L., Fialho, Á., Schoenauer, M. y Sebag, M. (2008). Adaptive operator selection with dynamic multi-armed bandits. En Proceedings of GECCO 2008, pp. 913–920.",
+  "para_que": "Ya elegía operadores con la fórmula de UCB. Le agrega una prueba que avisa cuando cambia lo que rinde un operador, y ahí empieza de nuevo. El UCB que se probó en las 37 variantes de AOS sin estado no lleva esa prueba.",
+  "enlace": "https://doi.org/10.1145/1389095.1389272",
+  "leida": "sólo el resumen"
+ },
+ "auer2002": {
+  "corta": "Auer et al. (2002)",
+  "texto": "Auer, P., Cesa-Bianchi, N. y Fischer, P. (2002). Finite-time Analysis of the Multiarmed Bandit Problem. Machine Learning, 47(2–3), 235–256.",
+  "para_que": "El artículo de UCB1, la fórmula que usan UCB, FRRMAB, AUC-MAB y F-AUC-MAB en las 37 variantes de AOS sin estado. Al promedio de cada opción le suma un margen, mayor mientras menos se haya probado. Supone que lo que rinde cada una no cambia; en la tesis se cuentan sólo los últimos hijos.",
+  "enlace": "https://doi.org/10.1023/A:1013689704352",
+  "leida": "sólo el resumen"
+ },
+ "arora2012": {
+  "corta": "Arora et al. (2012)",
+  "texto": "Arora, S., Hazan, E. y Kale, S. (2012). The Multiplicative Weights Update Method: a Meta-Algorithm and Applications. Theory of Computing, 8(1), 121–164.",
+  "para_que": "El método de pesos multiplicativos, la familia de MW: uno de los nueve métodos de las 37 variantes, y el AOS sin estado que se usó hasta noviembre. El del artículo va acumulando los cambios. El de la tesis calcula cada generación desde la mezcla de partida, y por eso no la olvida.",
+  "enlace": "https://doi.org/10.4086/toc.2012.v008a006",
+  "leida": "sólo el resumen"
+ },
+ "maass1997": {
+  "corta": "Maass (1997)",
+  "texto": "Maass, W. (1997). Networks of spiking neurons: The third generation of neural network models. Neural Networks, 10(9), 1659–1671.",
+  "para_que": "Explica qué es una red de neuronas de pulsos y por qué se la llama tercera generación. Muestra, con teoría, que algunas cuentas se hacen con muchas menos neuronas que en una red corriente. No trata de robots: no sirve para decir que controlen mejor.",
+  "enlace": "https://doi.org/10.1016/S0893-6080(97)00011-7",
+  "leida": "sólo el resumen"
+ },
+ "bing2018": {
+  "corta": "Bing et al. (2018)",
+  "texto": "Bing, Z., Meschede, C., Röhrbein, F., Huang, K. y Knoll, A. C. (2018). A Survey of Robotics Control Based on Learning-Inspired Spiking Neural Networks. Frontiers in Neurorobotics, 12, 35.",
+  "para_que": "Repasa una década de trabajos que controlan robots con redes de neuronas de pulsos. Muestra que la idea tiene antecedentes; en la tesis, usarlas fue una decisión de partida y no un resultado.",
+  "enlace": "https://doi.org/10.3389/fnbot.2018.00035",
+  "leida": "sólo el resumen"
+ }
+}

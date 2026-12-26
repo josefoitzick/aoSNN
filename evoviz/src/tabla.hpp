@@ -1,4 +1,4 @@
-// evoviz: la tabla de la tesis (camino × caso × fase × robot) con todas sus corridas en este equipo; la usan la Biblioteca y el Estudio.
+// evoviz: la tabla de la tesis (camino × caso × fase × robot) con todas sus corridas en este equipo; la usan la Tabla y el Estudio.
 //   evoviz/numeros/tabla.json                                     números, curvas, mezclas y qué corridas tiene cada casilla (en el repositorio)
 //   evoviz/numeros/corridas.json                                  todas las campañas de la tesis, por sección (en el repositorio)
 //   <datos>/corridas/<cluster>/<carpeta>/<env>/<brazo>/s<semilla>/   config.txt, red del campeón, examen, curvas y episodio.tray (en este equipo)
@@ -11,7 +11,7 @@
 
 namespace evoviz {
 
-struct TablaOp { std::string id, name; int group = 0; };
+struct TablaOp { std::string id, name; int group = 0; };                                // name y group: los de operadores.hpp
 struct TablaRobot { std::string id, env, name, brief, unit, measure, level, text; double div = 1, max = 0, axis = 0; };      // max: máximo posible (0 = no tiene); axis: tope del eje
 struct TablaItem { int id = 0; std::string name, brief, detail, text; };                 // un camino, una fase o un caso
 struct TablaRun { std::string dir; int seed = 0, mix = 0; double value = 0; int hidden = 0, conns = 0; };       // value: examen en la unidad de la tarea
@@ -29,7 +29,8 @@ struct TablaCell {
 
 struct Tabla {
     std::string dir, date;      // dir: carpeta de las corridas
-    std::vector<TablaOp> ops; std::vector<std::string> groups; std::vector<TablaRobot> robots; std::vector<TablaItem> paths, phases, cases; std::vector<TablaCell> cells;
+    std::vector<TablaOp> ops; std::vector<size_t> op_order;                                        // ops: en el orden de los datos; op_order: en el que se muestran
+    std::vector<TablaRobot> robots; std::vector<TablaItem> paths, phases, cases; std::vector<TablaCell> cells;
     bool load(const std::string& json, const std::string& runs, std::string& err);
     const TablaCell* find(int path, int phase, int kase, int robot, int mix = 0) const;             // robot = índice; nullptr si todavía no hay datos
     static StoryTrack track(const TablaRun& r);                                                    // pista para leerla o simularla con las funciones de story.hpp

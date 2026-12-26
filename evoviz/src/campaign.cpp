@@ -8,13 +8,15 @@
 #include <set>
 #include <sstream>
 #include <stdexcept>
+#include "nombres.hpp"
+#include "operadores.hpp"
 
 namespace fs = std::filesystem;
 
 namespace evoviz {
 
 // Tonos de las 8 familias (paleta categórica para fondo oscuro; orden fijo)
-static const float HUES[13][3] = {
+static const float HUES[14][3] = {
     {0.224f, 0.529f, 0.898f},   // 0 azul     referencias (clásico, 1/11, tasas fijas)
     {0.851f, 0.349f, 0.149f},   // 1 naranja  MW (pesos multiplicativos)
     {0.098f, 0.620f, 0.439f},   // 2 aqua     FRRMAB
@@ -24,12 +26,13 @@ static const float HUES[13][3] = {
     {0.565f, 0.522f, 0.914f},   // 6 violeta  AUC-MAB / UCB
     {0.902f, 0.404f, 0.404f},   // 7 rojo     DYTS
     {0.545f, 0.565f, 0.604f},   // 8 gris     otros
-    {0.663f, 0.706f, 0.761f},   // 9          mezcla fija       (9 a 12: los mismos colores que en Explicar, Gráficos y Estudio)
+    {0.663f, 0.706f, 0.761f},   // 9          mezcla fija       (9 a 13: los mismos colores que en Explicar, los gráficos y el Estudio)
     {0.310f, 0.608f, 1.000f},   // 10         mezcla afinada
     {1.000f, 0.541f, 0.239f},   // 11         AOS sin estado
-    {0.184f, 0.863f, 0.608f},   // 12         AOS con estado
+    {0.435f, 0.639f, 0.553f},   // 12         AOS con estado, versiones anteriores
+    {0.184f, 0.863f, 0.608f},   // 13         AOS con estado (Q-learning tabular)
 };
-static const char* FAMILY[13] = {"Referencia", "MW", "FRRMAB", "PM", "RecPM", "AP", "AUC-MAB", "DYTS", "Otros", "Mezcla fija", "Mezcla afinada", "AOS sin estado", "AOS con estado"};
+static const char* FAMILY[14] = {"Referencia", "MW", "FRRMAB", "PM", "RecPM", "AP", "AUC-MAB", "DYTS", "Otros", "Mezcla fija", "Mezcla afinada", "AOS sin estado", "AOS con estado", "AOS con estado"};
 static std::map<std::string, std::pair<std::string, int>> g_names;          // brazo -> nombre en palabras y su lugar en la lista
 static std::mutex g_names_mx;                                               // también se consulta desde los hilos que leen y simulan
 void setArmNames(const std::map<std::string, std::string>& names) {
@@ -40,6 +43,7 @@ void setArmNames(const std::map<std::string, std::string>& names) {
 int armRole(const std::string& n) {
     auto has = [&](const char* q) { return n.find(q) != std::string::npos; };
     auto any = [&](std::initializer_list<const char*> v) { for (auto q : v) if (n.rfind(q, 0) == 0) return true; return false; };
+    if (has("Q-learning tabular")) return 13;
     if (has("AOS con estado") || has("con estado") || any({"Freno", "Timón", "MW con compuerta"})) return 12;
     if (has("AOS sin estado")) return any({"AOS"}) ? 11 : 0;                       // «Al 25 %: la del AOS sin estado» es una mezcla, no un AOS
     if (any({"MW", "AP", "PM", "PPM", "UCB", "AUC-MAB", "F-AUC-MAB", "FRRMAB", "DYTS", "RecPM", "Q-learning", "Mezcla heredada", "Dos islas con", "Dos islas que"})) return 11;
@@ -47,17 +51,15 @@ int armRole(const std::string& n) {
     if (has(", fija") || any({"Uniforme", "Por defecto", "Cargada", "Fija", "NEAT clásico", "Mezcla", "Dos islas, sin", "Según la", "La mitad", "Corriente", "Poisson", "Poblacional"})) return 9;
     return 0;
 }
-void armRoleColor(int role, float rgb[3]) { for (int k = 0; k < 3; k++) rgb[k] = HUES[role >= 9 && role <= 12 ? role : 9][k]; }
+void armRoleColor(int role, float rgb[3]) { for (int k = 0; k < 3; k++) rgb[k] = HUES[role >= 9 && role <= 13 ? role : 9][k]; }
 
 std::string armShort(const std::string& name) {
-    static const std::pair<const char*, const char*> R[] = {{", desde la ", " · "}, {" anterior (MW)", " (MW)"}, {" (4 variables)", ""}, {" del primer Optuna, fija", " (primer Optuna)"}};
+    static const std::pair<const char*, const char*> R[] = {{", desde la ", " · "}, {" anterior (MW)", " (MW)"}, {" (4 variables)", ""}, {"(anterior, 4 variables)", "(anterior)"}, {" del primer Optuna, fija", " (primer Optuna)"}};
     std::string s = name; for (auto& r : R) { const auto k = s.find(r.first); if (k != std::string::npos) s.replace(k, std::string(r.first).size(), r.second); }
     return s;
 }
 std::string opWords(const std::string& c) {
-    static const std::map<std::string, std::string> M = {{"perturb_w", "perturbar pesos"}, {"perturb_w_fine", "perturbar pesos, fino"}, {"reassign_w", "reasignar un peso"}, {"add_conn", "agregar conexión"}, {"add_node", "agregar neurona"},
-        {"toggle", "activar/desactivar"}, {"flip", "invertir signo"}, {"flip_polarity", "invertir signo"}, {"neuron_type", "cambiar tipo"}, {"i_offset", "corriente base"}, {"tau", "constante tau"}, {"del_conn", "borrar conexión"}, {"del_node", "borrar neurona"}};
-    const auto i = M.find(c); return i == M.end() ? c : i->second;
+    const int k = opPlace(c); return k >= 0 ? OPERATORS[k].name : c == "perturb_w_fine" ? "perturbar pesos, fino" : c;
 }
 
 ArmStyle armStyle(const std::string& cond) {
@@ -88,9 +90,9 @@ ArmStyle armStyle(const std::string& cond) {
     bool named = false; std::pair<std::string, int> nm; { std::lock_guard<std::mutex> lk(g_names_mx); const auto it = g_names.find(cond); if (it != g_names.end()) { named = true; nm = it->second; } }
     if (named) {
         const std::string& n = nm.first; a.label = n; const int f = armRole(n);
-        if (f) { a.fam = f; bool plain = f == 10 || n.rfind("Uniforme", 0) == 0 || n.find("desde la uniforme") != std::string::npos; a.variant = plain ? 0 : 1 + nm.second % 3; }
+        if (f) { a.fam = f; bool plain = f == 10 || n == THESIS_AP || n.rfind("Uniforme", 0) == 0 || n.find("desde la uniforme") != std::string::npos; a.variant = plain ? 0 : 1 + nm.second % 3; }
     }
-    a.family = FAMILY[a.fam]; a.reference = a.fam == 0 || a.fam == 9 || a.fam == 10;
+    a.family = FAMILY[a.fam]; if (isOlder(a.label)) a.family += " (versión anterior)"; a.reference = a.fam == 0 || a.fam == 9 || a.fam == 10;
     // claridad por variante: 0 tono base, 1 más claro, 2 más oscuro, 3 el más claro
     static const float mix[4] = {0.f, 0.38f, -0.28f, 0.62f};
     for (int k = 0; k < 3; k++) {
@@ -99,7 +101,7 @@ ArmStyle armStyle(const std::string& cond) {
     }
     unsigned h = 0; for (unsigned char c : cond) h = h * 131u + c;
     a.order = a.fam * 100000 + a.variant * 10000 + static_cast<int>(h % 10000);
-    if (named) { a.order = (a.fam >= 9 ? a.fam - 9 : 4) * 10000 + nm.second; return a; }
+    if (named) { a.order = (a.fam >= 9 ? a.fam - 9 : 5) * 10000 + nm.second; return a; }
     if (cond == "static" || cond == "uniform") a.order = 0; else if (cond == "default") a.order = 1; else if (cond == "optuna") a.order = 2;
     return a;
 }

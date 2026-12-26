@@ -71,12 +71,13 @@ def dos(a, b):
 
 
 for r, (nom, *_) in ROB.items():
+    f = f"data/ciclo/H6b_{r}.txt"; pide = {(m[1], m[2]) for m in re.finditer(r"^(inflada|pelada)_(m\d{3})_", open(f).read(), re.M)} if os.path.exists(f) else set()
     d = D[D.robot == r]; n = d.groupby(["red", "sigue"]).size() if len(d) else None
-    if n is None or len(n) < 6 or n.nunique() > 2 or min(n) < 12 or (d.groupby(["red", "mezcla"]).size() != 6).any(): print(f"\n===== {nom}: incompleto, no se lee ({len(d)} corridas)"); continue
+    if n is None or len(n) < 6 or n.nunique() > 2 or min(n) < 12 or (d.groupby(["red", "mezcla"]).size() != 6).any() or (sys.argv[1] == "leer" and set(zip(d.red, d.mezcla)) != pide): print(f"\n===== {nom}: incompleto, no se lee ({len(d)} corridas de {6 * len(pide)})"); continue
     for med, etq in (("examen", "examen del mejor campeón posterior al cambio (decide)"), ("curva", "curva reservada, promedio de las últimas 750 generaciones (se informa)")):
         X = d.pivot_table(index=["red", "mezcla"], columns="sigue", values=med); I, P = X.loc["inflada"], X.loc["pelada"]; print(f"\n===== {nom}, metros; {etq}; {len(I)} mezclas infladas y {len(P)} peladas")
         print(f"  red inflada ({d[d.red == 'inflada'].neuronas0.median():.1f} veces las neuronas al partir): " + ", ".join(f"{b} {I[b].mean():.1f}" for b in MEZ)); print(f"  red pelada ({d[d.red == 'pelada'].conexiones0.median():.2f} veces las conexiones al partir): " + ", ".join(f"{b} {P[b].mean():.1f}" for b in MEZ))
         v = dos(I.podar - I.crecer, P.podar - P.crecer); print(f"  1. (podar − crecer) en la inflada menos en la pelada: {tx(v)} → " + ("se repite H6: la ventaja de podar depende de cómo está la red" if v[1] > 0 else "no se repite"))
         a, b, c = uno(I.podar - I.uniforme), uno(P.podar - P.uniforme), uno(P.crecer - P.uniforme)
         print(f"  2. inflada, podar − uniforme: {tx(a)} → " + ("podar ayuda a una red inflada" if a[1] > 0 else "no se ve")); print(f"  3. pelada, podar − uniforme: {tx(b)} → " + ("podar daña a una red pelada" if b[2] < 0 else "no se ve")); print(f"  4. pelada, crecer − uniforme: {tx(c)} → " + ("agregar ayuda a una red pelada" if c[1] > 0 else "no se ve"))
-        print("  Frase: " + ("la mezcla que conviene depende de cómo está la red" if a[1] > 0 and (b[2] < 0 or c[1] > 0) else "sólo se puede decir lo que pasó en cada línea"))
+        if med == "examen": print("  Frase: " + ("la mezcla que conviene depende de cómo está la red" if a[1] > 0 and (b[2] < 0 or c[1] > 0) else "sólo se puede decir lo que pasó en cada línea"))

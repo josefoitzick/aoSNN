@@ -1,0 +1,26 @@
+                                        obedece (en la segunda mitad de la corrida, a menos de 15 % del tamaño pedido en 80 % de las generaciones)   a menos de una duplicación   distancia, mediana (duplicaciones)
+  (la primera versión pide una zona y no un tamaño: para ella, obedecer es estar en su zona con la misma tolerancia)
+la mezcla sola                            5 de 100 [1, 10]                                                                                     15 de 100                   3.90
+AOS con estado simple (2.ª versión)      91 de 100 [85, 96]                                                                                     98 de 100                   0.09
+AOS con estado simple (1.ª versión)      97 de 100 [93, 100]                                                                                    100 de 100                   0.34
+regla de Kennedy (1999)                  65 de 100 [55, 74]                                                                                     69 de 100                   0.16
+regla de SharpNEAT                        4 de 100 [1, 8]                                                                                     13 de 100                   2.33
+AOS sin estado, tamaño en el premio      35 de 100 [26, 45]                                                                                     59 de 100                   0.47
+
+El piloto todavía no elige la versión: van las dos, y la frase de cada una vale sólo si es la que queda (regla 53, punto 1).
+
+AOS con estado simple (2.ª versión), si es la que queda: NO HAY QUE REAJUSTARLO
+   distancia de la mezcla sola menos la suya, mediana: +3.59 [+2.92, +5.33] (IC 98.75 %) → queda más lejos del tamaño pedido
+   distancia de regla de Kennedy (1999) menos la suya, mediana: +0.12 [+0.08, +0.18] (IC 98.75 %) → queda más lejos del tamaño pedido
+   distancia de regla de SharpNEAT menos la suya, mediana: +2.18 [+1.75, +2.57] (IC 98.75 %) → queda más lejos del tamaño pedido
+   distancia de AOS sin estado, tamaño en el premio menos la suya, mediana: +0.32 [+0.16, +0.58] (IC 98.75 %) → queda más lejos del tamaño pedido
+   ¿Dónde falla? (exploratorio) población: 10 1/18, 20 1/21, 30 0/16, 50 1/15, 100 1/10, 150 5/20; especies: 1 5/36, 2 2/34, 5 2/18, 10 0/12; empates: chica 2/47, suma 7/53; red inicial: 0.1 5/23, 0.25 3/21, 0.5 1/10, 1 0/46; operadores: los once 7/66, sin borrar 2/34; red de: ant 1/20, hopper 3/37, idp 3/25, walker 2/18
+   cruce, promedio donde obedece 0.44 y donde no 0.57; las que fallan: c004 c013 c027 c047 c062 c063 c066 c069 c091
+
+AOS con estado simple (1.ª versión), si es la que queda: NO HAY QUE REAJUSTARLO
+   distancia de la mezcla sola menos la suya, mediana: +3.66 [+2.67, +5.14] (IC 98.75 %) → queda más lejos del tamaño pedido
+   distancia de regla de Kennedy (1999) menos la suya, mediana: -0.13 [-0.19, -0.02] (IC 98.75 %) → queda más cerca
+   distancia de regla de SharpNEAT menos la suya, mediana: +1.83 [+1.49, +2.40] (IC 98.75 %) → queda más lejos del tamaño pedido
+   distancia de AOS sin estado, tamaño en el premio menos la suya, mediana: +0.18 [-0.08, +0.45] (IC 98.75 %) → no se distinguen
+   ¿Dónde falla? (exploratorio) población: 10 0/18, 20 0/21, 30 1/16, 50 1/15, 100 0/10, 150 1/20; especies: 1 0/36, 2 1/34, 5 2/18, 10 0/12; empates: chica 0/47, suma 3/53; red inicial: 0.1 2/23, 0.25 1/21, 0.5 0/10, 1 0/46; operadores: los once 1/66, sin borrar 2/34; red de: ant 0/20, hopper 2/37, idp 0/25, walker 1/18
+   cruce, promedio donde obedece 0.45 y donde no 0.70; las que fallan: c004 c035 c091

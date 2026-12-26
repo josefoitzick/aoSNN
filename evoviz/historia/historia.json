@@ -1,6 +1,6 @@
 {
  "version": 1,
- "fecha": "2026-12-22 08:15",
+ "fecha": "2026-12-26 00:51",
  "preguntas": [
   {
    "id": "aprende",
@@ -19,8 +19,8 @@
    "nombre": "Mezcla aleatoria"
   },
   {
-   "id": "estado",
-   "nombre": "AOS con estado"
+   "id": "peores",
+   "nombre": "Las 10 peores mezclas"
   }
  ],
  "robots": [
@@ -613,132 +613,313 @@
   },
   {
    "robot": "idp",
-   "pregunta": "estado",
-   "titulo": "¿Aporta un AOS con estado?",
-   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "pregunta": "peores",
+   "titulo": "¿Quién recupera las 10 peores mezclas?",
+   "contexto": "20 redes · 7500 generaciones · 50 corridas por barra (40 con la afinada)",
    "texto": [
-    "El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con 602 corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
-    "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar.",
-    "En la escena, la aleatoria 1, la peor de las tres: un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
+    "Se sortearon cien mezclas de operadores y se tomaron las 10 peores de este robot. Cada una se corre de tres formas: fija hasta el final, con el AOS sin estado (AP) y con el AOS con estado (Q-learning tabular).",
+    "El AOS con estado (Q-learning) se entrenó antes con 220 medias corridas de este robot. Optuna gastó 90. El AOS sin estado no necesita ninguna.",
+    "En la escena, un solo episodio por red, el mediano de sus 100. El gráfico muestra promedios."
    ],
    "pistas": [
     {
-     "nombre": "Fija",
+     "nombre": "Mezcla mala",
      "color": "A9B4C2",
-     "corrida": "corridas/mullo/F2P20_idp/mjidp/fija_a1/s717",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10_idp_idp/mjidp/m001__fija/s1079",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 717,
-     "examen": 588.043,
+     "semilla": 1079,
+     "examen": 531.62,
      "maquina": "mullo",
-     "tray": "tray/idp_estado_0.bin"
+     "tray": "tray/idp_peores_0.bin"
     },
     {
      "nombre": "AOS sin estado",
      "color": "FF8A3D",
-     "corrida": "corridas/xi/F1N_idp/mjidp/a1__ap/s710",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10ap_idp_idp/mjidp/m086__ap/s1047",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 710,
-     "examen": 6505.4,
-     "maquina": "xi",
-     "tray": "tray/idp_estado_1.bin"
+     "semilla": 1047,
+     "examen": 6916.95,
+     "maquina": "mullo",
+     "tray": "tray/idp_peores_1.bin"
     },
     {
-     "nombre": "AOS con estado",
+     "nombre": "AOS con estado (Q-learning)",
      "color": "2FDC9B",
-     "corrida": "corridas/mullo/F2P20_idp/mjidp/crit4_a1/s714",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10rlqn_idp_idp/mjidp/m034__rlqn/s1121",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 714,
-     "examen": 6720.55,
+     "semilla": 1121,
+     "examen": 7248.2,
      "maquina": "mullo",
-     "tray": "tray/idp_estado_2.bin"
+     "tray": "tray/idp_peores_2.bin"
+    },
+    {
+     "nombre": "Afinada con Optuna",
+     "color": "4F9BFF",
+     "corrida": "corridas/mullo/AR_P10ref_idp_idp/mjidp/optuna/s860",
+     "genoma": "best_genome.txt",
+     "gen": -1,
+     "semilla": 860,
+     "examen": 6778.5,
+     "maquina": "mullo",
+     "tray": "tray/idp_peores_3.bin"
     }
    ],
    "grafico": {
-    "tipo": "puntos",
+    "tipo": "barras",
     "titulo": "Segundos en equilibrio (máximo 50)",
     "series": [
      {
-      "nombre": "fija",
-      "color": "A9B4C2"
+      "nombre": "Mezcla mala",
+      "color": "A9B4C2",
+      "media": 2.843,
+      "valores": [
+       2.331,
+       2.671,
+       2.2,
+       2.843,
+       2.802,
+       3.056,
+       2.295,
+       1.924,
+       2.587,
+       3.554,
+       2.35,
+       2.415,
+       2.944,
+       2.095,
+       2.905,
+       5.745,
+       2.661,
+       3.135,
+       3.823,
+       4.802,
+       2.584,
+       2.331,
+       5.404,
+       2.693,
+       2.883,
+       3.999,
+       2.334,
+       2.475,
+       2.831,
+       4.773,
+       3.096,
+       2.932,
+       2.179,
+       1.367,
+       3.149,
+       2.489,
+       1.673,
+       2.54,
+       2.267,
+       3.787,
+       2.209,
+       1.853,
+       1.833,
+       1.791,
+       2.26,
+       1.978,
+       1.941,
+       3.239,
+       3.249,
+       4.85
+      ]
      },
      {
-      "nombre": "AOS sin estado",
-      "color": "FF8A3D"
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 36.872,
+      "valores": [
+       41.695,
+       39.437,
+       39.3,
+       38.492,
+       37.653,
+       40.703,
+       38.206,
+       38.163,
+       41.737,
+       40.386,
+       36.007,
+       36.234,
+       32.01,
+       41.329,
+       43.702,
+       34.934,
+       40.228,
+       40.151,
+       39.879,
+       29.93,
+       37.761,
+       40.221,
+       42.585,
+       37.341,
+       38.549,
+       2.327,
+       35.742,
+       41.939,
+       34.332,
+       39.724,
+       41.632,
+       44.933,
+       34.239,
+       38.828,
+       43.664,
+       40.074,
+       36.989,
+       43.198,
+       40.423,
+       40.745,
+       27.141,
+       33.816,
+       30.96,
+       42.693,
+       30.672,
+       36.695,
+       3.659,
+       42.236,
+       36.028,
+       34.273
+      ]
      },
      {
-      "nombre": "AOS con estado",
-      "color": "2FDC9B"
+      "nombre": "AOS con estado (Q-learning)",
+      "color": "2FDC9B",
+      "media": 38.626,
+      "valores": [
+       38.32,
+       39.655,
+       31.628,
+       37.337,
+       44.916,
+       40.78,
+       42.054,
+       38.861,
+       35.498,
+       41.261,
+       38.989,
+       43.532,
+       44.67,
+       35.816,
+       36.455,
+       38.76,
+       41.204,
+       28.854,
+       36.368,
+       39.467,
+       29.532,
+       45.206,
+       35.94,
+       43.258,
+       42.719,
+       37.784,
+       36.17,
+       40.756,
+       37.689,
+       40.977,
+       40.014,
+       35.004,
+       39.651,
+       44.187,
+       39.943,
+       32.939,
+       41.71,
+       43.516,
+       35.927,
+       38.107,
+       42.731,
+       29.108,
+       39.728,
+       38.957,
+       31.13,
+       43.62,
+       33.642,
+       40.391,
+       36.787,
+       39.747
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 36.011,
+      "valores": [
+       41.167,
+       37.224,
+       29.574,
+       35.758,
+       37.713,
+       34.41,
+       31.145,
+       33.564,
+       45.201,
+       36.249,
+       26.765,
+       42.626,
+       42.146,
+       33.527,
+       37.717,
+       27.104,
+       42.724,
+       34.326,
+       35.19,
+       46.152,
+       38.788,
+       31.572,
+       33.975,
+       38.262,
+       26.84,
+       37.317,
+       27.832,
+       32.335,
+       36.703,
+       39.678,
+       37.883,
+       29.662,
+       29.62,
+       41.516,
+       35.519,
+       41.711,
+       40.509,
+       33.285,
+       39.324,
+       37.841
+      ]
      }
-    ],
-    "filas": [
-     {
-      "nombre": "Aleatoria 1",
-      "valores": [
-       3.41,
-       36.51,
-       36.44
-      ],
-      "elegida": true
-     },
-     {
-      "nombre": "Aleatoria 3",
-      "valores": [
-       13.88,
-       32.25,
-       36.56
-      ],
-      "elegida": false
-     },
-     {
-      "nombre": "Aleatoria 5",
-      "valores": [
-       14.34,
-       34.88,
-       34.41
-      ],
-      "elegida": false
-     }
-    ],
-    "referencia": {
-     "nombre": "afinada",
-     "valor": 36.78
-    }
+    ]
    },
-   "lectura": "El AOS con estado no supera con claridad al AOS sin estado: ninguno de los dos se distingue de la afinada.",
+   "lectura": "El AOS con estado (Q-learning) llega a 38.6 s y el AOS sin estado a 36.9, contra 2.8 de la mezcla mala. La afinada da 36.0. Entre los dos AOS no hay una diferencia clara.",
    "comparaciones": [
     {
-     "texto": "AOS con estado vs sin estado",
-     "r": 1.04,
-     "lo": 0.95,
-     "hi": 1.14,
-     "n": 30,
-     "veredicto": "empate",
-     "r2": 0.97,
-     "lo2": 0.84,
-     "hi2": 1.12,
-     "directo": "empate"
+     "texto": "AOS con estado (Q-learning) vs mezcla mala",
+     "r": 13.82,
+     "lo": 12.02,
+     "hi": 15.88,
+     "n": 50,
+     "veredicto": "más"
     },
     {
-     "texto": "AOS con estado vs afinada",
-     "r": 0.97,
-     "lo": 0.92,
-     "hi": 1.04,
-     "n": 10,
+     "texto": "AOS con estado (Q-learning) vs AOS sin estado",
+     "r": 1.05,
+     "lo": 0.98,
+     "hi": 1.13,
+     "n": 50,
      "veredicto": "empate"
     },
     {
-     "texto": "AOS sin estado vs afinada",
-     "r": 1.01,
-     "lo": 0.89,
-     "hi": 1.14,
-     "n": 10,
-     "veredicto": "empate"
+     "texto": "AOS sin estado vs mezcla mala",
+     "r": 13.12,
+     "lo": 11.09,
+     "hi": 15.53,
+     "n": 50,
+     "veredicto": "más"
     }
    ],
-   "pie": "Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, 701–710) que los demás (mullo, 711–720). Cada uno se mide contra la afinada de su cluster: 34.3 s en xi y 36.8 s en mullo (la línea). No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la afinada."
+   "aviso": "",
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos: 10 mezclas con 5 semillas cada una. La mezcla mala es la cota de abajo y la afinada, la de arriba. Son los números de la pestaña Tesis."
   },
   {
    "robot": "hopper",
@@ -1296,132 +1477,312 @@
   },
   {
    "robot": "hopper",
-   "pregunta": "estado",
-   "titulo": "¿Aporta un AOS con estado?",
-   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "pregunta": "peores",
+   "titulo": "¿Quién recupera las 10 peores mezclas?",
+   "contexto": "20 redes · 7500 generaciones · 50 corridas por barra (40 con la afinada)",
    "texto": [
-    "El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con 556 corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
-    "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar.",
-    "En la escena, la aleatoria 3, la peor de las tres."
+    "Se sortearon cien mezclas de operadores y se tomaron las 10 peores de este robot. Cada una se corre de tres formas: fija hasta el final, con el AOS sin estado (AP) y con el AOS con estado (Q-learning tabular).",
+    "El AOS con estado (Q-learning) se entrenó antes con 260 medias corridas de este robot. Optuna gastó 90. El AOS sin estado no necesita ninguna."
    ],
    "pistas": [
     {
-     "nombre": "Fija",
+     "nombre": "Mezcla mala",
      "color": "A9B4C2",
-     "corrida": "corridas/mullo/F2P20_hopper/mjhopper_h0/fija_a3/s716",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10_hopper_hopper/mjhopper_h0/m004__fija/s1091",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 716,
-     "examen": 1090.3,
+     "semilla": 1091,
+     "examen": 762.391,
      "maquina": "mullo",
-     "tray": "tray/hopper_estado_0.bin"
+     "tray": "tray/hopper_peores_0.bin"
     },
     {
      "nombre": "AOS sin estado",
      "color": "FF8A3D",
-     "corrida": "corridas/xi/F1N_hopper/mjhopper_h0/a3__ap/s701",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10ap_hopper_hopper/mjhopper_h0/m004__ap/s1091",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 701,
-     "examen": 1611.62,
-     "maquina": "xi",
-     "tray": "tray/hopper_estado_1.bin"
+     "semilla": 1091,
+     "examen": 1554.14,
+     "maquina": "mullo",
+     "tray": "tray/hopper_peores_1.bin"
     },
     {
-     "nombre": "AOS con estado",
+     "nombre": "AOS con estado (Q-learning)",
      "color": "2FDC9B",
-     "corrida": "corridas/mullo/F2P20_hopper/mjhopper_h0/crit4_a3/s712",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/xi/AR_P10rlqn_hopper_hopper/mjhopper_h0/m004__rlqn/s1092",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 712,
-     "examen": 1797.75,
+     "semilla": 1092,
+     "examen": 1654.57,
+     "maquina": "xi",
+     "tray": "tray/hopper_peores_2.bin"
+    },
+    {
+     "nombre": "Afinada con Optuna",
+     "color": "4F9BFF",
+     "corrida": "corridas/mullo/AR_P10ref_hopper_hopper/mjhopper_h0/optuna/s851",
+     "genoma": "best_genome.txt",
+     "gen": -1,
+     "semilla": 851,
+     "examen": 1666.48,
      "maquina": "mullo",
-     "tray": "tray/hopper_estado_2.bin"
+     "tray": "tray/hopper_peores_3.bin"
     }
    ],
    "grafico": {
-    "tipo": "puntos",
+    "tipo": "barras",
     "titulo": "Metros antes de caer (máximo 8 s)",
     "series": [
      {
-      "nombre": "fija",
-      "color": "A9B4C2"
+      "nombre": "Mezcla mala",
+      "color": "A9B4C2",
+      "media": 6.05,
+      "valores": [
+       5.452,
+       2.709,
+       10.435,
+       3.21,
+       2.037,
+       6.099,
+       4.327,
+       3.048,
+       2.968,
+       8.722,
+       5.278,
+       2.193,
+       13.939,
+       12.339,
+       11.907,
+       9.727,
+       13.595,
+       10.229,
+       9.387,
+       11.058,
+       7.724,
+       8.333,
+       1.637,
+       14.266,
+       9.171,
+       5.936,
+       3.123,
+       8.03,
+       8.226,
+       2.594,
+       3.075,
+       3.334,
+       2.131,
+       2.587,
+       1.023,
+       1.558,
+       1.723,
+       9.595,
+       4.998,
+       2.044,
+       1.25,
+       2.072,
+       1.813,
+       7.335,
+       3.016,
+       1.913,
+       9.122,
+       13.522,
+       7.795,
+       4.876
+      ]
      },
      {
-      "nombre": "AOS sin estado",
-      "color": "FF8A3D"
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 12.309,
+      "valores": [
+       14.174,
+       13.094,
+       1.813,
+       11.073,
+       14.064,
+       12.433,
+       11.948,
+       17.128,
+       2.752,
+       9.165,
+       11.777,
+       9.96,
+       12.856,
+       13.143,
+       16.563,
+       9.114,
+       14.149,
+       10.816,
+       13.447,
+       14.21,
+       16.04,
+       13.062,
+       14.333,
+       16.442,
+       10.472,
+       14.371,
+       16.036,
+       8.443,
+       9.197,
+       13.389,
+       14.257,
+       14.22,
+       11.137,
+       15.131,
+       14.169,
+       10.887,
+       6.94,
+       16.236,
+       15.742,
+       11.095,
+       2.443,
+       14.268,
+       9.957,
+       12.881,
+       13.064,
+       14.711,
+       9.721,
+       14.559,
+       14.525,
+       14.027
+      ]
      },
      {
-      "nombre": "AOS con estado",
-      "color": "2FDC9B"
+      "nombre": "AOS con estado (Q-learning)",
+      "color": "2FDC9B",
+      "media": 13.27,
+      "valores": [
+       15.714,
+       10.391,
+       15.973,
+       11.271,
+       16.132,
+       11.127,
+       13.237,
+       10.084,
+       12.767,
+       17.108,
+       11.835,
+       11.167,
+       10.472,
+       12.885,
+       14.887,
+       8.051,
+       12.911,
+       17.271,
+       14.377,
+       15.463,
+       15.771,
+       15.981,
+       16.117,
+       12.943,
+       12.178,
+       10.948,
+       16.051,
+       12.457,
+       14.342,
+       13.349,
+       15.336,
+       9.049,
+       16.334,
+       14.386,
+       9.734,
+       11.006,
+       12.544,
+       14.66,
+       12.95,
+       12.615,
+       9.4,
+       12.238,
+       11.49,
+       15.774,
+       15.441,
+       14.845,
+       13.325,
+       11.577,
+       12.709,
+       14.849
+      ]
+     },
+     {
+      "nombre": "Afinada con Optuna",
+      "color": "4F9BFF",
+      "media": 13.466,
+      "valores": [
+       13.332,
+       15.64,
+       10.619,
+       15.375,
+       8.989,
+       14.871,
+       15.776,
+       16.23,
+       12.353,
+       12.167,
+       15.125,
+       13.774,
+       15.907,
+       15.192,
+       12.663,
+       14.964,
+       4.102,
+       14.968,
+       15.356,
+       14.602,
+       14.707,
+       10.196,
+       14.032,
+       16.321,
+       16.311,
+       15.222,
+       15.211,
+       15.26,
+       10.842,
+       16.689,
+       13.749,
+       11.117,
+       15.126,
+       15.743,
+       14.508,
+       15.941,
+       7.005,
+       10.818,
+       2.943,
+       14.885
+      ]
      }
-    ],
-    "filas": [
-     {
-      "nombre": "Aleatoria 1",
-      "valores": [
-       11.42,
-       12.39,
-       14.61
-      ],
-      "elegida": false
-     },
-     {
-      "nombre": "Aleatoria 3",
-      "valores": [
-       9.08,
-       12.59,
-       14.09
-      ],
-      "elegida": true
-     },
-     {
-      "nombre": "Aleatoria 5",
-      "valores": [
-       13.68,
-       12.2,
-       12.34
-      ],
-      "elegida": false
-     }
-    ],
-    "referencia": {
-     "nombre": "afinada",
-     "valor": 12.88
-    }
+    ]
    },
-   "lectura": "El AOS con estado no supera con claridad al AOS sin estado: ninguno de los dos se distingue de la afinada.",
+   "lectura": "El AOS con estado (Q-learning) llega a 13.3 m y el AOS sin estado a 12.3, contra 6.0 de la mezcla mala. La afinada da 13.5. Entre los dos AOS no hay una diferencia clara.",
    "comparaciones": [
     {
-     "texto": "AOS con estado vs sin estado",
-     "r": 1.1,
-     "lo": 0.97,
-     "hi": 1.27,
-     "n": 30,
-     "veredicto": "empate",
-     "r2": 1.09,
-     "lo2": 0.89,
-     "hi2": 1.37,
-     "directo": "empate"
+     "texto": "AOS con estado (Q-learning) vs mezcla mala",
+     "r": 2.42,
+     "lo": 1.73,
+     "hi": 3.39,
+     "n": 50,
+     "veredicto": "más"
     },
     {
-     "texto": "AOS con estado vs afinada",
-     "r": 1.06,
-     "lo": 0.96,
-     "hi": 1.2,
-     "n": 10,
+     "texto": "AOS con estado (Q-learning) vs AOS sin estado",
+     "r": 1.08,
+     "lo": 1.0,
+     "hi": 1.17,
+     "n": 50,
      "veredicto": "empate"
     },
     {
-     "texto": "AOS sin estado vs afinada",
-     "r": 0.97,
-     "lo": 0.81,
-     "hi": 1.15,
-     "n": 10,
-     "veredicto": "empate"
+     "texto": "AOS sin estado vs mezcla mala",
+     "r": 2.24,
+     "lo": 1.61,
+     "hi": 3.11,
+     "n": 50,
+     "veredicto": "más"
     }
    ],
-   "pie": "Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, 701–710) que los demás (mullo, 711–720). Cada uno se mide contra la afinada de su cluster: 12.7 m en xi y 12.9 m en mullo (la línea). No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la afinada. En la escena, una corrida de cada una, la más cercana a la media (promedian 8.7, 12.9 y 14.4 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
+   "aviso": "",
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos: 10 mezclas con 5 semillas cada una. La mezcla mala es la cota de abajo y la afinada, la de arriba. Son los números de la pestaña Tesis. En la escena, una corrida de cada una, la más cercana a la media (promedian 6.1, 12.4, 13.2 y 13.3 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
   },
   {
    "robot": "walker",
@@ -1935,132 +2296,227 @@
   },
   {
    "robot": "walker",
-   "pregunta": "estado",
-   "titulo": "¿Aporta un AOS con estado?",
-   "contexto": "20 redes · 7500 generaciones · 10 corridas por punto",
+   "pregunta": "peores",
+   "titulo": "¿Quién recupera las 10 peores mezclas?",
+   "contexto": "20 redes · 7500 generaciones · 50 corridas por barra",
    "texto": [
-    "El AOS con estado mira cómo va la búsqueda y elige la mezcla con un modelo entrenado antes con 531 corridas de este robot (afinar con Optuna costó 90 de la mitad de largo, como 45 completas).",
-    "Se compara con el AOS sin estado (AP), el de las preguntas 2 a 4. Los dos parten de las mismas tres mezclas al azar.",
-    "En la escena, la aleatoria 3, la peor de las tres."
+    "Se sortearon cien mezclas de operadores y se tomaron las 10 peores de este robot. Cada una se corre de dos formas: fija hasta el final y con el AOS sin estado (AP).",
+    "En Walker2d la mezcla que eligió Optuna es la uniforme."
    ],
    "pistas": [
     {
-     "nombre": "Fija",
+     "nombre": "Mezcla mala",
      "color": "A9B4C2",
-     "corrida": "corridas/mullo/F2P20_walker/mjwalker_h0/fija_a3/s712",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10_walker_walker/mjwalker_h0/m056__fija/s1001",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 712,
-     "examen": 834.395,
+     "semilla": 1001,
+     "examen": 1018.21,
      "maquina": "mullo",
-     "tray": "tray/walker_estado_0.bin"
+     "tray": "tray/walker_peores_0.bin"
     },
     {
      "nombre": "AOS sin estado",
      "color": "FF8A3D",
-     "corrida": "corridas/xi/F1N_walker/mjwalker_h0/a3__ap/s705",
-     "genoma": "campeon.txt",
+     "corrida": "corridas/mullo/AR_P10ap_walker_walker/mjwalker_h0/m069__ap/s1125",
+     "genoma": "best_genome.txt",
      "gen": -1,
-     "semilla": 705,
-     "examen": 1208.93,
-     "maquina": "xi",
-     "tray": "tray/walker_estado_1.bin"
-    },
-    {
-     "nombre": "AOS con estado",
-     "color": "2FDC9B",
-     "corrida": "corridas/mullo/F2P20_walker/mjwalker_h0/crit4_a3/s712",
-     "genoma": "campeon.txt",
-     "gen": -1,
-     "semilla": 712,
-     "examen": 1368.21,
+     "semilla": 1125,
+     "examen": 1291.89,
      "maquina": "mullo",
-     "tray": "tray/walker_estado_2.bin"
+     "tray": "tray/walker_peores_1.bin"
     }
    ],
    "grafico": {
-    "tipo": "puntos",
+    "tipo": "barras",
     "titulo": "Metros antes de caer (máximo 8 s)",
     "series": [
      {
-      "nombre": "fija",
-      "color": "A9B4C2"
+      "nombre": "Mezcla mala",
+      "color": "A9B4C2",
+      "media": 7.997,
+      "valores": [
+       10.543,
+       3.671,
+       4.695,
+       5.537,
+       1.683,
+       11.416,
+       14.173,
+       9.69,
+       2.935,
+       9.039,
+       2.747,
+       9.082,
+       4.563,
+       6.737,
+       6.983,
+       5.929,
+       13.209,
+       13.007,
+       8.615,
+       4.556,
+       8.381,
+       14.98,
+       8.973,
+       5.162,
+       6.78,
+       5.629,
+       12.922,
+       1.796,
+       9.708,
+       2.725,
+       8.146,
+       1.127,
+       7.158,
+       8.156,
+       4.285,
+       6.924,
+       9.073,
+       13.414,
+       12.345,
+       12.627,
+       6.203,
+       3.53,
+       8.812,
+       7.591,
+       10.56,
+       11.523,
+       11.544,
+       9.402,
+       11.229,
+       10.309
+      ]
      },
      {
-      "nombre": "AOS sin estado",
-      "color": "FF8A3D"
+      "nombre": "AOS sin estado (AP)",
+      "color": "FF8A3D",
+      "media": 10.364,
+      "valores": [
+       9.673,
+       6.063,
+       5.31,
+       12.857,
+       11.448,
+       15.864,
+       10.96,
+       10.203,
+       12.258,
+       11.499,
+       12.295,
+       4.166,
+       8.45,
+       5.06,
+       12.546,
+       13.767,
+       6.367,
+       4.038,
+       9.259,
+       12.713,
+       9.172,
+       4.001,
+       16.1,
+       4.96,
+       9.544,
+       12.221,
+       13.764,
+       12.898,
+       11.809,
+       9.157,
+       12.216,
+       13.309,
+       10.238,
+       8.242,
+       8.301,
+       12.166,
+       12.954,
+       8.589,
+       10.75,
+       10.335,
+       5.76,
+       13.975,
+       13.128,
+       5.686,
+       12.466,
+       13.083,
+       9.948,
+       14.627,
+       10.738,
+       13.283
+      ]
      },
      {
-      "nombre": "AOS con estado",
-      "color": "2FDC9B"
+      "nombre": "Uniforme = afinada",
+      "color": "4F9BFF",
+      "media": 11.684,
+      "valores": [
+       18.817,
+       11.109,
+       14.126,
+       9.156,
+       3.426,
+       6.469,
+       10.866,
+       13.424,
+       14.945,
+       15.331,
+       11.811,
+       16.798,
+       8.711,
+       6.813,
+       11.61,
+       7.151,
+       12.341,
+       14.125,
+       7.746,
+       8.601,
+       13.44,
+       16.004,
+       12.583,
+       14.961,
+       16.8,
+       11.866,
+       14.689,
+       6.503,
+       10.857,
+       13.308,
+       2.041,
+       6.966,
+       11.393,
+       15.468,
+       12.138,
+       10.75,
+       10.482,
+       16.433,
+       16.773,
+       14.227,
+       15.851,
+       14.859,
+       14.678,
+       4.8,
+       6.12,
+       9.74,
+       11.995,
+       14.665,
+       12.716,
+       7.734
+      ]
      }
-    ],
-    "filas": [
-     {
-      "nombre": "Aleatoria 1",
-      "valores": [
-       9.41,
-       9.32,
-       14.82
-      ],
-      "elegida": false
-     },
-     {
-      "nombre": "Aleatoria 3",
-      "valores": [
-       5.81,
-       9.35,
-       10.84
-      ],
-      "elegida": true
-     },
-     {
-      "nombre": "Aleatoria 5",
-      "valores": [
-       13.64,
-       10.91,
-       12.9
-      ],
-      "elegida": false
-     }
-    ],
-    "referencia": {
-     "nombre": "uniforme",
-     "valor": 12.11
-    }
+    ]
    },
-   "lectura": "Aquí el AOS con estado sí ayuda: rinde un 30 % más que el AOS sin estado y no se distingue de la uniforme.",
+   "lectura": "El AOS sin estado llega a 10.4 m, contra 8.0 de la mezcla mala. La uniforme da 11.7. Falta el AOS con estado (Q-learning): llega el 27 de diciembre.",
    "comparaciones": [
     {
-     "texto": "AOS con estado vs sin estado",
-     "r": 1.3,
-     "lo": 1.12,
-     "hi": 1.5,
-     "n": 30,
-     "veredicto": "más",
-     "r2": 1.55,
-     "lo2": 1.22,
-     "hi2": 1.99,
-     "directo": "más"
-    },
-    {
-     "texto": "AOS con estado vs uniforme",
-     "r": 1.06,
-     "lo": 0.88,
-     "hi": 1.28,
-     "n": 10,
-     "veredicto": "empate"
-    },
-    {
-     "texto": "AOS sin estado vs uniforme",
-     "r": 0.68,
-     "lo": 0.57,
-     "hi": 0.79,
-     "n": 10,
-     "veredicto": "menos"
+     "texto": "AOS sin estado vs mezcla mala",
+     "r": 1.33,
+     "lo": 1.11,
+     "hi": 1.58,
+     "n": 50,
+     "veredicto": "más"
     }
    ],
-   "pie": "Comparación indicativa: el AOS sin estado corrió con otras semillas y en otro cluster (xi, 701–710) que los demás (mullo, 711–720). Cada uno se mide contra la uniforme de su cluster: 14.4 m en xi y 12.1 m en mullo (la línea). No está probado que aporte mirar el estado: la mezcla que recomienda un modelo así, usada fija, tampoco se distingue de la uniforme. En la escena, una corrida de cada una, la más cercana a la media (promedian 6.7, 9.7 y 10.9 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
+   "aviso": "Falta el AOS con estado (Q-learning)",
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos: 10 mezclas con 5 semillas cada una. La mezcla mala es la cota de abajo y la uniforme, la de arriba. Son los números de la pestaña Tesis. En la escena, una corrida de cada una, la más cercana a la media (promedian 8.1 y 10.3 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
   },
   {
    "robot": "ant",
@@ -2431,7 +2887,7 @@
    "robot": "ant",
    "pregunta": "mala",
    "titulo": "¿Y si la mezcla se elige al azar?",
-   "contexto": "150 redes · 1000 generaciones · 9 corridas por punto",
+   "contexto": "150 redes · 1000 generaciones · 10 corridas por punto",
    "texto": [
     "Se sortean cinco mezclas de operadores. Cada una se prueba de dos formas: fija hasta el final, y con el AOS sin estado, que puede cambiarla desde ahí.",
     "En Ant esto se hizo con 150 redes; en los otros robots, con 20.",
@@ -2441,11 +2897,11 @@
     {
      "nombre": "Fija",
      "color": "A9B4C2",
-     "corrida": "corridas/xi/C3P150_ant/mjant_h0/alea3__fija/s102",
+     "corrida": "corridas/xi/C3P150_ant/mjant_h0/alea3__fija/s108",
      "genoma": "campeon.txt",
      "gen": -1,
-     "semilla": 102,
-     "examen": 1079.26,
+     "semilla": 108,
+     "examen": 1141.19,
      "maquina": "xi",
      "tray": "tray/ant_mala_0.bin"
     },
@@ -2478,47 +2934,47 @@
      {
       "nombre": "Aleatoria 1",
       "valores": [
-       75.43,
-       60.23
+       75.25,
+       62.73
       ],
       "elegida": false
      },
      {
       "nombre": "Aleatoria 2",
       "valores": [
-       67.43,
-       70.13
+       68.95,
+       69.41
       ],
       "elegida": false
      },
      {
       "nombre": "Aleatoria 3",
       "valores": [
-       55.16,
-       68.46
+       55.98,
+       67.51
       ],
       "elegida": true
      },
      {
       "nombre": "Aleatoria 4",
       "valores": [
-       66.31,
-       66.93
+       64.3,
+       65.35
       ],
       "elegida": false
      },
      {
       "nombre": "Aleatoria 5",
       "valores": [
-       71.44,
-       70.56
+       71.13,
+       68.87
       ],
       "elegida": false
      }
     ],
     "referencia": {
      "nombre": "afinada",
-     "valor": 72.67
+     "valor": 70.83
     }
    },
    "lectura": "Con el AOS sin estado sube la peor mezcla y baja la mejor. En conjunto no hay diferencia clara.",
@@ -2526,31 +2982,31 @@
    "comparaciones": [
     {
      "texto": "fija, las cinco",
-     "r": 1.0,
-     "lo": 0.93,
-     "hi": 1.08,
-     "n": 45,
+     "r": 0.99,
+     "lo": 0.92,
+     "hi": 1.07,
+     "n": 50,
      "veredicto": "empate"
     },
     {
      "texto": "fija, aleatoria 3",
-     "r": 1.24,
-     "lo": 1.08,
-     "hi": 1.44,
-     "n": 9,
+     "r": 1.21,
+     "lo": 1.05,
+     "hi": 1.4,
+     "n": 10,
      "veredicto": "más"
     },
     {
      "texto": "fija, aleatoria 1",
-     "r": 0.8,
-     "lo": 0.7,
-     "hi": 0.92,
-     "n": 9,
+     "r": 0.83,
+     "lo": 0.72,
+     "hi": 0.96,
+     "n": 10,
      "veredicto": "menos"
     }
    ],
-   "pie": "Cada punto es la media de 9 corridas, medidas en 100 episodios nuevos (cluster xi, semillas 101–109). El AOS sin estado es AP (adaptive pursuit). Los intervalos no están corregidos por comparar cinco mezclas a la vez. En la escena, una corrida de cada una, la más cercana a la media (promedian 54.0 y 66.9 m), en su episodio más parecido a ese promedio. El puntaje de Ant descuenta el gasto de los motores: es entre 6 y 9 m menor que la distancia que se ve en la pista.",
-   "aviso": "En curso: 9 de 10 corridas"
+   "pie": "Cada punto es la media de 10 corridas, medidas en 100 episodios nuevos (cluster xi, semillas 101–110). El AOS sin estado es AP (adaptive pursuit). Los intervalos no están corregidos por comparar cinco mezclas a la vez. En la escena, una corrida de cada una, la más cercana a la media (promedian 57.1 y 66.9 m), en su episodio más parecido a ese promedio. El puntaje de Ant descuenta el gasto de los motores: es entre 6 y 9 m menor que la distancia que se ve en la pista.",
+   "aviso": ""
   }
  ]
 }

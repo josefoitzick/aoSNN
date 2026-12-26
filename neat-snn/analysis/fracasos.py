@@ -71,7 +71,10 @@ def regla(S):
 
 def informe(D, fig=None):
     R, S, ref = cuenta(D)
-    if "simple" in S or "mantiene" in S: NOM["critico"] = "AOS con estado (árboles)"
+    if "simple" in S or "mantiene" in S:
+        L = [l.split()[0] for l in open("data/politica/elegida.txt") if l.strip() and l[0] != "#"]; NOM.update(critico="AOS con estado (árboles)", simple="AOS con estado simple, primera versión"); e = {"aprende": "simple"}.get(L[0], L[0])
+        if len(L) == 2: NOM[e] = "AOS con estado simple"          # sección 53, punto 1: el nombre a secas, sólo para la versión elegida
+        else: print("NO DECIDE para el AOS con estado simple: el piloto todavía no elige la versión; las dos van con su nombre\n")
     print("Referencia (Optuna; en Walker2d la uniforme): " + ", ".join(f"{RO[r]} {ref[r]:.1f}" for r in R))
     print(f"\n{'de cada 100 corridas, cuántas fracasan':38s}" + "".join(f"{RO[r]:>16s}" for r in R) + "     promedio")
     for b, (F, n, Q) in S.items(): q = ic(Q.mean(1)); print(f"{NOM[b]:38s}" + "".join(f"{100 * f:6.0f} ({k:>7s})" for f, k in zip(F, n)) + f"   {100 * F.mean():3.0f} [{100 * q[0]:.0f}, {100 * q[1]:.0f}]")
@@ -123,5 +126,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]; ind = os.path.expanduser("~/Escritorio/aoSNN/datos_tesis/indice.csv")
     if a[:1] == ["viejas"]: informe(viejas(a[1] if len(a) > 1 else ind), "results/figs_azar100/fracasos_viejas.png")
     elif a[:1] == ["simular"]: simular(viejas(ind))
-    elif a[:1] == ["leer"] and len(a) > 1: informe(nuevas(a[1:]), "results/figs_azar100/fracasos.png")
+    elif a[:1] == ["leer"] and len(a) > 1:
+        D = nuevas(a[1:]); n = lambda r, b: sum(map(len, D.get(b, {}).get(r, {}).values())); falta = [f"{RO[r]}, {NOM[b]}: {n(r, b)} de {k}" for r in RO for b, k in [(b, 50) for b in ("uniforme", *AOS)] + [("estandar", 40), ("neat2002", 40), ("pesos", 40)] + [("optuna", 40)] * (r != "walker") if n(r, b) < k]  # noqa: E731
+        print("Incompleto, no se lee (sección 53, punto 3). Falta: " + "; ".join(falta)) if falta else informe(D, "results/figs_azar100/fracasos.png")
     else: sys.exit(__doc__)

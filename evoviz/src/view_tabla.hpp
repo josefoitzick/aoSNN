@@ -1,9 +1,10 @@
-// evoviz: Biblioteca y Estudio. La Biblioteca es la tabla de la tesis en una pantalla (2 caminos × 3 casos × 3 fases en cada robot); cada casilla
+// evoviz: la Tabla y el Estudio. La Tabla es la de la tesis en una pantalla (2 caminos × 3 casos × 3 fases en cada robot); cada casilla
 // abre su Estudio: los robots con su red real, el resultado, el aprendizaje, los operadores y la red. En el Estudio también se puede pedir
 // «todos» en cualquiera de los cuatro ejes: entonces compara las casillas del grupo. Números: evoviz/numeros/; corridas: la carpeta de datos.
 #pragma once
 #include "charts.hpp"
 #include "exam.hpp"
+#include "texto.hpp"
 #include <set>
 #include "view_story.hpp"
 
@@ -14,6 +15,7 @@ static void tablaInit(App& a) { std::snprintf(a.viewer_path, sizeof a.viewer_pat
 
 // Abre el Estudio con esa elección (0 o -1 = todos). Los episodios se leen en el próximo tick: cambiar de modelo recrea el contexto de MuJoCo
 static void tablaGo(App& a, int path, int phase, int kase, int robot, int mix = 0) {
+    if (a.view != View::Cell) a.remember();          // se llegó por un enlace: Esc vuelve
     TablaState& s = a.tb; s.path = path; s.phase = phase; s.kase = kase; s.robot = robot; s.mix = kase == 3 ? mix : 0; s.want = s.scroll_top = true; a.view = View::Cell;
 }
 
@@ -70,7 +72,14 @@ static void tablaNet(App& a) {
 // Las corridas de la casilla en el Visor (más detalle: sensores, motores, disparos y diagnóstico)
 static void openRunsInViewer(App& a, const std::string& campaign, const std::string& env, const std::vector<std::string>& arms, const std::vector<int>& seeds, const std::string& title) {
     std::error_code ec; if (!std::filesystem::is_directory(campaign, ec)) { a.toast("Esas corridas no están en este equipo: " + campaign, 2); return; }
+    if (a.view != View::Viewer) a.remember();
     a.openDirs({campaign}, title); if (a.camp_load) { a.camp_load->want_env = env; a.camp_load->want_conds = arms; a.camp_load->want_seeds = seeds; }
+}
+// El título del Visor cuando se llega con un botón «Ver …» de una ficha o de un gráfico: su campaña y su robot, como en Campañas. Un texto que no empieza así ya es un título
+static std::string runsTitle(const App& a, const std::string& folder, const std::string& env, const std::string& button) {
+    if (!button.empty() && button.rfind("Ver ", 0) != 0) return button;
+    for (auto& s : a.rn.C.sections) for (auto& c : s.campaigns) for (auto& r : c.robots) for (auto& z : r.arms) if (z.folder == folder && z.env == env) return c.name + " · " + r.name;
+    return button.empty() ? folder : button;
 }
 // Para empezar en el Visor: cinco semillas de un robot con la mezcla uniforme, fija y con el AOS sin estado (recursos amplios)
 static void viewerExample(App& a, int robot) {
@@ -86,7 +95,7 @@ static void tablaToViewer(App& a) {
     openRunsInViewer(a, d.parent_path().parent_path().parent_path().string(), d.parent_path().parent_path().filename().string(), {d.parent_path().filename().string()}, seeds, s.cur->title);
 }
 
-// ---------------------------------------------------------------- Biblioteca: la tabla
+// ---------------------------------------------------------------- la tabla
 
 // Una casilla: nivel, barra con la marca azul de la mezcla afinada de su tanda y la razón. Devuelve si se hizo clic
 static bool tableCell(App& a, ImVec2 p, ImVec2 z, int path, int phase, int kase, int robot) {
@@ -101,22 +110,33 @@ static bool tableCell(App& a, ImVec2 p, ImVec2 z, int path, int phase, int kase,
     }
     const TablaRatio* r = s.versus == 0 ? (c->has_level ? &c->level : nullptr) : c->ratio("fija"); const bool up = r && r->verdict == "más", dn = r && r->verdict == "menos";
     dl->AddRectFilled(p, e, ui::hex(up ? 0x10311f : dn ? 0x391b1d : ui::BG2), ui::px(8)); if (hov) { dl->AddRect(p, e, ui::hex(ui::ACCENT_HI), ui::px(8), 0, ui::px(1.6f)); ImGui::SetMouseCursor(ImGuiMouseCursor_Hand); }
-    const float in = ui::px(9), xl = p.x + in, xr = e.x - in; ImFont* fv = z.y >= ui::px(72) ? ui::F.h3 : ui::F.bodyM; const float gap = std::max(ui::px(2), (z.y - fv->FontSize - ui::px(6) - ui::F.smallM->FontSize) / 4.f); float y = p.y + gap;
+    const float in = ui::px(9), xl = p.x + in, xr = e.x - in; ImFont *fv = z.y >= ui::px(72) ? ui::F.h3 : ui::F.bodyM, *fr = z.y >= ui::px(47) ? ui::F.smallM : ui::F.tiny; const float gap = std::max(ui::px(2), (z.y - fv->FontSize - ui::px(6) - fr->FontSize) / 4.f); float y = p.y + gap;
     const std::string v = ui::fmt("%.1f", c->mean); ui::drawText(dl, fv, ImVec2(xl, y), ui::hex(ui::TEXT), v); ui::drawText(dl, ui::F.small, ImVec2(xl + ui::textSize(fv, v).x + ui::px(4), y + fv->FontSize - ui::F.small->FontSize - ui::px(1)), ui::hex(ui::TEXT3), rb.unit);
     if (!c->partial.empty()) { const float vx = xl + ui::textSize(fv, v).x + ui::px(4) + ui::textSize(ui::F.small, rb.unit).x; const std::string t = xr - vx > ui::textSize(ui::F.tiny, c->partial).x + ui::px(8) ? c->partial : "*"; if (t == "*") s.star = c->partial; ui::drawTextRight(dl, ui::F.tiny, ImVec2(xr, y + fv->FontSize - ui::F.tiny->FontSize - ui::px(1.5f)), ui::hex(ui::WARN), t); }
     y += fv->FontSize + gap; const float bh = ui::px(6), top = static_cast<float>(rb.max > 0 ? rb.max : rb.axis), bw = xr - xl;
-    dl->AddRectFilled(ImVec2(xl, y), ImVec2(xr, y + bh), ui::hex(0xffffff, 0.09f), bh * 0.5f); dl->AddRectFilled(ImVec2(xl, y), ImVec2(xl + std::max(bh, bw * std::min(1.f, static_cast<float>(c->mean) / top)), y + bh), ui::hex(ARM_COL[phase]), bh * 0.5f);
+    dl->AddRectFilled(ImVec2(xl, y), ImVec2(xr, y + bh), ui::hex(ui::INK, 0.09f), bh * 0.5f); dl->AddRectFilled(ImVec2(xl, y), ImVec2(xl + std::max(bh, bw * std::min(1.f, static_cast<float>(c->mean) / top)), y + bh), ui::hex(ARM_COL[phase]), bh * 0.5f);
     if (std::isfinite(c->tuned)) { const float x = xl + bw * std::min(1.f, static_cast<float>(c->tuned) / top); dl->AddRectFilled(ImVec2(x - ui::px(2.4f), y - ui::px(4)), ImVec2(x + ui::px(2.4f), y + bh + ui::px(4)), ui::hex(up ? 0x10311f : dn ? 0x391b1d : ui::BG2)); dl->AddRectFilled(ImVec2(x - ui::px(1.2f), y - ui::px(3)), ImVec2(x + ui::px(1.2f), y + bh + ui::px(3)), ui::hex(TUNED_COL)); }
     y += bh + gap;
-    if (r) { const std::string t = ui::fmt("×%.2f", r->r); ui::drawText(dl, ui::F.smallM, ImVec2(xl, y), ui::hex(up ? 0x9cecbf : dn ? 0xffb0ac : ui::TEXT2), t); const std::string w = up ? "más" : dn ? "menos" : "no claro"; if (bw > ui::textSize(ui::F.smallM, up || dn ? t : "×0.88").x + ui::textSize(ui::F.tiny, w).x + ui::px(up || dn ? 6 : 10)) ui::drawTextRight(dl, ui::F.tiny, ImVec2(xr, y + ui::px(2)), ui::hex(up ? 0x9cecbf : dn ? 0xffb0ac : ui::TEXT3), w); }
-    else { const std::string t = s.versus == 0 ? (bw > ui::px(74) ? "referencia" : "refer.") : bw > ui::px(74) ? "es la fija" : "fija"; ui::drawText(dl, ui::F.tiny, ImVec2(xl, y + ui::px(2)), ui::hex(s.versus == 0 ? 0x9cc6ff : ui::TEXT3), t); }
+    if (r) { const std::string t = ui::fmt("×%.2f", r->r); ui::drawText(dl, fr, ImVec2(xl, y), ui::hex(up ? 0x9cecbf : dn ? 0xffb0ac : ui::TEXT2), t); const std::string w = up ? "más" : dn ? "menos" : "no claro"; if (bw > ui::textSize(fr, up || dn ? t : "×0.88").x + ui::textSize(ui::F.tiny, w).x + ui::px(up || dn ? 6 : 10)) ui::drawTextRight(dl, ui::F.tiny, ImVec2(xr, y + fr->FontSize - ui::F.tiny->FontSize), ui::hex(up ? 0x9cecbf : dn ? 0xffb0ac : ui::TEXT3), w); }
+    else { const std::string t = s.versus == 0 ? (bw > ui::px(74) ? "referencia" : "refer.") : bw > ui::px(74) ? "es la fija" : "fija"; ui::drawText(dl, ui::F.tiny, ImVec2(xl, y + fr->FontSize - ui::F.tiny->FontSize), ui::hex(s.versus == 0 ? 0x9cc6ff : ui::TEXT3), t); }
     if (hov) chart::tip(rb.name + " · " + s.T.paths[path - 1].name + "\n" + c->title + ui::fmt(": %.1f %s (%zu corridas)", c->mean, rb.unit.c_str(), c->runs.size()) + "\n" + c->reading + (c->partial.empty() ? "" : "\nVan " + c->partial + " corridas por mezcla: " + rb.name + " sigue corriendo.") + "\nClic: abrir su estudio.");
     return click;
 }
 
+// El nombre de una fase en el ancho de su columna: entero; si no cabe, «(anterior)» debajo; y si no, «AOS» en una línea aparte
+static std::vector<std::string> phaseLines(const std::string& name, float w) {
+    auto fits = [&](const std::string& t) { return ui::textSize(ui::F.tiny, t).x <= w; }; if (fits(name)) return {name};
+    const size_t par = name.find(" ("); const std::string base = name.substr(0, par); std::vector<std::string> v; const size_t sp = base.find(' ');
+    if (fits(base) || sp == std::string::npos) v = {base}; else v = {base.substr(0, sp), base.substr(sp + 1)};
+    if (par != std::string::npos) v.push_back(name.substr(par + 1));
+    return v;
+}
+
 static void tableMatrix(App& a, ImVec2 p, ImVec2 z) {
     TablaState& s = a.tb; ImDrawList* dl = ImGui::GetWindowDrawList(); const int nr = static_cast<int>(s.T.robots.size()), np = static_cast<int>(s.T.phases.size());
-    const float lw = std::max(ui::px(104), std::min(ui::px(150), z.x * 0.085f)), gr = ui::px(16), gc = ui::px(5), cw = (z.x - lw - gr * nr - gc * (np - 1) * nr) / (nr * np), h1 = ui::px(30), h2 = ui::px(cw < ui::px(96) ? 34 : 22), hp = ui::px(32), rh = std::max(ui::px(40), std::min(ui::px(118), (z.y - h1 - h2 - 2 * hp - ui::px(8)) / 6.f - gc));
+    const float lw = std::max(ui::px(104), std::min(ui::px(150), z.x * 0.085f)), gr = ui::px(16), gc = ui::px(5), cw = (z.x - lw - gr * nr - gc * (np - 1) * nr) / (nr * np), h1 = ui::px(30), hp = ui::px(z.y < ui::px(470) ? 27.f : 32.f);
+    std::vector<std::vector<std::string>> heads; size_t most = 1; for (auto& f : s.T.phases) { heads.push_back(phaseLines(f.name, cw - ui::px(22))); most = std::max(most, heads.back().size()); }
+    const float h2 = ui::px(most == 1 ? 22.f : 6.f + 14.f * most), rh = std::max(ui::px(45), std::min(ui::px(118), (z.y - h1 - h2 - 2 * hp - ui::px(8)) / 6.f - gc));
     auto X = [&](int r, int f) { return p.x + lw + gr * (r + 1) + r * (np * cw + (np - 1) * gc) + f * (cw + gc); }; const ImVec2 m = ImGui::GetIO().MousePos; (void)m;
     auto link = [&](const char* id, ImVec2 q, ImVec2 w, const std::string& t) { ImGui::SetCursorScreenPos(q); ImGui::InvisibleButton(id, w); const bool h = ImGui::IsItemHovered(); if (h) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand); ui::tooltip(t); return std::make_pair(h, ImGui::IsItemClicked()); };
     float y = p.y;
@@ -126,16 +146,15 @@ static void tableMatrix(App& a, ImVec2 p, ImVec2 z) {
         const std::string lv = s.T.robots[r].unit == "s" ? "segundos, de 50" : s.T.robots[r].id == "ant" ? "metros en 50 s" : "metros en 8 s"; if (w - tw > ui::textSize(ui::F.tiny, lv).x + ui::px(14)) ui::drawTextRight(dl, ui::F.tiny, ImVec2(x0 + w - ui::px(2), y + ui::px(9)), ui::hex(ui::TEXT3), lv);
         dl->AddLine(ImVec2(x0, y + h1), ImVec2(x0 + w, y + h1), ui::hex(ui::LINE2));
         for (int f = 0; f < np; f++) {
-            const float x = X(r, f); ImGui::PushID(r * 10 + f); const auto q = link("ph", ImVec2(x, y + h1), ImVec2(cw, h2), s.T.phases[f].name + " en " + s.T.robots[r].name + ": comparar sus casillas"); ImGui::PopID(); if (q.second) tablaGo(a, 0, f, 0, r);
-            const std::string n = s.T.phases[f].name; const ImU32 col = ui::hex(q.first ? ui::ACCENT_HI : ui::TEXT2); dl->AddCircleFilled(ImVec2(x + ui::px(6), y + h1 + ui::px(12)), ui::px(4), ui::hex(ARM_COL[f]), 14);
-            if (h2 > ui::px(30)) { const auto sp = n.find(' '); const std::string n1 = n.substr(0, f == 0 ? sp : 3), n2 = n.substr((f == 0 ? sp : 3) + 1); ui::drawText(dl, ui::F.tiny, ImVec2(x + ui::px(14), y + h1 + ui::px(4)), col, n1); ui::drawText(dl, ui::F.tiny, ImVec2(x + ui::px(14), y + h1 + ui::px(18)), col, n2); }
-            else ui::drawText(dl, ui::F.tiny, ImVec2(x + ui::px(14), y + h1 + ui::px(5)), col, n);
+            const float x = X(r, f); ImGui::PushID(r * 10 + f); const auto q = link("ph", ImVec2(x, y + h1), ImVec2(cw, h2), s.T.phases[f].name + " en " + s.T.robots[r].name + ": comparar sus casillas" + (isOlder(s.T.phases[f].name) ? std::string("\n") + OLDER_NOTE : "")); ImGui::PopID(); if (q.second) tablaGo(a, 0, f, 0, r);
+            const ImU32 col = ui::hex(q.first ? ui::ACCENT_HI : ui::TEXT2); dl->AddCircleFilled(ImVec2(x + ui::px(6), y + h1 + ui::px(12)), ui::px(4), ui::hex(ARM_COL[f]), 14);
+            for (size_t k = 0; k < heads[f].size(); k++) ui::drawText(dl, ui::F.tiny, ImVec2(x + ui::px(14), y + h1 + ui::px(4.f + 14.f * k)), col, heads[f][k]);
         }
     }
     y += h1 + h2;
     for (int c = 1; c <= 2; c++) {
         const TablaItem& it = s.T.paths[c - 1]; ImGui::PushID(100 + c); const auto k = link("path", ImVec2(p.x, y), ImVec2(z.x, hp), "Comparar todas las casillas de este camino"); ImGui::PopID(); if (k.second) tablaGo(a, c, -1, 0, -1);
-        ui::drawText(dl, ui::F.bodyM, ImVec2(p.x, y + ui::px(8)), ui::hex(k.first ? ui::ACCENT_HI : ui::TEXT), it.name); ui::drawText(dl, ui::F.small, ImVec2(p.x + ui::textSize(ui::F.bodyM, it.name).x + ui::px(12), y + ui::px(9.5f)), ui::hex(ui::TEXT3), it.detail);
+        ui::drawText(dl, ui::F.bodyM, ImVec2(p.x, y + hp - ui::px(24)), ui::hex(k.first ? ui::ACCENT_HI : ui::TEXT), it.name); ui::drawText(dl, ui::F.small, ImVec2(p.x + ui::textSize(ui::F.bodyM, it.name).x + ui::px(12), y + hp - ui::px(22.5f)), ui::hex(ui::TEXT3), it.detail);
         y += hp;
         for (int q = 1; q <= 3; q++) {
             ImGui::PushID(200 + c * 10 + q); const auto e = link("case", ImVec2(p.x, y), ImVec2(lw, rh), "Comparar este caso en los cuatro robots"); ImGui::PopID(); if (e.second) tablaGo(a, c, -1, q, -1);
@@ -148,19 +167,18 @@ static void tableMatrix(App& a, ImVec2 p, ImVec2 z) {
     ImGui::SetCursorScreenPos(p); ImGui::Dummy(ImVec2(z.x, y - p.y));
 }
 
-static void tableRuns(App& a, float w);          // «Todas las corridas» (view_corridas.hpp)
+static void tableRuns(App& a, float w);          // «Campañas» (view_corridas.hpp)
 
 static void viewTable(App& a, ImVec2 pos, ImVec2 size) {
     TablaState& s = a.tb; ImGui::SetNextWindowPos(pos); ImGui::SetNextWindowSize(size); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(ui::px(22), ui::px(14)));
     ImGui::Begin("##table", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
     if (!s.ok) { ui::emptyState(ICON_FA_TABLE_CELLS, "Faltan los números de la tabla", s.err + "\nSe calculan con: python3 evoviz/tools/evoviz_datos.py"); ImGui::End(); ImGui::PopStyleVar(); return; }
     ImDrawList* dl = ImGui::GetWindowDrawList(); const float w = ImGui::GetContentRegionAvail().x; const ImVec2 p = ImGui::GetCursorScreenPos(); const float hh = ui::px(40);
-    static const char* parts[] = {"La tabla de la tesis", "Todas las corridas"}; ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + ui::px(2))); ui::segmented("part", parts, 2, &s.part);
-    if (s.part == 1) { ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + hh + ui::px(6))); tableRuns(a, w); ImGui::End(); ImGui::PopStyleVar(); return; }
+    if (s.part == 1) { tableRuns(a, w); ImGui::End(); ImGui::PopStyleVar(); return; }                      // «Campañas», que se elige en la barra de arriba
     static const char* vs[] = {"la mezcla afinada", "la misma mezcla, fija"}; const float vw = ui::px(334), lx = p.x + w - vw; ImGui::SetCursorScreenPos(ImVec2(lx, p.y + ui::px(2))); ui::segmented("versus", vs, 2, &s.versus, vw);
     ui::drawTextRight(dl, ui::F.small, ImVec2(lx - ui::px(10), p.y + ui::px(10)), ui::hex(ui::TEXT2), "Comparar con");
-    const float tx = p.x + ui::textSize(ui::F.smallM, parts[0]).x + ui::textSize(ui::F.smallM, parts[1]).x + ui::px(44 + 18), room = lx - ui::px(10) - ui::textSize(ui::F.small, "Comparar con").x - tx - ui::px(16); const std::string hint = "Cada casilla es un experimento: un clic abre su estudio, con los robots.";
-    if (room > ui::textSize(ui::F.small, hint).x) ui::drawText(dl, ui::F.small, ImVec2(tx, p.y + ui::px(10)), ui::hex(ui::TEXT3), hint);
+    const float room = lx - ui::px(26) - ui::textSize(ui::F.small, "Comparar con").x - p.x;
+    for (const char* hint : {"Un clic en una casilla abre su estudio.  «Anterior»: el AOS con estado de la tesis es hoy el Q-learning tabular.", "Un clic en una casilla abre su estudio."}) if (room > ui::textSize(ui::F.small, hint).x) { ui::drawText(dl, ui::F.small, ImVec2(p.x, p.y + ui::px(10)), ui::hex(ui::TEXT3), hint); break; }
     const float foot = ui::px(30), mh = size.y - ui::px(28) - hh - foot; s.star.clear(); tableMatrix(a, ImVec2(p.x, p.y + hh + ui::px(2)), ImVec2(w, mh));
     {   // cómo se lee
         const ImVec2 q = ImGui::GetCursorScreenPos(); float x = p.x; const float y = q.y + ui::px(4); auto put = [&](const std::string& t, unsigned c) { ui::drawText(dl, ui::F.small, ImVec2(x, y), ui::hex(c), t); x += ui::textSize(ui::F.small, t).x + ui::px(16); };
@@ -188,7 +206,9 @@ static void tablaSide(App& a, ImVec2 pos, ImVec2 size) {
         const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::PushID(id); ImGui::InvisibleButton("s", ImVec2(w, h)); ImGui::PopID(); const bool hov = ok && ImGui::IsItemHovered(), click = ok && ImGui::IsItemClicked(); if (hov) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         if (sel) { dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ui::hex(ui::ACCENT_LO), ui::px(7)); dl->AddRectFilled(p, ImVec2(p.x + ui::px(4), p.y + h), ui::hex(ui::ACCENT), ui::px(7), ImDrawFlags_RoundCornersLeft); } else if (hov) dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ui::hex(ui::BG3), ui::px(7));
         float x = p.x + ui::px(13); if (dot) { dl->AddCircleFilled(ImVec2(x + ui::px(4), p.y + h * 0.5f), ui::px(4.6f), ui::hex(dot, ok ? 1.f : 0.4f), 16); x += ui::px(15); }
-        ui::drawText(dl, sel ? ui::F.bodyM : ui::F.body, ImVec2(x, p.y + (h - ui::F.body->FontSize) * 0.5f), ui::hex(!ok ? ui::TEXT4 : sel ? ui::TEXT : hov ? ui::TEXT : ui::TEXT2), n); if (!tipx.empty()) ui::tooltip(tipx);
+        const float room = p.x + w - ui::px(4) - x; ImFont* f = sel ? ui::F.bodyM : ui::F.body;                                                         // el nombre más largo, en letra más chica
+        if (ui::textSize(ui::F.bodyM, n).x > room) f = sel ? ui::F.smallM : ui::F.small; if (ui::textSize(ui::F.smallM, n).x > room) f = ui::F.tiny;
+        ui::drawText(dl, f, ImVec2(x, p.y + (h - f->FontSize) * 0.5f), ui::hex(!ok ? ui::TEXT4 : sel ? ui::TEXT : hov ? ui::TEXT : ui::TEXT2), n); if (!tipx.empty()) ui::tooltip(tipx);
         return click;
     };
     auto head = [&](const char* t) { ui::vspace(low ? 3 : 7); ui::text(ui::F.tiny, ui::TEXT3, t); }; const int nr = static_cast<int>(s.T.robots.size());
@@ -220,7 +240,7 @@ static void tablaOverlay(App& a, const Layout& L, bool drawn) {
         else if (s.missing) { t = "Faltan los episodios de esta casilla"; u = "Se simulan con: neat-snn/build/evoviz/evoviz_tabla"; }
         { const float w = mx.x - mn.x - ui::px(60), y = ui::drawTextBlock(dl, ui::F.h3, c, ui::hex(ui::TEXT), t, w); if (!u.empty()) ui::drawTextBlock(dl, ui::F.small, ImVec2(c.x, c.y + y + ui::px(2)), ui::hex(ui::TEXT3), u, w); } dl->PopClipRect(); return;
     }
-    floorNumbers(s.scene, L, dl); const TablaRobot& rb = s.T.robots[s.robot]; const bool pend = rb.unit == "s"; const double tnow = std::min(s.t, s.total());
+    const TablaRobot& rb = s.T.robots[s.robot]; const bool pend = rb.unit == "s"; const double tnow = std::min(s.t, s.total());
     struct Tag { ImVec2 head, b0, b1; std::string n, v; bool on, ended, left; }; std::vector<Tag> q; float ycol = mn.y + ui::px(s.missing ? 72 : 50);
     for (size_t i = 0; i < s.order.size(); i++) {
         const Trajectory* tr = s.order[i]; double p[3]; s.scene.robotAnchor(i, p); float sx = 0, sy = 0; const bool front = s.scene.project(p, L.vw, L.vh, sx, sy); ImVec2 h = front ? ImVec2(mn.x + sx / L.fsx, mn.y + sy / L.fsy) : ImVec2(mn.x - ui::px(100), (mn.y + mx.y) * 0.5f); float bx[4], tp[2];
@@ -229,20 +249,25 @@ static void tablaOverlay(App& a, const Layout& L, bool drawn) {
         const float w = ui::textSize(ui::F.smallM, g.n).x + ui::textSize(ui::F.smallM, g.v).x + ui::px(38), ht = ui::px(24); g.b0 = ImVec2(std::max(mn.x + ui::px(4), std::min(mx.x - w - ui::px(4), h.x - w * 0.5f)), h.y - ht - ui::px(8)); g.left = h.x < mn.x + ui::px(4); if (g.left) { g.b0 = ImVec2(mn.x + ui::px(12), ycol); ycol += ht + ui::px(5); }      // quedó atrás, fuera de cuadro: en una columna aparte
         g.b1 = ImVec2(g.b0.x + w, g.b0.y + ht); q.push_back(g);
     }
-    for (auto& g : q) if (!g.left) for (auto& e : q) if (e.left && g.b0.x < e.b1.x + ui::px(4) && g.b0.y < e.b1.y + ui::px(3) && g.b1.y + ui::px(3) > e.b0.y) { const float d = e.b1.x + ui::px(4) - g.b0.x; g.b0.x += d; g.b1.x += d; }
-    for (int it = 0; it < 24; it++) { bool moved = false; for (size_t i = 0; i < q.size(); i++) for (size_t j = 0; j < i; j++) {          // etiquetas encimadas: la que está más atrás sube
-        Tag &u = q[i].head.y < q[j].head.y ? q[i] : q[j], &v = &u == &q[i] ? q[j] : q[i]; const float g = ui::px(3); if (!u.left && !v.left && u.b0.x < v.b1.x + g && u.b1.x + g > v.b0.x && u.b0.y < v.b1.y + g && u.b1.y + g > v.b0.y) { const float d = u.b1.y + g - v.b0.y; u.b0.y -= d; u.b1.y -= d; moved = true; } } if (!moved) break; }
+    const size_t n = s.order.size(), N = s.cur->runs.size(); const bool pooled = s.kase == 3 && s.mix == 0;                                              // qué se ve, arriba a la izquierda
+    const std::string what = pooled ? ui::fmt("%zu mezclas al azar: una corrida típica de cada una", n) : n < N ? ui::fmt("%zu de sus %zu corridas, de la mejor a la peor", n, N) : ui::fmt("Sus %zu corridas, de la mejor a la peor", n);
+    const ImVec2 wp(mn.x + ui::px(12), mn.y + ui::px(12)), wq(wp.x + ui::textSize(ui::F.smallM, what).x + ui::px(24), wp.y + ui::px(28));
+    Boxes fixed; for (auto& g : q) if (g.left) fixed.push_back({g.b0, g.b1});                                                                         // lo que no se mueve: la columna de los que quedaron atrás y el aviso de arriba
+    auto aside = [&]() {                                                                                                                              // un rótulo que cae ahí se corre a su derecha
+        for (auto& g : q) if (!g.left) for (auto& [o0, o1] : fixed) if (g.b0.x < o1.x + ui::px(4) && g.b1.x > o0.x && g.b0.y < o1.y + ui::px(3) && g.b1.y + ui::px(3) > o0.y) { const float d = o1.x + ui::px(4) - g.b0.x; g.b0.x += d; g.b1.x += d; }
+    };
+    aside(); spreadTags(q); fixed.push_back({wp, wq}); aside();
+    { Boxes over{{wp, wq}}; for (auto& g : q) over.push_back({g.b0, g.b1}); floorNumbers(s.scene, L, dl, over); }
+    for (auto& g : q) if (!g.left && g.b1.y < g.head.y - ui::px(12)) dl->AddLine(ImVec2(std::max(g.b0.x + ui::px(6), std::min(g.b1.x - ui::px(6), g.head.x)), g.b1.y), g.head, ui::hex(g.on ? ui::ACCENT_HI : ui::TEXT2, 0.6f), 1.4f);      // primero todas las guías: que ninguna cruce un texto
     for (int pass = 0; pass < 2; pass++) for (auto& g : q) if (g.on == (pass == 1)) {
-        if (!g.left && g.b1.y < g.head.y - ui::px(12)) dl->AddLine(ImVec2(std::max(g.b0.x + ui::px(6), std::min(g.b1.x - ui::px(6), g.head.x)), g.b1.y), g.head, ui::hex(g.on ? ui::ACCENT_HI : ui::TEXT2, 0.6f), 1.4f);
         dl->AddRectFilled(g.b0, g.b1, ui::hex(g.on ? ui::ACCENT_LO : ui::BG0, g.on ? 1.f : 0.86f), ui::px(12)); if (g.on) dl->AddRect(g.b0, g.b1, ui::hex(ui::ACCENT_HI), ui::px(12), 0, ui::px(1.6f)); const float cy = (g.b0.y + g.b1.y) * 0.5f;
         if (g.left) dl->AddTriangleFilled(ImVec2(g.b0.x + ui::px(6), cy), ImVec2(g.b0.x + ui::px(14), cy - ui::px(5)), ImVec2(g.b0.x + ui::px(14), cy + ui::px(5)), ui::hex(ARM_COL[s.phase], g.ended ? 0.45f : 1.f)); else dl->AddCircleFilled(ImVec2(g.b0.x + ui::px(11), cy), ui::px(4), ui::hex(ARM_COL[s.phase], g.ended ? 0.45f : 1.f), 14);
         ui::drawText(dl, ui::F.smallM, ImVec2(g.b0.x + ui::px(20), cy - ui::F.smallM->FontSize * 0.5f), ui::hex(ui::TEXT2), g.n);
-        ui::drawTextRight(dl, ui::F.smallM, ImVec2(g.b1.x - ui::px(10), cy - ui::F.smallM->FontSize * 0.5f), ui::hex(g.ended ? ui::TEXT2 : 0xffffff), g.v);
+        ui::drawTextRight(dl, ui::F.smallM, ImVec2(g.b1.x - ui::px(10), cy - ui::F.smallM->FontSize * 0.5f), ui::hex(g.ended ? ui::TEXT2 : ui::INK), g.v);
     }
-    {   // qué se ve
-        const size_t n = s.order.size(), N = s.cur->runs.size(); const bool pooled = s.kase == 3 && s.mix == 0; const std::string t = pooled ? ui::fmt("%zu mezclas al azar: una corrida típica de cada una", n) : n < N ? ui::fmt("%zu de sus %zu corridas, de la mejor a la peor", n, N) : ui::fmt("Sus %zu corridas, de la mejor a la peor", n);
-        const ImVec2 ts = ui::textSize(ui::F.smallM, t), p(mn.x + ui::px(12), mn.y + ui::px(12)); dl->AddRectFilled(p, ImVec2(p.x + ts.x + ui::px(24), p.y + ui::px(28)), ui::hex(ui::BG0, 0.82f), ui::px(8)); ui::drawText(dl, ui::F.smallM, ImVec2(p.x + ui::px(12), p.y + (ui::px(28) - ts.y) * 0.5f), ui::hex(ui::TEXT), t);
-        if (s.missing) { const std::string u = ui::fmt("A %zu les falta el episodio", s.missing); const ImVec2 q(p.x, p.y + ui::px(33)); dl->AddRectFilled(q, ImVec2(q.x + ui::textSize(ui::F.small, u).x + ui::px(24), q.y + ui::px(25)), ui::hex(ui::BG0, 0.86f), ui::px(8)); ui::drawText(dl, ui::F.small, ImVec2(q.x + ui::px(12), q.y + (ui::px(25) - ui::F.small->FontSize) * 0.5f), ui::hex(ui::WARN), u); }
+    {
+        dl->AddRectFilled(wp, wq, ui::hex(ui::BG0, 0.82f), ui::px(8)); ui::drawText(dl, ui::F.smallM, ImVec2(wp.x + ui::px(12), wp.y + (ui::px(28) - ui::textSize(ui::F.smallM, what).y) * 0.5f), ui::hex(ui::TEXT), what);
+        if (s.missing) { const std::string u = ui::fmt("A %zu les falta el episodio", s.missing); const ImVec2 q(wp.x, wp.y + ui::px(33)); dl->AddRectFilled(q, ImVec2(q.x + ui::textSize(ui::F.small, u).x + ui::px(24), q.y + ui::px(25)), ui::hex(ui::BG0, 0.86f), ui::px(8)); ui::drawText(dl, ui::F.small, ImVec2(q.x + ui::px(12), q.y + (ui::px(25) - ui::F.small->FontSize) * 0.5f), ui::hex(ui::WARN), u); }
     }
     dl->PopClipRect();
 }
@@ -262,7 +287,7 @@ static void ratioRows(const std::vector<TablaRatio>& rs, float w, bool low) {   
         const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = ui::px(low ? 25 : 27), cy = p.y + h * 0.5f, ix = p.x + w - vmax - ui::px(14), vx = p.x + w - vmax; const bool up = r.verdict == "más", dn = r.verdict == "menos";
         ui::drawTextRight(dl, ui::F.small, ImVec2(ix, cy - ui::F.small->FontSize * 0.5f), ui::hex(ui::TEXT3), ui::fmt("[%.2f, %.2f]", r.lo, r.hi)); const std::string t = ui::fmt("×%.2f", r.r); const float rx = ix - imax - ui::px(14); ui::drawTextRight(dl, ui::F.bodyM, ImVec2(rx, cy - ui::F.bodyM->FontSize * 0.5f), ui::hex(ui::TEXT), t);
         ui::drawText(dl, ui::F.small, ImVec2(p.x, cy - ui::F.small->FontSize * 0.5f), ui::hex(ui::TEXT2), ui::ellipsize(ui::F.small, "contra " + r.text, rx - ui::textSize(ui::F.bodyM, t).x - ui::px(10) - p.x));
-        dl->AddRectFilled(ImVec2(vx, cy - ui::px(11)), ImVec2(vx + vmax, cy + ui::px(11)), ui::hex(up ? ui::GOOD_BG : dn ? ui::CRIT_BG : ui::BG3), ui::px(11)); ui::drawTextCentered(dl, ui::F.tiny, ImVec2(vx + vmax * 0.5f, cy), ui::hex(up ? 0xa6efc6 : dn ? 0xf2a9a6 : ui::TEXT2), verdict(r));
+        dl->AddRectFilled(ImVec2(vx, cy - ui::px(11)), ImVec2(vx + vmax, cy + ui::px(11)), ui::hex(up ? ui::GOOD_BG : dn ? ui::CRIT_BG : ui::BG3), ui::px(11)); ui::drawTextCentered(dl, ui::F.tiny, ImVec2(vx + vmax * 0.5f, cy), ui::hex(up ? ui::GOOD_TX : dn ? ui::CRIT_TX : ui::TEXT2), verdict(r));
         ImGui::Dummy(ImVec2(w, h - ui::px(7)));
     }
 }
@@ -281,11 +306,11 @@ static void tabResult(App& a, float w, bool low) {
     for (int f = 0; f < 3; f++) {
         const TablaCell* q = s.T.find(s.path, f, s.kase, s.robot, s.mix); if (!q) continue; GrRow r; r.name = s.T.phases[f].name; r.on = f == s.phase; r.tag = f; r.tick = q->tuned; r.tip = q->title + ": " + valueText(q->mean, rb) + (f == s.phase ? "" : "\nClic: abrir esta casilla.");
         for (size_t i = 0; i < q->runs.size(); i++) { GrDot d; d.v = q->runs[i].value; d.color = ARM_COL[f]; d.size = 0.62f; const bool vis = f == s.phase && std::find(s.shown.begin(), s.shown.end(), static_cast<int>(i)) != s.shown.end(); d.alpha = f != s.phase ? 0.55f : vis ? 1.f : 0.6f; d.tag = vis ? static_cast<int>(i) : -1; d.tip = (q->runs[i].mix ? ui::fmt("mezcla %d, ", q->runs[i].mix) : "") + ui::fmt("semilla %d: ", q->runs[i].seed) + valueText(d.v, rb) + (vis ? "\nClic: elegir este robot." : ""); r.dots.push_back(d); top = std::max(top, d.v); }
-        GrDot m; m.v = q->mean; m.color = 0xffffff; m.shape = 2; m.size = 0.95f; m.tip = "media: " + valueText(q->mean, rb); r.dots.push_back(m); R.push_back(r);
+        GrDot m; m.v = q->mean; m.color = ui::INK; m.shape = 2; m.size = 0.95f; m.tip = "media: " + valueText(q->mean, rb); r.dots.push_back(m); R.push_back(r);
     }
     GrAxis ax = chart::axisFrom0(top, 5, rb.unit, "", rb.max); { const ImVec2 p = ImGui::GetCursorScreenPos(); const chart::Hit h = chart::rows("phases", p, w, R, ax, ui::px(low ? 32 : 37)); if (h.clicked && h.row >= 0) { if (h.dot >= 0 && R[h.row].dots[h.dot].tag >= 0) pick = R[h.row].dots[h.dot].tag; else if (R[h.row].tag != s.phase) tablaGo(a, s.path, R[h.row].tag, s.kase, s.robot, s.mix); } ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + h.height)); }
     if (pick >= 0) for (size_t i = 0; i < s.shown.size(); i++) if (s.shown[i] == pick) s.sel = static_cast<int>(i);
-    { const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = chart::legend(dl, p, w, {{"una corrida", ARM_COL[s.phase], 0}, {"media", 0xffffff, 2}, {"mezcla afinada de su tanda", TUNED_COL, 8}}, ui::F.tiny); ImGui::Dummy(ImVec2(w, h)); }
+    { const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = chart::legend(dl, p, w, {{"una corrida", ARM_COL[s.phase], 0}, {"media", ui::INK, 2}, {"mezcla afinada de su tanda", TUNED_COL, 8}}, ui::F.tiny); ImGui::Dummy(ImVec2(w, h)); }
     ui::vspace(2); readingBox(c.reading, w, low); ui::vspace(1);
     if (!c.ratios.empty()) { ratioRows(c.ratios, w, low); ui::vspace(2); ui::textWrapped(ui::F.tiny, ui::TEXT3, std::string("Razón entre medias e intervalo de 95 %: si incluye el 1, la diferencia no es clara.") + (c.ratio("sin_estado") ? " Frente al AOS sin estado, además, tiene que verse al medir cada uno contra la afinada de su tanda." : "")); }
     ui::textWrapped(ui::F.tiny, ui::TEXT3, c.foot);
@@ -308,17 +333,17 @@ static void tabLearning(App& a, float w, bool low) {
 static void tabOperators(App& a, float w, bool low) {
     TablaState& s = a.tb; const TablaCell& c = *s.cur; ImDrawList* dl = ImGui::GetWindowDrawList(); const bool many = c.mixes.size() > 1; const size_t no = s.T.ops.size(); double top = 0; std::vector<GrRow> R;
     ui::textWrapped(ui::F.small, ui::TEXT2, c.phase == 0 ? (many ? "Con qué probabilidad se elige cada operador, en cada una de las mezclas sorteadas. No cambia en toda la corrida." : "Con qué probabilidad se elige cada operador. No cambia en toda la corrida.") : many ? "Dónde termina cada mezcla (media del último tercio de sus corridas). Si los puntos quedan juntos, la partida se olvidó." : "De dónde parte y dónde termina la mezcla (media del último tercio de las corridas).");
-    for (size_t o = 0; o < no; o++) {
-        GrRow r; r.name = s.T.ops[o].name; const unsigned col = OPGROUP_COL[s.T.ops[o].group % 5];
+    for (size_t o : s.T.op_order) {
+        GrRow r; r.name = s.T.ops[o].name; const unsigned col = OP_GROUP_COL[s.T.ops[o].group];
         for (auto& m : c.mixes) { if (o >= m.end.size()) continue; const double e = 100 * m.end[o], b = 100 * m.start[o]; top = std::max(top, std::max(e, c.phase ? b : 0.0)); if (c.phase && !many) { GrDot d; d.v = b; d.color = ui::TEXT3; d.shape = 4; d.tip = r.name + ui::fmt(": parte en %.1f %%", b); r.dots.push_back(d); r.join = true; }
             if (c.phase == 0 && !many) { r.bar = e; r.bar_color = col; r.value = ui::fmt("%.0f %%", e); } else { GrDot d; d.v = e; d.color = col; d.alpha = many ? 0.9f : 1.f; d.tip = (many ? ui::fmt("mezcla %d, ", m.k) : "") + r.name + ui::fmt(": termina en %.1f %%", e) + (c.phase ? ui::fmt(" (partió en %.1f %%)", b) : ""); r.dots.push_back(d); } }
         if (c.phase && !many && !c.mixes.empty() && o < c.mixes[0].end.size()) r.value = ui::fmt("%.0f %%", 100 * c.mixes[0].end[o]); R.push_back(r);
     }
     const GrAxis ax = chart::axisFrom0(top, 4, "%"); { const ImVec2 p = ImGui::GetCursorScreenPos(); const chart::Hit h = chart::rows("ops", p, w, R, ax, ui::px(low ? 23.5f : 28)); ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + h.height + ui::px(4))); }
-    std::vector<GrKey> K; for (size_t g = 0; g < s.T.groups.size(); g++) K.push_back({s.T.groups[g], OPGROUP_COL[g % 5], c.phase ? 7 : 7}); { const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::Dummy(ImVec2(w, chart::legend(dl, p, w, K, ui::F.small))); }
+    std::vector<GrKey> K; for (size_t g = 0; g < OP_GROUPS.size(); g++) K.push_back({OP_GROUPS[g], OP_GROUP_COL[g], 7}); { const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::Dummy(ImVec2(w, chart::legend(dl, p, w, K, ui::F.small))); }
     if (c.phase && c.ops_x.size() > 1) {
-        ui::vspace(4); ui::caption(many ? "Probabilidad de cada grupo en la corrida (media)" : "Probabilidad de cada grupo en la corrida"); std::vector<std::vector<double>> v(c.ops_p.size(), std::vector<double>(s.T.groups.size(), 0.0)); for (size_t i = 0; i < v.size(); i++) for (size_t o = 0; o < no && o < c.ops_p[i].size(); o++) v[i][s.T.ops[o].group] += c.ops_p[i][o];
-        const ImVec2 p = ImGui::GetCursorScreenPos(); const ImVec2 z(w, ui::px(low ? 165 : 210)); chart::areas("mixarea", p, z, c.ops_x, v, s.T.groups, OPGROUP_COL, "generación"); ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + z.y));
+        ui::vspace(4); ui::caption(many ? "Probabilidad de cada grupo en la corrida (media)" : "Probabilidad de cada grupo en la corrida"); std::vector<std::vector<double>> v(c.ops_p.size(), std::vector<double>(OP_GROUPS.size(), 0.0)); for (size_t i = 0; i < v.size(); i++) for (size_t o = 0; o < no && o < c.ops_p[i].size(); o++) v[i][s.T.ops[o].group] += c.ops_p[i][o];
+        const ImVec2 p = ImGui::GetCursorScreenPos(); const ImVec2 z(w, ui::px(low ? 165 : 210)); chart::areas("mixarea", p, z, c.ops_x, v, OP_GROUPS, OP_GROUP_COL, "generación"); ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + z.y));
     }
 }
 
@@ -337,8 +362,8 @@ static void tabNet(App& a, float w, bool low) {
         ui::vspace(6); ui::caption("Los 100 episodios de su examen"); double top = 0, mean = 0; for (double v : tr.cand) { top = std::max(top, v / rb.div); mean += v / rb.div / tr.cand.size(); } const GrAxis ax = chart::axisFrom0(top, 5, rb.unit, "", rb.max); const int nb = 25; std::vector<int> cnt(nb, 0); for (double v : tr.cand) cnt[std::max(0, std::min(nb - 1, static_cast<int>(v / rb.div / ax.hi * nb)))]++;
         const int mc = std::max(1, *std::max_element(cnt.begin(), cnt.end())); const ImVec2 p = ImGui::GetCursorScreenPos(); const float h = ui::px(low ? 92 : 118), y1 = p.y + h - ui::px(22), x0 = p.x + ui::px(2), x1 = p.x + w - ui::px(18); ImGui::InvisibleButton("hist", ImVec2(w, h)); const bool in = ImGui::IsItemHovered(); const float mxp = ImGui::GetIO().MousePos.x;
         for (int b = 0; b < nb; b++) { const float a0 = x0 + (x1 - x0) * b / nb, a1 = x0 + (x1 - x0) * (b + 1) / nb - ui::px(2), hb = (y1 - p.y - ui::px(6)) * cnt[b] / mc; if (cnt[b]) dl->AddRectFilled(ImVec2(a0, y1 - std::max(ui::px(2), hb)), ImVec2(a1, y1), ui::hex(ARM_COL[s.phase], 0.9f), ui::px(2), ImDrawFlags_RoundCornersTop); if (in && mxp >= a0 && mxp < a1 + ui::px(2) && cnt[b]) chart::tip(ui::fmt("%d %s entre %.1f y %.1f %s", cnt[b], cnt[b] == 1 ? "episodio" : "episodios", ax.hi * b / nb, ax.hi * (b + 1) / nb, rb.unit.c_str())); }
-        dl->AddLine(ImVec2(x0, y1), ImVec2(x1, y1), ui::hex(0xffffff, 0.2f)); for (size_t i = 0; i < ax.ticks.size(); i++) ui::drawTextCentered(dl, ui::F.tiny, ImVec2(chart::at(ax, ax.ticks[i], x0, x1) + (i ? 0.f : ui::px(3)), y1 + ui::px(11)), ui::hex(ui::TEXT3), chart::tickText(ax, ax.ticks[i], i + 1 == ax.ticks.size()));
-        const float xm = chart::at(ax, mean, x0, x1); dl->AddLine(ImVec2(xm, p.y), ImVec2(xm, y1), ui::hex(0xffffff, 0.9f), ui::px(1.6f)); const std::string t = ui::fmt("media %.1f", mean); const float tw = ui::textSize(ui::F.tiny, t).x; const bool rt = xm + tw + ui::px(8) > x1; dl->AddRectFilled(ImVec2(rt ? xm - tw - ui::px(8) : xm + ui::px(2), p.y - ui::px(1)), ImVec2(rt ? xm - ui::px(2) : xm + tw + ui::px(8), p.y + ui::px(15)), ui::hex(ui::BG1, 0.85f), ui::px(3)); if (rt) ui::drawTextRight(dl, ui::F.tiny, ImVec2(xm - ui::px(5), p.y), ui::hex(ui::TEXT), t); else ui::drawText(dl, ui::F.tiny, ImVec2(xm + ui::px(5), p.y), ui::hex(ui::TEXT), t);
+        dl->AddLine(ImVec2(x0, y1), ImVec2(x1, y1), ui::hex(ui::INK, 0.2f)); for (size_t i = 0; i < ax.ticks.size(); i++) ui::drawTextCentered(dl, ui::F.tiny, ImVec2(chart::at(ax, ax.ticks[i], x0, x1) + (i ? 0.f : ui::px(3)), y1 + ui::px(11)), ui::hex(ui::TEXT3), chart::tickText(ax, ax.ticks[i], i + 1 == ax.ticks.size()));
+        const float xm = chart::at(ax, mean, x0, x1); dl->AddLine(ImVec2(xm, p.y), ImVec2(xm, y1), ui::hex(ui::INK, 0.9f), ui::px(1.6f)); const std::string t = ui::fmt("media %.1f", mean); const float tw = ui::textSize(ui::F.tiny, t).x; const bool rt = xm + tw + ui::px(8) > x1; dl->AddRectFilled(ImVec2(rt ? xm - tw - ui::px(8) : xm + ui::px(2), p.y - ui::px(1)), ImVec2(rt ? xm - ui::px(2) : xm + tw + ui::px(8), p.y + ui::px(15)), ui::hex(ui::BG1, 0.85f), ui::px(3)); if (rt) ui::drawTextRight(dl, ui::F.tiny, ImVec2(xm - ui::px(5), p.y), ui::hex(ui::TEXT), t); else ui::drawText(dl, ui::F.tiny, ImVec2(xm + ui::px(5), p.y), ui::hex(ui::TEXT), t);
         std::string note = rb.unit == "s" ? "Cada episodio parte de una posición distinta. En la escena se ve el del medio." : "Cada episodio parte de una posición distinta. En la escena se ve el más parecido a la media.";
         if (std::fabs(mean - r.value) > std::max(0.05, 0.004 * r.value)) note += " Se repitieron en este computador: otro procesador cambia los últimos decimales y la media queda en " + ui::fmt("%.1f %s, no en %.1f.", mean, rb.unit.c_str(), r.value);
         ui::textWrapped(ui::F.tiny, ui::TEXT3, note);
@@ -352,8 +377,9 @@ static void tablaPanel(App& a, ImVec2 pos, ImVec2 size) {
     ImGui::Begin("##cellpanel", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
     if (s.scroll_top) { ImGui::SetScrollY(0); s.scroll_top = false; } const float w = ImGui::GetContentRegionAvail().x; ImDrawList* dl = ImGui::GetWindowDrawList(); dl->AddLine(pos, ImVec2(pos.x, pos.y + size.y), ui::hex(ui::LINE));
     if (!s.cur && s.want) { ImGui::End(); ImGui::PopStyleVar(2); return; }          // recién elegida: sus datos se leen en el cuadro que viene
-    if (!s.cur) { ui::textWrapped(ui::F.h3, ui::TEXT, "Sin datos todavía"); ui::textWrapped(ui::F.body, ui::TEXT2, s.robot >= 0 && s.T.robots[s.robot].id == "ant" && s.phase == 2 ? "El AOS con estado se entrena con corridas del mismo robot, y en Ant no se hizo." : "Estas corridas no han terminado en los clusters. Cuando terminen, se traen con: python3 evoviz/tools/evoviz_datos.py"); ImGui::End(); ImGui::PopStyleVar(2); return; }
+    if (!s.cur) { ui::textWrapped(ui::F.h3, ui::TEXT, "Sin datos todavía"); ui::textWrapped(ui::F.body, ui::TEXT2, s.robot >= 0 && s.T.robots[s.robot].id == "ant" && s.phase == 2 ? "Esta versión del AOS con estado se entrenaba antes, con corridas del mismo robot, y en Ant no se hizo." : "Estas corridas no han terminado en los clusters. Cuando terminen, se traen con: python3 evoviz/tools/evoviz_datos.py"); ImGui::End(); ImGui::PopStyleVar(2); return; }
     const TablaCell& c = *s.cur; ui::textWrapped(low ? ui::F.h3 : ui::F.h2, ui::TEXT, c.title); ui::textWrapped(ui::F.small, ui::TEXT3, s.T.robots[s.robot].name + " · " + s.T.paths[s.path - 1].name + " · " + s.T.paths[s.path - 1].detail);
+    if (isOlder(c.title)) ui::textWrapped(ui::F.small, ui::TEXT3, OLDER_NOTE);
     if (s.kase == 3) {          // cuál de las mezclas aleatorias
         ui::vspace(1); std::vector<int> ks; for (int k = 1; k <= 5; k++) if (s.T.find(s.path, s.phase, 3, s.robot, k)) ks.push_back(k); std::vector<std::string> n = {"Todas"}; for (int k : ks) n.push_back("Mezcla " + std::to_string(k)); std::vector<const char*> it; for (auto& q : n) it.push_back(q.c_str()); int cur = 0; for (size_t i = 0; i < ks.size(); i++) if (ks[i] == s.mix) cur = static_cast<int>(i) + 1;
         if (ui::segmented("mix", it.data(), static_cast<int>(it.size()), &cur, w)) { tablaGo(a, s.path, s.phase, 3, s.robot, cur ? ks[cur - 1] : 0); }
@@ -377,7 +403,7 @@ static void tablaGroup(App& a, ImVec2 pos, ImVec2 size) {
     ImGui::Begin("##cellgroup", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
     if (s.scroll_top) { ImGui::SetScrollY(0); s.scroll_top = false; } ImDrawList* dl = ImGui::GetWindowDrawList(); const float W = ImGui::GetContentRegionAvail().x, w = std::min(W, ui::px(1180));
     std::string title; auto add = [&](const std::string& u) { title += (title.empty() ? "" : " · ") + u; }; if (s.phase >= 0) add(s.T.phases[s.phase].name); if (s.kase > 0) add("partida " + std::string(s.kase == 1 ? "uniforme" : s.kase == 2 ? "afinada" : "aleatoria")); if (s.robot >= 0) add(s.T.robots[s.robot].name); if (s.path > 0) add(s.T.paths[s.path - 1].name); if (title.empty()) title = "Toda la tabla"; title[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(title[0])));
-    ui::text(ui::F.h1, ui::TEXT, title); std::string d; if (s.phase >= 0) d += s.T.phases[s.phase].text + " "; if (s.kase > 0) d += s.T.cases[s.kase - 1].text + " "; if (s.robot >= 0) d += s.T.robots[s.robot].text + " "; if (s.path > 0) d += s.T.paths[s.path - 1].text;
+    ui::text(ui::F.h1, ui::TEXT, title); std::string d; if (s.phase >= 0) d += s.T.phases[s.phase].text + " " + (isOlder(s.T.phases[s.phase].name) ? std::string(OLDER_NOTE) + " " : ""); if (s.kase > 0) d += s.T.cases[s.kase - 1].text + " "; if (s.robot >= 0) d += s.T.robots[s.robot].text + " "; if (s.path > 0) d += s.T.paths[s.path - 1].text;
     if (d.empty()) d = "Todas las casillas, contra la mezcla afinada de su propia tanda. Un clic en un punto abre su estudio."; { const ImVec2 p = ImGui::GetCursorScreenPos(); ImGui::BeginChild("##gd", ImVec2(w, ui::textSize(ui::F.body, ui::wrapLines(ui::F.body, d, w - ui::px(6))).y + ui::px(6)), false, ImGuiWindowFlags_NoScrollbar); ui::textWrapped(ui::F.body, ui::TEXT2, d); ImGui::EndChild(); (void)p; }
     ui::vspace(4); auto in = [&](const TablaCell& c) { return (s.path <= 0 || c.path == s.path) && (s.phase < 0 || c.phase == s.phase) && (s.kase <= 0 || c.kase == s.kase) && (s.robot < 0 || c.robot == s.T.robots[s.robot].id); };
     {   // resumen por fase, con cada partida por separado
@@ -391,8 +417,11 @@ static void tablaGroup(App& a, ImVec2 pos, ImVec2 size) {
             // una sola casilla: su razón y qué significa; varias: cuántas rinden menos (las rojas de la tabla) y la peor
             const std::string big = n == 1 ? ui::fmt("×%.2f", worst->level.r) : ui::fmt("%d de %d", under, n); ui::drawText(dl, ui::F.h2, ImVec2(x, q.y + ui::px(30)), ui::hex(ui::TEXT), big);
             const std::string says = n == 1 ? (under ? "rinde menos que la afinada" : over ? "rinde más que la afinada" : "no se distingue de la afinada") : under == 1 ? "rinde menos que la afinada" : "rinden menos que la afinada";
-            ui::drawText(dl, ui::F.small, ImVec2(x + ui::textSize(ui::F.h2, big).x + ui::px(9), q.y + ui::px(38)), ui::hex(ui::TEXT2), ui::ellipsize(ui::F.small, says, tw - ui::px(40) - ui::textSize(ui::F.h2, big).x));
-            ui::drawText(dl, ui::F.small, ImVec2(x, q.y + ui::px(66)), ui::hex(ui::TEXT3), ui::ellipsize(ui::F.small, n == 1 ? cellName(s, *worst, s.path <= 0, s.robot < 0, true) + ui::fmt(" · intervalo de 95 %%: %.2f a %.2f", worst->level.lo, worst->level.hi) : ui::fmt("Peor caso: ×%.2f, ", worst->level.r) + cellName(s, *worst, s.path <= 0, s.robot < 0, true), tw - ui::px(34))); }
+            const float sx = x + ui::textSize(ui::F.h2, big).x + ui::px(9), room = q.x + tw - ui::px(8) - sx, most = tw - ui::px(37) - ui::textSize(ui::F.h2, "88 de 88").x; ImFont* fs = ui::textSize(ui::F.small, says).x <= most ? ui::F.small : ui::F.tiny;      // la misma letra en las tres
+            ui::drawText(dl, fs, ImVec2(sx, q.y + ui::px(38) + (ui::F.small->FontSize - fs->FontSize) * 0.7f), ui::hex(ui::TEXT2), ui::ellipsize(fs, says, room));
+            const std::string where = swapAll(cellName(s, *worst, s.path <= 0, s.robot < 0, true), "Aleatoria ", "Aleatoria\u00a0"), last = n == 1 ? where + ui::fmt(" · intervalo de 95 %%: %.2f a %.2f", worst->level.lo, worst->level.hi) : ui::fmt("Peor caso: ×%.2f, ", worst->level.r) + where;
+            const bool fits = ui::textSize(ui::F.small, last).x <= tw - ui::px(34); ImFont* fl = fits ? ui::F.small : ui::F.tiny;                       // si no cabe en una línea, dos en letra más chica
+            ui::drawLines(dl, fl, ImVec2(x, q.y + ui::px(fits ? 66 : 64)), ui::hex(ui::TEXT3), ui::wrapLines(fl, last, tw - ui::px(30)), 1.2f); }
         ImGui::Dummy(ImVec2(w, th));
     }
     ui::vspace(6); std::vector<GrRow> R; std::vector<const TablaCell*> tags; double lo = 1, hi = 1; const int nr = static_cast<int>(s.T.robots.size());
@@ -405,7 +434,7 @@ static void tablaGroup(App& a, ImVec2 pos, ImVec2 size) {
         if (!any) R.resize(at); }
     if (!tags.empty()) {
         std::vector<GrKey> K; for (int f = 0; f < 3; f++) if (s.phase < 0 || s.phase == f) K.push_back({s.T.phases[f].name, ARM_COL[f], 0}); K.push_back({"nivel de la mezcla afinada", TUNED_COL, 6}); K.push_back({"línea: intervalo de 95 %", ui::TEXT2, 5}); const ImVec2 p = ImGui::GetCursorScreenPos(); const float lh = chart::legend(dl, p, w, K) + ui::px(4); GrAxis ax = chart::axisRatio(lo, hi, "Rendimiento respecto de la mezcla afinada (1 = igual)");
-        int nh = 0; for (auto& r : R) nh += r.head; const float room = pos.y + size.y - p.y - lh - ui::px(40 + 34) - nh * ui::px(30), rowh = std::max(ui::px(20.5f), std::min(ui::px(s.phase < 0 ? 46 : 38), room / std::max<size_t>(1, R.size() - nh)));
+        int nh = 0; for (auto& r : R) nh += r.head; const float room = pos.y + size.y - p.y - lh - ui::px(40 + 34) - nh * ui::px(30), rowh = std::max(ui::px(19.5f), std::min(ui::px(s.phase < 0 ? 46 : 38), room / std::max<size_t>(1, R.size() - nh)));
         const chart::Hit h = chart::rows("forest", ImVec2(p.x, p.y + lh), w, R, ax, rowh); ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + lh + h.height)); ImGui::Dummy(ImVec2(w, ui::px(6)));
         if (h.clicked && h.dot >= 0 && R[h.row].dots[h.dot].tag >= 0) { const TablaCell* e = tags[R[h.row].dots[h.dot].tag]; int rb = 0; for (int r = 0; r < nr; r++) if (s.T.robots[r].id == e->robot) rb = r; tablaGo(a, e->path, e->phase, e->kase, rb, e->mix); }
     } else ui::textWrapped(ui::F.body, ui::TEXT3, "No hay comparaciones en esta selección.");

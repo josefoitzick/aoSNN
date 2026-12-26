@@ -20,7 +20,7 @@
 # Avance: ls runs_cluster/AZ100_*/*/*/s*/best_genome.txt | wc -l
 set -euo pipefail
 ROOT=${ROOT:-$HOME/aoSNN/neat-snn}; cd "$ROOT"; source fenotipo_congelado.sh
-BIN=${BIN:-build/neat_snn_F1s}; [ ! -x build/neat_snn_R5 ] || BIN=build/neat_snn_R5   # R5 = los anteriores bit a bit, con el motor rápido (metodología, sección 41)
+BIN=${BIN:-build/neat_snn_F1s}; [ ! -x build/neat_snn_R5 ] || BIN=build/neat_snn_R5; [ ! -x build/neat_snn_R13 ] || BIN=build/neat_snn_R13   # R5 = los anteriores bit a bit, con el motor rápido (metodología, sección 41)
 [ -x "$BIN" ] || { echo "falta $BIN"; exit 1; }
 ROBOTS=${ROBOTS:-hopper walker}; ETAPA=${ETAPA:-filtro}; RUN=${RUN:-slurm}; DRY=${DRY:-0}; SMOKE=${SMOKE:-0}
 S0=${S0:-801}; S1=${S1:-802}; MED=${MED:-3750}; FULL=${FULL:-7500}; TE=375; PFX=AZ100; LISTA=${LISTA:-}

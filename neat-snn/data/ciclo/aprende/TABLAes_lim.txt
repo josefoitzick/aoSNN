@@ -1,0 +1,12 @@
+# Lo mismo que data/ciclo/TABLAes_lim.txt con la primera versión del AOS con estado simple (`aprende`). Sólo se usa si el piloto la deja adoptada (metodología, secciones 36 y 53).
+# La tabla de la tesis con el AOS con estado simple, recursos limitados (docs/metodologia-aos.md, sección 48). Si la regla de adopción deja la primera versión, quitar «--forma-modo mantiene». Si ya corrieron con la otra versión, mover antes las carpetas runs_cluster/AR_TABLAes_* a runs_cluster/_mantiene/, porque el lanzador se salta las que ya tienen examen.
+# robots: idp hopper walker
+# semillas: 711-720
+# gens: 7500
+# te: 375
+# binario: build/neat_snn_R6
+estado_uni | --selector forma --op-mask --probs @uniforme
+estado_opt | [idp hopper] --selector forma --op-mask --probs @optuna
+estado_a1 | --selector forma --op-mask --probs @alea1
+estado_a3 | --selector forma --op-mask --probs @alea3
+estado_a5 | --selector forma --op-mask --probs @alea5

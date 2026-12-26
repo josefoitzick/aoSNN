@@ -69,12 +69,20 @@ struct Genome {
     double silent_fraction = 0.0;
     std::vector<double> sa;          // política de mutación heredada (selector sa; vacío en los demás)
     int    island = 0;               // subpoblación aislada (--islands; 0 si no se usan)
+    // Señal de la red sana (sección 62): lo que bajó el daño de esta red con su operador y la casilla en que quedó. Se usan al pagar los premios de la misma generación, antes de
+    // cualquier punto de control: por eso no se guardan en él.
+    double sana_r = 0.0;
+    int    sana_sig = 0;
 
     const NeuronGene*     findNeuron(int nid) const;
     NeuronGene*           findNeuron(int nid);
     const ConnectionGene* findConnection(int innov) const;
     bool hasConnection(int pre, int post) const;         // sea o no enabled
     bool createsCycle(int pre, int post) const;           // sólo conexiones enabled
+    bool directa(const ConnectionGene& c) const;          // va de un sensor a una neurona de salida, sin pasar por ocultas
+    std::vector<char> atadas() const;                     // --sensor-atado: por conexión, 1 si es la única directa y encendida que le queda a su sensor
+    int  sensoresSueltos(bool camino) const;              // sensores que no llegan a ninguna neurona de salida por conexiones encendidas y con peso distinto de cero: directas, o por cualquier camino
+    void atarSensores();                                  // --sensor-atado, tras un cruce: al sensor que quedó sin ninguna directa encendida le enciende la más antigua que tenga apagada
     int  numInputs() const;
     int  numOutputs() const;
     int  numHidden() const;

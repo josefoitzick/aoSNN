@@ -8,7 +8,7 @@
 # Todo con NEAT estándar (las tasas por defecto), población 150 por 150 generaciones, codificador de corriente, lector de traza de 50 ms: lo mismo que la fase 0. DRY=1 sólo cuenta.
 set -euo pipefail; export LC_ALL=C      # sin esto, con idioma español awk y sort leen «-7.61» como -7
 cd "$(dirname "$0")"; source fenotipo_congelado.sh; source fenotipo_suite.sh
-P=${1:?piloto, v1, v2 o elige}; PRE=${PRE:-14y8bz}; Q=logs/cola; BIN=build/neat_snn_R11; CAL=build/calibra_R11; ESC="10 14 20 28 40 57 80"; mkdir -p $Q data/suite data/obsnorm/raw
+P=${1:?piloto, v1, v2 o elige}; PRE=${PRE:-14y8bz}; Q=logs/cola; BIN=build/neat_snn_R11; [ ! -x build/neat_snn_R13 ] || BIN=build/neat_snn_R13; CAL=build/calibra_R11; ESC="10 14 20 28 40 57 80"; mkdir -p $Q data/suite data/obsnorm/raw
 [ -x $CAL ] || cp $BIN $CAL                                         # el volcado usa una copia con otro nombre para que el tope de hebras no lo ponga en pausa
 corrida() {   # tarea etapa ganancia semilla calibración
   local e w s d; read -r e w s <<< "$(suite_tarea "$1")"; d=runs_cluster/SUITE0_$1/$e/$2_g$3/s$4; [ -s "$d/generalization_reeval.txt" ] && return 0

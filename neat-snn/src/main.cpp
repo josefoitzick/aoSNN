@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
     app.add_option("--pop", cfg.pop_size, "tamaño de población")->capture_default_str();
     app.add_option("--max-hidden", cfg.max_hidden, "tope de neuronas ocultas por genoma (add_node deja de aplicarse al llegar; 64 muerde hacia la gen 1100-1300 en dpole_nv/npcp con AOS y en mjidp)")->capture_default_str();
     app.add_option("--seed", cfg.seed, "semilla")->capture_default_str();
-    app.add_option("--selector", cfg.selector, "static | uniform | mw | pm | ap | ucb | frrmab | aucmab | faucmab | dyts | recpm | mwctx | qmix | freno | timon | mwg | sa | ppm | forma")->capture_default_str();
+    app.add_option("--selector", cfg.selector, "static | uniform | mw | pm | ap | ucb | frrmab | aucmab | faucmab | dyts | recpm | mwctx | qmix | freno | timon | mwg | sa | ppm | forma | q | sarsa (Q-learning y SARSA de libro, hijo por hijo; usan --rl-alpha, --rl-gamma y --rl-eps)")->capture_default_str();
     app.add_option("--ctx", cfg.ctx_edges, "cuantiles del rango del padre que separan los contextos del AOS con estado (p.ej. 0.5,0.9)")->delimiter(',');
     app.add_option("--probs", cfg.static_probs, "11 tasas estáticas separadas por coma (reemplazan las del portafolio)")->delimiter(',');
     app.add_option("--aos-window", cfg.aos_window, "ventana: recompensas por operador (pm, ap, mw, ucb) o últimas W aplicaciones en total (frrmab, faucmab)")->capture_default_str();
@@ -91,6 +91,14 @@ int main(int argc, char** argv) {
     app.add_option("--forma-paso", cfg.forma_paso, "forma, modo mantiene: fracción de lo que falta que se corrige por generación")->check(CLI::Range(0.0, 1.0))->capture_default_str();
     app.add_option("--forma-tabla", cfg.forma_tabla, "forma, modo mantiene: aprende | mano (ablación: lo que cada operador le hace al tamaño va escrito y no se aprende)")->check(CLI::IsMember({"aprende", "mano"}))->capture_default_str();
     app.add_option("--talla", cfg.talla, "cuida el tamaño en la selección: al elegir padres resta talla * desvío del fitness * duplicaciones de distancia al tamaño de --forma-n-obj y --forma-c-obj (0 = off)")->check(CLI::Range(0.0, 1000.0))->capture_default_str();
+    app.add_option("--premio-talla", cfg.premio_talla, "cuida el tamaño en el premio del AOS: resta premio-talla * duplicaciones que el hijo se alejó del tamaño de --forma-n-obj y --forma-c-obj respecto de su padre; si se acercó, suma (0 = off)")->check(CLI::Range(0.0, 1000.0))->capture_default_str();
+    app.add_option("--premio-sana", cfg.premio_sana, "la red sana en el premio del AOS (ap, pm, mw, q, sarsa): suma premio-sana * lo que el operador bajó el daño de la red del hijo; daño = sensores sueltos + neuronas que sobran (0 = off)")->check(CLI::Range(0.0, 1000.0))->capture_default_str();
+    app.add_option("--premio", cfg.premio, "con --premio-sana: siempre = se suma al premio de siempre | solo-sana = el premio es sólo eso")->check(CLI::IsMember({"siempre", "solo-sana"}))->capture_default_str();
+    app.add_option("--sana-sensor", cfg.sana_sensor, "sensor suelto: directo = sin ninguna conexión encendida y con peso a una neurona de salida | camino = sin ningún camino de ésas hasta una")->check(CLI::IsMember({"directo", "camino"}))->capture_default_str();
+    app.add_option("--sana-cuota", cfg.sana_cuota, "sobran las neuronas que pasan de la parte entera de (1 + cuota) * las iniciales")->check(CLI::Range(0.0, 1000.0))->capture_default_str();
+    app.add_option("--q-estado", cfg.q_estado, "q y sarsa, casillas de la tabla: tamano (9, lo de siempre) | sana (4: 2 * hay algún sensor suelto + sobran neuronas) | nada (una sola)")->check(CLI::IsMember({"tamano", "sana", "nada"}))->capture_default_str();
+    app.add_option("--q-reparto", cfg.q_reparto, "q y sarsa: egreedy (lo de siempre, con --rl-eps) | softmax (proporcional a exp(Q / --q-temp) entre los operadores que el hijo puede recibir)")->check(CLI::IsMember({"egreedy", "softmax"}))->capture_default_str();
+    app.add_option("--q-temp", cfg.q_temp, "q y sarsa: temperatura del reparto softmax, que la exige")->check(CLI::Range(0.0, 1000.0))->capture_default_str();
     app.add_option("--forma-n", cfg.forma_n_hi, "forma: la red está inflada sobre estas veces las neuronas iniciales")->capture_default_str();
     app.add_option("--forma-n-lo", cfg.forma_n_lo, "forma: además se le pide a la red un mínimo de neuronas, en veces las iniciales (tamaño a pedido); 0 = sin mínimo")->capture_default_str();
     app.add_flag("--forma-hijo", cfg.forma_hijo, "forma: elige el operador que más acerca entre los que ese hijo puede recibir (con --op-mask)");
@@ -102,6 +110,8 @@ int main(int argc, char** argv) {
     app.add_option("--init-conn", cfg.init_conn, "red inicial: 1 = completa (histórico); entre 0 y 1 = cada par entrada-salida con esa probabilidad; 0 = una entrada al azar conectada a todas las salidas")->check(CLI::Range(0.0, 1.0))->capture_default_str();
     app.add_flag("--init-exacta", cfg.init_exacta, "con --init-conn entre 0 y 1: cada red parte con exactamente esa parte de las conexiones, sorteadas, y no con un sorteo por par");
     app.add_option("--tie-rule", cfg.tie_rule, "cruce entre padres con el mismo fitness: suma = hereda la estructura de los dos (histórico) | chica = sólo la de la red con menos conexiones (código original de NEAT)")->check(CLI::IsMember({"suma", "chica"}))->capture_default_str();
+    app.add_option("--motor-copias", cfg.motor_copias, "cada neurona de salida existe k veces y la orden de su canal es el promedio de las copias (1 = como siempre); con --eval-genome hay que dar el mismo k con que evolucionó la red")->check(CLI::Range(1, 64))->capture_default_str();
+    app.add_flag("--sensor-atado", cfg.sensor_atado, "ningún operador ni cruce puede dejar a un sensor sin su última conexión directa encendida a una neurona de salida");
     app.add_option("--opprobe", cfg.opprobe_menu, "no evoluciona: aplica cada operador de este archivo a los padres de la población de --opprobe-ckpt y escribe cuánto cambia cada hijo");
     app.add_option("--opprobe-ckpt", cfg.opprobe_ckpt, "punto de control de la población para --opprobe");
     app.add_option("--opprobe-out", cfg.opprobe_out, "archivo CSV de salida de --opprobe");
@@ -163,6 +173,8 @@ int main(int argc, char** argv) {
     if (!dump_obs.empty()) neat::g_obs_stats = &obs_acc;
     if (!eval_genome.empty()) {   // generalización: fitness del genoma guardado en episodios no vistos (semillas eval_seed+k)
         neat::Genome g = neat::readGenomeText(eval_genome);
+        if (const int pide = neat::SnnController::outputNeuronsFor(env->numOutputs(), cfg); g.numOutputs() != pide)
+            throw std::runtime_error(eval_genome + " tiene " + std::to_string(g.numOutputs()) + " neuronas de salida y se piden " + std::to_string(pide) + ": revisar --motor-copias");
         std::vector<double> r(eval_episodes);
         for (int k = 0; k < eval_episodes; k++) {
             Network net = neat::buildNetwork(g, cfg);   // Network es del simulador (namespace global)

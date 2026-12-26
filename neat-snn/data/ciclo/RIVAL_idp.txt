@@ -1,5 +1,5 @@
 # Otras formas de cuidar el tamaño de la red, desde mezclas malas (docs/metodologia-aos.md, secciones 45 y 49).
-# mantiene: nuestro AOS con estado simple (si queda adoptada la primera versión, cambiar esas cuatro líneas antes de lanzar). individuo: la regla de Kennedy y Giraud-Carrier (1999), red por red, con el mismo tamaño pedido.
+# mantiene: nuestro AOS con estado simple (si queda adoptada la primera versión, se agrega data/ciclo/aprende/RIVAL_idp.txt; estas cuatro líneas no se retiran, porque son la pareja de «mano»). individuo: la regla de Kennedy y Giraud-Carrier (1999), red por red, con el mismo tamaño pedido.
 # mano: nuestro método con la tabla de efectos escrita de antemano, para saber qué agrega aprenderla. talla10 y talla100: la mezcla queda fija y el tamaño se cuida al elegir padres.
 # sharpneat: la regla que trae hoy SharpNEAT, con el techo en 2 veces las conexiones iniciales; desde la uniforme y la aleatoria 3. Desde las aleatorias 1 y 4 la red nunca llega al techo (0 de 30 corridas viejas) y la regla no hace nada.
 # Semillas nuevas: no se usaron en el piloto ni en ninguna otra prueba.

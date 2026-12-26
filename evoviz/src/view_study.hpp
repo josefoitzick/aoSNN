@@ -266,7 +266,7 @@ static void stripChart(App& a, const Catalog& c, const StudyTable& T, float w) {
     for (size_t i = 0; i < T.rows.size(); i++) {
         const ArmRow& r = T.rows[i]; const ImVec2 p = ImGui::GetCursorScreenPos(); const float cy = p.y + rowh * 0.5f;
         ImGui::Dummy(ImVec2(w, rowh));
-        if (i % 2) dl->AddRectFilled(ImVec2(x0, p.y), ImVec2(x0 + w, p.y + rowh), ui::hex(0xffffff, 0.015f));
+        if (i % 2) dl->AddRectFilled(ImVec2(x0, p.y), ImVec2(x0 + w, p.y + rowh), ui::hex(ui::INK, 0.015f));
         ui::drawMarker(dl, ImVec2(x0 + ui::px(8), cy), ui::px(4.5f), ui::rgbf(r.st.rgb), r.st.variant & 3);
         ui::drawText(dl, ui::F.small, ImVec2(x0 + ui::px(22), cy - ui::F.small->FontSize * 0.5f), ui::hex(ui::TEXT), ui::ellipsize(ui::F.small, r.st.label, lab - ui::px(28)));
         const Cell* cell = f.cell(col.env, r.cond); if (!cell) continue;
@@ -439,15 +439,15 @@ static void viewStudy(App& a, ImVec2 pos, ImVec2 size) {
     ImGui::Begin("##study", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
     const Catalog* c = a.stCatalog(); const StudyInfo* s = a.stStudy();
     if (!c || !s) {
-        ui::emptyState(ICON_FA_CHART_LINE, "Elige un estudio", "En la Biblioteca, pulsa Resumen en cualquier estudio para ver sus resultados aquí.", 120);
+        ui::emptyState(ICON_FA_CHART_LINE, "Elige un estudio", "En el Catálogo, pulsa Resumen en cualquier estudio para ver sus resultados aquí.", 120);
         ui::vspace(16); ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (ImGui::GetContentRegionAvail().x - ui::px(170)) * 0.5f);
-        if (ui::button("gohome", "Ir a la Biblioteca", ui::BtnPrimary, ICON_FA_LAYER_GROUP, ui::px(170), true, ui::px(34))) a.view = View::Home;
+        if (ui::button("gohome", "Ir al Catálogo", ui::BtnPrimary, ICON_FA_LAYER_GROUP, ui::px(170), true, ui::px(34))) a.view = View::Home;
         ImGui::End(); ImGui::PopStyleVar(); ImGui::PopStyleColor(); return;
     }
     const float W = std::min(ImGui::GetContentRegionAvail().x - ui::px(4), ui::px(1400));
     const StudyTotals t = studyTotals(*c, *s);
     // ---- cabecera
-    if (ui::button("back", "Biblioteca", ui::BtnGhost, ICON_FA_ARROW_LEFT)) a.view = View::Home;
+    if (ui::button("back", "Catálogo", ui::BtnGhost, ICON_FA_ARROW_LEFT)) a.view = View::Home;
     const ImVec2 hp = ImGui::GetCursorScreenPos();
     ui::text(ui::F.h1, ui::TEXT, s->title);
     {   // acciones a la derecha del título
@@ -532,7 +532,7 @@ static void viewStudy(App& a, ImVec2 pos, ImVec2 size) {
         ui::vspace(2);
         const float sh = std::max(ui::px(250), ui::px(24) * T.rows.size() + ui::px(96));
         ui::beginCard("strip", ImVec2(lw, sh), ui::BG2, 16, ImGuiWindowFlags_NoScrollbar);
-        ui::sectionTitle("Dispersión por semilla", (std::string(metricName(a.st_metric)) + " · " + T.cols[std::max(0, std::min(a.st_col, static_cast<int>(T.cols.size()) - 1))].label + " · línea blanca = media, punteada = media de la referencia").c_str());
+        ui::sectionTitle("Dispersión por semilla", (std::string(metricName(a.st_metric)) + " · " + T.cols[std::max(0, std::min(a.st_col, static_cast<int>(T.cols.size()) - 1))].label + " · línea llena = media, punteada = media de la referencia").c_str());
         ui::vspace(4);
         stripChart(a, *c, T, lw - ui::px(32));
         ui::endCard();

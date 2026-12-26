@@ -1,6 +1,6 @@
 ---
 name: evoviz-roadmap
-description: Futuro de la app evoviz: qué está hecho (4.0 del 2026-12-22: cinco pestañas, tabla de la tesis, 18 gráficos y todos los datos en local; 3.0 del 21 dic: Explicar) y las ideas que le gustaron al autor, en orden
+description: Futuro de la app evoviz: qué está hecho (5.0 del 2026-12-26: pestaña Tesis con todo lo que va en el informe; 4.0 del 22 dic: tabla de la tesis y datos en local; 3.0 del 21 dic: Explicar) y las ideas que le gustaron al autor, en orden
 metadata:
   type: project
 ---
@@ -90,6 +90,32 @@ datos en el notebook y ordenados; los gráficos importantes de la tesis, fácile
   `-fsanitize=address,undefined`). Encontró que cada simulación dejaba 4 MB por hilo sin liberar: los entornos de `neat-snn` guardan sus datos de
   MuJoCo por hilo. La app ahora reutiliza un grupo fijo de hilos (`src/workers.hpp`); el simulador de la tesis no se tocó.
 - **Icono**: el Ant de MuJoCo en metal líquido, dibujado por un programa propio (`assets/icon/fuente/`); el anterior quedó en `assets/icon/anterior/`.
+
+## Hecho (2026-12-26): evoviz 5.0, la tesis lista para escribirse
+
+Pedido del autor (25 dic, 19:26): «practicamente quiero que mejores la app y que practicamente sea un repositorio vivo de elementos necesarios cuando escriba el informe final»,
+con gráficos de lo consolidado, gráficos de operadores, más accesible y con un diseño unificado.
+
+- **Pestaña Tesis**, la que se abre primero: los ocho capítulos del informe, los 11 operadores, 25 preguntas de defensa, el glosario y las referencias. Cada elemento tiene su figura en
+  papel y en pantalla, el pie, la tabla (Word, LaTeX, Excel, Markdown), qué se puede escribir, qué no, con qué tener cuidado y de dónde sale. Se marca lo que ya se usó y se dejan notas.
+- **Los números están vivos**: `evoviz/tools/tesis/` los calcula desde los archivos de resultados y los pone en figuras, tablas y textos. `revisa.py` avisa si un número está escrito a
+  mano, si se dice «AOS» a secas o si una cita no existe; `banco.py --comprobar` rehace los de control desde los datos crudos. El contrato está en `evoviz/docs/tesis.md`.
+- **Tres pestañas en vez de cinco**: Tesis, Explicar y Corridas (Tabla, Campañas, Estudio, Visor). Los gráficos con opciones de la 4.0 se abren desde su ficha, con «Explorar los datos».
+- **Se numera como el informe**: «Figura 6.4» y «Tabla 6.2», cada una en su cuenta.
+- **Buscar** (`/`), presentar una figura a pantalla completa, tema claro y oscuro, tamaño de la letra.
+- **Explicar**: la pregunta 5 es ahora «Las 10 peores mezclas», con el Q-learning tabular. La anterior mostraba el modelo de árboles, que el autor dejó de lado el 23 de diciembre.
+- **Probada en una ventana** (en una pantalla virtual, 26 dic, 01:49): `--probar` termina con «Todo bien»; copiar el pie, el texto y la tabla en sus tres formatos, abrir los archivos, las notas,
+  la pantalla completa y el cierre funcionan. Quieta casi no gasta: dibuja 4 veces por segundo y despierta con el ratón o el teclado.
+
+- **Llevarse un capítulo entero** (26 dic, 05:34): `informe_tesis/word/` trae un documento de Word por capítulo y la tesis completa, con títulos, texto, figuras, tablas, fórmulas y referencias; `tesis_overleaf.zip`,
+  lo mismo en LaTeX. Un documento en el que el autor escribió no se borra nunca: el nuevo queda al lado, con «(nuevo)» en el nombre. Se comprobaron contra el esquema oficial de Word, con LibreOffice y con pdfLaTeX;
+  no se abrieron en Word, en Google Docs ni en Overleaf de verdad. En el notebook del autor no hay programa para Word: el botón abre la carpeta y dice qué subir.
+- **«Cambió después de que lo usaste»**: al copiar algo o marcarlo como usado, la app guarda cómo era. Si después cambia, lo dice en Inicio y en la ficha, con el antes y el ahora. Se guarda en
+  `evoviz/tesis/mis_usos.json`; las notas, en `mis_notas.json`. Los dos se suben con el repositorio, así que sirven de respaldo.
+
+Lo que queda para después, sin urgencia:
+
+- Los videos de los robots como elementos de la tesis, para el anexo o la defensa.
 
 ## Pendiente, en el orden acordado
 

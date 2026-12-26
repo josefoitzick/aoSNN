@@ -26,7 +26,22 @@ std::vector<double> SnnController::actTasa() {
         for (size_t o = 0; o < out_ids.size(); o++) { const double r = tasa.rate(out_ids[o]); suma[o] += r / pasos; traces[o] = traces[o] * d + r * (1.0 - d); }
     }
     stats.steps++;
-    return traza ? traces : suma;
+    return porCanal(traza ? traces : suma);
+}
+
+// --motor-copias: la orden de cada canal es el promedio de sus copias. Se promedia la diferencia con la primera copia: si todas dan lo mismo sale
+// exactamente ese número, sin error de redondeo.
+std::vector<double> SnnController::porCanal(const std::vector<double>& r) const {
+    const size_t k = static_cast<size_t>(cfg.motor_copias);
+    if (k <= 1) return r;
+    const size_t no = r.size() / k;
+    std::vector<double> m(no);
+    for (size_t c = 0; c < no; c++) {
+        double d = 0.0;
+        for (size_t j = 1; j < k; j++) d += r[j * no + c] - r[c];
+        m[c] = r[c] + d / k;
+    }
+    return m;
 }
 
 void SnnController::reset() {
@@ -161,6 +176,7 @@ std::vector<double> SnnController::act(const std::vector<double>& obs) {
         tel->vend.emplace_back(v.begin(), v.end());
         tel->counts.push_back(std::move(tel_counts));
     }
+    if (cfg.motor_copias > 1) return porCanal(rates);   // la telemetría de arriba sigue siendo por neurona
     return rates;
 }
 

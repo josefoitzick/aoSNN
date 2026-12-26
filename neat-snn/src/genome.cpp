@@ -68,6 +68,56 @@ bool Genome::createsCycle(int pre, int post) const {
     return false;
 }
 
+bool Genome::directa(const ConnectionGene& c) const {
+    const NeuronGene *a = findNeuron(c.pre), *b = findNeuron(c.post);
+    return a && b && a->role == Role::Input && b->role == Role::Output;
+}
+
+std::vector<char> Genome::atadas() const {
+    std::vector<char> r(connections.size(), 0);
+    std::unordered_map<int, int> cuantas;                 // sensor -> conexiones directas encendidas
+    for (size_t i = 0; i < r.size(); i++)
+        if (connections[i].enabled && directa(connections[i])) { r[i] = 1; cuantas[connections[i].pre]++; }
+    for (size_t i = 0; i < r.size(); i++)
+        if (r[i] && cuantas[connections[i].pre] > 1) r[i] = 0;
+    return r;
+}
+
+int Genome::sensoresSueltos(bool camino) const {
+    const int n = static_cast<int>(neurons.size()), m = static_cast<int>(connections.size());
+    auto lugar = [&](int nid) { const NeuronGene* u = findNeuron(nid); return u ? static_cast<int>(u - neurons.data()) : -1; };
+    std::vector<char> llega(n, 0);
+    std::vector<int> ultima(camino ? n : 0, -1), previa(camino ? m : 0, -1), desde(camino ? m : 0, -1), pila;   // conexiones que entran a cada neurona, en cadena
+    for (int i = 0; i < m; i++) {
+        const ConnectionGene& c = connections[i];
+        if (!c.enabled || c.magnitude == 0.0) continue;
+        const int a = lugar(c.pre), b = lugar(c.post);
+        if (a < 0 || b < 0) continue;
+        if (camino) { desde[i] = a; previa[i] = ultima[b]; ultima[b] = i; }
+        else if (neurons[a].role == Role::Input && neurons[b].role == Role::Output) llega[a] = 1;
+    }
+    if (camino) {                                         // desde las salidas hacia atrás
+        for (int i = 0; i < n; i++) if (neurons[i].role == Role::Output) { llega[i] = 1; pila.push_back(i); }
+        while (!pila.empty()) {
+            const int b = pila.back(); pila.pop_back();
+            for (int i = ultima[b]; i >= 0; i = previa[i]) if (!llega[desde[i]]) { llega[desde[i]] = 1; pila.push_back(desde[i]); }
+        }
+    }
+    int s = 0;
+    for (int i = 0; i < n; i++) if (neurons[i].role == Role::Input && !llega[i]) s++;
+    return s;
+}
+
+void Genome::atarSensores() {
+    std::unordered_set<int> bien;                         // sensores con alguna directa encendida
+    std::unordered_map<int, size_t> apagada;              // sensor -> su primera directa apagada: la de menor innovación, porque las conexiones van en ese orden
+    for (size_t i = 0; i < connections.size(); i++) {
+        if (!directa(connections[i])) continue;
+        if (connections[i].enabled) bien.insert(connections[i].pre); else apagada.emplace(connections[i].pre, i);
+    }
+    for (const auto& [sensor, i] : apagada) if (!bien.count(sensor)) connections[i].enabled = true;
+}
+
 int Genome::numInputs() const {
     int n = 0; for (const auto& g : neurons) if (g.role == Role::Input) n++; return n;
 }
@@ -203,7 +253,7 @@ double compatibility(const Genome& a, const Genome& b, const Config& cfg) {
 // ---------------------------------------------------------------- Crossover
 
 Genome crossover(const Genome& fit, const Genome& other, bool equal_fitness,
-                 Rng& rng, const Config& /*cfg*/) {
+                 Rng& rng, const Config& cfg) {
     std::bernoulli_distribution coin(0.5);
     std::bernoulli_distribution keep_disabled(0.75);
     Genome child;
@@ -242,6 +292,7 @@ Genome crossover(const Genome& fit, const Genome& other, bool equal_fitness,
         }
     }
     child.sortGenes();
+    if (cfg.sensor_atado) child.atarSensores();
     return child;
 }
 

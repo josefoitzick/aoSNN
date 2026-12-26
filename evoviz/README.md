@@ -1,8 +1,7 @@
 # evoviz
 
-App de escritorio para **entender y mostrar los resultados de la tesis**: qué pasa cuando la mezcla de operadores de NEAT se deja fija, la
-ajusta un AOS sin estado o la ajusta un AOS con estado, en cuatro robots de MuJoCo controlados por redes de neuronas de Izhikevich.
-Los datos y las simulaciones están en este equipo: no se conecta a los clusters.
+App de escritorio de la tesis. Sirve para dos cosas: **escribir el informe** con todo a mano (figuras, tablas, textos, fórmulas y qué se puede afirmar) y
+**mostrar los robots** corriendo con sus redes. Los datos y las simulaciones están en este equipo: no se conecta a los clusters.
 
 ```bash
 cd neat-snn && ./build/evoviz/evoviz          # o desde su icono, después de correr evoviz/install_desktop.sh
@@ -10,35 +9,56 @@ cd neat-snn && ./build/evoviz/evoviz          # o desde su icono, después de co
 
 | | |
 |---|---|
-| ![Explicar](docs/1_explicar.png) | ![Gráficos](docs/2_graficos.png) |
-| ![Biblioteca](docs/3_biblioteca.png) | ![Estudio](docs/4_estudio.png) |
+| ![Inicio](docs/1_inicio.png) | ![Capítulo](docs/2_capitulo.png) |
+| ![Ficha](docs/3_ficha.png) | ![Explicar](docs/4_explicar.png) |
 
-## Las cinco pestañas
+## Las tres pestañas
 
 | pestaña | para qué | qué tiene |
 |---|---|---|
+| **Tesis** | escribir el informe y preparar la defensa | los ocho capítulos del informe, los 11 operadores, 25 preguntas de defensa, el glosario y las referencias |
 | **Explicar** | contar la tesis con los robots a la vista | 4 robots × 5 preguntas: la escena, un gráfico y la lectura en una frase |
-| **Gráficos** | ver la evidencia | 18 gráficos, uno por pregunta y ordenados por fase; los 9 esenciales aparecen primero |
-| **Biblioteca** | encontrar un resultado | la tabla de la tesis (camino × caso × fase × robot) y, al lado, las 40 campañas por sección: qué probó cada una y qué mostró |
-| **Estudio** | entender una casilla de la tabla | sus robots corriendo, el examen de cada corrida, cómo aprendió, qué operadores usó y la red por dentro |
-| **Visor** | revisar cualquier corrida | robots con su red en vivo: sensores, motores, disparos y alertas |
+| **Corridas** | revisar cualquier corrida | Tabla, Campañas, Estudio y Visor, con las 40 campañas que se corrieron |
 
-El camino normal es Biblioteca → un clic en una casilla → Estudio → «Abrir en el Visor». La letra crece sola con el tamaño de la ventana; en
-«Ajustes» (arriba a la derecha) se cambian el tamaño de la letra y la calidad de la imagen.
+`Esc` siempre vuelve un paso. `/` busca en toda la app: un operador, una figura, un término, una campaña. Arriba a la derecha se elige claro u oscuro, el tamaño de la
+letra y la pantalla completa.
 
-### Cómo se leen los números
+## Tesis
 
-- **Camino**: recursos amplios (150 redes × 1000 generaciones) o limitados (20 redes × 7500). Son las mismas 150 000 evaluaciones.
-- **Caso**: la mezcla de partida. *Uniforme* = 1/11 para cada operador; *afinada* = la que encontró Optuna para ese robot y ese camino;
-  *aleatorias* = cinco mezclas sorteadas al azar.
-- **Fase**: *mezcla fija*, *AOS sin estado* (AP) o *AOS con estado* (un crítico entrenado antes, con cientos de corridas del mismo robot).
-  La app nunca dice «AOS» a secas. El AOS sin estado anterior, MW, sólo aparece donde se cuenta por qué se cambió.
-- **Examen**: 100 episodios que las redes no vieron al evolucionar. Doble péndulo en segundos (máximo 50); Hopper y Walker2d en metros en 8 s;
-  Ant en metros en 50 s, que son puntaje / 20: descuentan el gasto de los motores, así que quedan 6 a 9 m bajo la distancia recorrida.
-- **Razón** (×0.72): media dividida por la media de la mezcla afinada *de la misma tanda*, pareada por semilla, con su intervalo de 95 %
-  (4000 remuestreos). «No claro» quiere decir que el intervalo incluye el 1: con esas corridas no se distinguen, que no es lo mismo que ser
-  iguales. La misma semilla en xi y en mullo son dos corridas distintas; por eso cada una se compara con las de su cluster. Hay una excepción,
-  avisada en su Estudio: las semillas 107 a 110 de las mezclas aleatorias con recursos amplios corrieron en mullo y su afinada es de xi.
+Cada **ficha** es algo que puede ir en el informe: una figura, una tabla, un diagrama, una fórmula, un texto o una pregunta de defensa. Trae:
+
+- la figura en papel (fondo blanco) y en pantalla, el pie, qué muestra y cómo se hizo;
+- los números con su intervalo, cuántas corridas hay detrás y de qué archivo salen;
+- **qué se puede escribir, qué no se puede escribir y con qué hay que tener cuidado**;
+- los archivos para pegar: PDF, SVG y PNG de la figura; la tabla para Word, LaTeX, Excel y Markdown;
+- su número, contado como en un informe: las figuras por un lado y las tablas por otro.
+
+El botón «Presentar» muestra la figura sola, a pantalla completa. «Explorar los datos», cuando está, abre el mismo gráfico con opciones.
+
+Los archivos quedan en `../informe_tesis/`, al lado del repositorio, ordenados por capítulo. `../informe_tesis/todo.html` trae todo en una sola página, y es lo más cómodo para copiar
+tablas a Word. Word acepta el SVG o el PNG; LaTeX, el PDF.
+
+**Un capítulo entero.** En `../informe_tesis/word/` hay un documento de Word por capítulo y uno con todo, y `../informe_tesis/tesis_overleaf.zip` se sube a Overleaf tal cual. El texto
+va limpio, y lo que no es para el informe está al margen, en comentarios. Copia el documento a otra carpeta y trabaja allá, porque el de aquí se rehace. Si de todos modos escribiste en
+él, o lo tienes abierto, evoviz no lo toca y deja lo nuevo al lado, como «(nuevo)».
+
+En cada ficha se puede marcar **mi avance** (sin usar, en borrador, escrito) y dejar una nota; Inicio suma el avance por capítulo. Eso queda en `tesis/mis_notas.json` y ningún programa
+lo borra. La app también recuerda cómo era lo que ya te llevaste (`tesis/mis_usos.json`): si después **cambia**, lo avisa en la ficha y en Inicio, con el antes y el ahora, hasta que
+le dices que ya lo pusiste al día.
+
+**Lo que está vivo.** Los números no están escritos a mano: salen de los archivos de resultados. Cuando termina una corrida se copia su resultado a `neat-snn/results/` y se
+pulsa «Actualizar» en Inicio (o se corre `python3 evoviz/tools/tesis/construye.py`). Cambian a la vez la figura, la tabla y los textos, y la app avisa qué cambió. Lo que todavía no
+llega dice «pendiente» y para cuándo se espera.
+
+| quiero | cómo |
+|---|---|
+| agregar una figura, una tabla o una pregunta | `evoviz/tesis/LEEME.md`, una página con un ejemplo |
+| cambiar un texto | `evoviz/tesis/contenido/<capítulo>/<id>.md` y «Actualizar» |
+| comprobar que todo calza | `python3 evoviz/tools/tesis/revisa.py`: dice LISTO, o qué falta con su archivo y su línea |
+| ver un número y de dónde sale | `python3 evoviz/tools/tesis/banco.py p10.hopper` |
+| escribir con coma decimal | `"decimal": ","` en `evoviz/tesis/ajustes.json` |
+
+El diseño completo está en `docs/tesis.md`.
 
 ## Explicar
 
@@ -54,35 +74,42 @@ Arrastrar gira la cámara, la rueda acerca y el doble clic la devuelve a su luga
 `~/evoviz_videos/`, con los rótulos y sin pisar los anteriores. La escena usa los colores originales de MuJoCo; lo único agregado es la regla
 del piso y el rótulo de cada robot con los metros que lleva (en el péndulo, los segundos en equilibrio).
 
-**Antes de una presentación**, con el mismo equipo y el mismo proyector: `./build/evoviz/evoviz --probar`. Tarda medio minuto: recorre
-todas las escenas y las cinco pestañas, la pantalla completa, un ejemplo en el Visor, y guarda un video corto y una imagen (que después
+La pregunta 5 es «Las 10 peores mezclas»: la mezcla mala, el AOS sin estado, el AOS con estado y la mezcla de Optuna, en la misma pista.
+
+**Antes de una presentación**, con el mismo equipo y el mismo proyector: `./build/evoviz/evoviz --probar`. Tarda un minuto: recorre
+todas las escenas y las tres pestañas, la pantalla completa, un ejemplo en el Visor, y guarda un video corto y una imagen (que después
 borra). Dice si algo falla y cuánto tarda cada cuadro, y se cierra sola.
 
 Reglas, iguales para todas las escenas y sin elegir nada a mano: la corrida que se ve es la de examen más cercano a la media de su barra (en
 «Así aprende», la más cercana a la curva media); el episodio, el más parecido al promedio de los 100 de su examen, y en el péndulo el del
 medio, porque casi ninguno se parece al promedio: o aguanta los 50 s o cae mucho antes.
 
-## Gráficos
+## Corridas
 
-| fase | gráfico (● esencial) |
-|---|---|
-| Fase 0, mezcla fija | el controlador · de dónde sale la mezcla afinada · ● ¿basta cualquier mezcla fija? · ¿cuándo empieza a importar? · las redes se inflan · el operador culpable en el péndulo |
-| Fase 1, AOS sin estado | los 37 que se probaron · por qué AP y no MW · ● ¿llega a la mezcla afinada? · ¿rescata una mala partida? · ● ¿qué aprende? |
-| Fase 2, AOS con estado | ideas que aprenden durante la corrida · ● ¿llega a la mezcla afinada? · ● ¿el estado agrega algo? · ● ¿conviene cambiar la mezcla? |
-| Cierre | ● ¿algún AOS supera a la mezcla afinada? · ● el peor caso de cada método · ● cuánto cuesta cada método |
+Cuatro vistas: **Tabla** (camino × caso × fase × robot), **Campañas**, **Estudio** (una casilla de la tabla: sus robots, el examen de cada corrida, cómo
+aprendió, qué operadores usó y la red por dentro) y **Visor**. El camino normal es Tabla → un clic en una casilla → Estudio → «Abrir en el Visor».
 
-Cada uno trae su pregunta, la respuesta, una explicación corta y el detalle al pasar el ratón. Los arma `tools/evoviz_graficos.py` a partir de las
-corridas, con las mismas cuentas que los programas de `neat-snn/analysis/`; las frases con números también salen de los datos.
-`↑` `↓` cambian de gráfico y `←` `→` cambian su opción.
-
-## Todas las corridas
-
-Las 40 campañas de la tesis, también las que no resultaron, en nueve secciones. Cada una dice qué se probó, qué mostró (la frase del recuadro
+En Campañas están las 40 de la tesis, también las que no resultaron, en nueve secciones. Cada una dice qué se probó, qué mostró (la frase del recuadro
 azul) y ordena sus brazos del mejor al peor examen; un clic en un brazo abre sus robots en el Visor. Las frases las escribe
 `tools/evoviz_resultados.py` con las cuentas hechas en el momento sobre las corridas; si un dato nuevo contradice lo que una frase afirma, el
 programa avisa «REVISAR» y dice cuál.
 
-## Visor
+### Cómo se leen los números
+
+- **Camino**: recursos amplios (150 redes × 1000 generaciones) o limitados (20 redes × 7500). Son las mismas 150 000 evaluaciones.
+- **Caso**: la mezcla de partida. *Uniforme* = 1/11 para cada operador; *afinada* = la que encontró Optuna para ese robot y ese camino;
+  *aleatorias* = cinco mezclas sorteadas al azar.
+- **Fase**: *mezcla fija*, *AOS sin estado* (AP) o *AOS con estado (versión anterior)*, un modelo de árboles que se dejó el 23 de diciembre. El AOS con
+  estado de la tesis, Q-learning tabular, no está en la Tabla: está en Tesis y en la pregunta 5 de Explicar. La app nunca dice «AOS» a secas. El AOS sin
+  estado anterior, MW, sólo aparece donde se cuenta por qué se cambió.
+- **Examen**: 100 episodios que las redes no vieron al evolucionar. Doble péndulo en segundos (máximo 50); Hopper y Walker2d en metros en 8 s;
+  Ant en metros en 50 s, que son puntaje / 20: descuentan el gasto de los motores, así que quedan 6 a 9 m bajo la distancia recorrida.
+- **Razón** (×0.72): media dividida por la media de la mezcla afinada *de la misma tanda*, pareada por semilla, con su intervalo de 95 %
+  (4000 remuestreos). «No claro» quiere decir que el intervalo incluye el 1: con esas corridas no se distinguen, que no es lo mismo que ser
+  iguales. La misma semilla en xi y en mullo son dos corridas distintas; por eso cada una se compara con las de su cluster. Hay una excepción,
+  avisada en su Estudio: las semillas 107 a 110 de las mezclas aleatorias con recursos amplios corrieron en mullo y su afinada es de xi.
+
+### Visor
 
 Sin nada abierto ofrece un ejemplo por robot. A la izquierda se eligen brazos y semillas; abajo está la línea de tiempo; a la derecha, el
 inspector:
@@ -114,19 +141,22 @@ escena elige un robot. «Carrera de generaciones» pone en la misma pista al mej
 
 ```
 aoSNN/
+├── aoSNN/evoviz/tesis/         Tesis: los textos (contenido/), las figuras, tus notas y tesis.json, que lo junta todo   (en el repositorio, 22 MB)
 ├── aoSNN/evoviz/historia/      Explicar: textos, números, redes y episodios de sus escenas   (en el repositorio, 5 MB)
-├── aoSNN/evoviz/numeros/       tabla.json, corridas.json, graficos.json: lo que muestran la Biblioteca y los Gráficos   (en el repositorio)
+├── aoSNN/evoviz/numeros/       tabla.json, corridas.json, graficos.json: lo que muestran Corridas y los gráficos con opciones   (en el repositorio)
+├── informe_tesis/              lo que se pega en el informe; lo arma la app y se rehace solo   (fuera del repositorio)
 └── datos_tesis/                las 32 600 corridas terminadas de xi y mullo, ordenadas      (fuera del repositorio, 2 GB)
     ├── LEEME.md, indice.csv    qué se probó en cada campaña; una fila por corrida
     ├── tabla/                  camino → fase → caso → robot → semilla (enlaces)
     └── corridas/               las corridas con la misma ruta que en su cluster
 ```
 
-Con sólo el repositorio funcionan Explicar, Gráficos y los números de la Biblioteca; los robots de Estudio y del Visor necesitan
+Con sólo el repositorio funcionan Tesis, Explicar y los números de Corridas; los robots de Estudio y del Visor necesitan
 `datos_tesis/` (otra ubicación: `EVOVIZ_DATOS=<carpeta>`). Para poner todo al día cuando terminen corridas nuevas, desde la raíz del repositorio:
 
 ```bash
-python3 evoviz/tools/evoviz_datos.py            # trae lo que falte de xi y mullo (sólo lee) y rehace tabla, corridas y gráficos
+python3 evoviz/tools/tesis/construye.py         # la pestaña Tesis y la carpeta del informe (lo mismo que el botón «Actualizar»)
+python3 evoviz/tools/evoviz_datos.py            # trae lo que falte de xi y mullo (sólo lee, y mullo sólo con permiso) y rehace tabla, corridas y gráficos
 neat-snn/build/evoviz/evoviz_tabla              # simula los exámenes nuevos de la tabla (unos 6 s por corrida; se puede cortar y seguir)
 python3 evoviz/tools/evoviz_historia.py         # rehace los números y textos de Explicar
 neat-snn/build/evoviz/evoviz_historia           # simula los episodios de Explicar que hayan cambiado
@@ -150,17 +180,24 @@ Vive en la raíz del repositorio y se compila desde `neat-snn/`, porque usa la m
 Para revisar la interfaz sin pantalla (`-DEVOVIZ_SHOT=ON`, desde `neat-snn/`):
 
 ```bash
+./build/evoviz/evoviz_shot <salida> --shots tesis:inicio,tesis:cap:mezcla,tesis:peores10,presentar:peores10 --size 1366x768 --tema claro      # la pestaña Tesis
 ./build/evoviz/evoviz_shot <salida> --shots story,graphs                 # todas las escenas de Explicar o todos los gráficos, en imágenes
 ./build/evoviz/evoviz_shot <salida> --shots cell:2:1:1:walker:0 --size 1366x768 --clic 40,390         # un estudio (camino:fase:caso:robot:pestaña); clics simulados
 HOME=/tmp/x EVOVIZ_HOME=/tmp/x ./build/evoviz/evoviz_shot /tmp/x --mono 2000:1                     # 2000 clics y teclas al azar
 ./build/evoviz/evoviz_diag <carpeta de campaña> --seed 201 --full        # el diagnóstico en texto (sirve en el cluster)
 ```
 
+Para probar la ventana de verdad sin ocupar la pantalla sirve una virtual (`Xvfb :77 -screen 0 1366x768x24` y después `DISPLAY=:77`, sin `WAYLAND_DISPLAY`), con
+`HOME`, `EVOVIZ_HOME` y `EVOVIZ_TESIS` en carpetas aparte: sin `EVOVIZ_TESIS`, lo que se escriba en «Mis notas» queda en las del autor.
+
+Con una página quieta la app dibuja 4 veces por segundo y no 60, y despierta en el acto con el ratón o el teclado: puede quedar abierta todo el día al lado del
+procesador de texto.
+
 **Icono**: el Ant de MuJoCo en metal líquido, a la manera de la portada de *Discovery* de Daft Punk (`assets/icon/`, con el programa que lo
 dibuja). `bash evoviz/install_desktop.sh` lo pone en el menú de aplicaciones.
 
-**Colores**: gris = mezcla fija, azul = mezcla afinada, naranjo = AOS sin estado, verde = AOS con estado, en toda la app. Paletas comprobadas para
-daltonismo sobre el fondo oscuro. Tipografía Barlow. Si el equipo no llega a unos 30 cuadros por segundo, la app quita sola los reflejos y
+**Colores**, los mismos en toda la app y en las figuras: grises = mezclas fijas (mala, estándar, uniforme), azul = mezcla de Optuna, naranjo = AOS sin estado,
+verde = AOS con estado. Paletas comprobadas para daltonismo, sobre fondo claro y oscuro. Tipografía Barlow. Si el equipo no llega a unos 30 cuadros por segundo, la app quita sola los reflejos y
 después las sombras.
 
 ## Avanzado: seguir campañas en curso
@@ -173,12 +210,14 @@ resultados no hace falta.
 ## El código
 
 ```
-src/app.cpp          ventana, barra de pestañas, bucle principal     src/story.*     datos de Explicar        src/view_story.hpp     Explicar
-src/ui_theme.hpp     colores, tipografía, botones                    src/graficos.*  datos de los gráficos    src/view_graficos.hpp  Gráficos
-src/charts.hpp       los tipos de gráfico                            src/tabla.*     la tabla y las corridas  src/view_tabla.hpp     Biblioteca y Estudio
-src/scene.*          escena de MuJoCo con varios robots              src/campaign.*  una carpeta de campaña   src/view_corridas.hpp  Todas las corridas
-src/replay.*         episodios con la red real                       src/diag.*      alertas                  src/view_viewer.hpp    Visor
-src/exam.hpp         repetir el examen de una corrida                src/library.*   catálogo por ssh         src/view_{home,study,status}.hpp   Avanzado
+src/app.cpp          ventana, pestañas, bucle principal              src/tesis.*     datos de Tesis y mis notas    src/view_{tesis,inicio,capitulo,ficha,presentar,buscar}.hpp
+src/ui_theme.hpp     colores, tipografía, botones                    src/story.*     datos de Explicar             src/view_story.hpp     Explicar
+src/texto.hpp        párrafos, listas y tablas para leer             src/tabla.*     la tabla y las campañas       src/view_{tabla,corridas}.hpp      Tabla, Campañas y Estudio
+src/charts.hpp       los tipos de gráfico                            src/graficos.*  gráficos con opciones         src/view_graficos.hpp  «Explorar los datos»
+src/scene.*          escena de MuJoCo con varios robots              src/campaign.*  una carpeta de campaña        src/view_viewer.hpp    Visor
+src/replay.*         episodios con la red real                       src/diag.*      alertas                       src/view_{home,study,status}.hpp   Avanzado
+src/exam.hpp         repetir el examen de una corrida                src/library.*   catálogo por ssh              src/nombres.hpp        nombres viejos → los de la tesis
+tools/tesis/         construye.py (arma todo), banco.py y numeros_*.py (los números), fig_*.py (las figuras), informe.py (los archivos para pegar), word.py y overleaf.py (los documentos para escribir), revisa.py
 tools/evoviz_datos.py → evoviz_corridas.py, evoviz_tabla.py, evoviz_tabla_numeros.py, evoviz_graficos.py, evoviz_resultados.py
 tools/evoviz_historia.py → los textos y números de Explicar
 ```

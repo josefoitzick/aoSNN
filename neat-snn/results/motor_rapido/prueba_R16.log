@@ -1,0 +1,477 @@
+BINARIO R16: R15 más la señal «red sana» para los AOS: --premio-sana, --premio solo-sana, --q-estado sana|nada, --q-reparto softmax con --q-temp, --sana-sensor, --sana-cuota, y el registro sana.csv.
+Metodología, sección 62. Validado en mullo, 2026-12-24 20:28:32, nice 5, a lo más 60 hebras. Fuentes en ~/aoSNN_r16src (no borrar: el binario usa su MuJoCo por esa ruta). Informe de la revisión: logs/trabajo/sana/revision/informe.md; del programador: logs/trabajo/sana/programa/informe.md
+
+867ba1da66d091393f172022822d56ca  build/neat_snn_R13
+6ee100d0d9eaf1ce95d58c0354264f6b  build/neat_snn_R14
+c6cce0dede4edd46a488700d65e253bc  build/neat_snn_R15
+b25c326d3f65bc40326c01a6c1697583  build/neat_snn_R16
+Las pruebas usan copias con el mismo md5 (bin/rev15 y bin/rev16): el programa que reparte la máquina pone en pausa todo lo que se llame neat_snn y no esté en la cola.
+c6cce0dede4edd46a488700d65e253bc  logs/trabajo/sana/revision/bin/rev15
+b25c326d3f65bc40326c01a6c1697583  logs/trabajo/sana/revision/bin/rev16
+b25c326d3f65bc40326c01a6c1697583  /home/DIINF/jfoitzick/aoSNN_r16src/neat-snn/build/neat_snn
+
+################ 1. CON LA SEÑAL APAGADA: R16 = R15 (scripts_probar_binario.sh, VIEJO=R15, NUEVO=R16)
+
+---- idp
+== idp: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== idp: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+
+---- hopper
+== hopper: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== hopper: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+
+---- walker
+== walker: modos viejos, VIEJO contra NUEVO
+  ok     static
+  ok     uniform
+  ok     ap
+  ok     mw
+  ok     pm
+  ok     frrmab
+  ok     mwctx
+  ok     qmix
+  ok     islas
+  ok     crit4
+  ok     crit11
+  ok     mantiene
+  ok     talla
+== walker: reanudación y ramas (NUEVO)
+  ok     fija con --adopt = continuación normal de VIEJO
+  ok     ap entera = cortada en g8
+  ok     rama ap entera = cortada en g12
+  ok     crit4 entera = cortada en g8
+  ok     rama crit4 entera = cortada en g12
+  ok     politica entera = cortada en g8
+  ok     rama politica entera = cortada en g12
+  ok     forma entera = cortada en g8
+  ok     rama forma entera = cortada en g12
+  ok     mantiene entera = cortada en g8
+  ok     rama mantiene entera = cortada en g12
+  ok     individuo entera = cortada en g8
+  ok     rama individuo entera = cortada en g12
+  ok     mano entera = cortada en g8
+  ok     rama mano entera = cortada en g12
+  ok     premio entera = cortada en g8
+  ok     rama premio entera = cortada en g12
+  ok     sharpneat entera = cortada en g8
+  ok     rama sharpneat entera = cortada en g12
+  ok     static -> ap sin --adopt se niega
+  ok     static -> crítico sin --adopt se niega
+VALIDADO
+
+
+################ 1b. LO MISMO EN OTROS MODOS (prueba1.sh y repasa1.sh: sin robot, con robot y ramas con --adopt; compara todos los archivos; los dos terminan con salida 0)
+
+Sin robot: 152 de 152 iguales
+  n_hopper_adelante, n_hopper_ap, n_hopper_apatado, n_hopper_apchica, n_hopper_apcopias, n_hopper_apmask, n_hopper_aprala, n_hopper_apsinborrar, n_hopper_aptalla, n_hopper_aucmab, n_hopper_champ, n_hopper_critico, n_hopper_dyts,
+  n_hopper_exacta, n_hopper_extremo, n_hopper_faucmab, n_hopper_fino, n_hopper_forma, n_hopper_formaq, n_hopper_freno, n_hopper_frrmab, n_hopper_individuo, n_hopper_islas, n_hopper_islaslibre, n_hopper_mano, n_hopper_mantiene,
+  n_hopper_mw, n_hopper_mwctx, n_hopper_mwg, n_hopper_par, n_hopper_pardelay, n_hopper_pm, n_hopper_ppm, n_hopper_q, n_hopper_qmix, n_hopper_recpm, n_hopper_sa, n_hopper_sarsa, n_hopper_sharpneat, n_hopper_sinx, n_hopper_sizepen,
+  n_hopper_static, n_hopper_staticmask, n_hopper_tabla, n_hopper_talla, n_hopper_timon, n_hopper_ucb, n_hopper_uniform, n_hopper_uniformmask, n_hopper_v2, n_idp_adelante, n_idp_ap, n_idp_apatado, n_idp_apchica, n_idp_apcopias,
+  n_idp_apmask, n_idp_aprala, n_idp_apsinborrar, n_idp_aptalla, n_idp_aucmab, n_idp_champ, n_idp_critico, n_idp_dyts, n_idp_exacta, n_idp_extremo, n_idp_faucmab, n_idp_fino, n_idp_forma, n_idp_formaq, n_idp_freno, n_idp_frrmab,
+  n_idp_individuo, n_idp_islas, n_idp_islaslibre, n_idp_mano, n_idp_mantiene, n_idp_mw, n_idp_mwctx, n_idp_mwg, n_idp_par, n_idp_pardelay, n_idp_pm, n_idp_ppm, n_idp_q, n_idp_qmix, n_idp_recpm, n_idp_sa, n_idp_sarsa,
+  n_idp_sharpneat, n_idp_sinx, n_idp_sizepen, n_idp_static, n_idp_staticmask, n_idp_tabla, n_idp_talla, n_idp_timon, n_idp_ucb, n_idp_uniform, n_idp_uniformmask, n_idp_v2, n_pob150, n_pob5, n_walker_adelante, n_walker_ap,
+  n_walker_apatado, n_walker_apchica, n_walker_apcopias, n_walker_apmask, n_walker_aprala, n_walker_apsinborrar, n_walker_aptalla, n_walker_aucmab, n_walker_champ, n_walker_critico, n_walker_dyts, n_walker_exacta,
+  n_walker_extremo, n_walker_faucmab, n_walker_fino, n_walker_forma, n_walker_formaq, n_walker_freno, n_walker_frrmab, n_walker_individuo, n_walker_islas, n_walker_islaslibre, n_walker_mano, n_walker_mantiene, n_walker_mw,
+  n_walker_mwctx, n_walker_mwg, n_walker_par, n_walker_pardelay, n_walker_pm, n_walker_ppm, n_walker_q, n_walker_qmix, n_walker_recpm, n_walker_sa, n_walker_sarsa, n_walker_sharpneat, n_walker_sinx, n_walker_sizepen,
+  n_walker_static, n_walker_staticmask, n_walker_tabla, n_walker_talla, n_walker_timon, n_walker_ucb, n_walker_uniform, n_walker_uniformmask, n_walker_v2
+Con robot: 75 de 75 iguales
+  r_hopper_ap, r_hopper_apatado, r_hopper_apchica, r_hopper_apcopias, r_hopper_apmask, r_hopper_aprala, r_hopper_apsinborrar, r_hopper_aptalla, r_hopper_mw, r_hopper_q, r_hopper_sarsa, r_hopper_static, r_hopper_staticmask,
+  r_hopper_uniform, r_hopper_uniformmask, r_idp_ap, r_idp_apatado, r_idp_apchica, r_idp_apcopias, r_idp_apmask, r_idp_aprala, r_idp_apsinborrar, r_idp_aptalla, r_idp_mw, r_idp_q, r_idp_sarsa, r_idp_static, r_idp_staticmask,
+  r_idp_uniform, r_idp_uniformmask, r_walker_ap, r_walker_apatado, r_walker_apchica, r_walker_apcopias, r_walker_apmask, r_walker_aprala, r_walker_apsinborrar, r_walker_aptalla, r_walker_mw, r_walker_q, r_walker_sarsa,
+  r_walker_static, r_walker_staticmask, r_walker_uniform, r_walker_uniformmask, ra_hopper_m007_ap, ra_hopper_m007_q, ra_hopper_m007_static, ra_hopper_m007_tabla, ra_hopper_m007_tablamask, ra_hopper_m092_ap, ra_hopper_m092_q,
+  ra_hopper_m092_static, ra_hopper_m092_tabla, ra_hopper_m092_tablamask, ra_idp_m007_ap, ra_idp_m007_q, ra_idp_m007_static, ra_idp_m007_tabla, ra_idp_m007_tablamask, ra_idp_m092_ap, ra_idp_m092_q, ra_idp_m092_static,
+  ra_idp_m092_tabla, ra_idp_m092_tablamask, ra_walker_m007_ap, ra_walker_m007_q, ra_walker_m007_static, ra_walker_m007_tabla, ra_walker_m007_tablamask, ra_walker_m092_ap, ra_walker_m092_q, ra_walker_m092_static,
+  ra_walker_m092_tabla, ra_walker_m092_tablamask
+Control, dos corridas distintas a propósito: 0 0 n_control DISTINTAS t1/n_control/v t1/n_control/n: best_genome.txt renglón 1: 'genome#692 n=20 (h=0) c=34 (on=26) fit=99.9176' contra 'genome#762 n=20 (h=0)
+
+################ 2. CON LA SEÑAL ENCENDIDA, REHECHO EN PYTHON HIJO POR HIJO (rehace.py; pruebas 2, 5, 7 y 9)
+
+AP: 60 de 60 bien; generaciones 11850, hijos 277276, cruces 120738 (empates 16286), sin operador 39951, señal positiva 5719, negativa 4328, cero 227278; filas de sana.csv 534; mayor diferencia de la tabla 1.1e-16; reparto: 99 operadores por casilla, media de z² 0.843, mayor |z| 3.04; premios de AP 237325 (cortados en 0: 4089), a ancestros 293888
+q nada: 21 de 21 bien; generaciones 4050, hijos 131662, cruces 65372 (empates 3805), sin operador 0, señal positiva 518, negativa 618, cero 130526; filas de sana.csv 183; mayor diferencia de la tabla 4.4e-16; reparto: 261 operadores por casilla, media de z² 0.958, mayor |z| 2.94
+q sana: 69 de 69 bien; generaciones 14100, hijos 374549, cruces 165351 (empates 18566), sin operador 0, señal positiva 6159, negativa 4607, cero 363783; filas de sana.csv 633; mayor diferencia de la tabla 8.9e-16; reparto: 1130 operadores por casilla, media de z² 1.021, mayor |z| 3.65
+q tamano: 9 de 9 bien; generaciones 1800, hijos 33494, cruces 15911 (empates 1320), sin operador 0, señal positiva 0, negativa 0, cero 33494; filas de sana.csv 0; mayor diferencia de la tabla 8.3e-17; reparto: 187 operadores por casilla, media de z² 0.927, mayor |z| 3.37
+rama AP: 18 de 18 bien; generaciones 900, hijos 16717, cruces 7739 (empates 627), sin operador 80, señal positiva 10264, negativa 394, cero 5979; filas de sana.csv 54; mayor diferencia de la tabla 1.1e-16; premios de AP 16637 (cortados en 0: 370), a ancestros 21522
+rama q nada: 18 de 18 bien; generaciones 900, hijos 16801, cruces 8608 (empates 1218), sin operador 0, señal positiva 12224, negativa 32, cero 4545; filas de sana.csv 54; mayor diferencia de la tabla 1.2e-15; reparto: 16 operadores por casilla, media de z² 0.694, mayor |z| 1.89
+rama q sana: 18 de 18 bien; generaciones 900, hijos 16728, cruces 8267 (empates 635), sin operador 0, señal positiva 12087, negativa 93, cero 4548; filas de sana.csv 54; mayor diferencia de la tabla 1.1e-16; reparto: 79 operadores por casilla, media de z² 0.868, mayor |z| 2.61
+robot AP: 12 de 12 bien; generaciones 312, hijos 5928, cruces 3719 (empates 69), sin operador 617, señal positiva 31, negativa 75, cero 5205; filas de sana.csv 24; mayor diferencia de la tabla 1.1e-16; premios de AP 5311 (cortados en 0: 72), a ancestros 5847
+robot q nada: 6 de 6 bien; generaciones 156, hijos 2964, cruces 1872 (empates 16), sin operador 0, señal positiva 20, negativa 22, cero 2922; filas de sana.csv 12; mayor diferencia de la tabla 5.6e-17; reparto: 66 operadores por casilla, media de z² 0.808, mayor |z| 2.04
+robot q sana: 12 de 12 bien; generaciones 312, hijos 5928, cruces 3729 (empates 46), sin operador 0, señal positiva 45, negativa 94, cero 5789; filas de sana.csv 24; mayor diferencia de la tabla 5.6e-17; reparto: 186 operadores por casilla, media de z² 1.130, mayor |z| 3.32
+robot rama AP: 6 de 6 bien; generaciones 156, hijos 2927, cruces 1443 (empates 883), sin operador 1, señal positiva 1612, negativa 78, cero 1236; filas de sana.csv 12; mayor diferencia de la tabla 1.1e-16; premios de AP 2926 (cortados en 0: 74), a ancestros 3310
+robot rama q nada: 6 de 6 bien; generaciones 156, hijos 2918, cruces 1526 (empates 1139), sin operador 0, señal positiva 1909, negativa 19, cero 990; filas de sana.csv 12; mayor diferencia de la tabla 1.1e-16; reparto: 32 operadores por casilla, media de z² 0.901, mayor |z| 2.19
+robot rama q sana: 6 de 6 bien; generaciones 156, hijos 2901, cruces 1476 (empates 991), sin operador 0, señal positiva 1835, negativa 32, cero 1034; filas de sana.csv 12; mayor diferencia de la tabla 1.1e-16; reparto: 33 operadores por casilla, media de z² 1.077, mayor |z| 2.29
+sarsa: 18 de 18 bien; generaciones 3600, hijos 67036, cruces 31649 (empates 2394), sin operador 0, señal positiva 795, negativa 1508, cero 64733; filas de sana.csv 162; mayor diferencia de la tabla 1.3e-15; reparto: 298 operadores por casilla, media de z² 1.076, mayor |z| 2.65
+AP: 73 de 73 bien; generaciones 7600, hijos 155535, cruces 74238 (empates 11232), sin operador 14327, señal positiva 40851, negativa 5593, cero 94764; filas de sana.csv 371; mayor diferencia de la tabla 1.1e-16; reparto: 349 operadores por casilla, media de z² 0.936, mayor |z| 3.02; premios de AP 141208 (cortados en 0: 5310), a ancestros 182874
+q nada: 36 de 36 bien; generaciones 3880, hijos 71225, cruces 34243 (empates 7469), sin operador 5225, señal positiva 18912, negativa 1100, cero 45988; filas de sana.csv 189; mayor diferencia de la tabla 1.7e-16; reparto: 303 operadores por casilla, media de z² 1.102, mayor |z| 3.32
+q sana: 86 de 86 bien; generaciones 9200, hijos 228458, cruces 111926 (empates 16610), sin operador 10450, señal positiva 44461, negativa 5565, cero 167982; filas de sana.csv 442; mayor diferencia de la tabla 1.5e-15; reparto: 1064 operadores por casilla, media de z² 1.022, mayor |z| 3.44
+AP: 21 de 21 bien; generaciones 2250, hijos 42191, cruces 16752 (empates 2780), sin operador 5920, señal positiva 268, negativa 578, cero 35425; filas de sana.csv 102; mayor diferencia de la tabla 1.1e-16; premios de AP 36271 (cortados en 0: 532), a ancestros 42985
+q nada: 11 de 11 bien; generaciones 750, hijos 14117, cruces 5028 (empates 420), sin operador 0, señal positiva 31, negativa 63, cero 14023; filas de sana.csv 18; mayor diferencia de la tabla 6.2e-17; reparto: 121 operadores por casilla, media de z² 1.005, mayor |z| 2.91
+q sana: 29 de 29 bien; generaciones 3348, hijos 63245, cruces 25665 (empates 2014), sin operador 0, señal positiva 791, negativa 1228, cero 61226; filas de sana.csv 152; mayor diferencia de la tabla 5.6e-16; reparto: 456 operadores por casilla, media de z² 1.075, mayor |z| 3.17
+rama q sana: 38 de 40 bien; generaciones 4800, hijos 89261, cruces 41728 (empates 5945), sin operador 0, señal positiva 2474, negativa 3397, cero 83390; filas de sana.csv 200; mayor diferencia de la tabla 6.4; reparto: 369 operadores por casilla, media de z² 1.040, mayor |z| 3.24
+AP: 90 de 90 bien; generaciones 8400, hijos 156666, cruces 74918 (empates 7723), sin operador 4663, señal positiva 49232, negativa 3997, cero 98774; filas de sana.csv 390; mayor diferencia de la tabla 1.1e-16; premios de AP 152003 (cortados en 0: 3733), a ancestros 197770
+q nada: 90 de 90 bien; generaciones 8400, hijos 157059, cruces 77678 (empates 5299), sin operador 0, señal positiva 57700, negativa 1143, cero 98216; filas de sana.csv 390; mayor diferencia de la tabla 4.4e-16; reparto: 552 operadores por casilla, media de z² 0.937, mayor |z| 2.94
+q sana: 180 de 180 bien; generaciones 16800, hijos 313991, cruces 155803 (empates 10995), sin operador 0, señal positiva 113896, negativa 2665, cero 197430; filas de sana.csv 780; mayor diferencia de la tabla 2.2e-16; reparto: 1578 operadores por casilla, media de z² 0.991, mayor |z| 3.68
+rama AP: 34 de 34 bien; generaciones 5440, hijos 101818, cruces 50045 (empates 7752), sin operador 18216, señal positiva 827, negativa 1222, cero 81553; filas de sana.csv 238; mayor diferencia de la tabla 2.2e-16; premios de AP 83602 (cortados en 0: 1122), a ancestros 100909
+rama q nada: 34 de 34 bien; generaciones 5440, hijos 101429, cruces 48845 (empates 3941), sin operador 0, señal positiva 330, negativa 506, cero 100593; filas de sana.csv 238; mayor diferencia de la tabla 1.7e-16; reparto: 374 operadores por casilla, media de z² 1.052, mayor |z| 2.88
+rama q sana: 68 de 68 bien; generaciones 10880, hijos 202730, cruces 97483 (empates 7349), sin operador 0, señal positiva 1268, negativa 1388, cero 200074; filas de sana.csv 476; mayor diferencia de la tabla 2.2e-16; reparto: 969 operadores por casilla, media de z² 0.959, mayor |z| 3.52
+rama sarsa: 34 de 34 bien; generaciones 5440, hijos 101485, cruces 48327 (empates 3854), sin operador 0, señal positiva 708, negativa 721, cero 100056; filas de sana.csv 238; mayor diferencia de la tabla 2.2e-16; reparto: 486 operadores por casilla, media de z² 1.045, mayor |z| 3.16
+robot AP: 15 de 15 bien; generaciones 300, hijos 5660, cruces 3164 (empates 1289), sin operador 275, señal positiva 1919, negativa 125, cero 3341; filas de sana.csv 15; mayor diferencia de la tabla 1.1e-16; premios de AP 5385 (cortados en 0: 121), a ancestros 5267
+robot q nada: 15 de 15 bien; generaciones 300, hijos 5661, cruces 3279 (empates 1331), sin operador 0, señal positiva 2861, negativa 61, cero 2739; filas de sana.csv 15; mayor diferencia de la tabla 1.9e-16; reparto: 83 operadores por casilla, media de z² 1.136, mayor |z| 3.47
+robot q sana: 30 de 30 bien; generaciones 600, hijos 11324, cruces 6621 (empates 2610), sin operador 0, señal positiva 5778, negativa 110, cero 5436; filas de sana.csv 30; mayor diferencia de la tabla 2.1e-16; reparto: 201 operadores por casilla, media de z² 0.774, mayor |z| 3.11
+robot sarsa: 15 de 15 bien; generaciones 300, hijos 5646, cruces 3250 (empates 1394), sin operador 0, señal positiva 2777, negativa 59, cero 2810; filas de sana.csv 15; mayor diferencia de la tabla 3.8e-16; reparto: 90 operadores por casilla, media de z² 1.163, mayor |z| 2.92
+sarsa: 90 de 90 bien; generaciones 8400, hijos 157084, cruces 77991 (empates 5543), sin operador 0, señal positiva 57422, negativa 1371, cero 98291; filas de sana.csv 390; mayor diferencia de la tabla 3.8e-16; reparto: 829 operadores por casilla, media de z² 1.017, mayor |z| 3.27
+Las 2 de 40 que no calzan parten de valores de Q de 1e15 y la diferencia es sólo de redondeo: con la suma redondeada una sola vez, como la hace el ejecutable, dan 0 (con_fma.py).
+¿Se daría cuenta rehace.py si el programa hiciera otra cosa? (prueba6.sh)
+  tal como se corrió q: TODO BIEN
+  tal como se corrió r: TODO BIEN
+  tal como se corrió ap: TODO BIEN
+  tal como se corrió b: TODO BIEN
+  tal como se corrió s: TODO BIEN
+  se da cuenta | q con cuota |        gen 3761: red 3: programa id 75223 op 10 padres 75210,-1 casilla 3; rehecho id 75223 op 3 padres 75210,-1 casilla 2
+  se da cuenta | q con alfa |        gen 3751: tabla de Q distinta (0.00243)
+  se da cuenta | q con temperatura |        gen 3752: red 18: programa id 75058 op 10 padres 75022,-1 casilla 3; rehecho id 75058 op 9 padres 75022,-1 casilla 3
+  se da cuenta | q con gama |        gen 3751: tabla de Q distinta (0.00144)
+  se da cuenta | q con nada |        gen 3751: red 1: programa id 75021 op 3 padres 75010,75009 casilla 3; rehecho id 75021 op 3 padres 75010,75009 casilla 0
+  se da cuenta | q con empates |        gen 3759: red 12: genes distintos
+  se da cuenta | q con peso |        gen 3751: tabla de Q distinta (0.00271)
+  se da cuenta | q con sumado |        gen 3751: tabla de Q distinta (1.09)
+  NO SE DA CUENTA | q con sinmascara | 
+  se da cuenta | q con sarsa |        gen 3751: tabla de Q distinta (0.0151)
+  se da cuenta | q con egreedy |        gen 3752: red 1: programa id 75041 op 8 padres 75033,75038 casilla 3; rehecho id 75041 op 10 padres 75033,75038 casilla 3
+  se da cuenta | q con mezcla |        gen 3751: red 2: programa id 75022 op 10 padres 75008,75009 casilla 3; rehecho id 75022 op 7 padres 75008,75009 casilla 3
+  se da cuenta | q con cruce |        gen 3751: red 8: programa id 75028 op 0 padres 75012,-1 casilla 3; rehecho id 75028 op 10 padres 75012,-1 casilla 3
+  se da cuenta | r con camino |        gen 3751: red 1: programa id 75021 op 1 padres 75010,75009 casilla 2; rehecho id 75021 op 1 padres 75010,75009 casilla 0
+  se da cuenta | s con sarsa |        gen 3751: tabla de Q distinta (0.0402)
+  se da cuenta | b con sana |        gen 3751: red 1: programa id 75021 op 3 padres 75010,75009 casilla 0; rehecho id 75021 op 3 padres 75010,75009 casilla 3
+  se da cuenta | ap con sinpremio |        gen 3751: ventanas o mezcla de AP distintas (1)
+  se da cuenta | ap con peso |        gen 3751: ventanas o mezcla de AP distintas (0.01)
+  se da cuenta | ap con cuota |        gen 3766: ventanas o mezcla de AP distintas (1)
+  se da cuenta | ap con beta |        gen 3751: ventanas o mezcla de AP distintas (0.000457)
+  se da cuenta | ap con pmin |        gen 3751: ventanas o mezcla de AP distintas (0.0082)
+  se da cuenta | ap con ventana |        gen 3762: ventanas o mezcla de AP distintas (9)
+  se da cuenta | ap con linaje |        gen 3754: ancestros distintos
+  se da cuenta | ap con crudo |        gen 3751: ventanas o mezcla de AP distintas (1.94)
+  se da cuenta | ap con mascara |        gen 3772: red 8: programa id 75448 op 7 padres 75439,75421 casilla 0; rehecho id 75448 op 8 padres 75439,75421 casilla 0
+  se da cuenta | ap con solo |        gen 3751: ventanas o mezcla de AP distintas (1)
+  («q con sinmascara» no es un caso: el programa se niega a correr --selector q sin --op-mask)
+
+################ 3. ENTERA = MATADA CON kill -9 Y REANUDADA, EN VARIOS PUNTOS, TAMBIÉN CON --adopt (prueba34.sh, prueba7.sh, prueba9.sh d; repasa.sh)
+
+ac_: con valores de Q enormes; b_: siempre cortada antes de su primer punto de control; c_: terminada y alargada; f_: con la máquina en español; drr_ y dr_: con robot
+190 de 195 iguales
+  n_hopper_apmask, n_hopper_apsana, n_hopper_bsana, n_hopper_control, n_hopper_qsana, n_hopper_qsana9, n_hopper_sarsa, n_idp_apmask, n_idp_apsana, n_idp_bsana, n_idp_control, n_idp_qsana, n_idp_qsana9, n_idp_sarsa,
+  n_walker_apmask, n_walker_apsana, n_walker_bsana, n_walker_control, n_walker_qsana, n_walker_qsana9, n_walker_sarsa, na_hopper_apmask, na_hopper_apsana, na_hopper_bsana, na_hopper_control, na_hopper_qsana, na_hopper_qsana9,
+  na_hopper_sarsa, na_idp_apmask, na_idp_apsana, na_idp_bsana, na_idp_control, na_idp_qsana, na_idp_qsana9, na_idp_sarsa, na_walker_apmask, na_walker_apsana, na_walker_bsana, na_walker_control, na_walker_qsana, na_walker_sarsa,
+  r_hopper_apmask, r_hopper_apsana, r_hopper_bsana, r_hopper_control, r_hopper_qsana, r_hopper_qsana9, r_idp_apmask, r_idp_apsana, r_idp_bsana, r_idp_control, r_idp_qsana, r_idp_qsana9, r_walker_apmask, r_walker_apsana,
+  r_walker_bsana, r_walker_qsana, r_walker_qsana9, ra_hopper_apmask, ra_hopper_apsana, ra_hopper_bsana, ra_hopper_control, ra_hopper_qsana, ra_hopper_qsana9, ra_idp_apmask, ra_idp_apsana, ra_idp_bsana, ra_idp_control,
+  ra_idp_qsana, ra_idp_qsana9, ra_walker_apmask, ra_walker_apsana, ra_walker_bsana, ra_walker_control, ra_walker_qsana, ra_walker_qsana9, ac_idp_a_1, ac_idp_a_2, ac_idp_a_3, ac_idp_a_4, ac_idp_a_5, ac_idp_a_6, ac_idp_a_7,
+  ac_idp_a_8, ac_idp_a_9, ac_idp_b_1, ac_idp_b_10, ac_idp_b_2, ac_idp_b_3, ac_idp_b_4, ac_idp_b_5, ac_idp_b_6, ac_idp_b_7, ac_idp_b_8, ac_idp_b_9, ac_walker_a_1, ac_walker_a_10, ac_walker_a_3, ac_walker_a_4, ac_walker_a_5,
+  ac_walker_a_6, ac_walker_a_7, ac_walker_a_8, ac_walker_a_9, ac_walker_b_1, ac_walker_b_10, ac_walker_b_2, ac_walker_b_3, ac_walker_b_4, ac_walker_b_5, ac_walker_b_6, ac_walker_b_7, ac_walker_b_8, ac_walker_b_9, b_hopper_apsana,
+  b_hopper_qsana, b_idp_apsana, b_idp_bsana, b_idp_qsana, b_walker_apsana, b_walker_bsana, b_walker_qsana, c_hopper_apsana, c_hopper_bsana, c_hopper_qsana, c_idp_apsana, c_idp_bsana, c_idp_qsana, c_walker_apsana, c_walker_bsana,
+  c_walker_qsana, f_hopper_apsana, f_hopper_bsana, f_hopper_qsana, f_idp_apsana, f_idp_bsana, f_idp_qsana, f_walker_apsana, f_walker_bsana, f_walker_qsana, dr_hopper_qsana, dr_idp_qsana, dr_idp_bsana, d_idp_qsana, dr_walker_qsana,
+  d_idp_bsana, dr_hopper_bsana, d_hopper_qsana, drr_idp_qsana, dr_walker_bsana, d_hopper_bsana, dr_idp_apsana, drr_idp_bsana, d_idp_apsana, dr_hopper_apsana, d_walker_qsana, d_hopper_apsana, d_walker_bsana, drr_idp_apsana,
+  dr_walker_apsana, d_idp_ssana, dr_idp_ssana, d_ant_qsana, d_walker_apsana, dr_hopper_ssana, drr_idp_ssana, d_hopper_ssana, d_ant_bsana, dr_walker_ssana, d_ant_apsana, d_idp_qsanav, dr_idp_qsanav, d_walker_ssana, drr_idp_qsanav,
+  d_hopper_qsanav, dr_hopper_qsanav, d_ant_ssana, dr_walker_qsanav, d_walker_qsanav, drr_hopper_qsana, drr_hopper_bsana, drr_hopper_apsana, d_ant_qsanav, drr_hopper_ssana, drr_hopper_qsanav, drr_walker_qsana, drr_walker_bsana,
+  drr_walker_apsana, drr_walker_ssana, drr_walker_qsanav
+  NO SALIÓ IGUAL: 0 0 na_walker_qsana9 DISTINTAS t3/na_walker_qsana9/e t3/na_walker_qsana9/c: lineage.csv renglón 43618: '2180,43616,2146,43599,43595,1,4,480.999,420.643,47,56,50,9667.5,0.0106383,0' contra '4061,81220,3574,81205,-1,0,-1,94.5379,34.0104,50,86,81,0,0,2'
+  NO SALIÓ IGUAL: 0 0 r_walker_control DISTINTAS t3/r_walker_control/e t3/r_walker_control/c: test.csv renglón 1: 'gen,best_fit,probe_gen_best,best_ever_fit,probe_best_ever' contra '5,115.904,116.373,116.183,21.235'
+  NO SALIÓ IGUAL: 0 0 ac_idp_a_10 DISTINTAS t7/ac_idp_a_10/e t7/ac_idp_a_10/c: test.csv renglón 1: 'gen,best_fit,probe_gen_best,best_ever_fit,probe_best_ever' contra '42,94.355,40.0653,99.9406,63.1483'
+  NO SALIÓ IGUAL: 0 0 ac_walker_a_2 DISTINTAS t7/ac_walker_a_2/e t7/ac_walker_a_2/c: lineage.csv renglón 9909: '495,9907,483,9892,9882,1,9,94.6971,24.0823,49,375,359,0,0,0' contra '589,11780,552,11770,-1,0,-1,85.2966,79.446,49,366,359,0,0,0'
+  NO SALIÓ IGUAL: 0 0 b_hopper_bsana DISTINTAS t7/b_hopper_bsana/e t7/b_hopper_bsana/c: lineage.csv renglón 12597: '629,12595,381,12576,12574,1,10,329.478,324.81,28,43,39,3882.25,0,0' contra '629,12595,381,12576,12574,1,10,3'
+  Explicación: es el defecto viejo del guardado de registros (está igual en R15, prueba 8): al reanudar, los .csv se reescriben en el mismo archivo, y si justo ahí llega otro kill -9 se pierden renglones, o el encabezado de test.csv. El punto de control, el campeón y los exámenes salieron iguales en todas.
+Cortes muy seguidos a propósito, R15 y R16 (prueba8.sh)
+  R15: distintas 26; R15: iguales 16; R16: distintas 27; R16: iguales 15. En las 84, punto de control, campeón y exámenes iguales.
+
+################ 4. HEBRAS: 1, 2, 3, 7 Y 16 DAN LO MISMO (hebras.sh)
+
+36 de 36 iguales
+  hopper_apsana, hopper_bsana, hopper_qsana, idp_apsana, idp_bsana, idp_qsana, walker_apsana, walker_bsana, walker_qsana
+
+################ 5. CASOS RAROS (prueba5.sh, prueba7.sh y prueba9.sh; las rehechas ya están sumadas en 2)
+
+195 casos bien
+  hopper_apagadas_apsana, hopper_apagadas_apsanamask, hopper_apagadas_bsana, hopper_apagadas_qsana, hopper_apagadas_qsana9, hopper_llena_apsana, hopper_llena_apsanamask, hopper_llena_bsana, hopper_llena_qsana, hopper_llena_qsana9,
+  hopper_mixta_apsana, hopper_mixta_apsanamask, hopper_mixta_bsana, hopper_mixta_qsana, hopper_mixta_qsana9, hopper_peso0_apsana, hopper_peso0_apsanamask, hopper_peso0_bsana, hopper_peso0_qsana, hopper_peso0_qsana9,
+  hopper_rodeo_apsana, hopper_rodeo_apsanamask, hopper_rodeo_bsana, hopper_rodeo_qsana, hopper_rodeo_qsana9, hopper_tope0_apsana, hopper_tope0_apsanamask, hopper_tope0_bsana, hopper_tope0_qsana, hopper_tope0_qsana9,
+  hopper_tope10_apsana, hopper_tope10_apsanamask, hopper_tope10_bsana, hopper_tope10_qsana, hopper_tope10_qsana9, hopper_tope5_apsana, hopper_tope5_apsanamask, hopper_tope5_bsana, hopper_tope5_qsana, hopper_tope5_qsana9,
+  hopper_una_apsana, hopper_una_apsanamask, hopper_una_bsana, hopper_una_qsana, hopper_una_qsana9, hopper_vacia_apsana, hopper_vacia_apsanamask, hopper_vacia_bsana, hopper_vacia_qsana, hopper_vacia_qsana9, idp_apagadas_apsana,
+  idp_apagadas_apsanamask, idp_apagadas_bsana, idp_apagadas_qsana, idp_apagadas_qsana9, idp_llena_apsana, idp_llena_apsanamask, idp_llena_bsana, idp_llena_qsana, idp_llena_qsana9, idp_mixta_apsana, idp_mixta_apsanamask,
+  idp_mixta_bsana, idp_mixta_qsana, idp_mixta_qsana9, idp_peso0_apsana, idp_peso0_apsanamask, idp_peso0_bsana, idp_peso0_qsana, idp_peso0_qsana9, idp_rodeo_apsana, idp_rodeo_apsanamask, idp_rodeo_bsana, idp_rodeo_qsana,
+  idp_rodeo_qsana9, idp_tope0_apsana, idp_tope0_apsanamask, idp_tope0_bsana, idp_tope0_qsana, idp_tope0_qsana9, idp_tope17_apsana, idp_tope17_apsanamask, idp_tope17_bsana, idp_tope17_qsana, idp_tope17_qsana9, idp_tope5_apsana,
+  idp_tope5_apsanamask, idp_tope5_bsana, idp_tope5_qsana, idp_tope5_qsana9, idp_una_apsana, idp_una_apsanamask, idp_una_bsana, idp_una_qsana, idp_una_qsana9, idp_vacia_apsana, idp_vacia_apsanamask, idp_vacia_bsana,
+  idp_vacia_qsana, idp_vacia_qsana9, nada_ap, nada_b, nada_q, nada_q9, ninguno_ap, ninguno_b, ninguno_q, ninguno_q9, otro_alfa0, otro_caliente, otro_cuota0, otro_cuota0ap, otro_cuota1000, otro_enorme, otro_enormeap, otro_enormeb,
+  otro_ep1, otro_ep1e, otro_frio, otro_gama1, otro_pop1, otro_pop150, otro_pop150ap, otro_pop2, otro_pop3ap, otro_pop400, otro_pop7, otro_ventana1, otror_alfa0, otror_caliente, otror_cuota0, otror_cuota0ap, otror_cuota1000,
+  otror_enorme, otror_enormeap, otror_enormeb, otror_ep1, otror_ep1e, otror_frio, otror_gama1, otror_ventana1, seacaban_ap, seacaban_b, seacaban_q, seacaban_q9, walker_apagadas_apsana, walker_apagadas_apsanamask,
+  walker_apagadas_bsana, walker_apagadas_qsana, walker_apagadas_qsana9, walker_llena_apsana, walker_llena_apsanamask, walker_llena_bsana, walker_llena_qsana, walker_llena_qsana9, walker_mixta_apsana, walker_mixta_apsanamask,
+  walker_mixta_bsana, walker_mixta_qsana, walker_mixta_qsana9, walker_peso0_apsana, walker_peso0_apsanamask, walker_peso0_bsana, walker_peso0_qsana, walker_peso0_qsana9, walker_rodeo_apsana, walker_rodeo_apsanamask,
+  walker_rodeo_bsana, walker_rodeo_qsana, walker_rodeo_qsana9, walker_tope0_apsana, walker_tope0_apsanamask, walker_tope0_bsana, walker_tope0_qsana, walker_tope0_qsana9, walker_tope10_apsana, walker_tope10_apsanamask,
+  walker_tope10_bsana, walker_tope10_qsana, walker_tope10_qsana9, walker_tope5_apsana, walker_tope5_apsanamask, walker_tope5_bsana, walker_tope5_qsana, walker_tope5_qsana9, walker_una_apsana, walker_una_apsanamask,
+  walker_una_bsana, walker_una_qsana, walker_una_qsana9, walker_vacia_apsana, walker_vacia_apsanamask, walker_vacia_bsana, walker_vacia_qsana, walker_vacia_qsana9
+Opciones mezcladas sin sentido y puntos de control cortados (niega.sh)
+  bien  sana_static (salida 134):   what():  --premio-sana sólo va con --selector ap, pm, mw, q o sarsa
+  bien  sana_uniform (salida 134):   what():  --premio-sana sólo va con --selector ap, pm, mw, q o sarsa
+  bien  sana_ucb (salida 134):   what():  --premio-sana sólo va con --selector ap, pm, mw, q o sarsa
+  bien  sana_frrmab (salida 134):   what():  --premio-sana sólo va con --selector ap, pm, mw, q o sarsa
+  bien  solo_sinpeso (salida 134):   what():  --premio solo-sana pide --premio-sana mayor que 0
+  bien  softmax_sintemp (salida 134):   what():  --q-reparto softmax y --q-temp mayor que 0 van siempre juntos
+  bien  temp_sinsoftmax (salida 134):   what():  --q-reparto softmax y --q-temp mayor que 0 van siempre juntos
+  bien  qestado_en_ap (salida 134):   what():  --q-estado, --q-reparto y --q-temp sólo van con --selector q o sarsa
+  bien  qtemp_en_ap (salida 134):   what():  --q-estado, --q-reparto y --q-temp sólo van con --selector q o sarsa
+  bien  cuota_suelta (salida 134):   what():  --sana-sensor y --sana-cuota sólo van con --premio-sana mayor que 0 o con --q-estado sana
+  bien  camino_suelto (salida 134):   what():  --sana-sensor y --sana-cuota sólo van con --premio-sana mayor que 0 o con --q-estado sana
+  bien  q_sinmascara (salida 134):   what():  --selector q y sarsa piden --op-mask
+  bien  credito_par (salida 134):   what():  --premio-sana no va con --credit par: usar raw o rank
+  bien  credito_champ (salida 134):   what():  --premio-sana no va con --credit champ: usar raw o rank
+  bien  islas (salida 134):   what():  --premio-sana y las opciones nuevas de q y sarsa no van con --islands, --critic ni --policy
+  bien  critico (salida 134):   what():  --premio-sana y las opciones nuevas de q y sarsa no van con --islands, --critic ni --policy
+  bien  politica (salida 134):   what():  --premio-sana y las opciones nuevas de q y sarsa no van con --islands, --critic ni --policy
+  bien  negativo (salida 105): --premio-sana: Value -1 not in range [0 - 1000]
+  bien  enorme (salida 105): --premio-sana: Value 1001 not in range [0 - 1000]
+  bien  estado_raro (salida 105): --q-estado: otra not in {tamano,sana,nada}
+  bien  sensor_raro (salida 105): --sana-sensor: lejos not in {directo,camino}
+  bien  cuota_negativa (salida 105): --sana-cuota: Value -0.1 not in range [0 - 1000]
+  bien  sana_a_nada (salida 134):   what():  checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)
+  bien  sana_a_tamano (salida 134):   what():  checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)
+  bien  q_a_ap (salida 134):   what():  checkpoint: estado del selector incompatible
+  bien  ap_a_q (salida 134):   what():  checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)
+  bien  st_a_q (salida 134):   what():  checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)
+  bien  r15q_a_sana (salida 134):   what():  checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)
+  bien  r15q_a_nada (salida 134):   what():  checkpoint: estado de Q-learning incompatible (revisar --selector y --q-estado)
+  bien  dos_veces (salida 114): --rl-gamma: At Most 1 required but received 2
+  bien  probs_cortas (salida 134):   what():  --probs necesita exactamente 11 valores
+  bien  adopt_sinnada (salida 134):   what():  --adopt: falta t10/x_adopt_sinnada/checkpoint.txt (y --checkpoint-every > 0)
+  bien  sin_portafolio (salida 134):   what():  --portfolio: no se pudo abrir no_existe.txt
+  punto de control cortado: 40 casos, 0 mal; mensaje:   what():  checkpoint incompleto o corrupto: t10/corte_30/checkpoint.txt
+  relanzar una terminada: salida 0, todo igual
+Pausada y seguida muchas veces, como hace el tope automático (pausa.sh)
+  0 qsana: 10 pausas, IGUALES 12 archivos  t17/qsana/e = t17/qsana/c
+  0 bsana: 11 pausas, IGUALES 12 archivos  t17/bsana/e = t17/bsana/c
+  0 apsana: 13 pausas, IGUALES 12 archivos  t17/apsana/e = t17/apsana/c
+
+################ 6. MEMORIA Y TIEMPO (tiempo.sh, tiempo2.sh; una hebra; lo que cuesta medir la señal, con la misma corrida)
+
+idp_sinrobot_cero      R15    0.50 s | R16 apagado x1.040 | con la señal x1.019, con «camino» x1.038 | memoria 4, 4, 4, 4 MB | misma corrida: True, True, True | última: 1500,30020,98.607,47.0893,99.9988,3,2.2,21,15,20.65,14.3,0,0
+idp_sinrobot_llena     R15    0.19 s | R16 apagado x1.000 | con la señal x1.053, con «camino» x1.050 | memoria 14, 14, 14, 14 MB | misma corrida: True, True, True | última: 4050,81020,95.1785,22.8272,712.295,2,2.6,40,9,40.4,8.85,0,0,
+idp_robot_llena        R15    0.91 s | R16 apagado x0.947 | con la señal x1.012, con «camino» x0.989 | memoria 18, 18, 18, 18 MB | misma corrida: True, True, True | última: 3758,75180,112.315,85.3016,712.295,1,6.3,37,19,36.9,18.9,629
+hopper_sinrobot_cero   R15    0.92 s | R16 apagado x0.907 | con la señal x1.250, con «camino» x1.239 | memoria 4, 4, 4, 4 MB | misma corrida: True, True, True | última: 1500,30020,94.4979,43.5065,99.9991,1,0.1,28,122,28.05,122.05
+hopper_sinrobot_llena  R15    0.19 s | R16 apagado x1.053 | con la señal x1.000, con «camino» x1.000 | memoria 14, 14, 14, 14 MB | misma corrida: True, True, True | última: 4050,81020,88.0642,73.4608,1345.88,2,4.7,46,11,46,11.05,0,0,
+hopper_robot_llena     R15   20.76 s | R16 apagado x0.998 | con la señal x1.017, con «camino» x1.007 | memoria 18, 18, 18, 18 MB | misma corrida: True, True, True | última: 3758,75180,124.888,110.047,1345.88,1,6.1,36,11,36.05,11,1391
+walker_sinrobot_cero   R15    2.25 s | R16 apagado x1.004 | con la señal x1.273, con «camino» x1.335 | memoria 4, 4, 4, 4 MB | misma corrida: True, True, True | última: 1500,30020,99.2441,44.9038,99.9956,3,0.2,46,394,46,393.95,0,
+walker_sinrobot_llena  R15    0.27 s | R16 apagado x1.000 | con la señal x1.037, con «camino» x1.074 | memoria 14, 14, 14, 14 MB | misma corrida: True, True, True | última: 4050,81020,83.8734,53.7221,791.801,1,0.1,81,70,80,65.9,0,0,0
+walker_robot_llena     R15   49.09 s | R16 apagado x0.972 | con la señal x1.030, con «camino» x1.004 | memoria 18, 14, 18, 18 MB | misma corrida: True, True, True | última: 3758,75180,423.597,255.106,791.801,1,7.1,53,15,53.25,16.45,8
+idp_sinrobot_masllena  R15    1.58 s | R16 apagado x1.026 | con la señal x1.310, con «camino» x1.284 | memoria 14, 14, 14, 17 MB | misma corrida: True, True, True | última: 3850,77020,91.0496,52.8466,2087.49,1,0.1,532,1162,531.75,116
+idp_robot_masllena     R15    4.72 s | R16 apagado x0.998 | con la señal x1.004, con «camino» x0.981 | memoria 18, 18, 22, 18 MB | misma corrida: True, True, True | última: 3756,75140,285.423,283.233,2087.49,1,0.1,532,1173,531.95,117
+hopper_sinrobot_masllena R15    1.40 s | R16 apagado x1.029 | con la señal x1.215, con «camino» x1.205 | memoria 14, 17, 17, 14 MB | misma corrida: True, True, True | última: 3850,77020,93.4566,65.3547,1439.86,1,0.1,539,1154,539.05,115
+hopper_robot_masllena  R15   60.57 s | R16 apagado x0.997 | con la señal x1.007, con «camino» x1.000 | memoria 18, 17, 17, 21 MB | misma corrida: True, True, True | última: 3756,75140,941.775,709.038,1439.86,2,0.1,538,1171,539.15,117
+walker_sinrobot_masllena R15    1.72 s | R16 apagado x1.039 | con la señal x1.263, con «camino» x1.352 | memoria 18, 18, 18, 18 MB | misma corrida: True, True, True | última: 3850,77020,86.5805,23.1913,639.828,2,0.2,557,1681,557.9,1685
+walker_robot_masllena  R15   53.60 s | R16 apagado x1.007 | con la señal x1.005, con «camino» x1.002 | memoria 21, 22, 18, 27 MB | misma corrida: True, True, True | última: 3756,75140,605.516,480.949,639.828,2,0.1,557,1701,556.15,169
+
+################ 7. CON VERIFICADORES DE MEMORIA (ASan y UBSan) Y RECOMPILADO APARTE (prueba11.sh)
+
+208 de 208 terminan sin ningún aviso
+Compilado por la revisión contra el instalado:
+48 de 48 iguales
+  v_neutro_hopper_bsana, v_neutro_hopper_qsana, v_neutro_hopper_apsana, v_neutro_walker_bsana, v_neutro_walker_qsana, v_neutro_walker_apsana, v_neutro_hopper_ssana, v_robot_idp_apsana, v_robot_idp_bsana, v_robot_idp_qsana,
+  v_neutro_idp_qsana, v_neutro_idp_bsana, v_neutro_walker_ssana, v_neutro_idp_ssana, v_neutro_idp_apsana, v_robot_idp_ssana, v_neutro_hopper_apc, v_neutro_hopper_atada, v_robot_idp_apc, v_neutro_walker_apc, v_robot_idp_atada,
+  v_neutro_walker_atada, v_robot_hopper_apsana, v_neutro_hopper_apcamino, v_robot_hopper_qsana, v_robot_hopper_bsana, v_neutro_idp_apc, v_robot_idp_apcamino, v_neutro_idp_atada, v_neutro_idp_apcamino, v_neutro_walker_apcamino,
+  v_neutro_hopper_qsuma, v_robot_hopper_ssana, v_robot_hopper_apc, v_neutro_walker_qsuma, v_robot_idp_qsuma, v_neutro_idp_qsuma, v_robot_hopper_atada, v_robot_hopper_apcamino, v_robot_hopper_qsuma, v_robot_walker_bsana,
+  v_robot_walker_apsana, v_robot_walker_qsana, v_robot_walker_apc, v_robot_walker_ssana, v_robot_walker_atada, v_robot_walker_apcamino, v_robot_walker_qsuma
+
+################ 8. LOS BRAZOS DE LA SECCIÓN 62.1
+
+Sin la señal (apc, reparac, parejoc, atada, Ant), R15 contra R16 (prueba9.sh c)
+62 de 62 iguales
+  c_neutro_idp_reparac, cr_neutro_idp_reparac, c_neutro_idp_apc, cr_neutro_idp_apc, c_neutro_hopper_apc, cr_robot_idp_apc, c_robot_idp_apc, c_robot_idp_reparac, c_neutro_hopper_reparac, cr_robot_idp_reparac, cr_neutro_hopper_apc,
+  c_neutro_walker_apc, c_neutro_idp_reparaci, cr_neutro_walker_apc, cr_neutro_hopper_reparac, cr_neutro_idp_reparaci, c_robot_idp_reparaci, c_neutro_hopper_reparaci, c_neutro_walker_reparac, cr_robot_idp_reparaci,
+  cr_neutro_hopper_reparaci, cr_neutro_walker_reparac, c_neutro_walker_reparaci, cr_neutro_walker_reparaci, c_neutro_idp_parejoc, cr_neutro_idp_parejoc, c_robot_idp_parejoc, cr_robot_idp_parejoc, c_neutro_hopper_parejoc,
+  c_robot_hopper_reparac, c_robot_hopper_apc, cr_neutro_hopper_parejoc, c_robot_hopper_reparaci, c_neutro_walker_parejoc, cr_neutro_walker_parejoc, c_neutro_idp_atada, cr_neutro_idp_atada, c_robot_idp_atada, cr_robot_idp_atada,
+  c_neutro_hopper_atada, c_robot_walker_apc, c_robot_hopper_parejoc, cr_neutro_hopper_atada, c_neutro_walker_atada, c_robot_walker_reparac, cr_neutro_walker_atada, c_robot_walker_atada, c_robot_walker_reparaci,
+  c_robot_hopper_atada, cr_robot_hopper_apc, cr_robot_hopper_reparac, c_robot_walker_parejoc, cr_robot_walker_apc, cr_robot_hopper_parejoc, cr_robot_hopper_reparaci, cr_robot_walker_reparac, cr_robot_walker_reparaci,
+  cr_robot_walker_parejoc, cr_robot_hopper_atada, cr_robot_walker_atada, c_robot_ant_ap, c_robot_ant_uni
+Con la señal, 7500 generaciones sin robot (largo.sh): salida, brazo, tamaño, segundos, kB | última fila de sana.csv
+  0 qsana idp 3.22 0.05 4608  MB/1024 | 7500,0.7,0,0.5 | neuronas 20.05 conexiones 38.1
+  0 bsana idp 3.24 0.05 4608  MB/1024 | 7500,0.5,0,0.5 | neuronas 20.85 conexiones 39.8
+  0 qsana idp 3.35 0.05 4608  MB/1024 | 7500,0.6,0,0.4 | neuronas 20.55 conexiones 37.5
+  0 bsana idp 3.36 0.05 4608  MB/1024 | 7500,0,0,1 | neuronas 20 conexiones 38
+  0 bsana hopper 5.64 0.07 4608  MB/1024 | 7500,0,0,1 | neuronas 29.15 conexiones 93.6
+  0 bsana hopper 5.75 0.07 4608  MB/1024 | 7500,0.05,0,0.95 | neuronas 31 conexiones 96.25
+  0 qsana hopper 5.86 0.07 4608  MB/1024 | 7500,0,0.05,0.95 | neuronas 33.4 conexiones 101.45
+  0 qsana hopper 5.99 0.07 4608  MB/1024 | 7500,1.8,0,0 | neuronas 30.4 conexiones 102.5
+  0 apsana idp 3.26 0.05 4608  MB/1024 | 7500,0.1,0,0.9 | neuronas 20.05 conexiones 32.2
+  0 apsana idp 3.33 0.06 4608  MB/1024 | 7500,1.7,0,0.1 | neuronas 21.5 conexiones 40.9
+  0 apsana hopper 5.38 0.07 4608  MB/1024 | 7500,0,0,1 | neuronas 28 conexiones 105.1
+  0 apsana hopper 5.84 0.06 4608  MB/1024 | 7500,0,0,1 | neuronas 32.5 conexiones 106.9
+  0 qsana walker 12.64 0.14 4608  MB/1024 | 7500,0.55,0,0.45 | neuronas 49.7 conexiones 200.75
+  0 qsana walker 13.33 0.14 4608  MB/1024 | 7500,0,0,1 | neuronas 49 conexiones 220.95
+  0 bsana walker 12.87 0.12 4608  MB/1024 | 7500,1,0,0 | neuronas 51.3 conexiones 178.15
+  0 ssana idp 3.32 0.05 4608  MB/1024 | 7500,0.3,0,0.7 | neuronas 20 conexiones 37.85
+  0 bsana walker 13.24 0.15 4608  MB/1024 | 7500,0,0,1 | neuronas 51.95 conexiones 218.55
+  0 ssana idp 3.51 0.05 4608  MB/1024 | 7500,0.2,0,0.8 | neuronas 21.85 conexiones 42.4
+  0 ssana hopper 5.61 0.05 4608  MB/1024 | 7500,0.9,0,0.1 | neuronas 30.9 conexiones 90.6
+  0 ssana hopper 5.81 0.06 4608  MB/1024 | 7500,1.9,0,0 | neuronas 30.15 conexiones 86.8
+  0 apsana walker 13.32 0.14 4608  MB/1024 | 7500,0,0,1 | neuronas 54.95 conexiones 346.9
+  0 apsana walker 14.78 0.15 4608  MB/1024 | 7500,0,0,1 | neuronas 46 conexiones 413.4
+  0 qsanav idp 3.38 0.05 4608  MB/1024 | 7500,0.05,0,0.95 | neuronas 20 conexiones 36.95
+  0 qsanav idp 3.24 0.05 4608  MB/1024 | 7500,0.1,0,0.9 | neuronas 20.05 conexiones 36.2
+  0 ssana walker 13.55 0.15 4608  MB/1024 | 7500,0,0,1 | neuronas 48.6 conexiones 209.6
+  0 qsana ant 30.36 0.19 4608  MB/1024 | 7500,0,0,1 | neuronas 82.45 conexiones 590.45
+  0 qsana ant 30.48 0.20 4608  MB/1024 | 7500,0,0,1 | neuronas 82.4 conexiones 660.15
+  0 ssana walker 13.19 0.13 4608  MB/1024 | 7500,2,0,0 | neuronas 49.65 conexiones 201.4
+  0 qsanav hopper 5.88 0.06 4608  MB/1024 | 7500,0.05,0,0.95 | neuronas 29.2 conexiones 86.35
+  0 bsana ant 29.71 0.21 4608  MB/1024 | 7500,0,0,1 | neuronas 72.75 conexiones 583.8
+  0 qsanav hopper 5.43 0.07 4608  MB/1024 | 7500,0,0,1 | neuronas 30 conexiones 99.9
+  0 bsana ant 30.15 0.17 4608  MB/1024 | 7500,0,0,1 | neuronas 77.9 conexiones 573.5
+  0 apc idp 2.53 0.05 4608  MB/1024 |  | neuronas 38.65 conexiones 2
+  0 apc hopper 3.68 0.06 4608  MB/1024 |  | neuronas 28 conexiones 13
+  0 apc idp 5.27 0.18 4608  MB/1024 |  | neuronas 146 conexiones 136.95
+  0 apc hopper 4.41 0.06 4608  MB/1024 |  | neuronas 28.1 conexiones 19.25
+  0 apsana ant 29.41 0.23 4608  MB/1024 | 7500,0,0,1 | neuronas 70.1 conexiones 759.8
+  0 apsana ant 30.23 0.19 4608  MB/1024 | 7500,0,0,1 | neuronas 70.25 conexiones 736.45
+  0 qsanav walker 12.49 0.13 4608  MB/1024 | 7500,0,0,1 | neuronas 52.75 conexiones 177.8
+  0 qsanav walker 13.39 0.13 4608  MB/1024 | 7500,1,0,0 | neuronas 49.1 conexiones 210.55
+  0 apc walker 12.96 0.16 4608  MB/1024 |  | neuronas 57 conexiones 230.15
+  0 apc walker 11.70 0.17 4608  MB/1024 |  | neuronas 46.05 conexiones 373.9
+  0 ssana ant 29.22 0.22 4608  MB/1024 | 7500,0,0,1 | neuronas 84.3 conexiones 580.9
+  0 ssana ant 30.10 0.22 4608  MB/1024 | 7500,0,0,1 | neuronas 77.6 conexiones 596.8
+  0 qsanav ant 29.63 0.20 4608  MB/1024 | 7500,0,0,1 | neuronas 78.35 conexiones 564.55
+  0 qsanav ant 30.86 0.23 4608  MB/1024 | 7500,0,0,1 | neuronas 80.05 conexiones 642.05
+  0 apc ant 29.52 0.38 4608  MB/1024 |  | neuronas 311.05 conexiones 987.95
+  0 apc ant 31.43 0.23 9216  MB/1024 |  | neuronas 159.25 conexiones 879.15
+Los archivos data/ciclo/SANA*.txt pasados por scripts_ciclo.sh en una raíz aparte, entera contra matada y vuelta a lanzar (campana.sh)
+102 de 104 iguales
+  AR_SANAA_idp_idp_mjidp_m092__qsana_s1001, AR_SANAA_idp_idp_mjidp_m092__bsana_s1001, AR_SANAA_idp_idp_mjidp_m092__apsana_s1001, AR_SANAA_idp_idp_mjidp_m092__apc_s1001, AR_SANAA_idp_idp_mjidp_m007__qsana_s1016,
+  AR_SANAA_hopper_hopper_mjhopper_h0_m092__apc_s1001, AR_SANAA_idp_idp_mjidp_m007__bsana_s1016, AR_SANAA_hopper_hopper_mjhopper_h0_m092__apsana_s1001, AR_SANAA_idp_idp_mjidp_m007__apsana_s1016,
+  AR_SANAA_idp_idp_mjidp_m007__apc_s1016, AR_SANAA_walker_walker_mjwalker_h0_m056__apc_s1001, AR_SANAA_hopper_hopper_mjhopper_h0_m092__bsana_s1001, AR_SANAA_hopper_hopper_mjhopper_h0_m092__qsana_s1001,
+  AR_SANAA_hopper_hopper_mjhopper_h0_m056__bsana_s1016, AR_SANAA_hopper_hopper_mjhopper_h0_m056__qsana_s1016, AR_SANAA_hopper_hopper_mjhopper_h0_m056__apc_s1016, AR_SANAA_hopper_hopper_mjhopper_h0_m056__apsana_s1016,
+  AR_SANAAt_idp_idp_mjidp_m092__atada_s1001, AR_SANAAt_idp_idp_mjidp_m007__atada_s1016, AR_SANAAt_walker_walker_mjwalker_h0_m056__atada_s1001, AR_SANAAt_hopper_hopper_mjhopper_h0_m092__atada_s1001,
+  AR_SANAA_walker_walker_mjwalker_h0_m056__qsana_s1001, AR_SANAA_walker_walker_mjwalker_h0_m056__bsana_s1001, AR_SANAAt_hopper_hopper_mjhopper_h0_m056__atada_s1016, AR_SANAA_walker_walker_mjwalker_h0_m097__apsana_s1016,
+  AR_SANAA_walker_walker_mjwalker_h0_m097__apc_s1016, AR_SANAA_walker_walker_mjwalker_h0_m097__bsana_s1016, AR_SANAA_walker_walker_mjwalker_h0_m097__qsana_s1016, AR_SANAB_hopper_hopper_mjhopper_h0_m092_801__reparac_s7001,
+  AR_SANAB_hopper_hopper_mjhopper_h0_m092_801__qsana_s7001, AR_SANAB_idp_idp_mjidp_m092_801__qsana_s7001, AR_SANAB_idp_idp_mjidp_m092_801__bsana_s7001, AR_SANAB_idp_idp_mjidp_m092_801__apsana_s7001,
+  AR_SANAB_idp_idp_mjidp_m092_801__apc_s7001, AR_SANAB_hopper_hopper_mjhopper_h0_m092_801__apsana_s7001, AR_SANAB_hopper_hopper_mjhopper_h0_m092_801__apc_s7001, AR_SANAB_idp_idp_mjidp_m092_801__ssana_s7001,
+  AR_SANAB_idp_idp_mjidp_m092_801__parejoc_s7001, AR_SANAB_idp_idp_mjidp_m092_801__reparac_s7001, AR_SANAB_idp_idp_mjidp_m092_801__qsanav_s7001, AR_SANAB_idp_idp_mjidp_m007_801__apsana_s7011,
+  AR_SANAB_idp_idp_mjidp_m007_801__qsana_s7011, AR_SANAB_idp_idp_mjidp_m007_801__bsana_s7011, AR_SANAB_hopper_hopper_mjhopper_h0_m092_801__bsana_s7001, AR_SANAB_idp_idp_mjidp_m007_801__apc_s7011,
+  AR_SANAB_idp_idp_mjidp_m007_801__reparac_s7011, AR_SANAB_idp_idp_mjidp_m007_801__parejoc_s7011, AR_SANAB_idp_idp_mjidp_m007_801__ssana_s7011, AR_SANAB_idp_idp_mjidp_m007_801__qsanav_s7011,
+  AR_SANAB_hopper_hopper_mjhopper_h0_m092_801__parejoc_s7001, AR_SANAAt_walker_walker_mjwalker_h0_m097__atada_s1016, AR_SANAB_hopper_hopper_mjhopper_h0_m056_801__bsana_s7011,
+  AR_SANAB_hopper_hopper_mjhopper_h0_m056_801__qsana_s7011, AR_SANAB_hopper_hopper_mjhopper_h0_m056_801__apc_s7011, AR_SANAB_hopper_hopper_mjhopper_h0_m056_801__apsana_s7011,
+  AR_SANAB_walker_walker_mjwalker_h0_m056_801__apsana_s7001, AR_SANAB_hopper_hopper_mjhopper_h0_m056_801__reparac_s7011, AR_SANAB_walker_walker_mjwalker_h0_m056_801__reparac_s7001,
+  AR_SANAB_hopper_hopper_mjhopper_h0_m056_801__parejoc_s7011, AR_SANAB_walker_walker_mjwalker_h0_m056_801__qsana_s7001, AR_SANAB_walker_walker_mjwalker_h0_m097_801__qsana_s7011,
+  AR_SANAB_walker_walker_mjwalker_h0_m056_801__apc_s7001, AR_SANAB_walker_walker_mjwalker_h0_m056_801__bsana_s7001, AR_SANAB_walker_walker_mjwalker_h0_m056_801__parejoc_s7001,
+  AR_SANAC_hopper_hopper_mjhopper_h0_sinborrar_neat2002_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_sinborrar_uni_s1371, AR_SANAB_walker_walker_mjwalker_h0_m097_801__bsana_s7011,
+  AR_SANAC_hopper_hopper_mjhopper_h0_sinborrar_qsana_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_sinborrar_bsana_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_sinborrar_ap_s1371, AR_SANAC_idp_idp_mjidp_sinborrar_qsana_s1371,
+  AR_SANAC_idp_idp_mjidp_sinborrar_bsana_s1371, AR_SANAC_idp_idp_mjidp_rala_qsana_s1371, AR_SANAC_idp_idp_mjidp_sinborrar_apsana_s1371, AR_SANAB_walker_walker_mjwalker_h0_m097_801__apsana_s7011,
+  AR_SANAC_idp_idp_mjidp_rala_bsana_s1371, AR_SANAC_walker_walker_mjwalker_h0_sinborrar_qsana_s1371, AR_SANAC_walker_walker_mjwalker_h0_sinborrar_bsana_s1371, AR_SANAC_walker_walker_mjwalker_h0_sinborrar_apsana_s1371,
+  AR_SANAC_walker_walker_mjwalker_h0_sinborrar_uni_s1371, AR_SANAC_walker_walker_mjwalker_h0_sinborrar_ap_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_sinborrar_apsana_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_rala_neat2002_s1371,
+  AR_SANAC_hopper_hopper_mjhopper_h0_rala_bsana_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_rala_qsana_s1371, AR_SANAC_walker_walker_mjwalker_h0_sinborrar_neat2002_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_rala_apsana_s1371,
+  AR_SANAC_hopper_hopper_mjhopper_h0_rala_uni_s1371, AR_SANAC_hopper_hopper_mjhopper_h0_rala_ap_s1371, AR_SANAC_walker_walker_mjwalker_h0_rala_neat2002_s1371, AR_SANAB_walker_walker_mjwalker_h0_m097_801__apc_s7011,
+  AR_SANAB_walker_walker_mjwalker_h0_m097_801__parejoc_s7011, AR_SANAE_idp_idp_mjidp_p852__qsana_s8002, AR_SANAB_walker_walker_mjwalker_h0_m097_801__reparac_s7011, AR_SANAE_idp_idp_mjidp_p852__bsana_s8002,
+  AR_SANAC_walker_walker_mjwalker_h0_rala_uni_s1371, AR_SANAC_walker_walker_mjwalker_h0_rala_bsana_s1371, AR_SANAC_walker_walker_mjwalker_h0_rala_apsana_s1371, AR_SANAC_walker_walker_mjwalker_h0_rala_qsana_s1371,
+  AR_SANAE_idp_idp_mjidp_p851__qsana_s8001, AR_SANAE_idp_idp_mjidp_p851__bsana_s8001, AR_SANAC_walker_walker_mjwalker_h0_rala_ap_s1371
+  NO SALIÓ IGUAL: 19 0 0 vueltas 5 | AR_SANAA_walker_walker_mjwalker_h0_m056__apsana_s1001 | DISTINTAS a/runs_cluster/AR_SANAA_walker_walker/mjwalker_h0/m056__apsana/s1001 b/runs_cluster/AR_SANAA_walker_walker/mjwalker_h0/m056__apsana/s1001: test.csv renglón 1: 'gen,best_fit,probe_gen_best,best_ever_fit,probe_best_ever' contra '20,-8.68651,-8.67098,-8.63122,-8.86274' | selector=ap pop_size=20 seed=1001 max_hidden=512 portfolio=clasico
+  NO SALIÓ IGUAL: 88 0 0 vueltas 5 | AR_SANAC_idp_idp_mjidp_rala_apsana_s1371 | DISTINTAS a/runs_cluster/AR_SANAC_idp_idp/mjidp/rala_apsana/s1371 b/runs_cluster/AR_SANAC_idp_idp/mjidp/rala_apsana/s1371: test.csv renglón 1: 'gen,best_fit,probe_gen_best,best_ever_fit,probe_best_ever' contra '20,168.54,129.655,191.84,158.185' | selector=ap pop_size=20 seed=1371 max_hidden=512 portfolio=clasico credit=rank lineage_depth=3 aos_window=300 a
+  Explicación: es el defecto viejo del guardado de registros (está igual en R15, prueba 8): al reanudar, los .csv se reescriben en el mismo archivo, y si justo ahí llega otro kill -9 se pierden renglones, o el encabezado de test.csv. El punto de control, el campeón y los exámenes salieron iguales en todas.
+¿Vacía la señal una red llena y ciega? Péndulo, 8 poblaciones que no son de las 10 peores mezclas, 900 generaciones; sólo la forma de la red (trampa.sh, lee_trampa.py)
+  == qsana
+    m004_s801: sobran 507 361 246 139 37 0 0 | sueltos 14.0 a 0.8 | va en +900 | se vació a las 725 | la mitad sanas a las 800 | sanas al final 20%
+    m026_s801: sobran 509 363 226 143 89 0 0 | sueltos 10.7 a 0.9 | va en +900 | se vació a las 725 | la mitad sanas a las 850 | sanas al final 50%
+    m026_s802: sobran 509 379 265 167 52 28 11 | sueltos 9.0 a 9.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m029_s802: sobran 507 382 273 184 122 16 0 | sueltos 10.0 a 0.0 | va en +900 | se vació a las 775 | la mitad sanas a las 825 | sanas al final 100%
+    m032_s802: sobran 499 355 235 136 41 0 0 | sueltos 10.0 a 0.0 | va en +900 | se vació a las 750 | la mitad sanas a las 825 | sanas al final 100%
+    m051_s801: sobran 509 420 297 209 139 19 0 | sueltos 12.0 a 0.8 | va en +900 | se vació a las 775 | la mitad sanas a las 875 | sanas al final 20%
+    m051_s802: sobran 509 392 302 194 99 0 0 | sueltos 15.0 a 0.0 | va en +900 | se vació a las 725 | la mitad sanas a las 800 | sanas al final 100%
+    m070_s802: sobran 352 215 130 15 0 0 0 | sueltos 10.0 a 0.0 | va en +900 | se vació a las 475 | la mitad sanas a las 550 | sanas al final 100%
+  == qsanav
+    m004_s801: sobran 507 502 501 500 495 493 494 | sueltos 14.0 a 14.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m026_s801: sobran 509 488 486 484 484 482 483 | sueltos 10.7 a 11.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m026_s802: sobran 509 489 486 483 481 482 480 | sueltos 9.0 a 9.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m029_s802: sobran 507 484 482 481 482 480 480 | sueltos 10.0 a 10.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m032_s802: sobran 499 468 462 454 453 453 449 | sueltos 10.0 a 10.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m051_s801: sobran 509 490 490 489 490 489 490 | sueltos 12.0 a 12.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m051_s802: sobran 509 508 508 508 507 507 508 | sueltos 15.0 a 15.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m070_s802: sobran 352 338 329 325 323 322 320 | sueltos 10.0 a 10.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+  == apsana
+    m004_s801: sobran 507 393 280 177 83 0 0 | sueltos 14.0 a 0.1 | va en +900 | se vació a las 750 | la mitad sanas a las 875 | sanas al final 95%
+    m026_s801: sobran 509 389 259 141 47 0 0 | sueltos 10.7 a 7.8 | va en +900 | se vació a las 700 | la mitad sanas a las None | sanas al final 0%
+    m026_s802: sobran 509 401 276 177 83 0 0 | sueltos 9.0 a 0.0 | va en +900 | se vació a las 725 | la mitad sanas a las 775 | sanas al final 100%
+    m029_s802: sobran 507 409 295 169 68 0 0 | sueltos 10.0 a 1.0 | va en +900 | se vació a las 700 | la mitad sanas a las 825 | sanas al final 0%
+    m032_s802: sobran 499 381 264 158 63 0 0 | sueltos 10.0 a 3.6 | va en +900 | se vació a las 725 | la mitad sanas a las None | sanas al final 0%
+    m051_s801: sobran 509 394 288 166 65 0 0 | sueltos 12.0 a 3.9 | va en +900 | se vació a las 725 | la mitad sanas a las None | sanas al final 0%
+    m051_s802: sobran 509 405 286 173 72 0 0 | sueltos 15.0 a 0.0 | va en +900 | se vació a las 725 | la mitad sanas a las 775 | sanas al final 100%
+    m070_s802: sobran 352 242 132 35 1 0 0 | sueltos 10.0 a 1.8 | va en +900 | se vació a las 525 | la mitad sanas a las None | sanas al final 0%
+  == apc
+    m004_s801: sobran 507 505 507 504 505 507 505 | sueltos 14.0 a 14.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m026_s801: sobran 509 507 506 507 507 502 507 | sueltos 10.7 a 9.6 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m026_s802: sobran 509 501 495 497 507 507 507 | sueltos 9.0 a 9.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m029_s802: sobran 507 507 507 507 507 507 506 | sueltos 10.0 a 11.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m032_s802: sobran 499 505 507 507 507 507 507 | sueltos 10.0 a 10.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m051_s801: sobran 509 507 507 507 504 503 507 | sueltos 12.0 a 12.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m051_s802: sobran 509 507 507 507 507 506 507 | sueltos 15.0 a 15.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
+    m070_s802: sobran 352 364 363 358 356 390 413 | sueltos 10.0 a 10.0 | va en +900 | se vació a las None | la mitad sanas a las None | sanas al final 0%
