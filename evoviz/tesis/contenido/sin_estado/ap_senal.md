@@ -23,7 +23,7 @@ La forma más directa de saber qué operador conviene es usarlo un rato y mirar 
 
 En el doble péndulo el nivel se mueve por azar {{apsenal.idp.azar}} de un tramo a otro. Lo que separa al mejor operador del peor es {{apsenal.idp.separa}}. En Hopper y en Walker2d pasa algo parecido: {{apsenal.hopper.azar}} contra {{apsenal.hopper.separa}}, y {{apsenal.walker.azar}} contra {{apsenal.walker.separa}}. Hay que repetir muchas veces para que el promedio lo muestre.
 
-De ahí salen dos caminos. AP usa una señal más rápida, el lugar que logra cada hijo entre sus hermanos. Con ella el primero y el último se distinguen en {{apsenal.idp.generaciones|v}}, {{apsenal.hopper.generaciones|v}} y {{apsenal.walker.generaciones}}, pero esa señal mide otra cosa. El AOS con estado de la tesis sí mira lo que sube el robot, y por eso junta antes muchas corridas: {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en Hopper.
+De ahí salen dos caminos. AP usa una señal más rápida, el lugar que logra cada hijo entre sus hermanos. Con ella el primero y el último se distinguen en {{apsenal.idp.generaciones|v}}, {{apsenal.hopper.generaciones|v}} y {{apsenal.walker.generaciones}}, pero esa señal mide otra cosa. El AOS con estado de la tesis sí mira lo que sube el robot, y por eso junta antes muchas corridas: {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en cada uno de los otros dos.
 
 ## Cómo se hizo
 Lo que cambia por azar es el desvío del avance en tramos de 75 generaciones, en las corridas de las cien mezclas. Lo que separa a los operadores sale de las mismas mezclas: la distancia entre el que más sube y el que menos, repartida entre los tramos, si el elegido recibe la mitad de los hijos.

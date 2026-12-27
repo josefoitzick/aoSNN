@@ -11,7 +11,7 @@ from estilo import LOS3, METODOS, ROBOTS
 
 BRAZOS = {"mala": "fija", "uniforme": "uniforme", "ap": "ap", "rlqn": "rlqn"}        # parten de cada una de las 10 mezclas: 10 × 5 corridas
 LINEAS = {"estandar": "estandar", "optuna": "optuna", "mejor": "mejor"}              # no dependen de la mezcla mala: 40 corridas
-SECCION = {"idp": "35.2, 58.3", "hopper": "35.3, 58.5", "walker": "35, 58"}
+SECCION = {"idp": "35.2, 58.3", "hopper": "35.3, 58.5", "walker": "35, 58.7"}
 NOMBRE = {**{m: METODOS[m].nombre for m in METODOS}, "mejor": "Mejor mezcla fija conocida"}
 
 

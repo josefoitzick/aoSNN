@@ -1921,3 +1921,15 @@ Dentro de un mismo brazo la correlación es cero, así que no dice que podar mej
 1. *Entrenamiento del Q-learning en Walker2d* (medias corridas, en metros): decidiendo al azar 9.3 ± 0.3; tandas 11.5 ± 0.5, 12.3 ± 0.6 y 11.2 ± 0.5. La cuarta y última corre desde las 07:00. Antes de ella la tabla pide «cambiar el signo» en todas las casillas. Si la tabla final sigue así, en Walker2d no se usa lo que mira de la red (62.9, punto 3).
 2. *Orden de la cola de xi, cambiado a las 05:45:* las 18 corridas del taller que le faltaban al Q-learning entrenado antes en Hopper van ahora delante de `apc`, el control del premio nuevo (`14y7w0at2_TALLERqn_hopper`; antes `14y7w0b1zz`). La confirmación espera al taller y no a `apc`, así que puede empezar cerca de medio día antes. Con las de Walker2d se hace lo mismo cuando el entrenamiento las mande.
 3. *Corrección al título de la entrada de las 00:04:* no se escribe «aprende más rápido». En la prueba el Q-learning no aprende, su tabla ya viene hecha. Se escribe «con el AOS con estado el robot sube antes».
+
+### 26 dic, 11:46 — Dos respuestas del autor, y la curva del péndulo no pasa
+
+1. *La tesis puede usar la regla de empates del NEAT original* en las versiones con el premio nuevo (metodología 62.10).
+2. *Permiso para copiar de mullo, sólo leyendo:* 50 corridas de `P10rlqn_idp` y 120 de entrenamiento (tandas 2 a 4), en `neat-snn/logs/trabajo/p10_xi/idp/`, sin puntos de control ni `ops.csv`.
+3. *Péndulo, promedio durante la corrida:* Q-learning 31.0 s, AP 27.7, ×1.13 [0.96, 1.33]. No pasa. Lo visto en Hopper no se repite aquí con la seguridad pedida; queda Walker2d.
+4. *Las secciones 62.9 y 62.10 entraron a la metodología* antes de leer Walker2d. La revisión independiente de la 62.9 y de sus lectores no ha terminado.
+
+**27 dic 2026, 01:18 — xi sin fallos; tabla final de Walker2d anotada antes de leer (metodología 58.6).** Pide cambiar el signo en las nueve casillas: no usa el estado. La prueba (`P10rlqn_walker`) va en 18 de 50; las otras 32, entre las generaciones 5835 y 7395. `SANAA_hopper` completa (50 de 50), sin abrir; `SANAA_walker`, 43 de 50. El taller de Walker2d pasó a la prioridad `14y7w0at2`.
+
+**27 dic 2026, 13:54 — WALKER2D LEÍDO (metodología 58.7): el AOS con estado (Q-learning entrenado antes) protege en los tres robots.** 12.8 m; mezcla mala 8.0, AP 10.4, repartir parejo 11.7. Contra AP ×1.23 [1.13, 1.34] (97.5 %), pasa. Contra repartir parejo ×1.09 [0.95, 1.25]. Su tabla pide cambiar el signo siempre: no usa el estado. Falta la confirmación con semillas nuevas.
+Durante la corrida (62.7) también pasa: 9.4 m contra 7.8 de AP, ×1.23 [1.06, 1.42]. Llevado a la app a las 14:05. El primer paso a la app se detuvo solo: `extrae_mezcla_b.py` contaba dos veces las 50 redes del péndulo copiadas de mullo el 26; corregido.

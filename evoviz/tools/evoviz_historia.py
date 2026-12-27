@@ -12,7 +12,7 @@ Reglas (las mismas para todas las escenas, sin elegir a mano):
     en «Así aprende», la que va más cerca de la curva media en todas las generaciones que se ven;
   - razón = media / media, pareada por semilla, IC 95 % con 4000 remuestreos (igual que neat-snn/analysis/f1_tabla_ap.py); en «Las 10 peores mezclas», mezcla por
     mezcla y con las cuentas de la pestaña Tesis (tools/tesis/banco.py), para que los dos lugares digan lo mismo;
-  - veredicto con el intervalo redondeado a dos decimales: si incluye 1.00 es «empate»;
+  - veredicto con el intervalo redondeado a dos decimales: si incluye 1.00 es «empate»; en «Las 10 peores mezclas», «más» y «menos» son los de la regla escrita antes de mirar;
   - los textos con números o veredictos se arman aquí a partir de los datos, no se escriben a mano.
 """
 import argparse, collections, glob, io, json, os, shutil, subprocess, sys, tarfile, time
@@ -298,9 +298,17 @@ def peores(P, rb):
     am = ver(banco.razon(por("ap"), por("fija"))); CON, SIN = "AOS con estado (Q-learning)", "AOS sin estado"
     v = lambda b: f"{np.mean(list(E[b].values())):.1f}"; comp = [dict(texto=f"{SIN} vs mezcla mala", **am)]  # noqa: E731
     if con:
-        qa = ver(banco.razon(por("rlqn"), por("ap"))); comp = [dict(texto=f"{CON} vs mezcla mala", **ver(banco.razon(por("rlqn"), por("fija")))), dict(texto=f"{CON} vs {SIN}", **qa)] + comp
-        casi = qa["veredicto"] == "más" and ver(banco.razon(por("rlqn"), por("ap"), 97.5))["veredicto"] == "empate"      # para decir que rinde más, la regla pide 97.5 % (metodología, 58.1)
-        lect = f"El {CON} llega a {v('rlqn')} {un} y el {SIN} a {v('ap')}, contra {v('fija')} de la mezcla mala. La {corta} da {v(alta)}. " + ("Entre los dos AOS no hay una diferencia clara." if qa["veredicto"] == "empate" else "El que mira el estado queda arriba, pero no con la seguridad que se pidió antes de mirar (97.5 %)." if casi else f"Entre los dos AOS, rinde más el que {'mira' if qa['veredicto'] == 'más' else 'no mira'} el estado.")
+        Q = por("rlqn")
+        def regla(b, pide=97.5):      # qué deja escribir la regla (docs/metodologia-aos.md, 58 y 62.9): «más» pide 97.5 %, y 99 % contra la uniforme; «menos» e «igual», 95 %
+            lo, hi = banco.razon(Q, por(b))[1:]
+            return "más" if banco.razon(Q, por(b), pide)[1] > 1 else "menos" if hi < 1 else "igual" if lo >= 0.9 and hi <= 1.1 else "arriba" if lo > 1 else "no se sabe"
+        qm, qa, qu = regla("fija"), regla("ap"), regla("uniforme", 99) if alta == "uniforme" else "no toca"
+        comp = [dict(dict(texto=f"{CON} vs {t}", **ver(banco.razon(Q, por(b)))), veredicto=q if q in ("más", "menos") else "empate") for t, b, q in (("mezcla mala", "fija", qm), (SIN, "ap", qa))] + comp
+        seguro = "pero no con la seguridad que se pidió antes de ver el resultado (97.5 %)."; bajo = " y ".join(t for t, q in (("que la uniforme", qu), ("que el que no lo mira", qa)) if q == "menos")
+        lect = f"El {CON} llega a {v('rlqn')} {un} y el {SIN} a {v('ap')}, contra {v('fija')} de la mezcla mala. La {corta} da {v(alta)}." + (f" El que mira el estado rinde menos {bajo}." if bajo else "")      # si queda abajo de alguien, eso va primero
+        lect += "" if qm == "más" else (" Queda" if bajo else " El que mira el estado queda") + f" arriba de la mezcla mala, {seguro}" if qm == "arriba" else f" No se demostró que {'' if bajo else 'el que mira el estado '}proteja de la mezcla mala."
+        lect += {"más": " En esta primera prueba, el que mira el estado rinde más que el que no lo mira.", "arriba": f" El que mira el estado queda arriba del que no lo mira, {seguro}", "igual": " El que mira el estado y el que no lo mira dan lo mismo.", "menos": ""}.get(qa, " No se puede decir si rinde más el que mira el estado o el que no.")
+        lect += {"más": " También rinde más que la uniforme.", "igual": " Da lo mismo que la uniforme.", "no toca": ""}.get(qu, " No se demostró que rinda más que la uniforme.") if qa == "más" else ""      # ninguna ventaja sobre el AOS sin estado va sola
     else:
         lect = f"El {SIN} llega a {v('ap')} {un}, contra {v('fija')} de la mezcla mala. La {corta} da {v(alta)}. Falta el AOS con estado (Q-learning): llega el 27 de diciembre."
     filas = [("Mezcla mala", GRIS, "fija"), (SIN, NARANJO, "ap")] + ([(CON, VERDE, "rlqn")] if con else []) + ([("Afinada con Optuna", AZUL, "optuna")] if alta == "optuna" else [])

@@ -5,13 +5,12 @@ orden: 10
 titulo: ¿Hasta dónde se llega, y qué falta para llegar más lejos?
 corto: Hasta dónde se llega
 respuesta: Con 20 redes se llega a {{cota.idp.mejor.20}}, {{cota.hopper.mejor.20|v}} y {{cota.walker.mejor.20}}, más abajo que lo publicado. En Hopper y en Walker2d, elegir siempre el mejor operador sumaría de {{cota.hopper.operador.desde|v}} a {{cota.walker.operador.hasta}}; que el robot no se cayera, a lo más {{cota.hopper.sin_caer|v}} y {{cota.walker.sin_caer}}.
-estado: en_curso
-llega: 27 de diciembre (el AOS con estado en Walker2d)
+estado: listo
 figura: cota
 tabla: cota
 corridas: 40 o 50 por barra con 20 redes y 20 por barra con 150; 40 por robot en las cuentas de abajo
 seccion: 15, 17, 26, 35.2, 35.3, 58.3
-datos: results/peores10_mullo.csv, evoviz/tesis/datos/cierre_examenes.csv, evoviz/tesis/datos/cierre_situaciones.csv, evoviz/tesis/datos/cierre_sorteada.csv, docs/notes/autoresearch-aos.md, evoviz/tesis/datos/ap_busqueda37.csv
+datos: results/peores10_mullo.csv, evoviz/tesis/datos/cierre_examenes.csv, evoviz/tesis/datos/cierre_situaciones.csv, evoviz/tesis/datos/cierre_sorteada.csv, docs/notes/autoresearch-aos.md, evoviz/tesis/datos/ap_busqueda37.csv, results/peores10_xi_walker.csv
 etiquetas: cota, publicado, estrategias evolutivas, caídas, límite
 relacionados: limites, futuro, amplios_limitados, peores10, preg_lejos
 ver: carpeta mullo/F1P20_walker mjwalker_h0 ref_uniforme | Ver cómo camina y cómo se cae Walker2d
@@ -27,7 +26,7 @@ Otros métodos publicados llegan más lejos. Son estrategias evolutivas que sól
 
 Abajo se ve de qué está hecha la distancia. En el doble péndulo y en Hopper lo que más pesa es que el robot se cae antes del final. En Walker2d pesan parecido caerse y andar lento. Elegir siempre el mejor operador sumaría menos de un metro en Hopper y en Walker2d.
 
-Eso calza con lo que se midió. En Hopper, repartir parejo da {{p10.hopper.uniforme}} y la mezcla de Optuna, {{p10.hopper.optuna}}. En Walker2d, la mejor mezcla que encontró Optuna fue repartir parejo.
+Eso calza con las mezclas fijas. En Hopper, repartir parejo da {{p10.hopper.uniforme}} y la mezcla de Optuna, {{p10.hopper.optuna}}. En Walker2d, la mejor mezcla que encontró Optuna fue repartir parejo. El AOS con estado, en la primera prueba, llegó más arriba de lo que dice esa estimación: {{p10.walker.rlqn}}, contra {{p10.walker.uniforme}} de repartir parejo. La diferencia, {{dif.walker.rlqn_uniforme|vic}} metros, todavía puede ser azar.
 
 ## Cómo se hizo
 En el doble péndulo, 187 puntos son un segundo en pie. En Hopper y en Walker2d se restan los 1000 puntos por no caerse, y 125 de los que quedan son un metro. Los resultados publicados se pasaron con la misma cuenta.
@@ -50,11 +49,11 @@ Las cuentas de abajo usan el examen de 40 corridas con la mezcla de Optuna. «Si
 - Que en el doble péndulo tampoco importa el operador. Ahí esa cuenta no se hizo, y la mezcla mala deja al robot en {{p10.idp.mala}}.
 
 ## Ojo
-- «Lo más alto» es el mejor de varios métodos, y eso lo favorece un poco. En el doble péndulo es el AOS con estado, que no se distingue del AOS sin estado ({{p10.idp.ap}}).
+- «Lo más alto» es el mejor de varios métodos, y eso lo favorece un poco. En el doble péndulo y en Walker2d es el AOS con estado. En el doble péndulo no se distingue del AOS sin estado ({{p10.idp.ap}}). En Walker2d, no se distingue de repartir parejo ({{p10.walker.uniforme}}).
 - Con 150 redes se comparan sólo tres. En Walker2d, MW, otra variante de AOS sin estado que se usó hasta noviembre, dio {{casos.amp.walker.uniforme.mw}} en 10 corridas; con esas semillas la mezcla de Optuna dio {{casos.amp.walker.optuna.fija}}.
 - La comparación con lo publicado no es pareja. El Walker2d de esos artículos es una versión anterior, con otro roce en los pies. Sus metros son un mínimo, porque se supone que el robot nunca se cayó.
 - En el doble péndulo el número publicado es el puntaje de otro método, que la estrategia evolutiva igualó. Por eso va con «al menos».
 - La cuenta de las caídas supone que la red anda siempre como en su mejor episodio. Si no se cayera y siguiera a su velocidad de siempre, sumaría {{cota.hopper.sin_caer.prudente|v}} y {{cota.walker.sin_caer.prudente}} en Hopper y en Walker2d.
-- La estimación del mejor operador no es un tope. Mira sólo el salto que da un hijo, y no lo que un operador prepara para más adelante. Una mezcla fija, la mejor de cinco sorteadas, ya dio {{cota.fija.mas|vic}} metros más que repartir parejo en Hopper y Walker2d, con 20 y con 150 redes. Al ser la mejor de cinco, parte de eso es suerte.
+- La estimación del mejor operador no es un tope, y en la primera prueba de Walker2d el AOS con estado la pasó. Mira sólo el salto que da un hijo, y no lo que un operador prepara para más adelante. Una mezcla fija, la mejor de cinco sorteadas, ya dio {{cota.fija.mas|vic}} metros más que repartir parejo en Hopper y Walker2d, con 20 y con 150 redes. Al ser la mejor de cinco, parte de eso es suerte.
 - Las cuentas de abajo parten de {{cota.idp.nivel}}, {{cota.hopper.nivel|v}} y {{cota.walker.nivel}}. En Walker2d esa misma mezcla dio {{p10.walker.uniforme}} en la comparación principal: así cambia de una tanda de semillas a otra.
 - Con redes corrientes, {{ref.leclei2022}} resuelven el doble péndulo evolucionando la forma de la red. Conviene citarlo si preguntan si se puede.

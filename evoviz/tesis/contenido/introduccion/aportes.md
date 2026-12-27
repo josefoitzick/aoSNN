@@ -8,17 +8,17 @@ respuesta: Aporta una medida: cuánto daña partir de una mala mezcla de operado
 estado: en_curso
 llega: 3 de enero (la confirmación del AOS con estado)
 seccion: 34, 35, 40.1, 58, 62.4
-datos: docs/guion-tesis.md, docs/notes/trabajos-relacionados-tamano.md, docs/notes/literatura-sensores-y-operadores.md, docs/notes/literatura-rescate.md
+datos: docs/guion-tesis.md, docs/notes/trabajos-relacionados-tamano.md, docs/notes/literatura-sensores-y-operadores.md, docs/notes/literatura-rescate.md, results/peores10_xi_walker.csv
 etiquetas: aporte, contribución, novedad, literatura, qué es propio, qué ya se sabía
 relacionados: pregunta, relacionados, cien_mezclas, ap_peores10, peores10, tamano_causa, cuenta_tamano, limites, preg_aporte, preg_nuevo
 a_mano: 10, 30, 1996, 2012, 2025
 ---
 ## Lo que aporta
 - Una medida de cuánto importa la mezcla. Las mismas cien mezclas al azar se prueban en tres robots. En el doble péndulo fracasan {{cien.idp.fracasan}}; en Hopper y en Walker2d ninguna, a media corrida y una vez descontada la suerte.
-- Una comparación que parte de lo peor de ese sorteo. Desde las 10 peores mezclas, el AOS sin estado (AP) da en cada robot al menos el {{def.ap.peor}} de lo que da la mezcla de Optuna, sin corridas previas. Repartir parejo baja al {{def.uniforme.peor}} en el doble péndulo. En los otros dos robots, repartir parejo da en promedio algo más que AP, y esa diferencia puede ser azar.
+- Una comparación que parte de lo peor de ese sorteo. Desde las 10 peores mezclas, el AOS sin estado (AP) da en cada robot al menos el {{def.ap.peor}} de lo que da la mezcla de Optuna, sin corridas previas. El AOS con estado (Q-learning tabular), en una primera prueba, da al menos el {{sirve.peor.rlqn}}, pero hay que entrenarlo antes en cada robot. Repartir parejo baja al {{def.uniforme.peor}} en el doble péndulo. En los otros dos robots, repartir parejo da en promedio algo más que AP, y esa diferencia puede ser azar.
 - Una causa, en un robot. En el doble péndulo, con la misma mezcla de partida, una red que se mantiene en su tamaño da {{tamcausa.normal}}, y una que se mantiene con cuatro veces las neuronas, {{tamcausa.n4}}. El tamaño lo mantuvo un programa aparte, que no es un método de la tesis.
 - Una cuenta del tamaño. Si la mezcla agrega más neuronas de las que borra, se puede calcular antes de correr cuántas tendrá la red. En {{cuentat.corridas}} de {{cuentat.tareas}} tareas, con redes que parten con 30 conexiones o más, lo medido es {{cuentat.mediana|v}} veces la cuenta.
-- Un límite. En Hopper la mezcla uniforme da {{p10.hopper.uniforme}} y la de Optuna, {{p10.hopper.optuna}}. En Walker2d Optuna no encontró una mejor que la uniforme. Ahí queda poco que ganar eligiendo operadores.
+- Un límite. En Hopper la mezcla uniforme da {{p10.hopper.uniforme}} y la de Optuna, {{p10.hopper.optuna}}. En Walker2d Optuna no encontró una mejor que la uniforme. Ahí parece quedar poco que ganar eligiendo operadores. En la primera prueba de Walker2d el AOS con estado llegó más arriba que eso, a {{p10.walker.rlqn}}. La diferencia todavía puede ser azar, y falta ver si se repite.
 - Un montaje que otro puede repetir: tres robots de una librería pública sin cambios en su física, un mismo controlador, y la regla de cada comparación final escrita antes de leerla.
 
 ## Lo que ya se sabía
@@ -46,7 +46,7 @@ a_mano: 10, 30, 1996, 2012, 2025
 - Que es el primer AOS sin estado en NEAT, ni el primer aprendizaje por refuerzo que elige los cambios de una red.
 - Que elegir operadores según el tamaño de la red es una idea propia.
 - Que ya no hace falta afinar. En Hopper y en Walker2d el AOS sin estado queda en promedio algo más de un metro abajo de la mezcla de Optuna. Puede ser azar, pero tampoco se puede descartar.
-- Que el AOS con estado rinde más que el AOS sin estado. Eso lo decide la confirmación.
+- Que el AOS con estado rinde más que el AOS sin estado, como un resultado final. En Walker2d se vio una vez, y lo decide la confirmación.
 
 ## Ojo
 - Antes de imprimir «no encontramos» falta leer a Tuson y Ross (1996), que al parecer miden cuánto importan las probabilidades con que parten los operadores.

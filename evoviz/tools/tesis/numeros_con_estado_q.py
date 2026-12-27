@@ -24,7 +24,7 @@ from estilo import LOS3, METODOS, OPERADORES, ORDEN_DATOS, ROBOTS, Falla
 from numeros_con_estado import BRAZOS, archivos, corridas
 
 LLEGA = {"walker": "27 de diciembre"}
-SEC = {"idp": "58.3", "hopper": "58.4, 58.5", "walker": "58.4"}                     # el entrenamiento y la tabla
+SEC = {"idp": "58.3", "hopper": "58.4, 58.5", "walker": "58.6, 58.7"}                     # el entrenamiento y la tabla
 RL = "analysis/rl_pasos.py"
 
 
@@ -151,7 +151,7 @@ def por_mezcla(N, r: str) -> dict:
 def detalle(N):
     for r in LOS3:
         R, X = ROBOTS[r], por_mezcla(N, r); M = {m: {k: v.mean() for k, v in x.items()} for m, x in X.items()}; meta = 0.8 * N[f"p10.{r}.optuna"].valor
-        de = lambda m: dict(seccion={"idp": "35.2, 58.3", "hopper": "35.3, 58.5", "walker": "58"}[r], fuente=archivos(N, r, "fija", BRAZOS[m]), llega=LLEGA.get(r, "") if m == "rlqn" else "")   # noqa: E731, B023
+        de = lambda m: dict(seccion={"idp": "35.2, 58.3", "hopper": "35.3, 58.5", "walker": "58.7"}[r], fuente=archivos(N, r, "fija", BRAZOS[m]), llega=LLEGA.get(r, "") if m == "rlqn" else "")   # noqa: E731, B023
         N.pon(f"p10d.{r}.meta", meta, R.unidad, 1, seccion="34", fuente=N[f"p10.{r}.optuna"].fuente, nombre=f"{R.nombre}: el 80 % de la mezcla de Optuna")
         for m in ("uniforme", "ap", "rlqn"):
             x = M.get(m); n = QUIEN[m]
@@ -174,7 +174,7 @@ def regla_p10(N):
     for r in LOS3:
         X = por_mezcla(N, r)
         for b, nivel in (("mala", 97.5), ("ap", 97.5), ("uniforme", 99)):
-            N.razon(f"regla.{r}.{b}", X.get("rlqn"), X.get(b), nivel, seccion={"idp": "58, 58.1, 58.3", "hopper": "58, 58.1, 58.5", "walker": "58, 58.1"}[r],
+            N.razon(f"regla.{r}.{b}", X.get("rlqn"), X.get(b), nivel, seccion={"idp": "58, 58.1, 58.3", "hopper": "58, 58.1, 58.5", "walker": "58, 58.1, 58.7"}[r],
                     fuente=archivos(N, r, BRAZOS["rlqn"], BRAZOS[b]), llega=LLEGA.get(r, ""), nombre=f"{ROBOTS[r].nombre}: {QUIEN['rlqn']} dividido por {QUIEN[b]}, intervalo de {nivel:g} %")
 
 

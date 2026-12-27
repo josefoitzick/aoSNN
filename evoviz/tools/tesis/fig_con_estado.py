@@ -31,7 +31,7 @@ def t_regla(N):
     def mas(r, b):
         n, d = N[f"regla.{r}.{b}"], N[f"p10d.{r}.rlqn_{b}"]
         if not n.hay: return PENDIENTE
-        lo, hi = n.ic; que = "Sí" if lo > 1 else "No, rinde menos" if hi < 1 else "No se puede decir"
+        lo, hi = n.ic; a, z = N[f"p10.{r}.rlqn_{b}"].ic; que = "Sí" if lo > 1 else "No, rinde menos" if z < 1 else "Da lo mismo" if a >= .9 and z <= 1.1 else "Queda arriba, pero no con la seguridad que pedimos" if a > 1 else "No se puede decir"
         return f"{que}: {'+' if d.valor > 0 else ''}{d.v}{FIJO}{ROBOTS[r].unidad} ({n} {n.texto_ic})"
 
     def abajo(r):

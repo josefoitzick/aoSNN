@@ -5,8 +5,7 @@ orden: 61
 titulo: Reasignar un peso
 corto: Reasignar un peso
 respuesta: Le sortea un peso nuevo a una sola conexión, entre 0 y {{opc.w_max|v}}. En las cien mezclas su efecto en el nivel no se distingue de cero en ningún robot: {{opef.idp.reassign_w}} en el doble péndulo, {{opef.hopper.reassign_w}} en Hopper y {{opef.walker.reassign_w}} en Walker2d por cada 10 de cada 100 hijos más.
-estado: en_curso
-llega: 27 de diciembre (Walker2d)
+estado: listo
 figura: op_reassign_w
 corridas: 10 por robot con el AOS sin estado y 50 en Hopper con el AOS con estado, de 20 redes × 7500 generaciones; el nivel, de 200 medias corridas por robot
 seccion: 14, 26, 27.1, 34.4, 58.3, 58.4
@@ -16,7 +15,7 @@ relacionados: op_mapa, op_reparto, op_efecto, op_hijo, op_perturb_w, neat_parame
 a_mano: 0, 10, 100, 95, 1, 50, 2
 ---
 ## Pie
-Reasignar un peso: sortea de nuevo el peso de una sola conexión. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo el AOS con estado pide siempre la misma mezcla; en Walker2d está pendiente, y ahí la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
+Reasignar un peso: sortea de nuevo el peso de una sola conexión. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo y en Walker2d el AOS con estado pide siempre la misma mezcla. En Walker2d la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
 
 ## Qué hace
 Elige una conexión al azar y le pone un peso nuevo. Cualquier valor entre 0 y {{opc.w_max|v}} tiene la misma probabilidad. El peso anterior se pierde; el signo no cambia.

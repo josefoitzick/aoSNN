@@ -11,7 +11,7 @@ seccion: 34, 35, 35.1, 58, 58.5, 62.4, 62.6, 62.7
 datos: analysis/peores10.py, analysis/azar100_lectura.py
 etiquetas: semilla, intervalo, remuestreo, regla, confirmación, razón, t de Student, pareado
 relacionados: medida, optuna, peores10, confirmacion, preg_semillas, preg_diez_peores
-a_mano: 0.92, 0.98, 1, 1.04, 2, 2.26, 2.69, 3, 3.25, 5, 6, 7, 9, 10, 20, 22, 24, 29, 40, 95, 97.5, 99, 100
+a_mano: 1, 2, 2.26, 2.69, 3, 3.25, 5, 6, 7, 9, 10, 20, 22, 24, 29, 40, 95, 97.5, 99, 100
 ---
 ## Pie
 Cómo se compara un método con otro, paso a paso. En la tabla, con qué semillas se hizo cada cosa: las que sirvieron para elegir no se usan para medir.
@@ -48,7 +48,7 @@ La regla de las 10 peores mezclas y sus predicciones se escribieron el 22 de dic
 - Que todo lo que muestra la tesis tenía una regla previa. Varias figuras que explican el porqué se hicieron con corridas viejas, y cada una lo dice.
 
 ## Ojo
-- En Hopper el AOS con estado se corrió en un servidor (xi) y sus rivales en otro (mullo), y en Walker2d va a pasar lo mismo. Es una excepción a la primera regla y hay que declararla. Hay 10 pruebas de Hopper que se hicieron en los dos, y el del AOS con estado da ×0.98 [0.92, 1.04] de lo que da el otro.
+- En Hopper y en Walker2d el AOS con estado se corrió en un servidor (xi) y sus rivales en otro (mullo). Es una excepción a la primera regla y hay que declararla. Hay 10 pruebas de Hopper y 9 de Walker2d que se hicieron en los dos. El del AOS con estado da {{lim.maquina.hopper|vic}} veces lo que da el otro en Hopper y {{lim.maquina.walker|vic}} en Walker2d.
 - La mezcla de Optuna y las tasas estándar, que en las figuras son líneas de referencia, se corrieron con otras 40 semillas.
 - Con 5 semillas por mezcla es fácil no ver una ventaja que existe. Por eso la comparación se repite con otras 10, y se lee en Hopper, en Walker2d y en los dos juntos. Si el AOS con estado rindiera {{conf.hopper.supuesta}} más que el AOS sin estado en Hopper y {{conf.walker.supuesta}} más en Walker2d, se vería en {{conf.regla.se_ve.10}} repeticiones. Si no hubiera ventaja, la regla diría que sí en {{conf.regla.nada}}. Está pendiente.
 - Un mismo método aparece con números distintos según la prueba. En el doble péndulo la mezcla uniforme da {{examen.limitados.idp.examen}} en las corridas con que se eligió el AOS sin estado, {{p10.idp.uniforme}} con las semillas de las 10 peores mezclas y {{cien.idp.uniforme}} a media corrida. Cada método se compara sólo con los de su misma prueba.

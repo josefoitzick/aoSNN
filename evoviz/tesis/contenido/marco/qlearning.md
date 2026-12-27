@@ -10,7 +10,7 @@ figura:
 tabla: qlearning
 grafico:
 seccion: 56, 58.2, 58.3, 58.4
-datos: analysis/rl_pasos.py, analysis/rl_aos.py, src/population.cpp, data/politica/rl/qn_idp.txt, data/politica/rl/qn_hopper.txt
+datos: analysis/rl_pasos.py, analysis/rl_aos.py, src/population.cpp, data/politica/rl/qn_idp.txt, data/politica/rl/qn_hopper.txt, data/politica/rl/qn_walker.txt
 etiquetas: Q-learning, tabla, aprendizaje por refuerzo, estado, acción, premio, tramo, gamma, epsilon, entrenamiento, algoritmo
 relacionados: familias, ap, q_esquema, q_tabla, q_entrenamiento, peores10, metodos_parametros, preg_ppo_sarsa
 ver:
@@ -38,12 +38,12 @@ Una primera versión premiaba sólo el tramo siguiente. Su primera tanda dio {{d
 ## Se puede escribir
 - El AOS con estado es un Q-learning tabular. Cada {{marco.q.cada}} mide cuántas neuronas y conexiones tienen las redes, en veces las iniciales, y le da el {{marco.q.parte}} de los hijos al operador con mejor nota en esa situación.
 - El premio de una decisión es cuánto sube el robot en las {{marco.q.plazo}} siguientes, comparado con lo que subían desde ese nivel las corridas que deciden al azar.
-- La tabla se aprende antes, con {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn}} en Hopper. En la prueba queda fija y nada se decide al azar.
-- En el doble péndulo la tabla pide agregar conexión en {{qtab.idp.pide.add_conn}} situaciones. En Hopper pide borrar neurona en {{qtab.hopper.pide.del_node}} e invertir signo en {{qtab.hopper.pide.flip_polarity}}.
+- La tabla se aprende antes, con {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en cada uno de los otros dos. En la prueba queda fija y nada se decide al azar.
+- En el doble péndulo la tabla pide agregar conexión en {{qtab.idp.pide.add_conn}} situaciones. En Hopper pide borrar neurona en {{qtab.hopper.pide.del_node}} e invertir signo en {{qtab.hopper.pide.flip_polarity}}. En Walker2d pide invertir signo en {{qtab.walker.pide.flip_polarity}}.
 
 ## No se puede escribir
 - Que aprende mientras evoluciona la red que se informa. Aprende antes, y en la prueba la tabla no cambia.
-- Que hizo falta mirar la red. En el doble péndulo pide lo mismo en todas las situaciones, así que allí equivale a una mezcla fija. En Hopper no se sabe.
+- Que hizo falta mirar la red. En el doble péndulo y en Walker2d pide el mismo operador en todas las situaciones. En los dos equivale a una mezcla fija. En Hopper no se sabe.
 - Que en Hopper la tabla muestra qué operador conviene. Con sólo las corridas al azar pedía invertir signo en {{marco.q.hopper.primera}} situaciones, y al final, borrar neurona en {{qtab.hopper.pide.del_node}}. La mejor nota le saca a la segunda, a lo más, {{marco.q.hopper.margen}}; en el doble péndulo, al menos {{marco.q.idp.margen}}.
 
 ## Ojo

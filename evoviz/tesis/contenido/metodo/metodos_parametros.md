@@ -5,16 +5,15 @@ orden: 80
 titulo: ¿Qué parámetros tiene cada método?
 corto: Parámetros de los métodos
 respuesta: Las mezclas fijas son 11 porcentajes que no cambian. El AOS sin estado (AP) tiene unos pocos números, los mismos en todos los robots. El AOS con estado (Q-learning tabular) usa una tabla que aprende antes, en cada robot.
-estado: en_curso
-llega: 27 de diciembre (el AOS con estado en Walker2d)
+estado: listo
 tabla: metodos_parametros
 grafico: costo
 seccion: 14, 26, 35, 56, 58.2
-datos: analysis/peores10.py, analysis/rl_pasos.py, analysis/rl_aos.py, data/politica/rl/qn_idp.txt, data/politica/rl/qn_hopper.txt, data/rates/azar100.txt
+datos: analysis/peores10.py, analysis/rl_pasos.py, analysis/rl_aos.py, data/politica/rl/qn_idp.txt, data/politica/rl/qn_hopper.txt, data/rates/azar100.txt, data/politica/rl/qn_walker.txt
 etiquetas: AP, Q-learning, Optuna, uniforme, mezcla mala, tasas estándar, parámetros, corridas previas
 relacionados: ap, qlearning, mezclas, optuna, peores10, costo
 ver:
-a_mano: 9, 10, 11, 20, 27, 30, 37, 100, 7500
+a_mano: 9, 10, 11, 20, 30, 37, 100, 7500
 ---
 ## Pie
 Los métodos que se comparan desde las 10 peores mezclas y sus parámetros. Todos usan el mismo NEAT, el mismo controlador y 20 redes durante 7500 generaciones.
@@ -35,13 +34,12 @@ Su tabla se llena antes, con medias corridas en el mismo robot. Las primeras 100
 
 ## Se puede escribir
 - El AOS sin estado (AP) usa los mismos parámetros en los tres robots y no necesita corridas previas en un robot nuevo.
-- El AOS con estado (Q-learning tabular) se entrena antes en el mismo robot, con {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn}} en Hopper. La búsqueda de Optuna usa {{gasto.optuna|v}}.
+- El AOS con estado (Q-learning tabular) se entrena antes en el mismo robot, con {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en cada uno de los otros dos. La búsqueda de Optuna usa {{gasto.optuna|v}}.
 - Los dos parten de la misma mezcla mala y con las mismas semillas que la corrida que la deja fija.
 
 ## No se puede escribir
 - Que el AOS con estado aprende durante la corrida que se informa. Aprende antes.
 - Que AP salió gratis. No pide nada en un robot nuevo, pero elegir sus parámetros tomó 37 variantes en los tres robots.
-- Nada sobre el AOS con estado en Walker2d hasta el 27 de diciembre.
 
 ## Ojo
 - Las 37 variantes se probaron en los mismos tres robots en que después se compara. Las semillas y la mezcla de partida son otras, pero los robots no.

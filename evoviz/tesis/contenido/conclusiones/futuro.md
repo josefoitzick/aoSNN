@@ -23,7 +23,7 @@ a_mano: 3, 4, 20, 24, 30, 150
 ## Para llegar más lejos
 - Que el robot no se caiga. En Hopper es lo que más pesa: si nunca se cayera, el promedio subiría a lo más {{cota.hopper.sin_caer}}. En Walker2d subiría a lo más {{cota.walker.sin_caer}}, y andar siempre rápido pesa parecido. Un camino es examinar a las redes con empujones, para que queden las que saben recuperarse.
 - Examinar más redes, o examinarlas mejor. Con 150 redes en vez de 20 y las mismas evaluaciones, el promedio de los métodos sube {{cota.idp.redes}}, {{cota.hopper.redes|v}} y {{cota.walker.redes}}. No a todos por igual: en el doble péndulo, repartir parejo sube {{cota.idp.redes.uniforme}} y el AOS sin estado, {{cota.idp.redes.ap}}. Elegir la red final con 30 episodios en vez de 4 da de {{cota.hopper.eleccion.desde|v}} a {{cota.hopper.eleccion.hasta}} más en Hopper.
-- Darle al método otra decisión. En Hopper y en Walker2d elegir el operador tiene poco espacio. Una candidata es cuántos episodios se gastan en cada red, con más para las que van adelante.
+- Darle al método otra decisión. Una candidata es cuántos episodios se gastan en cada red, con más para las que van adelante. En Hopper y en Walker2d, según la estimación de la tesis, elegir el operador tiene poco espacio. En la primera prueba de Walker2d el AOS con estado quedó más arriba que eso. Puede ser azar, y hay que ver si se repite.
 
 ## Para usarlo fuera de la simulación
 - Medir el gasto de la red en un chip hecho para neuronas de pulsos. Las redes de NEAT con las tasas estándar hacen {{carga.idp.veces|v}}, {{carga.hopper.veces|v}} y {{carga.walker.veces|v}} veces las operaciones de sinapsis de las del AOS sin estado. Son operaciones contadas en un computador; la energía no se ha medido.

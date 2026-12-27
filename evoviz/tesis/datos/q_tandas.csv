@@ -10,3 +10,6 @@ hopper,3,180,180,40,11.683,0.6225,5,neat-snn/logs/trabajo/espera_25dic/entrenami
 hopper,4,220,220,40,13.782,0.4192,1,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn4_hopper_hopper
 walker,0,0,0,100,9.3424,0.3454,19,neat-snn/results/rl_episodios.csv
 walker,1,100,100,40,11.4812,0.4773,2,neat-snn/logs/trabajo/espera_25dic/entrenamiento/datos/xi/crudo/runs_cluster/AR_RLqn1_walker_walker
+walker,2,140,140,40,12.3,0.6,3,neat-snn/logs/rl/qn_walker.out
+walker,3,180,180,40,11.2,0.5,3,neat-snn/logs/rl/qn_walker.out
+walker,4,220,220,40,10.6,0.6,5,neat-snn/logs/rl/qn_walker.out

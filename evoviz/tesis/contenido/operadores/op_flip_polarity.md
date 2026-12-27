@@ -5,8 +5,7 @@ orden: 67
 titulo: Invertir signo
 corto: Invertir signo
 respuesta: Hace que una conexión que excitaba frene, o al revés. En las cien mezclas es lo que más sube el nivel en Walker2d, {{opef.walker.flip_polarity}} por cada 10 de cada 100 hijos más, y en Hopper también sube, {{opef.hopper.flip_polarity}}. Con otra medida, fijada antes de ver los datos, ninguno de los dos se distingue de cero.
-estado: en_curso
-llega: 27 de diciembre (Walker2d)
+estado: listo
 figura: op_flip_polarity
 corridas: 10 por robot con el AOS sin estado y 50 en Hopper con el AOS con estado, de 20 redes × 7500 generaciones; el nivel, de 200 medias corridas por robot
 seccion: 14, 26, 27.1, 34.1, 34.4, 58.3, 58.4, 60.7
@@ -16,7 +15,7 @@ relacionados: op_mapa, op_reparto, op_efecto, op_hijo, ap_premio, sinapsis, q_op
 a_mano: 10, 100, 95, 1, 50, 2
 ---
 ## Pie
-Invertir signo: una conexión que excitaba pasa a frenar, o al revés. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo el AOS con estado pide siempre la misma mezcla; en Walker2d está pendiente, y ahí la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
+Invertir signo: una conexión que excitaba pasa a frenar, o al revés. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo y en Walker2d el AOS con estado pide siempre la misma mezcla. En Walker2d la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
 
 ## Qué hace
 Elige una conexión al azar y le cambia el signo. Si empujaba a la otra neurona a disparar, ahora la frena, y al revés. El peso no cambia.
@@ -30,7 +29,7 @@ En las cien mezclas, las que más lo piden tienden a llegar más lejos en Walker
 
 El AOS sin estado (AP) lo pide menos que la mezcla uniforme: para {{op.idp.ap.flip_polarity|v}}, {{op.hopper.ap.flip_polarity|v}} y {{op.walker.ap.flip_polarity|v}} de cada 100 hijos, contra {{op.idp.uniforme.flip_polarity|v}}. Su premio mira al hijo recién nacido, y éste es de los cambios que más lo estropean. Pierden más de un quinto de su puntaje {{oph.idp.flip_polarity.pierde|v}}, {{oph.hopper.flip_polarity.pierde|v}} y {{oph.walker.flip_polarity.pierde|v}} de cada 100 en el doble péndulo, Hopper y Walker2d.
 
-Otros sí lo cargan. La mezcla de Optuna lo pide para {{op.idp.optuna.flip_polarity|v}} de cada 100 hijos en el doble péndulo y {{op.hopper.optuna.flip_polarity|v}} en Hopper. El AOS con estado (Q-learning tabular), para {{op.hopper.rlqn.flip_polarity|v}} en Hopper.
+Otros sí lo cargan. La mezcla de Optuna lo pide para {{op.idp.optuna.flip_polarity|v}} de cada 100 hijos en el doble péndulo y {{op.hopper.optuna.flip_polarity|v}} en Hopper. El AOS con estado (Q-learning tabular), para {{op.hopper.rlqn.flip_polarity|v}} en Hopper y {{op.walker.rlqn.flip_polarity|v}} en Walker2d.
 
 ## Se puede escribir
 - En las cien mezclas al azar, las que más piden invertir signo tienden a llegar más lejos en Walker2d: {{opef.walker.flip_polarity|vic}} m por cada 10 de cada 100 hijos más. En Hopper, {{opef.hopper.flip_polarity|vic}} m.

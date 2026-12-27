@@ -15,7 +15,7 @@ datos: results/sensores_perdidos.csv, evoviz/tesis/datos/redes_medidas.csv
 etiquetas: sensores, conexiones, motores, doble péndulo, mezcla mala, AP
 relacionados: tres_sensores, tamano_causa, redes_finales, robots, ap_peores10
 ver:
-a_mano: 1, 3, 6, 10, 27, 50, 100
+a_mano: 1, 3, 6, 10, 50, 100
 ---
 ## Pie
 Arriba, a cuántas neuronas de motor llega cada sensor en la red inicial. Al medio, una cuenta: qué parte de los sensores quedaría suelta si se borrara al azar la mitad de las conexiones. Abajo, lo que se midió: sensores que terminan sin ninguna conexión directa a un motor, partiendo de las 10 peores mezclas, con 50 corridas por barra. Cada sensor entra a la red por dos neuronas, una por sentido, y lo que se cuenta son esas entradas.
@@ -51,4 +51,4 @@ La cuenta supone que las conexiones se borran al azar. Si queda una parte f de l
 - Hay entradas que llegan al motor pasando por neuronas ocultas. Contando también esos caminos, con la mezcla mala quedan sueltas {{senper.idp.mala.camino}}, {{senper.hopper.mala.camino}} y {{senper.walker.mala.camino}}.
 - El doble péndulo además necesita más a sus sensores: tres de sus señales no tienen reemplazo (figura: Tres señales sin reemplazo).
 - Conservar los sensores no asegura caminar más. En Hopper el AOS sin estado (AP) deja sueltos {{senper.hopper.ap}} y avanza {{p10.hopper.ap}}; la uniforme deja {{senper.hopper.uniforme}} y avanza {{p10.hopper.uniforme}}.
-- El AOS con estado (Q-learning tabular) no está en la figura porque falta Walker2d, que llega el 27 de diciembre. En el doble péndulo deja sin conexión directa {{senper.idp.rlqn}} de las entradas, y en Hopper, {{senper.hopper.rlqn}}.
+- El AOS con estado (Q-learning tabular) no está en la figura. Deja sin conexión directa {{senper.idp.rlqn}} de las entradas en el doble péndulo, {{senper.hopper.rlqn}} en Hopper y {{senper.walker.rlqn}} en Walker2d.

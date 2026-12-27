@@ -3402,6 +3402,38 @@ Corridas enteras desde las 10 peores mezclas, metros en 100 episodios nuevos. La
 
 *Al lado:* los rivales corrieron en mullo y este brazo en xi (en Hopper, xi / mullo ×0.98 [0.92, 1.04]); el Q-learning usó antes 260 medias corridas de este robot. *Predicción (58.4):* esperaba 14.3 m y dio 13.3, dentro del rango escrito (13.0 a 15.3). La ventaja contra AP no llegó a lo pedido (le daba 0.6). Salida completa: `neat-snn/logs/trabajo/lectura_hopper/salida/`.
 
+### 58.6 Walker2d: la tabla final, anotada antes de abrir su prueba (27 dic 2026, 01:18, con 18 de 50 corridas de la prueba terminadas y ningún examen abierto)
+
+*Entrenamiento* (medias corridas, metros en 100 episodios nuevos): 9.3 ± 0.3 decidiendo al azar; 11.5 ± 0.5, 12.3 ± 0.6, 11.2 ± 0.5 y 10.6 ± 0.6 en las cuatro tandas aprendidas. El nivel sano a media corrida es 10.8. Las tandas aprendidas quedan sobre la de decidir al azar, pero no siguen subiendo de una a otra.
+
+*La tabla final,* con 260 episodios: `data/politica/rl/qn_walker.txt` en xi, md5 `fb814a2b9f73ed8fb2e8331cb8efcdf4`. Pide cambiar el signo de una conexión en las nueve casillas. O sea, en Walker2d, igual que en el péndulo (agregar conexión en las nueve), lo aprendido equivale a una mezcla fija elegida para el robot: el estado no cambia la decisión, su gemelo sin estado es la misma política y no se corre (58.2). Sólo en Hopper la tabla pide operadores distintos según la red.
+
+*La prueba,* `P10rlqn_walker`: 50 corridas enteras desde las 10 peores mezclas, en xi desde el 26 dic, 14:08. Se lee una sola vez, con las 50. Los rivales corrieron en mullo.
+
+*Lo que espero* (escrito ahora): 11.7 m, entre 10.3 y 13.2. Protege de la mezcla mala (8.0 m) con 97.5 %, 0.9. Le gana al AOS sin estado (AP, 10.4 m) con 97.5 %, 0.3. Le gana a repartir parejo (11.7 m) con 99 %, 0.05.
+
+### 58.7 Lectura del Q-learning tabular en Walker2d (27 dic 2026, 13:54; 50 de 50 corridas, 0 fallos)
+
+Corridas enteras desde las 10 peores mezclas, metros en 100 episodios nuevos. Las 50 llevan los parámetros de la regla y la tabla de la 58.6.
+
+| brazo | metros | bajo la mitad de repartir parejo |
+|---|---|---|
+| seguir con la mezcla mala | 8.0 [6.5, 9.5] | 15 de 50 |
+| repartir parejo (es la mezcla que eligió Optuna aquí) | 11.7 [10.4, 13.0] | 3 de 50 |
+| AOS sin estado (AP) | 10.4 [9.2, 11.5] | 8 de 50 |
+| **AOS con estado (Q-learning tabular)** | **12.8 [11.3, 14.1]** | **4 de 50** |
+
+1. *Protege:* sí, ×1.63 [1.26, 2.12] sobre la mezcla mala (97.5 %), arriba en 10 de 10.
+2. *Contra el AOS sin estado (AP):* rinde más, ×1.23 [1.13, 1.34] con 97.5 %, arriba en 10 de 10.
+3. *Contra repartir parejo:* ×1.09 [0.95, 1.25]. No se puede decir que rinda más ni menos.
+4. *Mirar la red:* no hizo falta; pidió cambiar el signo en todas las decisiones. Es una mezcla fija elegida para este robot (58.2).
+
+*Los tres robots juntos.* Sobre la mezcla mala, con 97.5 %: péndulo ×13.82 [11.71, 16.30], Hopper ×2.42 [1.62, 3.61], Walker2d ×1.63 [1.26, 2.12]. Se puede escribir, como primera lectura, «un solo método que protege de 10 de las peores mezclas en los tres robots». «Se logra» sólo lo dice la confirmación con semillas nuevas.
+
+*Segunda medida, promedio durante la corrida (regla 62.7):* 9.4 m contra 7.8 de AP, ×1.23 [1.06, 1.42] con 97.5 %. Pasa: en Walker2d, con el AOS con estado el robot sube antes. En el péndulo no pasó (62.10) y lo de Hopper se vio sin regla previa. No cuenta para decir que se logró, y no se escribe «aprende más rápido»: su tabla ya viene aprendida.
+
+*Al lado:* el AOS sin estado (AP) también queda sobre la mezcla mala en los tres; la receta es una, pero las tablas son tres, con 260 medias corridas de entrenamiento cada una (en el péndulo la tabla final usa 220) (Optuna usa 90); los rivales corrieron en mullo y este brazo en xi (xi / mullo ×0.99 [0.92, 1.06]). *Predicción (58.6):* esperaba 11.7 m y dio 12.8, dentro del rango escrito; a la ventaja contra AP le daba 0.3 y se cumplió. Salida: `neat-snn/logs/trabajo/espera_25dic/lectores/walker_rlqn/salida/`.
+
 ## 59. Rescate a mitad de corrida: ¿el AOS con estado salva una red que ya se dañó? (escrita el 24 dic 2026, 13:42, con 0 corridas de la prueba y 0 del entrenamiento; corregida a las 14:00, antes de leer ningún episodio)
 
 *Qué se corrigió a las 14:00.* Un crítico rehízo el entrenamiento y la prueba con programas propios (`logs/trabajo/rl/rescate/critica/informe.md`) y otro programa repitió la receta en un simulador corregido con las ramas reales (`rescate/corregido/informe.md`). La receta queda igual. Cambian cuatro cosas: la prueba corre siempre, sin la condición «aprendió algo»; el gemelo es el más fuerte que sale de los mismos episodios; se agrega una lectura de los tres robots juntos; y las diferencias que se alcanzan a ver quedan escritas como son, más grandes de lo que decía aquí.
@@ -4192,6 +4224,51 @@ Los encontró la revisión de los programas de lectura (`neat-snn/logs/trabajo/e
 1. **Si la ventaja sobre el AOS sin estado (AP) sale sólo en la cuenta de Hopper y Walker2d juntos (62.6),** la comparación con repartir parejo se escribe también con los dos robots juntos: la razón y su intervalo de 97.5 %, y al lado la de cada robot. No se escribe «en Hopper» ni «en Walker2d».
 2. **Si el promedio de una mezcla es cero o negativo,** el logaritmo no existe. Se pone 0.1 (segundo o metro) en su lugar en todos los métodos por igual, y se dice cuántas mezclas y de qué método fueron. El programa se detiene y avisa antes de mostrar nada. Hasta hoy el promedio más bajo es 2.0 s, 2.4 m y 5.2 m.
 3. **La segunda medida (62.7)** se lee después del examen final, trayendo `test.csv` de las 50 corridas a `neat-snn/logs/trabajo/p10_xi/<robot>/`, con `python3 evoviz/tools/tesis/extrae_curvas.py` y luego `python3 evoviz/tools/tesis/banco.py curva.<robot>`; la línea que decide es `curva.<robot>.rlqn_ap.regla`.
+
+### 62.9 Lo que la regla no decía, decidido antes de leer (escrita el 26 dic 2026, 05:45, y corregida a las 08:24, con 0 corridas leídas de la prueba del Q-learning en Walker2d, de la confirmación y de la prueba A)
+
+Son los puntos de la sección 13 de `neat-snn/logs/trabajo/espera_25dic/lectores/COMO_LEER.md`, con sus números. No cambia preguntas ni agrega brazos. Si dos secciones chocan, vale la que más pide para lo que nos conviene escribir; si caben dos frases, la menos favorable. «Al 97.5 %» quiere decir que ese intervalo queda entero de un lado de ×1.
+
+**Q-learning entrenado antes, en Walker2d** (56 y 58)
+
+- *1.* «Protege» pide 97.5 % (58), también en la frase de los tres robots (56), que es una primera lectura. Sólo al 95 %: «queda arriba, pero no con la seguridad que pedimos». Si queda bajo AP o bajo repartir parejo (95 %), eso va primero y la de los tres robots no se escribe.
+- *2.* «Sirve donde el AOS sin estado no» no se escribe: AP también protege en los tres. Va «en Walker2d rinde más que el AOS sin estado (AP)», al 97.5 %.
+- *3.* Cuentan las casillas con 1 de cada 100 decisiones o más. Si la tabla pide ahí operadores distintos: «no se sabe si hizo falta mirar la red: falta su gemelo» y, si pide borrar, una mezcla fija que borre lo mismo (58.4). Si pide uno solo: «ahí no hizo falta» (58.2).
+- *4.* Valen los acuerdos con que se leyó Hopper (`regla.py abierto`, letras a hasta e).
+- *5.* En texto y frases va «10 de las peores mezclas» (53); «las 10 peores» queda para títulos, tablas y archivos.
+
+**Prueba A** (62.1)
+
+- *6.* La referencia de Walker2d es la más alta entre sus dos líneas y repartir parejo, que ahí es la mezcla de Optuna (53.2). Si manda repartir parejo, «aguanta» pide pasar contra él, mezcla por mezcla, y contra la mejor línea.
+- *7.* En la frase 2 manda la menos favorable de las dos comparaciones, como en B.
+- *8.* Si `ap35` y el AP de mullo no coinciden (97.5 %), no se escribe nada que compare las dos máquinas: ni las frases 1 y 2, ni si la etapa pasa, ni la 62.5, que por eso se lee después de A1. Quedan `qsana`, `apsana` y `apc` entre sí, sin frase; lo ya leído lleva el aviso. La confirmación contesta contra AP y repartir parejo; para «protege» hay que repetir en xi la mezcla mala. La de `apsana` corre sólo si el autor lo pide.
+- *9 y 15.* En la frase 2, la 62.5 y las confirmaciones, «pierde» es quedar bajo AP al 95 % en cualquier robot (58); en la del Q-learning, también bajo repartir parejo. Entonces no va la frase a favor, y la oración empieza por ahí.
+- *10.* Se espera a los tres robots y se lee una vez. Lo que falte el 6 de enero queda pendiente.
+
+**¿Mejora el AOS sin estado (AP) con otro premio?** (62.5)
+
+- *11.* No llega a ×1.05, pero queda arriba al 97.5 %: «no mejora lo que se pedía (5 %)», con el intervalo y el tope. Abajo al 97.5 %: «rinde menos». Si en un robot pierde (9), no se confirma aunque llegue.
+- *12.* Llega, pero el intervalo incluye ×1: «quedó arriba, pero puede ser azar; falta repetirlo». Si la confirmación no gana: «la primera vez podía ser azar, y al repetirlo tampoco se demostró», con los dos intervalos.
+- *13 y 14.* El tope sale de Hopper y Walker2d juntos (97.5 %), con el de cada robot al lado. Un robot se nombra sólo si pasa solo; si ninguno: «no se puede decir en cuál».
+- *16.* Su confirmación se lee completa o al cierre (26). Deciden Hopper y Walker2d juntos, con las mitades enteras en los dos; si no hay ninguna, van números sin frase. Si falta el péndulo, la frase nombra los otros dos y dice que en él falta repetirlo.
+- *17.* «Es por el premio» pide ganarle a `apc` con las semillas nuevas, Hopper y Walker2d juntos (200 corridas; se leen gane quien gane). Si no, la frase a favor nombra los tres cambios: premio, máscara y regla de empates.
+
+**El taller y la confirmación** (58 y 62.4)
+
+- *18 y 19.* Al taller entran `qsana` (aprende 44 números, casillas por operadores) y el entrenado antes (99). SARSA y PPO, que la 58 también pedía, se cortaron el 24 de diciembre: es una desviación, y van en la tabla de versiones.
+- *20.* Si el 2 de enero a las 18:00 a una le faltan corridas del taller, se confirma la otra y se dice por qué. Si les faltan a las dos, `qsana`, la que aprende menos números (58).
+- *21.* La confirmación se lee siempre. Si es de `qsana` y la primera etapa de A no pasó, no va la frase 2 y se dice que A no se logró. Si al cierre `apc` no está entero, se lee sin él y tampoco va. Si se logra sin ganarle a `apc`, o sin él: «la ventaja puede venir de los dos arreglos y no del estado».
+- *22 y 23.* «Ahí repartir parejo hace lo mismo» pide que el intervalo de 95 % quepa en ±10 %; si no, «ahí no se demostró que rinda más». «Rinde más que repartir parejo» pide 99 %: en A, con 10 semillas y con dos robots juntos.
+- *25.* N cuenta toda versión con aprendizaje por refuerzo entrenada o corrida en algún robot, también las cortadas, sin los gemelos. M suma las medias corridas previas de todas, por robot; al lado, las de la confirmada. No se escribe «tres algoritmos clásicos»: a la prueba llegó sólo el Q-learning.
+- *26.* Las dos confirmaciones cierran el 5 de enero a las 18:00, sin agregar nada después. Con una sola mitad vale la misma regla y se dice «con 5 semillas nuevas por mezcla». Sin ninguna, queda la primera lectura con «falta repetirlo».
+- *27.* «Aguanta en k» va en la confirmación como dato secundario. La 4b no se repite: queda «vista una vez».
+
+Los puntos 5 bis, 10 bis, 24 y 24 bis están en las 62.6 a 62.8. *Quedan para el autor:* qué va primero en xi (29); la prueba C (30), y los rivales del punto 3. *La regla de empates (28) ya está decidida:* ver 62.10.
+
+### 62.10 La regla de empates entra, y la curva del péndulo (26 dic 2026, 11:46; con 0 corridas leídas de la prueba del Q-learning en Walker2d, de la confirmación y de la prueba A)
+
+1. **Decisión del autor:** la tesis puede usar la regla de empates del NEAT original (`--tie-rule chica`) en las versiones con el premio nuevo (`qsana`, `apsana`, `apc`). Se declara que las demás corridas usan la otra. Así `qsana` puede ser la versión que se confirme.
+2. **Curva del Q-learning entrenado antes en el péndulo (62.7, parte 2),** copiada de mullo con permiso del autor, 50 de 50 corridas, leída una vez: 31.0 s de promedio durante la corrida contra 27.7 de AP, ×1.13 [0.96, 1.33] (97.5 %), arriba en 8 de 10 mezclas. **No pasa la regla:** no se puede decir que en el péndulo rinda más durante la corrida; si hay ventaja, es a lo más de 33 %. Se esperaba que pasara, con ×1.15 y 0.7. Contra repartir parejo (7.7 s), ×4.75 [2.88, 7.82].
 
 ## 63. Rescatar al NEAT de siempre (péndulo; escrita el 24 dic 2026, 17:50, con la prueba de la sección 59 sin abrir y 0 corridas de lo que sigue)
 

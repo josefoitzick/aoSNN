@@ -6,17 +6,17 @@ titulo: ¿Qué red entrega cada método?
 corto: Las redes, dibujadas
 respuesta: En el doble péndulo la red parte con 20 neuronas y 36 conexiones. La mezcla mala la deja con {{redfin.mala.conexiones}} y NEAT estándar la lleva a {{redfin.estandar.neuronas}}. Con Optuna, con el AOS sin estado y con el AOS con estado queda una red chica y bien conectada.
 estado: en_curso
-llega: 29 de diciembre (Walker2d, sólo en la tabla)
+llega: 29 de diciembre (las tasas estándar en Walker2d, sólo en la tabla)
 figura: redes_finales
 tabla: redes_finales
 grafico:
 corridas: una red por método en la figura; en la tabla, 50 corridas por método desde las 10 peores mezclas y 40 en las dos líneas de referencia
 seccion: 60, 60.2, 60.5, 60.7
-datos: evoviz/tesis/datos/redes_finales.json, evoviz/tesis/datos/redes_medidas.csv, results/red_final_peores10.csv, results/red_final_campanas_viejas.csv
+datos: evoviz/tesis/datos/redes_finales.json, evoviz/tesis/datos/redes_medidas.csv, results/red_final_peores10.csv, results/red_final_campanas_viejas.csv, results/red_final_peores10_xi.csv
 etiquetas: red, neuronas, conexiones, red llena, red sana, sensores, AP, Q-learning, Optuna
 relacionados: peores10, sensores_perdidos, tres_sensores, tamano_causa, controlador
 ver:
-a_mano: 3, 10, 18, 20, 27, 29, 32, 36, 100, 7500
+a_mano: 3, 10, 18, 20, 29, 32, 36, 100, 7500
 ---
 ## Pie
 Una red del doble péndulo por método, tal como la entregó su corrida. A la izquierda, las 18 entradas, dos por sensor; a la derecha, las dos neuronas del motor; al medio, las ocultas. El grosor de cada línea es el peso de la conexión, salvo en la red de NEAT estándar, que tiene demasiadas. En rojo, las entradas que no llegan al motor por ningún camino. Debajo, los segundos en pie de esa red y el promedio de su método.
@@ -38,13 +38,13 @@ Cada corrida va a un solo grupo. La uniforme del doble péndulo pasa de 32 ocult
 ## Se puede escribir
 - En el doble péndulo, partiendo de las 10 peores mezclas, el AOS sin estado (AP) entrega redes de {{redfin.idp.ap.neuronas}} y {{redfin.idp.ap.conexiones}}, y el AOS con estado, de {{redfin.idp.rlqn.neuronas|v}} y {{redfin.idp.rlqn.conexiones|v}} (medianas). Las de la mezcla mala quedan con {{redfin.idp.mala.conexiones}}.
 - En el doble péndulo terminan con una población sana {{redfin.idp.ap.sana|v}} de cada 100 corridas con el AOS sin estado (AP) y {{redfin.idp.rlqn.sana|v}} con el AOS con estado (Q-learning tabular). Con la mezcla uniforme son {{redfin.idp.uniforme.sana|v}}.
-- En Hopper y en Walker2d la mezcla uniforme ya deja sanas {{redfin.hopper.uniforme.sana|v}} y {{redfin.walker.uniforme.sana|v}} de cada 100 corridas.
+- En Hopper y en Walker2d la mezcla uniforme ya deja sanas {{redfin.hopper.uniforme.sana|v}} y {{redfin.walker.uniforme.sana|v}} de cada 100 corridas. El AOS con estado deja sanas {{redfin.hopper.rlqn.sana|v}} y {{redfin.walker.rlqn.sana|v}}; el AOS sin estado, {{redfin.hopper.ap.sana|v}} y {{redfin.walker.ap.sana|v}}.
 
 ## No se puede escribir
 - Que un método rinde más porque deja la red sana. Las dos cosas van juntas; una red que no aprende también puede quedar dañada.
 - Que éstas son las mejores redes de cada método. Son las típicas.
 - Que el AOS con estado deja mejores redes que el AOS sin estado. La comparación entre los dos espera la confirmación con semillas nuevas, cerca del 3 de enero.
-- Nada sobre el AOS con estado en Walker2d hasta el 27 de diciembre, ni sobre NEAT estándar en ese robot hasta el 29.
+- Nada sobre NEAT estándar en Walker2d hasta el 29 de diciembre.
 
 ## Ojo
 - La red que se entrega es la mejor de toda la corrida, no la última. Por eso la de la uniforme se ve chica: es de la generación {{redfin.uniforme.generacion}} de 7500, y la población siguió creciendo después.

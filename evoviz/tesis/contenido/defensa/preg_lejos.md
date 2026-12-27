@@ -4,9 +4,8 @@ tipo: pregunta
 orden: 21
 titulo: ¿Por qué queda tan lejos de lo publicado?
 corto: La distancia a lo publicado
-respuesta: En Hopper y en Walker2d, casi nada de esa distancia está en los operadores: se estima que elegir siempre el mejor sumaría de {{def.operador.desde|v}} a {{def.operador.hasta}}. Lo publicado con estrategias evolutivas llega a {{def.pub.hopper.max}} en Hopper y a {{def.pub.walker.es}} en Walker2d. Con 20 redes, lo mejor de la comparación principal es {{p10.hopper.optuna}} y {{p10.walker.uniforme}}.
-estado: en_curso
-llega: 27 de diciembre (el AOS con estado en Walker2d)
+respuesta: En Hopper y en Walker2d, poca de esa distancia parece estar en los operadores: se estima que elegir siempre el mejor sumaría de {{def.operador.desde|v}} a {{def.operador.hasta}}. Lo publicado con estrategias evolutivas llega a {{def.pub.hopper.max}} en Hopper y a {{def.pub.walker.es}} en Walker2d. Con 20 redes, lo mejor de la comparación principal es {{p10.hopper.optuna}} y {{p10.walker.rlqn}}.
+estado: listo
 figura: cota
 seccion: 17, 26, 27, 35.3
 etiquetas: cota, publicado, estrategias evolutivas, límites
@@ -26,4 +25,4 @@ a_mano: 20, 150, 50, 600
 - Que la culpa es de las neuronas de pulsos. No se midió.
 
 ## Ojo
-- Lo que sumaría elegir siempre el mejor operador es una estimación, no un tope. La mejor de cinco mezclas sorteadas ya dio {{cota.fija.mas}} {{cota.fija.mas|ic}} más que repartir parejo en Hopper y Walker2d. Al ser la mejor de cinco, parte de eso es suerte.
+- Lo que sumaría elegir siempre el mejor operador es una estimación, no un tope. La mejor de cinco mezclas sorteadas ya dio {{cota.fija.mas}} {{cota.fija.mas|ic}} más que repartir parejo en Hopper y Walker2d. Al ser la mejor de cinco, parte de eso es suerte. En Walker2d el AOS con estado también la pasó en la primera prueba: queda {{dif.walker.rlqn_uniforme|vic}} metros sobre repartir parejo, y todavía puede ser azar.

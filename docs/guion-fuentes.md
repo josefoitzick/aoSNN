@@ -54,7 +54,7 @@ Corridas enteras, 5 semillas por mezcla (50 por casilla) y 40 en las líneas de 
 | 34.1 y 34.3 s con el tamaño en el premio | M 57.1; `peores10_mullo.csv` (`premio10`, `premio100`) | recalculado |
 | cada 75 generaciones, la mitad de los hijos, premio a 750 generaciones | M 56, 58 y 58.2 | leído |
 | al menos 18, 61 y 25 corridas | `senales.csv`; `analysis/fig_senales.py`. Es con lo que sube el robot en 75 generaciones, no en 750, y es un mínimo | recalculado |
-| mejora las 10 mezclas en los dos robots | `peores10_mullo.csv` y `peores10_xi_hopper.csv`, promedio por mezcla | recalculado |
+| mejora las 10 mezclas en el péndulo y en Hopper | `peores10_mullo.csv` y `peores10_xi_hopper.csv`, promedio por mezcla | recalculado |
 | fracasan 0, 5 y 79 de 100 | M 58.3 y 58.5: Q-learning 0 y 0; AP 2 y 3; mezcla mala 50 y 29 | recalculado |
 | Q-learning menos AP: +1.8 s y +1.0 m | +1.75 s [−1.34, +4.85] y +0.96 m [−0.13, +2.05], con el 97.5 % que pide la regla | recalculado |
 | Q-learning menos repartir parejo: +22.1 s y −0.1 m | +22.10 s [+16.89, +27.31] y −0.11 m [−1.50, +1.27], 95 % | recalculado |
@@ -122,7 +122,7 @@ Son estimaciones de `CLAUDE.md` (25 dic, 17:12 y 19:05) y de M 62.3 y 62.4. El t
 | `redes_sanas.png` | el Q-learning de Hopper sale como pendiente y ya se leyó |
 | `tamano.png` | muestra las neuronas y no las conexiones |
 | `que_empuja.png` | el título del punto 8 |
-| `peores10_tres.png` | falta el Q-learning en Walker2d. Ahí la cota de arriba (13.8 m) es de noviembre y no se compara con el 11.7 de repartir parejo: con esas mismas 40 semillas repartir parejo da 13.0 m, y la diferencia es de +0.8 m [−0.7, +2.3] (`datos_tesis/indice.csv`). Las líneas nuevas llegan el 29 |
+| `peores10_tres.png` | con el Q-learning en los tres robots (27 dic). En Walker2d la cota de arriba (13.8 m) es de noviembre y no se compara con el 11.7 de repartir parejo: con esas mismas 40 semillas repartir parejo da 13.0 m, y la diferencia es de +0.8 m [−0.7, +2.3] (`datos_tesis/indice.csv`). Las líneas nuevas llegan el 29 |
 
 ## Agregados al revisarlo
 
@@ -136,11 +136,12 @@ Son estimaciones de `CLAUDE.md` (25 dic, 17:12 y 19:05) y de M 62.3 y 62.4. El t
 | 6.3 s (9 de 10) y 11.6 s (8 de 10) | M 39.1; `malconf.csv` | recalculado |
 | 5.6 s | M 62.2; `sana_B_idp.csv`, brazo `apc` | recalculado |
 | cerca de un tercio | M 60.5; `tres_sensores.csv` | recalculado |
+| todo lo de Walker2d con el Q-learning, agregado el 27 de diciembre | `peores10_xi_walker.csv`; `python3 evoviz/tools/tesis/banco.py p10.walker regla.walker p10d.walker curva.walker qtab.walker`. Lo escribió `llegada_walker/textos.py` | recalculado |
 
 ## Cuánto entrenamiento necesitó el Q-learning (25 de diciembre, dos cuentas por separado)
 
 - *Doble péndulo:* bastaban unas 100 medias corridas. Con 90, la casilla principal ya pide lo mismo en 85 de cada 100 sorteos, y otras 40 corridas que la tabla no usó también piden agregar conexión.
 - *Hopper:* no se sabe cuántas hacían falta. Lo aprendido es débil: no se distingue si conviene más cambiar el signo o borrar neurona. Lo firme es que deja atrás la mezcla mala y queda al nivel de repartir parejo.
-- *Walker2d:* pide cambiar el signo desde las 100 primeras. Falta la tabla final.
+- *Walker2d:* pedía cambiar el signo desde las 100 primeras. La tabla final pide invertir signo en las nueve casillas. No se ha revisado qué tan firme es.
 - *Costo:* 260 medias corridas por robot (en el péndulo la tabla final usó 220) contra 90 de Optuna (30 trials de 3 semillas). Con otras semillas, el trial ganador de Optuna cambiaría cerca de la mitad de las veces, o más.
 - *No escribir:* «en Hopper hicieron falta 220 corridas», «coincide 81 % contra 9 % por azar», «nueve de nueve casillas lo confirman», «en Hopper bastaba decidir al azar», ni «en Hopper aprendió qué operador conviene».

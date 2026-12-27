@@ -15,7 +15,7 @@ datos:
 etiquetas: hilo, guion, capítulo, introducción
 relacionados: idea, cien_mezclas, peores10, optuna, pregunta, robots, preg_pulsos, aportes, recorrido
 ver:
-a_mano: 3, 10, 27
+a_mano: 3, 10
 ---
 ## El orden
 - NEAT evoluciona redes, y aquí cada hijo nace con un cambio. Hay {{marco.ops|v}} clases de cambio, los operadores, y alguien tiene que decidir cuántos hijos recibe cada uno. Ese reparto es la mezcla (diagrama: La idea de la tesis).
@@ -26,7 +26,7 @@ a_mano: 3, 10, 27
 - Con eso se hace la pregunta. ¿Dan buenas redes aunque la mezcla de partida sea mala? ¿Agrega algo mirar la red? (texto: Pregunta y objetivos).
 - Se contesta en tres robots simulados de una librería pública, de menos a más complejo, partiendo de las 10 peores de esas cien mezclas (diagrama: Los tres robots).
 - Los controla una red de neuronas de pulsos, la misma clase para todos los métodos. Fue una decisión de partida y conviene decirlo aquí: una neurona de pulsos tiene más cosas que cambiar, y de ahí salen tres de los operadores (pregunta: Por qué neuronas de pulsos).
-- Se adelanta lo que salió. En el doble péndulo el AOS sin estado llega a {{p10.idp.ap}}, el nivel de la mezcla buscada. En Hopper y en Walker2d mejora a la mezcla mala, y en promedio queda algo más de un metro abajo de la buscada; esa diferencia todavía puede ser azar. Si mirar la red agrega algo, aún no se sabe (la misma figura: Las 10 peores mezclas).
+- Se adelanta lo que salió. En el doble péndulo el AOS sin estado llega a {{p10.idp.ap}}, el nivel de la mezcla buscada. En Hopper y en Walker2d mejora a la mezcla mala, y en promedio queda algo más de un metro abajo de la buscada; esa diferencia todavía puede ser azar. El AOS con estado, en una primera lectura, llega a {{p10.idp.rlqn}}, {{p10.hopper.rlqn}} y {{p10.walker.rlqn}}, pero hay que entrenarlo antes en cada robot. Si mirar la red agrega algo, aún no se sabe (la misma figura: Las 10 peores mezclas).
 - Se dice qué aporta la tesis y qué ya se sabía (texto: Aportes).
 - El camino que se siguió cabe en un párrafo, o en un anexo: {{recor.total}} en ocho etapas (figura: El recorrido).
 - Cierra con cómo está ordenado el informe, una frase por capítulo. Están más abajo.
@@ -56,5 +56,5 @@ Para seguir el resto hacen falta unas pocas piezas. El capítulo siguiente las e
 
 ## Ojo
 - Los primeros párrafos hablan del doble péndulo, que es donde más se nota. Hay que decir ahí mismo que en los otros dos robots la mezcla importa mucho menos. Si no, el resto del informe parece una marcha atrás.
-- El adelanto de resultados es lo que va a cambiar. Falta el AOS con estado en Walker2d, el 27 de diciembre, y la repetición con semillas nuevas, cerca del 3 de enero.
+- El adelanto de resultados es lo que puede cambiar. Falta la repetición con semillas nuevas, cerca del 3 de enero.
 - La introducción no puede prometer que mirar la red sirve. Hoy es una pregunta abierta.

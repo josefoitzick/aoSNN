@@ -226,6 +226,7 @@ def limites(N):
     for c, v, que in (("desde", x.min(), "al menos"), ("hasta", x.max(), "a lo más")):
         N.pon(f"lim.quieta.{c}", v, "s", 0, n=10, fuente="results/piloto.csv", seccion="36", nombre=f"No tocar la estructura, doble péndulo, media corrida, cuatro mezclas de partida: {que}")
     N.pon("lim.maquina.hopper", 0.98, "×", 2, ic=(0.92, 1.04), fuente=METODOLOGIA, seccion="58.5", nombre="Hopper: lo mismo corrido en xi / corrido en mullo")
+    N.pon("lim.maquina.walker", 0.99, "×", 2, ic=(0.92, 1.06), fuente="datos_tesis/indice.csv", nombre="Walker2d: lo mismo corrido en xi / corrido en mullo, 9 pruebas ya leídas")
 
 
 # Lo que dice docs/metodologia-aos.md (y, en «guion», docs/guion-fuentes.md): «python3 banco.py --comprobar» avisa si el banco da otra cosa

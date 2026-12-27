@@ -93,7 +93,7 @@ def redes():
     de la lista en neuronas, conexiones, entradas sin camino y examen a la vez (suma de las distancias, en puestos): nadie la eligió a ojo."""
     F = []
     for r, campanas in CAMPANAS.items():
-        for base in (*(TRAIDAS / c for c in campanas), *sorted((DE_XI / r).glob("AR_P10rlqn_*"))):
+        for base in (*(TRAIDAS / c for c in campanas), *(d for d in sorted((DE_XI / r).glob("AR_P10rlqn_*")) if d.name not in campanas)):      # la del doble péndulo está también en TRAIDAS: una sola copia
             for f in sorted((base / ROBOTS[r].entorno).glob("*/s*/best_genome.txt")):
                 N, C = _red(f); directa, camino = _sueltas(N, C); mezcla, _, brazo = f.parent.parent.name.rpartition("__")
                 examen = float(re.search(r"test_mean=(\S+)", (f.parent / "generalization.txt").read_text())[1]) / ROBOTS[r].por_unidad

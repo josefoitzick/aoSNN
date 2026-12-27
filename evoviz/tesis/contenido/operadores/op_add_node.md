@@ -5,8 +5,7 @@ orden: 65
 titulo: Agregar neurona
 corto: Agregar neurona
 respuesta: Pone una neurona oculta en medio de una conexión. En las cien mezclas es el único que baja el nivel en los tres robots: {{opef.idp.add_node}} en el doble péndulo, {{opef.hopper.add_node}} en Hopper y {{opef.walker.add_node}} en Walker2d por cada 10 de cada 100 hijos más.
-estado: en_curso
-llega: 27 de diciembre (Walker2d)
+estado: listo
 figura: op_add_node
 grafico: culpable
 corridas: 10 por robot con el AOS sin estado y 50 en Hopper con el AOS con estado, de 20 redes × 7500 generaciones; el nivel, de 200 medias corridas por robot
@@ -18,7 +17,7 @@ ver: carpeta mullo/H20_nodos_idp mjidp sin_addnodo | Ver las corridas sin agrega
 a_mano: 10, 100, 95, 5, 1, 20, 90, 50, 2
 ---
 ## Pie
-Agregar neurona: pone una neurona oculta en medio de una conexión, que se apaga. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo el AOS con estado pide siempre la misma mezcla; en Walker2d está pendiente, y ahí la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
+Agregar neurona: pone una neurona oculta en medio de una conexión, que se apaga. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo y en Walker2d el AOS con estado pide siempre la misma mezcla. En Walker2d la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
 
 ## Qué hace
 Elige al azar una conexión prendida, la apaga y pone en su lugar una neurona oculta con dos conexiones. La que entra excita, con peso {{opc.add_node_in_weight|v}}. La que sale hereda el peso y el signo de la vieja.

@@ -182,7 +182,7 @@ def objetivos(N):
     v = lambda k: N[k].v                                                                                                                         # noqa: E731
     w = N["p10.walker.rlqn"]; falta = f"Walker2d, el {w.llega or 'pendiente'}"
     otros = [N[f"cien.{r}.fracasan"] for r in LOS3[1:]]; otros = "ninguna" if not any(n.valor for n in otros) else f"{otros[0].v} y {otros[1].v}"
-    con = f"{v('p10.idp.rlqn')} s y {v('p10.hopper.rlqn')} m" + (f"; en Walker2d, {w.v} m" if w.hay else "")
+    con = f"{v('p10.idp.rlqn')} s, {v('p10.hopper.rlqn')} y {w.v} m"
     return Tabla(["Objetivo específico", "Qué se hizo", "Capítulo", "Cómo va"], [
         ["Fijar un mismo controlador para los tres robots", f"{N['grilla.corridas']} con las tasas estándar, para elegir cómo entran los sensores y cómo se lee la orden de cada motor", "Cómo se hizo", "Cumplido"],
         ["Medir cuánto cambia el resultado con cien mezclas sorteadas, y encontrar las 10 peores", f"En el doble péndulo fracasan {N['cien.idp.fracasan']}; en Hopper y en Walker2d, {otros}", "¿Importa la mezcla?", "Cumplido"],

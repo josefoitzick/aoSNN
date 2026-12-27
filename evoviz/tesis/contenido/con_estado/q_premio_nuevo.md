@@ -45,4 +45,4 @@ Corre desde las mismas 10 peores mezclas, con 5 semillas cada una, en corridas e
 - Supone que todos los sensores sirven y que no hacen falta muchas neuronas ocultas. Donde eso no se cumpla, premiaría lo que no conviene.
 - Con la red sana casi todos los premios son cero y el reparto queda parejo. Por eso en Hopper y en Walker2d no se espera que pase de la mezcla uniforme.
 - Esas corridas llevan además dos arreglos del programa. No se sortea un operador que no se puede aplicar, y si los dos padres empatan, el hijo recibe la forma del más chico, como en el NEAT original. Para no confundir una cosa con otra, al lado corre AP con los mismos arreglos y su premio de siempre.
-- Falta decidir si esa regla de empates entra a la tesis.
+- La tesis acepta esa regla de empates en las versiones con el premio nuevo. Las demás corridas usan la otra, y hay que declararlo.

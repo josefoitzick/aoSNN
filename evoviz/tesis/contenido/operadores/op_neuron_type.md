@@ -5,8 +5,7 @@ orden: 68
 titulo: Cambiar tipo de neurona
 corto: Cambiar tipo de neurona
 respuesta: Cambia el patrón con que dispara una neurona. En las cien mezclas baja el nivel en el doble péndulo, {{opef.idp.neuron_type}} por cada 10 de cada 100 hijos más, y en Hopper lo sube un poco, {{opef.hopper.neuron_type}}. Los dos intervalos quedan cerca del cero.
-estado: en_curso
-llega: 27 de diciembre (Walker2d)
+estado: listo
 figura: op_neuron_type
 corridas: 10 por robot con el AOS sin estado y 50 en Hopper con el AOS con estado, de 20 redes × 7500 generaciones; el nivel, de 200 medias corridas por robot
 seccion: 14, 16.3, 26, 34.4, 58.3, 58.4, 61
@@ -16,7 +15,7 @@ relacionados: op_mapa, op_reparto, op_efecto, op_hijo, neurona, op_i_offset, op_
 a_mano: 10, 100, 95, 20, 2, 50
 ---
 ## Pie
-Cambiar tipo de neurona: cambia el patrón con que dispara una neurona. A la izquierda, la respuesta de una neurona a la misma corriente, antes y después del cambio, calculada con sus ecuaciones. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo el AOS con estado pide siempre la misma mezcla; en Walker2d está pendiente, y ahí la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
+Cambiar tipo de neurona: cambia el patrón con que dispara una neurona. A la izquierda, la respuesta de una neurona a la misma corriente, antes y después del cambio, calculada con sus ecuaciones. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo y en Walker2d el AOS con estado pide siempre la misma mezcla. En Walker2d la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
 
 ## Qué hace
 Elige una neurona oculta o de motor y la pasa a otro de los seis tipos: disparo regular, disparo rápido, ráfaga inicial, ráfagas seguidas, umbral bajo y resonador. Los cinco que puede tomar tienen la misma probabilidad.

@@ -4,7 +4,7 @@
   "NEAT necesita que alguien elija cuánto se usa cada operador. Con pocas redes y corridas largas, una mala elección hunde al doble péndulo y daña menos a Hopper y a Walker2d.",
   "Una mezcla mala suele terminar con la red deformada: llena de neuronas o casi sin conexiones.",
   "El AOS sin estado (AP) cambia la mezcla durante la corrida y supera a la mezcla mala en los tres robots, pero no mira cómo está la red.",
-  "El AOS con estado (Q-learning tabular) sí la mira. Desde las 10 peores mezclas llega a {{p10.idp.rlqn}} en el doble péndulo y a {{p10.hopper.rlqn}} en Hopper; la mezcla de Optuna da {{p10.idp.optuna}} y {{p10.hopper.optuna}}. Falta Walker2d."
+  "El AOS con estado (Q-learning tabular) sí la mira. Desde 10 de las peores mezclas llega a {{p10.idp.rlqn}} en el doble péndulo, {{p10.hopper.rlqn}} en Hopper y {{p10.walker.rlqn}} en Walker2d; la mezcla de Optuna da {{p10.idp.optuna}}, {{p10.hopper.optuna}} y {{p10.walker.optuna}}. En Walker2d, en la primera prueba, rinde más que el AOS sin estado (AP), y falta repetirlo. Ahí no se demostró que rinda más que repartir parejo."
  ],
  "principal": "peores10",
  "a_mano": "10, 11",
@@ -25,7 +25,7 @@
    "detalle": "AP supera a la mezcla mala en los tres robots y no pide corridas previas. A la mezcla uniforme sólo la supera en el doble péndulo.",
    "previstos": ["hilo_sin_estado", "busqueda37", "por_que_ap", "tabla_casos", "ap_peores10", "ap_operadores", "ap_premio", "ap_coincidencia", "ap_senal", "ap_mejorar"]},
   {"id": "con_estado", "nombre": "AOS con estado", "grupo": "informe",
-   "detalle": "El Q-learning tabular mira cómo está la red. Desde las 10 peores mezclas queda cerca de la de Optuna en el doble péndulo y en Hopper. Falta Walker2d.",
+   "detalle": "El Q-learning tabular mira cómo está la red. Desde 10 de las peores mezclas queda cerca de la de Optuna en el doble péndulo y en Hopper. En Walker2d, en la primera prueba, rinde más que el AOS sin estado, y no se demostró que rinda más que la de Optuna.",
    "previstos": ["hilo_con_estado", "q_esquema", "q_tabla", "q_entrenamiento", "peores10", "peores10_detalle", "regla_p10", "curvas_p10", "q_operadores", "q_premio_nuevo", "confirmacion", "antes_q", "rescate_anexo"]},
   {"id": "discusion", "nombre": "Discusión", "grupo": "informe",
    "detalle": "Cuánto se gana, cuánto cuesta, y en qué situaciones conviene un AOS sin estado, un AOS con estado o ninguno.",

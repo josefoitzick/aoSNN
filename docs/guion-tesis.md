@@ -1,4 +1,4 @@
-# Guion de la tesis (26 de diciembre de 2026)
+# Guion de la tesis (27 de diciembre de 2026)
 
 Reemplaza al del 24 de diciembre. De dónde sale cada número está en `docs/guion-fuentes.md`. **Pendiente** quiere decir que está corriendo o en la cola de xi. Las figuras definitivas, con su pie y su tabla, están en la pestaña Tesis de `evoviz`, y listas para pegar en `~/Escritorio/aoSNN/informe_tesis/`. Las que se nombran aquí con su archivo son las primeras versiones, en `neat-snn/results/figs_azar100/`.
 
@@ -7,10 +7,10 @@ Reemplaza al del 24 de diciembre. De dónde sale cada número está en `docs/gui
 1. NEAT mejora de a poco la red de neuronas que controla a un robot. Cada red nueva recibe a lo más uno de once cambios, los *operadores*: agregar una neurona, borrar una conexión, cambiar pesos y otros. Alguien decide cuánto se usa cada uno. A ese reparto le decimos *mezcla*. Una mala mezcla hunde al péndulo doble; a Hopper y a Walker2d los daña menos.
 2. Las mezclas malas dejan la red deformada: llena de neuronas o casi sin conexiones. En el péndulo se probó que eso es una causa. En los otros dos sólo se sabe que van juntas.
 3. Un *AOS sin estado* cambia la mezcla solo, según cómo salen los hijos. El de la tesis es *Adaptive Pursuit* (AP). Sube el promedio de 10 de las peores mezclas en los tres robots. Pero sólo en el péndulo rinde más que repartir parejo entre los once operadores.
-4. Un *AOS con estado* mira además cómo está la red. El de la tesis es un Q-learning tabular, puesto desde el comienzo. También sube esas mezclas en los dos robots que ya se leyeron: 38.6 s en el péndulo y 13.3 m en Hopper. Todavía no se puede decir que rinda más que AP. Walker2d, **pendiente**.
-5. Lo mejor que se logra es más o menos el nivel de una buena mezcla fija. Otros métodos publicados llegan más lejos. En Hopper y Walker2d, casi nada de esa distancia está en qué operador se usa.
+4. Un *AOS con estado* mira además cómo está la red. El de la tesis es un Q-learning tabular, puesto desde el comienzo. También sube esas mezclas en los tres robots, en la primera prueba: 38.6 s en el péndulo, 13.3 m en Hopper y 12.8 m en Walker2d. En Walker2d rinde más que AP, y falta repetirlo. Ahí no se demostró que rinda más que repartir parejo. En los otros dos todavía no se puede decir que rinda más que AP.
+5. Lo mejor que se logra es más o menos el nivel de una buena mezcla fija. En Walker2d el Q-learning quedó más arriba que eso, y todavía puede ser azar. Otros métodos publicados llegan más lejos. En Hopper y Walker2d, casi nada de esa distancia está en qué operador se usa.
 
-*Faltan dos respuestas:* si el AOS con estado también sirve en Walker2d, y si el AOS sin estado mejora al cambiarle el premio.
+*Faltan dos respuestas:* si lo del AOS con estado se repite con semillas nuevas, y si el AOS sin estado mejora al cambiarle el premio.
 
 **Cómo se midió.** Las redes son de neuronas de pulsos (Izhikevich). Cada corrida lleva 20 redes por 7500 generaciones (*corrida entera*) o por 3750 (*media corrida*). El examen son 100 episodios nuevos: segundos en pie en el péndulo (tope, 50) y metros recorridos en los otros dos. Otra *semilla* es la misma corrida con otro azar. *Fracasar* es no llegar a la mitad de lo que da la mezcla que encontró Optuna en 30 trials. Una red está *llena* si pasa de 32 neuronas ocultas. Entre corchetes va el intervalo de 95 % (de 97.5 % cuando el Q-learning se compara con AP): si incluye el cero, la diferencia todavía puede ser azar.
 
@@ -48,7 +48,7 @@ Corridas enteras con semillas nuevas. Las 10 se eligieron con 6 semillas a media
 | *referencia:* NEAT con las tasas estándar (60 % a los pesos) | 25.4 | 10.8 | **pendiente** |
 | *referencia:* mezcla de Optuna | 36.0 | 13.5 | es repartir parejo |
 | AOS sin estado (AP) | 36.9 | 12.3 | 10.4 |
-| AOS con estado (Q-learning tabular) | 38.6 | 13.3 | **pendiente** |
+| AOS con estado (Q-learning tabular) | 38.6 | 13.3 | 12.8 |
 
 (En la figura de la app, la línea de arriba es la mezcla de Optuna y la de abajo, seguir con la mezcla mala.)
 
@@ -65,12 +65,13 @@ Por qué AP no rinde más es todavía una sospecha: su premio (`que_empuja.png`)
 **4. AOS con estado (Q-learning tabular).** Es una tabla: según cuántas neuronas y conexiones tiene la red, dice qué operador recibe la mitad de los hijos. Decide cada 75 generaciones. Aprende de un premio, que es cuánto sube el robot en las 750 siguientes. Ese avance cambia mucho por azar: con lo que sube en 75 generaciones, distinguir al mejor operador del peor pide al menos 18, 61 y 25 corridas (`senales.png`). Por eso la tabla se entrena antes, con otras corridas.
 
 - En la generación 75 deja la mezcla mala. Lo que se mide es casi empezar de nuevo, no reparar una red dañada.
-- En Hopper el robot sube antes: en promedio durante la corrida va en 12.0 m, contra 10.0 de AP (×1.20 [1.07, 1.35], con 97.5 %), y va más arriba en 9 de las 10 mezclas. No aprende más rápido: su tabla ya viene aprendida. Se vio al mirar las curvas, sin regla escrita antes; Walker2d y la repetición sí la tienen (metodología, 62.7).
-- Mejora las 10 mezclas en los dos robots leídos; AP también. De sus 50 corridas por robot no fracasa ninguna, y ninguna entrega una red llena. En el péndulo y en Hopper fracasan 2 y 3 con AP, 28 y 2 repartiendo parejo, y 50 y 29 con la mezcla mala.
-- Contra AP queda arriba, pero no con la seguridad que pide la regla: 1.8 s [−1.3, +4.8] y 1.0 m [−0.1, +2.1].
-- Contra repartir parejo da 22.1 s más en el péndulo [16.9, 27.3]. En Hopper no se puede decir que rinda más ni menos: 0.1 m menos [−1.5, +1.3].
-- En el péndulo pide siempre agregar conexión. Es una mezcla fija elegida para ese robot, y mirar la red no hizo falta. En Hopper pide borrar neurona o cambiar el signo de una conexión, según cuántas conexiones hay; no se sabe si hizo falta mirarlas.
-- **Pendiente:** Walker2d, y una versión con el premio nuevo que aprende dentro de la corrida, sin entrenarse antes.
+- En Hopper el robot sube antes: en promedio durante la corrida va en 12.0 m, contra 10.0 de AP (×1.20 [1.07, 1.35], con 97.5 %), y va más arriba en 9 de las 10 mezclas. No aprende más rápido: su tabla ya viene aprendida. Se vio al mirar las curvas, sin regla escrita antes. En Walker2d, con la regla ya escrita (metodología, 62.7), también sube antes: 9.4 m contra 7.8 (×1.23 [1.06, 1.42], con 97.5 %). En el péndulo, con la regla ya escrita, no se puede decir: 31.0 s contra 27.7 (×1.13 [0.96, 1.33]).
+- Mejora las 10 mezclas en los tres robots. AP mejora 10, 10 y 9.
+- De 50 corridas por robot (péndulo, Hopper y Walker2d) fracasan 0, 0 y 4; con AP, 2, 3 y 8; repartiendo parejo, 28, 2 y 3; con la mezcla mala, 50, 29 y 15. Entregan una red llena 0, 0 y 4.
+- Contra AP rinde más en Walker2d, en la primera prueba: 2.4 m [1.3, 3.5], con 97.5 %. En Hopper queda arriba, pero no con la seguridad que pide la regla: 1.0 m [−0.1, +2.1]. En el péndulo no se puede decir: 1.8 s [−1.3, +4.8].
+- Contra repartir parejo da 22.1 s más en el péndulo [16.9, 27.3]. En Hopper no se puede decir que rinda más ni menos: 0.1 m menos [−1.5, +1.3]. En Walker2d tampoco: ×1.09 [0.90, 1.33], con 99 %.
+- En el péndulo pide siempre agregar conexión. Es una mezcla fija elegida para ese robot, y mirar la red no hizo falta. En Hopper pide borrar neurona o cambiar el signo de una conexión, según cuántas conexiones hay; no se sabe si hizo falta mirarlas. En Walker2d pide siempre invertir signo: es otra mezcla fija.
+- **Pendiente:** la repetición con semillas nuevas, y una versión con el premio nuevo que aprende dentro de la corrida, sin entrenarse antes.
 
 ### 5. ¿Qué tan lejos está la cota superior?
 
@@ -78,10 +79,10 @@ Hay dos cotas y no hay que confundirlas. En la figura principal, la de arriba es
 
 | | Péndulo | Hopper | Walker2d |
 |---|---|---|---|
-| lo mejor de la tabla anterior | 38.6 s | 13.5 m | 11.7 m |
+| lo mejor de la tabla anterior | 38.6 s | 13.5 m | 12.8 m |
 | estrategias evolutivas publicadas, redes sin pulsos | al menos 48.7 s | 16.7 a 18.3 m | 15.9 a 18.0 m; OpenAI-ES, 32.7 |
 
-En el péndulo Optuna, AP y el Q-learning quedan entre 36 y 39 s; en Hopper, esos tres y repartir parejo, entre 12 y 14 m. En Hopper y Walker2d, elegir siempre el mejor operador sumaría poco a repartir parejo: 0.1 a 0.25 m en Hopper y 0.3 a 0.7 m en Walker2d. Es una cuenta con corridas anteriores. Lo que falta está en que el robot se cae (a lo más 13 s, 3.3 m y 4.1 m), en que no siempre va rápido (1.8 m en Hopper y 2.8 m en Walker2d) y en la suerte de la corrida. Estas partes no se suman.
+En el péndulo Optuna, AP y el Q-learning quedan entre 36 y 39 s; en Hopper, esos tres y repartir parejo, entre 12 y 14 m. En Hopper y Walker2d, elegir siempre el mejor operador sumaría poco a repartir parejo: 0.1 a 0.25 m en Hopper y 0.3 a 0.7 m en Walker2d. Es una cuenta con corridas anteriores. En Walker2d el Q-learning quedó más arriba que eso, 1.1 m [−0.6, +2.8] sobre repartir parejo, y todavía puede ser azar. Lo que falta está en que el robot se cae (a lo más 13 s, 3.3 m y 4.1 m), en que no siempre va rápido (1.8 m en Hopper y 2.8 m en Walker2d) y en la suerte de la corrida. Estas partes no se suman.
 
 Hay dos ayudas que no son elegir operadores. Una es elegir la red final con 30 episodios en vez de 4: en Hopper da 0.6 a 1.1 m más. La otra es usar 150 redes en vez de 20, con las mismas evaluaciones. Sube el promedio de 39 métodos en 10 s, 3.1 m y 2.9 m, pero no a todos por igual: en el péndulo da 22 s más a repartir parejo y sólo 1 s a AP.
 
@@ -89,13 +90,12 @@ Hay dos ayudas que no son elegir operadores. Una es elegir la red final con 30 e
 
 | Fecha | Qué termina |
 |---|---|
-| 27 de diciembre | Q-learning entrenado antes, Walker2d |
 | 29 de diciembre | Q-learning y AP con el premio nuevo, tres robots, y líneas de referencia de Walker2d |
 | 30 de diciembre | control del premio nuevo |
 | cerca del 3 de enero | confirmación: 10 semillas nuevas por mezcla, tres robots. Falta elegir cuál Q-learning se confirma; si es el entrenado antes, hay que lanzar sus corridas. La de AP con el premio nuevo va aparte y se lanza sólo si en la primera mirada vale la pena (metodología, 62.5) |
 | 6 de enero | se cierran los datos y se escribe |
 
-*Falta que decida el autor:* si la tesis usa la regla de empates del NEAT original, o sea, qué genes recibe el hijo cuando sus dos padres rinden igual. La llevan todas las pruebas del premio nuevo.
+*Decidido por el autor (26 dic):* la tesis puede usar la regla de empates del NEAT original en las versiones con el premio nuevo: si los dos padres rinden igual, el hijo hereda la forma del más chico. Las demás corridas usan la otra, y se declara.
 
 ## Capítulos
 
@@ -105,17 +105,17 @@ Hay dos ayudas que no son elegir operadores. Una es elegir la red final con 30 e
 | 3. Cómo se midió | listo |
 | 4. La mezcla (pasos 1 y 2) | datos listos |
 | 5. AOS sin estado: 37 variantes, AP y paso 3 | falta el premio nuevo |
-| 6. AOS con estado: paso 4 y lo descartado | falta Walker2d, el premio nuevo y la confirmación |
+| 6. AOS con estado: paso 4 y lo descartado | falta el premio nuevo y la confirmación |
 | 7. Límites (paso 5) y conclusiones | por escribir |
 
 ## Lo que hay que decir siempre
 
-- En Hopper y Walker2d repartir parejo llega a lo mismo que Optuna (en Walker2d es la misma mezcla): casi no queda espacio para ganar.
-- Los números del Q-learning son de la primera prueba. A su favor no se escribe nada en la tesis hasta repetirla con 10 semillas nuevas por mezcla.
-- Su ventaja sobre AP todavía puede ser azar. Si de verdad es de 1.0 m en Hopper y 1.3 m en Walker2d, esa repetición la vería unas 3 de cada 4 veces, contando cada robot y los dos juntos.
+- En Hopper y Walker2d repartir parejo llega a lo mismo que Optuna (en Walker2d es la misma mezcla): parece quedar poco espacio para ganar. En Walker2d el Q-learning dio 12.8 m contra 11.7, y esa diferencia todavía puede ser azar.
+- Los números del Q-learning son de la primera prueba. Hasta repetirla con 10 semillas nuevas por mezcla, lo de Walker2d frente a AP se cuenta como algo visto una vez, y a su favor no se escribe nada más.
+- Su ventaja sobre AP se vio en Walker2d, una vez; en los otros dos todavía puede ser azar. Si de verdad es de 1.0 m en Hopper y 1.3 m en Walker2d, esa repetición la vería unas 3 de cada 4 veces, contando cada robot y los dos juntos.
 - En el péndulo queda 2.6 s sobre Optuna, pero esa comparación no tenía regla escrita antes: no se afirma que la supere.
-- El Q-learning gasta antes 220 medias corridas en el péndulo y 260 en Hopper; Optuna, 90 por robot. AP no se entrena antes.
-- En Hopper el Q-learning corrió en xi y sus rivales, en mullo, que es otra máquina.
+- El Q-learning gasta antes 220 medias corridas en el péndulo y 260 en cada uno de los otros dos; Optuna, 90 por robot. AP no se entrena antes.
+- En Hopper y en Walker2d el Q-learning corrió en xi y sus rivales, en mullo, que es otra máquina. Lo mismo, corrido en las dos, da en xi 0.98 [0.92, 1.04] veces lo de mullo en Hopper y 0.99 [0.92, 1.06] en Walker2d.
 - AP protege de una mala mezcla, no de cualquier mala configuración. En el péndulo, a media corrida, fracasan 9 de 10 corridas si no hay operadores que borren (6.3 s) y 8 de 10 si la red parte casi sin conexiones (11.6 s). Este Q-learning no se ha probado ahí.
 - En el péndulo, no tocar la estructura de la red también basta si parte con todas sus conexiones: 32 a 36 s, a media corrida.
 - El premio nuevo se diseñó después de ver cómo fallan estos mismos robots. AP con ese premio se mide una sola vez: si mejora, se dice que falta repetirlo.

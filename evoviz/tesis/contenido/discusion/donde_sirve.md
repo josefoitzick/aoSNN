@@ -5,11 +5,10 @@ orden: 30
 titulo: ¿Qué conviene usar en cada situación?
 corto: Qué conviene usar
 respuesta: Con 150 redes casi basta repartir parejo. Con 20, y sin saber si la mezcla es buena, conviene un AOS sin estado (AP): desde las 10 peores mezclas da, en su peor robot, el {{sirve.peor.ap}} de lo que da la de Optuna. Si lo que está mal es otra cosa, AP no alcanza.
-estado: en_curso
-llega: 27 de diciembre (el AOS con estado en Walker2d)
+estado: listo
 tabla: donde_sirve
 seccion: 9, 17, 26, 35.2, 35.3, 39.1, 58.3, 58.5
-datos: evoviz/tesis/datos/cierre_situaciones.csv, evoviz/tesis/datos/ap_walker.csv, results/peores10_mullo.csv, results/malconf.csv
+datos: evoviz/tesis/datos/cierre_situaciones.csv, evoviz/tesis/datos/ap_walker.csv, results/peores10_mullo.csv, results/malconf.csv, results/peores10_xi_hopper.csv, results/peores10_xi_walker.csv
 etiquetas: recomendación, recursos amplios, recursos limitados, mala configuración, AP, uniforme
 relacionados: amplios_limitados, tabla_casos, peores10, ap_peores10, mezcla_comun, preg_uniforme, preg_otros_robots
 ver: carpeta mullo/F1P20_idp mjidp ref_uniforme,ap_ranklin_b08 | Ver al doble péndulo repartiendo parejo y con AP
@@ -37,7 +36,7 @@ Las dos malas configuraciones se tomaron de la literatura. El NEAT original, el 
 - Si la mezcla ya está afinada, poner encima el AOS sin estado no mostró ninguna mejora clara. En Walker2d, donde la mezcla de Optuna es repartir parejo, la diferencia es de {{sirve.buena.walker.mas}} {{sirve.buena.walker.mas|ic}}.
 
 ## No se puede escribir
-- Que conviene el AOS con estado. Queda sobre el AOS sin estado en los dos robots leídos, {{dif.idp.rlqn_ap|vic}} segundos y {{dif.hopper.rlqn_ap|vic}} metros, pero todavía puede ser azar. Y gasta corridas antes.
+- Que conviene el AOS con estado. En Walker2d rindió más que el AOS sin estado, {{dif.walker.rlqn_ap|vic}} metros, pero se vio una sola vez. Ahí no se demostró que rinda más que repartir parejo. En los otros dos también queda arriba del AOS sin estado, {{dif.idp.rlqn_ap|vic}} segundos en el doble péndulo y {{dif.hopper.rlqn_ap|vic}} metros en Hopper, pero todavía puede ser azar. Y gasta corridas antes.
 - Que el AOS con estado sirve cuando está mal otra cosa que la mezcla. En las dos últimas situaciones no se ha probado.
 - Que sin operadores que borren siempre conviene no tocar la estructura. Se vio en un solo robot, con la red inicial completa.
 

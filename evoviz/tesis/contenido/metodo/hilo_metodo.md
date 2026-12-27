@@ -43,6 +43,6 @@ Con los robots, el controlador, los recursos y el examen fijos, falta la primera
 ## Qué hay que declarar aquí
 - La regla de empates del cruce no es la del NEAT original (Parámetros de NEAT).
 - Con 150 redes Optuna no llegó a proponer ninguna mezcla. Probó dos fijadas de antes y 28 sorteadas, las mismas en los tres robots (La búsqueda de Optuna).
-- En Hopper el AOS con estado se corrió en un servidor y sus rivales en otro (Semillas, intervalos y reglas).
+- En Hopper y en Walker2d el AOS con estado se corrió en un servidor y sus rivales en otro (Semillas, intervalos y reglas).
 - En octubre y noviembre se compararon métodos en otras tareas y con otro controlador. Esas corridas sirvieron para decidir qué estudiar y no entran en las comparaciones (Las campañas).
 - El código con que se corrió desde la tarde del 23 de diciembre todavía no está guardado con un nombre de versión (Repetir una corrida).

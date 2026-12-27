@@ -20,4 +20,4 @@ a_mano: 30, 3
 ## No se puede escribir
 - Que Optuna da la mejor mezcla posible. Son 30 trials con pocas semillas.
 - Que el AOS sin estado reemplaza el afinado. En Hopper y en Walker2d su promedio queda más de un metro abajo.
-- Que el AOS con estado ahorra corridas: gasta {{gasto.idp.rlqn|v}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en Hopper antes de empezar.
+- Que el AOS con estado ahorra corridas: antes de empezar gasta {{gasto.idp.rlqn|v}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en cada uno de los otros dos.

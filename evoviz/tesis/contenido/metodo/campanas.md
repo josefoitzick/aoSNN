@@ -6,11 +6,11 @@ titulo: ¿Qué se corrió en toda la tesis?
 corto: Las campañas
 respuesta: {{camp.tabla}} en {{camp.tabla.cuantas}}, de octubre a diciembre. Una de cada tres sirvió para elegir el controlador.
 estado: en_curso
-llega: 3 de enero, más o menos (faltan Walker2d, el premio nuevo y la confirmación)
+llega: 3 de enero, más o menos (faltan las tasas estándar en Walker2d, el premio nuevo y la confirmación)
 tabla: campanas
 grafico:
 seccion: 8, 11, 12, 14, 15, 17, 25, 28, 30, 31, 34, 35, 39, 40, 58
-datos: evoviz/tesis/datos/campanas.csv, datos_tesis/indice.csv, results/escalera_examenes.csv, results/azar100_examenes.csv, results/peores10_mullo.csv, results/peores10_xi_hopper.csv, results/tamano.csv, results/malconf.csv
+datos: evoviz/tesis/datos/campanas.csv, datos_tesis/indice.csv, results/escalera_examenes.csv, results/azar100_examenes.csv, results/peores10_mullo.csv, results/peores10_xi_hopper.csv, results/tamano.csv, results/malconf.csv, results/peores10_xi_walker.csv
 etiquetas: campañas, corridas, datos, servidores, octubre, noviembre, diciembre
 relacionados: recorrido, reproducir, no_funciono, controlador_grilla
 ver:

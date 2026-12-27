@@ -5,8 +5,7 @@ orden: 63
 titulo: Borrar conexión
 corto: Borrar conexión
 respuesta: Quita una conexión. En las cien mezclas es lo que más baja el nivel en el doble péndulo, {{opef.idp.del_conn}}, y en Hopper, {{opef.hopper.del_conn}}, por cada 10 de cada 100 hijos más. En promedio, las 10 peores de cada robot lo piden más del doble que las otras 90.
-estado: en_curso
-llega: 27 de diciembre (Walker2d)
+estado: listo
 figura: op_del_conn
 corridas: 10 por robot con el AOS sin estado y 50 en Hopper con el AOS con estado, de 20 redes × 7500 generaciones; el nivel, de 200 medias corridas por robot
 seccion: 14, 26, 27.1, 34.1, 34.2, 34.4, 58.3, 58.4
@@ -16,7 +15,7 @@ relacionados: op_mapa, op_reparto, op_efecto, op_hijo, op_add_conn, op_toggle, d
 a_mano: 10, 100, 90, 95, 50, 2
 ---
 ## Pie
-Borrar conexión: quita una conexión. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo el AOS con estado pide siempre la misma mezcla; en Walker2d está pendiente, y ahí la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
+Borrar conexión: quita una conexión. A la izquierda, la red de ejemplo antes y después. Arriba a la derecha, para cuántos de cada 100 hijos lo pide cada método, en promedio durante la corrida: 10 corridas por robot con el AOS sin estado y 50 en Hopper con el AOS con estado. En el doble péndulo y en Walker2d el AOS con estado pide siempre la misma mezcla. En Walker2d la mezcla de Optuna es la uniforme. Abajo a la derecha, cuánto cambia el nivel del robot si lo reciben 10 de cada 100 hijos más, según las cien mezclas al azar (2 medias corridas de cada una), con su intervalo de 95 %. En negrita y con punto lleno, los que dejan fuera el cero; en gris, los otros diez operadores. Es una relación entre esas mezclas, no una prueba de este operador solo.
 
 ## Qué hace
 Elige una conexión al azar, prendida o apagada, y la saca de la red con su peso y su signo. Si más tarde se vuelven a unir esas dos neuronas, la conexión nace con otro peso.

@@ -22,7 +22,7 @@ a_mano: 10, 11, 100
 - Que agregar neurona es lo único que baja el nivel en los tres robots va en «¿Importa la mezcla?», después de lo que comparten las 10 peores (figura: Efecto de cada operador).
 - Que los hijos recién nacidos dan una señal parecida en los tres robots va en el capítulo del AOS sin estado. Ayuda a entender por qué AP pide lo mismo en todos (figura: El hijo recién nacido).
 - Ahí mismo va cómo cambia su mezcla durante la corrida, si alguien pregunta si de verdad se adapta (figura: La mezcla en el tiempo).
-- Lo que pide cada método, lado a lado, va en el capítulo del AOS con estado, cuando llegue Walker2d (figura: Reparto de operadores).
+- Lo que pide cada método, lado a lado, va en el capítulo del AOS con estado (figura: Reparto de operadores).
 - Las fichas son material de consulta. Cada una trae qué hace el operador, cuánto se usa y qué se sabe de él.
 
 ## Cómo empieza

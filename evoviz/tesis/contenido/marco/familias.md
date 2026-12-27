@@ -10,7 +10,7 @@ figura: familias
 tabla:
 grafico:
 seccion: 11, 14, 19, 56, 57.1, 58
-datos: results/rango_hijo.csv, data/politica/rl/qn_hopper.txt, src/selector.cpp, docs/notes/todo-lo-probado.md
+datos: results/rango_hijo.csv, data/politica/rl/qn_hopper.txt, src/selector.cpp, docs/notes/todo-lo-probado.md, data/politica/rl/qn_walker.txt
 etiquetas: AOS sin estado, AOS con estado, AP, Q-learning, notas, métodos probados, MW, UCB, árboles
 relacionados: idea, ap, qlearning, ap_premio, busqueda37, antes_q, preg_mira_red, preg_versiones
 ver:
@@ -36,11 +36,11 @@ El AOS sin estado de la tesis se eligió comparando 37 variantes de nueve métod
 ## Se puede escribir
 - Un AOS sin estado reparte los hijos según el resultado reciente de cada operador. Un AOS con estado usa además la situación en que está la búsqueda. Aquí esa situación es el tamaño de la red: cuántas neuronas y cuántas conexiones tiene.
 - El AOS sin estado de la tesis es AP, la regla de {{ref.thierens2005}}. Salió de comparar 37 variantes de nueve métodos. El AOS con estado es un Q-learning tabular.
-- El AOS sin estado aprende dentro de la misma corrida. El AOS con estado aprende antes, con {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn}} en Hopper.
+- El AOS sin estado aprende dentro de la misma corrida. El AOS con estado aprende antes, con {{gasto.idp.rlqn}} en el doble péndulo y {{gasto.hopper.rlqn|v}} en cada uno de los otros dos.
 
 ## No se puede escribir
 - Que todo AOS con estado se entrena antes. Hay métodos publicados que aprenden durante la corrida. Aquí se entrena antes porque el avance del robot cambia mucho por azar. Con lo que sube en 75 generaciones, distinguir al mejor operador del peor pide al menos {{apsenal.idp.corridas}} enteras en el doble péndulo y {{apsenal.hopper.corridas|v}} en Hopper.
-- Que mirar la red hace rendir más. En el doble péndulo la tabla pide el mismo operador en todas las situaciones, y ahí mirar la red no hizo falta.
+- Que mirar la red hace rendir más. En el doble péndulo y en Walker2d la tabla pide el mismo operador en todas las situaciones. En ninguno de los dos hizo falta mirar la red. En Hopper no se sabe.
 - Que los métodos que no se eligieron son malos. Se probaron con pocas configuraciones cada uno, en estos robots.
 
 ## Ojo

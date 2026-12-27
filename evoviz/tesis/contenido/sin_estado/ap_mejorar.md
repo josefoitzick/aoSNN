@@ -56,4 +56,4 @@ La sexta es AP con y sin la corrección, partiendo de la mezcla uniforme, con 10
 - La figura tiene 19 comparaciones y no se corrigió por mirar tantas. Las dos de Walker2d que quedan justo bajo 100 pueden ser azar.
 - Hubo más intentos, en otros AOS sin estado: corregir el premio a los antepasados, comparar al hijo con su padre en los mismos episodios, premiar más tarde y premiar sólo lo que supera al campeón. Ninguno mejoró. No están en la figura porque casi todos cambian más de una cosa a la vez.
 - En Hopper y en Walker2d el espacio es poco. Elegir siempre el mejor operador sumaría entre {{def.operador.desde}} y {{def.operador.hasta}} a repartir parejo.
-- La regla de empates cambia qué genes recibe un hijo cuando sus dos padres rinden igual. Falta decidir si la tesis la adopta.
+- La regla de empates cambia qué genes recibe un hijo cuando sus dos padres rinden igual. La tesis la acepta sólo en las versiones con el premio nuevo, y lo declara.

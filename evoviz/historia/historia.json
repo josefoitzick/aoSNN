@@ -1,6 +1,6 @@
 {
  "version": 1,
- "fecha": "2026-12-26 00:51",
+ "fecha": "2026-12-27 14:01",
  "preguntas": [
   {
    "id": "aprende",
@@ -891,7 +891,7 @@
      }
     ]
    },
-   "lectura": "El AOS con estado (Q-learning) llega a 38.6 s y el AOS sin estado a 36.9, contra 2.8 de la mezcla mala. La afinada da 36.0. Entre los dos AOS no hay una diferencia clara.",
+   "lectura": "El AOS con estado (Q-learning) llega a 38.6 s y el AOS sin estado a 36.9, contra 2.8 de la mezcla mala. La afinada da 36.0. No se puede decir si rinde más el que mira el estado o el que no.",
    "comparaciones": [
     {
      "texto": "AOS con estado (Q-learning) vs mezcla mala",
@@ -1754,7 +1754,7 @@
      }
     ]
    },
-   "lectura": "El AOS con estado (Q-learning) llega a 13.3 m y el AOS sin estado a 12.3, contra 6.0 de la mezcla mala. La afinada da 13.5. Entre los dos AOS no hay una diferencia clara.",
+   "lectura": "El AOS con estado (Q-learning) llega a 13.3 m y el AOS sin estado a 12.3, contra 6.0 de la mezcla mala. La afinada da 13.5. El que mira el estado queda arriba del que no lo mira, pero no con la seguridad que se pidió antes de ver el resultado (97.5 %).",
    "comparaciones": [
     {
      "texto": "AOS con estado (Q-learning) vs mezcla mala",
@@ -2300,8 +2300,8 @@
    "titulo": "¿Quién recupera las 10 peores mezclas?",
    "contexto": "20 redes · 7500 generaciones · 50 corridas por barra",
    "texto": [
-    "Se sortearon cien mezclas de operadores y se tomaron las 10 peores de este robot. Cada una se corre de dos formas: fija hasta el final y con el AOS sin estado (AP).",
-    "En Walker2d la mezcla que eligió Optuna es la uniforme."
+    "Se sortearon cien mezclas de operadores y se tomaron las 10 peores de este robot. Cada una se corre de tres formas: fija hasta el final, con el AOS sin estado (AP) y con el AOS con estado (Q-learning tabular).",
+    "El AOS con estado (Q-learning) se entrenó antes con 260 medias corridas de este robot. Optuna gastó 90. El AOS sin estado no necesita ninguna. En Walker2d la mezcla que eligió Optuna es la uniforme."
    ],
    "pistas": [
     {
@@ -2325,6 +2325,17 @@
      "examen": 1291.89,
      "maquina": "mullo",
      "tray": "tray/walker_peores_1.bin"
+    },
+    {
+     "nombre": "AOS con estado (Q-learning)",
+     "color": "2FDC9B",
+     "corrida": "corridas/xi/AR_P10rlqn_walker_walker/mjwalker_h0/m097__rlqn/s1016",
+     "genoma": "best_genome.txt",
+     "gen": -1,
+     "semilla": 1016,
+     "examen": 1591.46,
+     "maquina": "xi",
+     "tray": "tray/walker_peores_2.bin"
     }
    ],
    "grafico": {
@@ -2446,6 +2457,63 @@
       ]
      },
      {
+      "nombre": "AOS con estado (Q-learning)",
+      "color": "2FDC9B",
+      "media": 12.751,
+      "valores": [
+       12.259,
+       10.828,
+       17.454,
+       4.224,
+       15.376,
+       12.358,
+       12.113,
+       16.478,
+       13.411,
+       12.629,
+       5.422,
+       11.256,
+       8.831,
+       7.657,
+       17.943,
+       9.948,
+       13.249,
+       13.332,
+       10.498,
+       3.372,
+       11.533,
+       17.404,
+       10.739,
+       4.919,
+       12.503,
+       14.057,
+       14.721,
+       12.677,
+       18.191,
+       16.576,
+       13.869,
+       10.826,
+       18.359,
+       15.513,
+       15.212,
+       12.711,
+       18.443,
+       15.679,
+       8.066,
+       15.594,
+       14.526,
+       8.091,
+       14.452,
+       12.377,
+       18.38,
+       12.732,
+       10.689,
+       16.328,
+       12.672,
+       11.066
+      ]
+     },
+     {
       "nombre": "Uniforme = afinada",
       "color": "4F9BFF",
       "media": 11.684,
@@ -2504,8 +2572,24 @@
      }
     ]
    },
-   "lectura": "El AOS sin estado llega a 10.4 m, contra 8.0 de la mezcla mala. La uniforme da 11.7. Falta el AOS con estado (Q-learning): llega el 27 de diciembre.",
+   "lectura": "El AOS con estado (Q-learning) llega a 12.8 m y el AOS sin estado a 10.4, contra 8.0 de la mezcla mala. La uniforme da 11.7. En esta primera prueba, el que mira el estado rinde más que el que no lo mira. No se demostró que rinda más que la uniforme.",
    "comparaciones": [
+    {
+     "texto": "AOS con estado (Q-learning) vs mezcla mala",
+     "r": 1.63,
+     "lo": 1.31,
+     "hi": 2.03,
+     "n": 50,
+     "veredicto": "más"
+    },
+    {
+     "texto": "AOS con estado (Q-learning) vs AOS sin estado",
+     "r": 1.23,
+     "lo": 1.14,
+     "hi": 1.32,
+     "n": 50,
+     "veredicto": "más"
+    },
     {
      "texto": "AOS sin estado vs mezcla mala",
      "r": 1.33,
@@ -2515,8 +2599,8 @@
      "veredicto": "más"
     }
    ],
-   "aviso": "Falta el AOS con estado (Q-learning)",
-   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos: 10 mezclas con 5 semillas cada una. La mezcla mala es la cota de abajo y la uniforme, la de arriba. Son los números de la pestaña Tesis. En la escena, una corrida de cada una, la más cercana a la media (promedian 8.1 y 10.3 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
+   "aviso": "",
+   "pie": "Cada punto es una corrida, medida en 100 episodios nuevos: 10 mezclas con 5 semillas cada una. La mezcla mala es la cota de abajo y la uniforme, la de arriba. Son los números de la pestaña Tesis. En la escena, una corrida de cada una, la más cercana a la media (promedian 8.1, 10.3 y 12.7 m), en su episodio más parecido a ese promedio. El episodio termina cuando el robot se inclina o baja demasiado."
   },
   {
    "robot": "ant",

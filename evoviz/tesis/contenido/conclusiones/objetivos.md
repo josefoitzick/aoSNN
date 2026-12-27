@@ -4,15 +4,15 @@ tipo: tabla
 orden: 15
 titulo: ¿Se cumplieron los objetivos?
 corto: Los objetivos, uno por uno
-respuesta: Los dos primeros, sí. Los otros tres esperan algo: la tabla y las corridas del AOS con estado en Walker2d (27 de diciembre), la repetición con semillas nuevas (cerca del 3 de enero) y una causa que hasta ahora se probó sólo en el doble péndulo.
+respuesta: Los tres primeros, sí. Al cuarto le falta la repetición con semillas nuevas, cerca del 3 de enero. El quinto se cumple en parte, porque la causa se probó sólo en el doble péndulo.
 estado: en_curso
 llega: cerca del 3 de enero (la repetición con semillas nuevas)
 tabla: objetivos
 seccion: 34.1, 34.2, 34.4, 40.1, 58, 62.4
-datos: results/azar100_examenes.csv, results/peores10_mullo.csv, results/peores10_xi_hopper.csv, results/tamano.csv
+datos: results/azar100_examenes.csv, results/peores10_mullo.csv, results/peores10_xi_hopper.csv, results/tamano.csv, results/peores10_xi_walker.csv
 etiquetas: objetivos específicos, cumplimiento, conclusiones
 relacionados: pregunta, conclusiones, controlador_grilla, cien_mezclas, por_que_ap, q_esquema, regla_p10, confirmacion, tamano_causa
-a_mano: 3, 10, 27
+a_mano: 3, 10
 ---
 ## Pie
 Los cinco objetivos específicos, qué se hizo para cada uno, en qué capítulo está y cómo va. Los niveles son segundos en pie en el doble péndulo y metros en Hopper y en Walker2d.
@@ -27,7 +27,7 @@ Un objetivo dice qué se iba a medir, no qué tenía que salir. El cuarto se cum
 - Los dos métodos se compararon desde las 10 peores mezclas con semillas que no se usaron para elegirlas.
 
 ## No se puede escribir
-- Que los cinco están cumplidos, mientras falten Walker2d y la repetición.
+- Que los cinco están cumplidos. Al cuarto le falta la repetición, y el quinto se cumple en parte.
 - Que se explicaron las diferencias en los tres robots. En Hopper y en Walker2d sólo se sabe que la mala mezcla y la red deformada van juntas.
 
 ## Ojo
